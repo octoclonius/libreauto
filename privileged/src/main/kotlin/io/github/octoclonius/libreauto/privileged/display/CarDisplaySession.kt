@@ -8,6 +8,7 @@ import android.os.Parcel
 import android.os.Process
 import android.util.Log
 import android.view.Surface
+import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 import io.github.octoclonius.libreauto.privileged.api.ICarDisplaySession
 import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener
 import io.github.octoclonius.libreauto.privileged.checkCaller
@@ -159,12 +160,12 @@ private constructor(
         }
     }
 
-    override fun restoreTasks(taskIds: IntArray, frontTaskId: Int) {
+    override fun restoreTasks(tasks: Array<DisplayTask>, frontTaskId: Int) {
         call(
             "Bringing back tasks to the car display $id",
-            { restoreRequestError(taskIds.toList(), frontTaskId) },
+            { restoreRequestError(tasks.map { it.taskId }, frontTaskId) },
         ) {
-            tasks.restore(taskIds.toList(), frontTaskId)
+            this.tasks.restore(tasks.toList(), frontTaskId)
         }
     }
 

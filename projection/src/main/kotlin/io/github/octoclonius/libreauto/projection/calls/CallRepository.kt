@@ -75,11 +75,30 @@ class CallRepository(
     }
 
     fun acceptRingingCall() {
-        privileged.call("answer the ringing call") { it.acceptRingingCall(ANSWER_VIDEO_STATE) }
+        externalScope.launch {
+            val ringing = topLevelCall(::ringingCallIndex)
+            if (ringing == null) {
+                Log.i(TAG, "No ringing call to answer")
+                return@launch
+            }
+            answer(ringing)
+        }
     }
 
     fun endCall() {
-        privileged.call("end the foreground call") { it.endCall() }
+        externalScope.launch {
+            val ringing = topLevelCall(::ringingCallIndex)
+            if (ringing != null) {
+                reject(ringing)
+                return@launch
+            }
+            val ongoing = topLevelCall(::ongoingCallIndex)
+            if (ongoing == null) {
+                Log.i(TAG, "No call to end")
+                return@launch
+            }
+            disconnect(ongoing)
+        }
     }
 
     fun answer(id: Int) {
@@ -245,6 +264,11 @@ class CallRepository(
         }
         Log.i(TAG, "Asking Telecom to $action: call $id")
         block(call)
+    }
+
+    private fun topLevelCall(pick: (List<Int>) -> Int?): Int? {
+        val calls = ids.entries.filter { it.key.parent == null }
+        return pick(calls.map { it.key.details.state })?.let { calls[it].value }
     }
 
     private fun answerIfReleased(call: Call) {

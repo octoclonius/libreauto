@@ -17,6 +17,7 @@ class CallRulesTest {
     private val stateSelectPhoneAccount = 8
     private val stateConnecting = 9
     private val stateDisconnecting = 10
+    private val statePulling = 11
     private val stateAudioProcessing = 12
     private val stateSimulatedRinging = 13
 
@@ -224,6 +225,37 @@ class CallRulesTest {
     @Test
     fun theLocalesCountryIsTheLastResort() {
         assertEquals("DE", countryIso(null, "", "DE"))
+    }
+
+    @Test
+    fun theFirstRingingCallIsTheOneToAnswer() {
+        assertEquals(1, ringingCallIndex(listOf(stateActive, stateRinging, stateSimulatedRinging)))
+        assertEquals(0, ringingCallIndex(listOf(stateSimulatedRinging, stateActive)))
+    }
+
+    @Test
+    fun withoutARingingCallThereIsNothingToAnswer() {
+        assertNull(ringingCallIndex(listOf(stateActive, stateHolding, stateDialing)))
+    }
+
+    @Test
+    fun anActiveCallEndsBeforeADialingPullingOrHeldOne() {
+        assertEquals(
+            2,
+            ongoingCallIndex(listOf(stateHolding, stateDialing, stateActive, statePulling)),
+        )
+        assertEquals(1, ongoingCallIndex(listOf(stateHolding, stateDialing, statePulling)))
+        assertEquals(1, ongoingCallIndex(listOf(stateHolding, statePulling)))
+        assertEquals(0, ongoingCallIndex(listOf(stateHolding, stateDisconnecting)))
+    }
+
+    @Test
+    fun callsThatAreNotOngoingAreNotEnded() {
+        assertNull(
+            ongoingCallIndex(
+                listOf(stateRinging, stateConnecting, stateDisconnecting, stateDisconnected)
+            )
+        )
     }
 
     private fun call(status: CallStatus) =

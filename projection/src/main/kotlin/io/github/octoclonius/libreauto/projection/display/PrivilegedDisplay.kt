@@ -2,6 +2,7 @@ package io.github.octoclonius.libreauto.projection.display
 
 import android.util.Log
 import android.view.Surface
+import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 import io.github.octoclonius.libreauto.privileged.api.ICarDisplaySession
 import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener
 import io.github.octoclonius.libreauto.privileged.api.IPrivilegedService
@@ -108,11 +109,12 @@ internal class PrivilegedDisplay(
     }
 
     private fun restore(display: ICarDisplaySession, id: Int, remembered: OpenTasks) {
-        if (remembered.taskIds.isEmpty()) return
+        if (remembered.tasks.isEmpty()) return
+        val tasks = remembered.tasks.map { DisplayTask(it.taskId, it.packageName) }
         display.call("bring back the car's tasks") {
-            it.restoreTasks(remembered.taskIds.toIntArray(), remembered.frontTaskId ?: NO_TASK)
+            it.restoreTasks(tasks.toTypedArray(), remembered.frontTaskId ?: NO_TASK)
         } ?: return
-        Log.i(TAG, "Asked to bring back the tasks ${remembered.taskIds} to the car display $id")
+        Log.i(TAG, "Asked to bring back the tasks $tasks to the car display $id")
     }
 
     private fun release(display: OwnedDisplay<IPrivilegedService>) {

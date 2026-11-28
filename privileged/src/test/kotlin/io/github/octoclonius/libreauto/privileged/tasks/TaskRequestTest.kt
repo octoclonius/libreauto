@@ -1,6 +1,8 @@
 package io.github.octoclonius.libreauto.privileged.tasks
 
+import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 import io.github.octoclonius.libreauto.privileged.api.NO_TASK
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -40,5 +42,39 @@ class TaskRequestTest {
     @Test
     fun aFrontTaskOutsideTheTasksIsRefused() {
         assertNotNull(restoreRequestError(listOf(41, 42), 43))
+    }
+
+    @Test
+    fun tasksThatStillBelongToTheirAppsAreBroughtBack() {
+        assertEquals(
+            setOf(41, 42),
+            restorableTaskIds(
+                listOf(DisplayTask(41, "org.example.maps"), DisplayTask(42, "org.example.music")),
+                mapOf(
+                    41 to "org.example.maps",
+                    42 to "org.example.music",
+                    43 to "org.example.bank",
+                ),
+            ),
+        )
+    }
+
+    @Test
+    fun aTaskNowHeldByAnotherAppIsNotBroughtBack() {
+        assertEquals(
+            setOf(42),
+            restorableTaskIds(
+                listOf(DisplayTask(41, "org.example.maps"), DisplayTask(42, "org.example.music")),
+                mapOf(41 to "org.example.bank", 42 to "org.example.music"),
+            ),
+        )
+    }
+
+    @Test
+    fun aTaskThatIsGoneIsNotBroughtBack() {
+        assertEquals(
+            emptySet<Int>(),
+            restorableTaskIds(listOf(DisplayTask(41, "org.example.maps")), emptyMap()),
+        )
     }
 }

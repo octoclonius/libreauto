@@ -21,6 +21,17 @@ internal fun callStatus(state: Int): CallStatus? =
         else -> null
     }
 
+private val ONGOING_STATES =
+    listOf(Call.STATE_ACTIVE, Call.STATE_DIALING, Call.STATE_PULLING_CALL, Call.STATE_HOLDING)
+
+internal fun ringingCallIndex(states: List<Int>): Int? =
+    states.indexOfFirst { callStatus(it) == CallStatus.Ringing }.takeIf { it >= 0 }
+
+internal fun ongoingCallIndex(states: List<Int>): Int? =
+    ONGOING_STATES.firstNotNullOfOrNull { state ->
+        states.indexOf(state).takeIf { it >= 0 }
+    }
+
 internal fun audioOutputType(endpointType: Int): AudioOutputType? =
     when (endpointType) {
         CallEndpoint.TYPE_BLUETOOTH -> AudioOutputType.Bluetooth
