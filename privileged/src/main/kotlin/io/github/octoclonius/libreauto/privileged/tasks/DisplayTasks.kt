@@ -92,14 +92,14 @@ internal class DisplayTasks(
     }
 
     fun restore(requested: List<DisplayTask>, frontTaskId: Int) {
-        val restorable = restorableTaskIds(requested, recentTaskPackages())
+        val packages = recentTaskPackages()
+        val restorable = restorableTaskIds(requested, packages)
         for (task in requested) {
-            if (task.taskId !in restorable) {
-                Log.i(
-                    TAG,
-                    "Didn't bring back the task ${task.taskId}: it isn't ${task.packageName}'s",
-                )
-            }
+            if (task.taskId in restorable) continue
+            val reason =
+                packages[task.taskId]?.let { "it's now $it's, not ${task.packageName}'s" }
+                    ?: "it's gone"
+            Log.i(TAG, "Didn't bring back the task ${task.taskId}: $reason")
         }
         var moved = 0
         for (taskId in restorable) {

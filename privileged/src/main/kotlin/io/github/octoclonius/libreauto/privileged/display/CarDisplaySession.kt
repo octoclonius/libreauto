@@ -160,12 +160,12 @@ private constructor(
         }
     }
 
-    override fun restoreTasks(tasks: Array<DisplayTask>, frontTaskId: Int) {
+    override fun restoreTasks(requested: Array<DisplayTask>, frontTaskId: Int) {
         call(
             "Bringing back tasks to the car display $id",
-            { restoreRequestError(tasks.map { it.taskId }, frontTaskId) },
+            { restoreRequestError(requested.map { it.taskId }, frontTaskId) },
         ) {
-            this.tasks.restore(tasks.toList(), frontTaskId)
+            tasks.restore(requested.toList(), frontTaskId)
         }
     }
 

@@ -8,9 +8,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
-@Serializable internal data class OpenTask(val taskId: Int, val packageName: String)
-
-@Serializable internal data class OpenTasks(val tasks: List<OpenTask>, val frontTaskId: Int?)
+@Serializable internal data class OpenTasks(val tasks: List<CarTask>, val frontTaskId: Int?)
 
 internal class OpenCarTasksRepository(
     context: Context,
@@ -27,8 +25,7 @@ internal class OpenCarTasksRepository(
     val openTasks: Flow<OpenTasks> = dataStore.data.map { it.sanitized() }
 
     fun save(state: CarTasksState) {
-        val tasks =
-            OpenTasks(state.tasks.map { OpenTask(it.taskId, it.packageName) }, state.frontTaskId)
+        val tasks = OpenTasks(state.tasks, state.frontTaskId)
         externalScope.launch { dataStore.updateData { tasks } }
     }
 }

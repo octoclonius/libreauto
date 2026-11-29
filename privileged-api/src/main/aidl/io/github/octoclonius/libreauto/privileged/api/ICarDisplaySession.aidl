@@ -18,7 +18,7 @@ interface ICarDisplaySession {
 
     oneway void closeTask(int taskId) = 7;
 
-    oneway void restoreTasks(in DisplayTask[] tasks, int frontTaskId) = 8;
+    oneway void restoreTasks(in DisplayTask[] requested, int frontTaskId) = 8;
 
     void release() = 9;
 
