@@ -17,6 +17,12 @@
         <intent>
             <action android:name="io.github.octoclonius.libreauto.action.CERTIFICATE_PROVIDER" />
         </intent>
+        <package
+            android:name="moe.shizuku.privileged.api"
+            tools:node="remove" />
+        <package
+            android:name="af.shizuku.plus.api"
+            tools:node="remove" />
     </queries>
 
     <application>
