@@ -5,7 +5,7 @@ LibreAuto is a free and open-source alternative to Android Auto. It is designed 
 ## Requirements
 
 1. Android 17+
-2. [Shizuku](https://github.com/thedjchi/Shizuku)
+2. [Porter](https://github.com/d4rken-org/porter)
 
 ## License
 

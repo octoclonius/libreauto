@@ -36,6 +36,10 @@ dependencyResolutionManagement {
             }
         }
         mavenCentral()
+        exclusiveContent {
+            forRepository { maven("https://jitpack.io") }
+            filter { includeGroup("com.github.d4rken-org.porter-api") }
+        }
     }
 }
 

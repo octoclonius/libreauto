@@ -16,7 +16,7 @@ class AboutLibrariesConventionPlugin : Plugin<Project> {
                 license {
                     strictMode.set(StrictMode.FAIL)
                     allowedLicenses.add("Apache-2.0")
-                    allowedLicensesMap.put("MIT", listOf("dev.rikka.shizuku"))
+                    allowedLicensesMap.put("MIT", listOf("com.github.d4rken-org.porter-api"))
                 }
             }
         }

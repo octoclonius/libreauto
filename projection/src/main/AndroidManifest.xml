@@ -17,17 +17,15 @@
         <intent>
             <action android:name="io.github.octoclonius.libreauto.action.CERTIFICATE_PROVIDER" />
         </intent>
+        <package
+            android:name="moe.shizuku.privileged.api"
+            tools:node="remove" />
+        <package
+            android:name="af.shizuku.plus.api"
+            tools:node="remove" />
     </queries>
 
     <application>
-
-        <provider
-            android:name="rikka.shizuku.ShizukuProvider"
-            android:authorities="${applicationId}.shizuku"
-            android:enabled="true"
-            android:exported="true"
-            android:multiprocess="false"
-            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
 
         <activity
             android:name=".usb.UsbAccessoryActivity"

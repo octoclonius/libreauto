@@ -9,7 +9,7 @@ android {
 dependencies {
     api(project(":privileged-api"))
     compileOnly(project(":hidden-api"))
-    implementation(libs.shizuku.shared)
+    implementation(libs.porter.protocol)
 
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
