@@ -2,6 +2,7 @@ package io.github.octoclonius.libreauto.privileged.tasks
 
 import android.app.ActivityManager
 import android.app.ActivityOptions
+import android.app.TaskInfo
 import android.app.TaskStackListener
 import android.content.ComponentName
 import android.content.Context
@@ -12,7 +13,6 @@ import android.view.Display
 import io.github.octoclonius.libreauto.privileged.SystemServices
 import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener
-import io.github.octoclonius.libreauto.privileged.api.NO_TASK
 import io.github.octoclonius.libreauto.privileged.closeAll
 import io.github.octoclonius.libreauto.privileged.containedCall
 import io.github.octoclonius.libreauto.privileged.listenerCall
@@ -30,6 +30,7 @@ internal class DisplayTasks(
     }
 
     private val taskManager = SystemServices.activityTaskManager()
+    private val activityManager = context.getSystemService(ActivityManager::class.java)
     private val thread = HandlerThread("display-tasks").apply { start() }
     private val handler = Handler(thread.looper)
     private var reported: List<DisplayTask>? = null
@@ -90,9 +91,18 @@ internal class DisplayTasks(
         }
     }
 
-    fun restore(taskIds: List<Int>, frontTaskId: Int) {
+    fun restore(requested: List<DisplayTask>, frontTaskId: Int) {
+        val packages = recentTaskPackages()
+        val restorable = restorableTaskIds(requested, packages)
+        for (task in requested) {
+            if (task.taskId in restorable) continue
+            val reason =
+                packages[task.taskId]?.let { "it's now $it's, not ${task.packageName}'s" }
+                    ?: "it's gone"
+            Log.i(TAG, "Didn't bring back the task ${task.taskId}: $reason")
+        }
         var moved = 0
-        for (taskId in taskIds) {
+        for (taskId in restorable) {
             if (taskId == frontTaskId) continue
             try {
                 taskManager.moveRootTaskToDisplayOnTopOrBottom(taskId, displayId, false)
@@ -102,7 +112,7 @@ internal class DisplayTasks(
             }
         }
         Log.i(TAG, "Brought back $moved tasks behind the home on the display $displayId")
-        if (frontTaskId == NO_TASK) return
+        if (frontTaskId !in restorable) return
         try {
             show(frontTaskId)
         } catch (e: IllegalArgumentException) {
@@ -113,7 +123,7 @@ internal class DisplayTasks(
     fun moveToPhone() {
         val tasks =
             taskManager.getTasks(Int.MAX_VALUE, false, false, displayId).filter {
-                (it.baseActivity ?: it.baseIntent.component)?.packageName != homePackage
+                it.packageName != homePackage
             }
         for (task in tasks) {
             taskManager.moveRootTaskToDisplayOnTopOrBottom(
@@ -138,6 +148,13 @@ internal class DisplayTasks(
         }
     }
 
+    @Suppress("DEPRECATION")
+    private fun recentTaskPackages(): Map<Int, String> =
+        activityManager
+            .getRecentTasks(Int.MAX_VALUE, ActivityManager.RECENT_WITH_EXCLUDED)
+            .mapNotNull { task -> task.packageName?.let { task.taskId to it } }
+            .toMap()
+
     private fun refresh() {
         if (!isClosed) handler.post(::report)
     }
@@ -145,12 +162,8 @@ internal class DisplayTasks(
     private fun report() {
         val tasks =
             containedCall(TAG, "Listing the tasks on the display $displayId") {
-                taskManager.getTasks(Int.MAX_VALUE, false, false, displayId).mapNotNull {
-                    val packageName =
-                        it.baseActivity?.packageName
-                            ?: it.baseIntent.component?.packageName
-                            ?: return@mapNotNull null
-                    DisplayTask(it.taskId, packageName)
+                taskManager.getTasks(Int.MAX_VALUE, false, false, displayId).mapNotNull { task ->
+                    task.packageName?.let { DisplayTask(task.taskId, it) }
                 }
             } ?: return
         taskIds = tasks.mapTo(HashSet()) { it.taskId }
@@ -161,3 +174,6 @@ internal class DisplayTasks(
         }
     }
 }
+
+private val TaskInfo.packageName: String?
+    get() = baseActivity?.packageName ?: baseIntent.component?.packageName

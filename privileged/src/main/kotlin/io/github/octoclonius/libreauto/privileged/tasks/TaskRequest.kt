@@ -1,5 +1,6 @@
 package io.github.octoclonius.libreauto.privileged.tasks
 
+import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 import io.github.octoclonius.libreauto.privileged.api.NO_TASK
 
 internal fun taskRequestError(taskId: Int, carTaskIds: Set<Int>): String? =
@@ -13,3 +14,6 @@ internal fun restoreRequestError(taskIds: List<Int>, frontTaskId: Int): String? 
             "The front task $frontTaskId isn't one of the tasks $taskIds"
         else -> null
     }
+
+internal fun restorableTaskIds(requested: List<DisplayTask>, packages: Map<Int, String>): Set<Int> =
+    requested.filter { packages[it.taskId] == it.packageName }.mapTo(LinkedHashSet()) { it.taskId }

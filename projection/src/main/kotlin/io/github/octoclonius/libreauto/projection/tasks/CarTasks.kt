@@ -9,8 +9,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
 
-data class CarTask(val taskId: Int, val packageName: String)
+@Serializable data class CarTask(val taskId: Int, val packageName: String)
 
 data class CarTasksState(val tasks: List<CarTask>, val frontTaskId: Int?) {
     companion object {

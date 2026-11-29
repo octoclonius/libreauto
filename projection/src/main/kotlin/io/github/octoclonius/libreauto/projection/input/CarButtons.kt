@@ -49,7 +49,7 @@ class CarButtons internal constructor(context: Context, private val calls: CallR
             Log.i(TAG, "The car's call button answers the ringing call, if any")
             calls.acceptRingingCall()
         } else if (code == CarButton.END_CALL) {
-            Log.i(TAG, "The car's end call button ends the foreground call, if any")
+            Log.i(TAG, "The car's end call button rejects or ends a call, if any")
             calls.endCall()
         }
     }

@@ -5,28 +5,40 @@ import org.junit.jupiter.api.Test
 
 class OpenCarTasksTest {
 
+    private val maps = CarTask(42, "org.example.maps")
+    private val music = CarTask(7, "org.example.music")
+    private val video = CarTask(1300, "org.example.video")
+
     @Test
     fun openTasksAreKeptAsSaved() {
-        val tasks = OpenTasks(listOf(42, 7, 1300), 7)
+        val tasks = OpenTasks(listOf(maps, music, video), 7)
         assertEquals(tasks, tasks.sanitized())
     }
 
     @Test
     fun theHomeInFrontIsKept() {
-        val tasks = OpenTasks(listOf(42, 7), null)
+        val tasks = OpenTasks(listOf(maps, music), null)
         assertEquals(tasks, tasks.sanitized())
     }
 
     @Test
     fun repeatedTasksAreKeptOnce() {
         assertEquals(
-            OpenTasks(listOf(42, 7), 42),
-            OpenTasks(listOf(42, 7, 42), 42).sanitized(),
+            OpenTasks(listOf(maps, music), 42),
+            OpenTasks(listOf(maps, music, maps), 42).sanitized(),
+        )
+    }
+
+    @Test
+    fun aTaskSavedTwiceKeepsItsFirstPackage() {
+        assertEquals(
+            OpenTasks(listOf(maps), 42),
+            OpenTasks(listOf(maps, CarTask(42, "org.example.other")), 42).sanitized(),
         )
     }
 
     @Test
     fun aFrontTaskOutsideTheTasksIsDropped() {
-        assertEquals(OpenTasks(listOf(42), null), OpenTasks(listOf(42), 9).sanitized())
+        assertEquals(OpenTasks(listOf(maps), null), OpenTasks(listOf(maps), 9).sanitized())
     }
 }
