@@ -64,7 +64,7 @@ fun PhoneNavigation(mainViewModel: MainViewModel) {
                         onOpenCertificatePicker = mainViewModel::openCertificatePicker,
                         onChooseCertificateProvider = mainViewModel::chooseCertificateProvider,
                         onCloseCertificatePicker = mainViewModel::closeCertificatePicker,
-                        onRequestShizukuPermission = mainViewModel::requestShizukuPermission,
+                        onRequestPorterPermission = mainViewModel::requestPorterPermission,
                         onSettingsClick = { backStack.add(Settings) },
                     )
                 }

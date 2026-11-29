@@ -13,7 +13,9 @@ sealed interface PrivilegedServiceState {
         sealed interface Reason {
             data object PermissionDenied : Reason
 
-            data class ShizukuOutdated(val version: Int) : Reason
+            data object PorterOutdated : Reason
+
+            data object AppOutdated : Reason
 
             data object ServiceStopped : Reason
 

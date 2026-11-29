@@ -15,24 +15,26 @@ fun PrivilegedServiceRow(
     modifier: Modifier = Modifier,
 ) {
     StatusRow(
-        title = stringResource(R.string.shizuku_title),
+        title = stringResource(R.string.porter_title),
         status =
             when (state) {
-                PrivilegedServiceState.Stopped -> stringResource(R.string.shizuku_stopped)
+                PrivilegedServiceState.Stopped -> stringResource(R.string.porter_stopped)
                 PrivilegedServiceState.PermissionNeeded ->
-                    stringResource(R.string.shizuku_permission_needed)
-                PrivilegedServiceState.Connecting -> stringResource(R.string.shizuku_connecting)
-                PrivilegedServiceState.Running -> stringResource(R.string.shizuku_running)
+                    stringResource(R.string.porter_permission_needed)
+                PrivilegedServiceState.Connecting -> stringResource(R.string.porter_connecting)
+                PrivilegedServiceState.Running -> stringResource(R.string.porter_running)
                 is Failed ->
                     when (val reason = state.reason) {
                         Failed.Reason.PermissionDenied ->
-                            stringResource(R.string.shizuku_failed_permission_denied)
-                        is Failed.Reason.ShizukuOutdated ->
-                            stringResource(R.string.shizuku_failed_outdated, reason.version)
+                            stringResource(R.string.porter_failed_permission_denied)
+                        Failed.Reason.PorterOutdated ->
+                            stringResource(R.string.porter_failed_porter_outdated)
+                        Failed.Reason.AppOutdated ->
+                            stringResource(R.string.porter_failed_app_outdated)
                         Failed.Reason.ServiceStopped ->
-                            stringResource(R.string.shizuku_failed_service_stopped)
+                            stringResource(R.string.porter_failed_service_stopped)
                         is Failed.Reason.Error ->
-                            stringResource(R.string.shizuku_failed_error, reason.message)
+                            stringResource(R.string.porter_failed_error, reason.message)
                     }
             },
         modifier = modifier,

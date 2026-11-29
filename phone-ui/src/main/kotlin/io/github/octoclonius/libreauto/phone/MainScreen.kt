@@ -27,7 +27,7 @@ fun MainScreen(
     onOpenCertificatePicker: () -> Unit,
     onChooseCertificateProvider: (CertificateRepository.Choice?) -> Unit,
     onCloseCertificatePicker: () -> Unit,
-    onRequestShizukuPermission: () -> Unit,
+    onRequestPorterPermission: () -> Unit,
     onSettingsClick: () -> Unit,
 ) {
     PageScaffold(
@@ -51,7 +51,7 @@ fun MainScreen(
                 CarRow(state = uiState.car)
                 PrivilegedServiceRow(
                     state = uiState.privilegedService,
-                    onRequestPermission = onRequestShizukuPermission,
+                    onRequestPermission = onRequestPorterPermission,
                 )
                 CertificateProviderRow(
                     state = uiState.certificateProvider,

@@ -22,7 +22,8 @@ class ProjectionContainer(
     carHome: ComponentName,
 ) {
 
-    val privilegedServiceConnection = PrivilegedServiceConnection(context, privilegedService)
+    val privilegedServiceConnection =
+        PrivilegedServiceConnection(context, privilegedService, applicationScope)
     val carSessionHolder = CarSessionHolder()
     val permissionsRepository = PermissionsRepository(context, carSessionHolder, applicationScope)
     val callRepository =

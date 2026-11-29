@@ -3,11 +3,11 @@ package io.github.octoclonius.libreauto.privileged
 import android.os.Binder
 import android.os.IBinder
 import android.util.Log
-import rikka.shizuku.ShizukuApiConstants
+import eu.darken.porter.protocol.PorterProtocol
 
 internal fun isCallerAllowed(code: Int, callingUid: Int, appUid: Int, serviceUid: Int): Boolean =
     when (code) {
-        ShizukuApiConstants.USER_SERVICE_TRANSACTION_destroy -> callingUid == serviceUid
+        PorterProtocol.USER_SERVICE_TRANSACTION_destroy -> callingUid == serviceUid
         else -> isAppCallAllowed(code, callingUid, appUid, serviceUid)
     }
 

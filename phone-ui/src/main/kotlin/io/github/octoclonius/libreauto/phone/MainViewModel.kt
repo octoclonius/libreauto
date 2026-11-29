@@ -61,7 +61,6 @@ class MainViewModel(
     private val foreground =
         object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
-                privilegedService.refresh()
                 checkCertificate()
             }
         }
@@ -88,7 +87,7 @@ class MainViewModel(
         checkCertificate()
     }
 
-    fun requestShizukuPermission() {
+    fun requestPorterPermission() {
         privilegedService.requestPermission()
     }
 

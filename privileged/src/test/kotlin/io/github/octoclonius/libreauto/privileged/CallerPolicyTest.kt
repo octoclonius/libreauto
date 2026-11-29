@@ -18,7 +18,7 @@ class CallerPolicyTest {
     private val startAudio = 8
 
     @Test
-    fun onlyShizukuMayDestroy() {
+    fun onlyPorterMayDestroy() {
         assertTrue(isCallerAllowed(destroy, serviceUid, appUid, serviceUid))
         assertFalse(isCallerAllowed(destroy, appUid, appUid, serviceUid))
         assertFalse(isCallerAllowed(destroy, otherUid, appUid, serviceUid))
@@ -34,7 +34,7 @@ class CallerPolicyTest {
     }
 
     @Test
-    fun shizukuAndLibreAutoMayAskForTheInterface() {
+    fun porterAndLibreAutoMayAskForTheInterface() {
         assertTrue(isCallerAllowed(interfaceDescriptor, serviceUid, appUid, serviceUid))
         assertTrue(isCallerAllowed(interfaceDescriptor, appUid, appUid, serviceUid))
         assertFalse(isCallerAllowed(interfaceDescriptor, otherUid, appUid, serviceUid))
@@ -56,7 +56,7 @@ class CallerPolicyTest {
     }
 
     @Test
-    fun shizukuAndLibreAutoMayAskForASessionsInterface() {
+    fun porterAndLibreAutoMayAskForASessionsInterface() {
         assertTrue(isAppCallAllowed(interfaceDescriptor, serviceUid, appUid, serviceUid))
         assertTrue(isAppCallAllowed(interfaceDescriptor, appUid, appUid, serviceUid))
         assertFalse(isAppCallAllowed(interfaceDescriptor, otherUid, appUid, serviceUid))

@@ -2,20 +2,29 @@ package io.github.octoclonius.libreauto.projection.privileged
 
 import android.content.ComponentName
 import android.content.Context
-import android.content.ServiceConnection
 import android.content.pm.ApplicationInfo
-import android.content.pm.PackageManager
 import android.os.IBinder
 import android.os.IInterface
 import android.os.RemoteException
 import android.util.Log
+import eu.darken.porter.sdk.PermissionState
+import eu.darken.porter.sdk.Porter
+import eu.darken.porter.sdk.PorterConnection
+import eu.darken.porter.sdk.PorterConnectionState
+import eu.darken.porter.sdk.UserServiceArgs
 import io.github.octoclonius.libreauto.privileged.api.IPrivilegedService
 import io.github.octoclonius.libreauto.projection.describe
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceState.Failed
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import rikka.shizuku.Shizuku
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.takeWhile
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 private const val TAG = "PrivilegedServiceConnection"
 
@@ -30,11 +39,14 @@ internal fun <B : IInterface, T> B.call(action: String, block: (B) -> T): T? =
         null
     }
 
-class PrivilegedServiceConnection(context: Context, service: ComponentName) {
+class PrivilegedServiceConnection(
+    context: Context,
+    service: ComponentName,
+    private val externalScope: CoroutineScope,
+) {
 
     private companion object {
         const val PROCESS_NAME_SUFFIX = "privileged"
-        const val PERMISSION_REQUEST_CODE = 1
     }
 
     private val _state = MutableStateFlow<PrivilegedServiceState>(PrivilegedServiceState.Stopped)
@@ -44,22 +56,33 @@ class PrivilegedServiceConnection(context: Context, service: ComponentName) {
     internal val service: StateFlow<IPrivilegedService?> = _service.asStateFlow()
 
     private val args =
-        Shizuku.UserServiceArgs(service)
-            .daemon(false)
-            .processNameSuffix(PROCESS_NAME_SUFFIX)
-            .debuggable(context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0)
-            .version(versionCode(context))
-    private var status = PrivilegedServiceStatus()
-    private var connection: ServiceConnection? = null
-    private var boundService: IPrivilegedService? = null
+        UserServiceArgs(
+            componentName = service,
+            processNameSuffix = PROCESS_NAME_SUFFIX,
+            version = versionCode(context),
+            debuggable = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0,
+        )
+    private val retries = MutableStateFlow(0)
 
     fun start() {
-        Shizuku.addBinderReceivedListenerSticky { refresh() }
-        Shizuku.addBinderDeadListener { refresh() }
-        Shizuku.addRequestPermissionResultListener { requestCode, _ ->
-            if (requestCode == PERMISSION_REQUEST_CODE) refresh()
+        externalScope.launch {
+            Porter.state.collectLatest { porter ->
+                when (porter) {
+                    PorterConnectionState.Disconnected -> publish(PrivilegedServiceState.Stopped)
+                    is PorterConnectionState.Incompatible ->
+                        publish(
+                            Failed(
+                                if (porter.incompatibility.serverTooOld) {
+                                    Failed.Reason.PorterOutdated
+                                } else {
+                                    Failed.Reason.AppOutdated
+                                }
+                            )
+                        )
+                    is PorterConnectionState.Connected -> serve(porter.connection)
+                }
+            }
         }
-        refresh()
     }
 
     internal fun <T> call(action: String, block: (IPrivilegedService) -> T): T? {
@@ -71,108 +94,79 @@ class PrivilegedServiceConnection(context: Context, service: ComponentName) {
         return current.call(action, block)
     }
 
-    fun refresh() {
-        update(status.withShizuku(shizukuStatus()))
-    }
-
     fun retry() {
-        update(status.retried().withShizuku(shizukuStatus()))
+        if (state.value is Failed) retries.update { it + 1 }
     }
 
     fun requestPermission() {
-        if (status.state != PrivilegedServiceState.PermissionNeeded) return
-        try {
-            Shizuku.requestPermission(PERMISSION_REQUEST_CODE)
-        } catch (e: RuntimeException) {
-            Log.w(TAG, "Can't request Shizuku's permission", e)
-            refresh()
+        if (state.value != PrivilegedServiceState.PermissionNeeded) return
+        val connection = Porter.connection.value ?: return
+        externalScope.launch {
+            porterCall("ask for its permission") { connection.requestPermission() }
         }
     }
 
-    private fun update(next: PrivilegedServiceStatus) {
-        status = next
-        if (next.binding == ServiceBinding.Unbound || next.binding is ServiceBinding.Failed) {
-            connection = null
-        }
-        if (next.binding != ServiceBinding.Bound) boundService = null
-        if (next.shouldBind) bind() else _state.value = next.state
-        _service.value = if (status.state == PrivilegedServiceState.Running) boundService else null
-    }
-
-    private fun bind() {
-        val bound =
-            object : ServiceConnection {
-                override fun onServiceConnected(name: ComponentName?, binder: IBinder?) =
-                    onConnected(this, binder)
-
-                override fun onServiceDisconnected(name: ComponentName?) {
-                    if (connection === this) Log.w(TAG, "The privileged service stopped")
-                    fail(this, Failed.Reason.ServiceStopped)
-                }
+    private suspend fun serve(connection: PorterConnection) {
+        connection.permission.collectLatest { permission ->
+            when (permission) {
+                PermissionState.Granted -> retries.collectLatest { bind(connection) }
+                is PermissionState.Denied ->
+                    publish(
+                        if (permission.permanentlyDenied) {
+                            Failed(Failed.Reason.PermissionDenied)
+                        } else {
+                            PrivilegedServiceState.PermissionNeeded
+                        }
+                    )
             }
-        connection = bound
-        status = status.bindingStarted()
-        _state.value = status.state
-        try {
-            Shizuku.bindUserService(args, bound)
-            Log.i(TAG, "Binding the privileged service")
-        } catch (e: RuntimeException) {
-            Log.e(TAG, "Can't bind the privileged service", e)
-            fail(bound, Failed.Reason.Error(describe(e)))
         }
     }
 
-    private fun onConnected(bound: ServiceConnection, binder: IBinder?) {
-        if (connection !== bound) return
-        if (binder == null || !binder.pingBinder()) {
-            Log.w(TAG, "The privileged service connected without a living binder")
-            fail(bound, Failed.Reason.ServiceStopped)
-            return
-        }
+    private suspend fun bind(connection: PorterConnection) {
+        publish(PrivilegedServiceState.Connecting)
+        Log.i(TAG, "Binding the privileged service")
+        var isUsable = true
+        val failure =
+            porterCall("bind the privileged service") {
+                connection
+                    .userService(args)
+                    .takeWhile { binder -> connected(binder).also { isUsable = it } }
+                    .collect()
+            }
+        if (!isUsable)
+            porterCall("stop the privileged service") { connection.stopUserService(args) }
+        if (Porter.connection.value !== connection) return
+        if (failure == null) Log.w(TAG, "The privileged service stopped")
+        publish(
+            Failed(
+                failure?.let { Failed.Reason.Error(describe(it)) } ?: Failed.Reason.ServiceStopped
+            )
+        )
+    }
+
+    private fun connected(binder: IBinder): Boolean {
         val service = IPrivilegedService.Stub.asInterface(binder)
-        val uid =
-            try {
-                service.uid
-            } catch (e: RemoteException) {
-                Log.w(TAG, "The privileged service didn't answer", e)
-                fail(bound, Failed.Reason.Error(describe(e)))
-                return
-            }
+        val uid = service.call("report its uid") { it.uid } ?: return false
         Log.i(TAG, "Connected to the privileged service running as uid $uid")
-        boundService = service
-        update(status.connected())
+        publish(PrivilegedServiceState.Running, service)
+        return true
     }
 
-    private fun fail(failed: ServiceConnection, reason: Failed.Reason) {
-        if (connection !== failed) return
+    private fun publish(state: PrivilegedServiceState, service: IPrivilegedService? = null) {
+        _service.value = service
+        _state.value = state
+    }
+
+    private inline fun porterCall(action: String, block: () -> Unit): RuntimeException? =
         try {
-            Shizuku.unbindUserService(args, failed, true)
+            block()
+            null
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: RuntimeException) {
-            Log.w(TAG, "Can't remove the privileged service", e)
+            Log.w(TAG, "Porter couldn't $action", e)
+            e
         }
-        update(status.failed(reason))
-    }
-
-    private fun shizukuStatus(): ShizukuStatus {
-        if (!Shizuku.pingBinder()) return ShizukuStatus()
-        return try {
-            val version = Shizuku.getVersion()
-            if (version < MIN_SHIZUKU_VERSION) {
-                ShizukuStatus(isRunning = true, version = version)
-            } else {
-                ShizukuStatus(
-                    isRunning = true,
-                    version = version,
-                    isPermissionGranted =
-                        Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED,
-                    isPermissionDenied = Shizuku.shouldShowRequestPermissionRationale(),
-                )
-            }
-        } catch (e: RuntimeException) {
-            Log.w(TAG, "Can't ask Shizuku", e)
-            ShizukuStatus(isRunning = true, error = describe(e))
-        }
-    }
 }
 
 private fun versionCode(context: Context): Int =
