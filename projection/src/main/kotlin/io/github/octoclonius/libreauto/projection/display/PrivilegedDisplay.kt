@@ -83,6 +83,7 @@ internal class PrivilegedDisplay(
     private fun create(service: IPrivilegedService, remembered: OpenTasks): Int? {
         val home = carDisplay.home.component
         val listener = carTasks.listener(home.packageName)
+        val openTasks = remembered.tasks.map { DisplayTask(it.taskId, it.packageName) }
         val created =
             service.call("create the car display") {
                 it.createDisplay(
@@ -91,6 +92,8 @@ internal class PrivilegedDisplay(
                     layout.apps.height,
                     layout.appsDensity,
                     home,
+                    openTasks.toTypedArray(),
+                    remembered.frontTaskId ?: NO_TASK,
                     listener,
                 )
             }
@@ -102,19 +105,9 @@ internal class PrivilegedDisplay(
         }
         session = created
         tasks = listener
-        Log.i(TAG, "The privileged service created the car display $id")
+        Log.i(TAG, "The privileged service created the car display $id with the tasks $openTasks")
         carDisplay.onCreated(created, id, layout.format.density)
-        restore(created, id, remembered)
         return id
-    }
-
-    private fun restore(display: ICarDisplaySession, id: Int, remembered: OpenTasks) {
-        if (remembered.tasks.isEmpty()) return
-        val tasks = remembered.tasks.map { DisplayTask(it.taskId, it.packageName) }
-        display.call("bring back the car's tasks") {
-            it.restoreTasks(tasks.toTypedArray(), remembered.frontTaskId ?: NO_TASK)
-        } ?: return
-        Log.i(TAG, "Asked to bring back the tasks $tasks to the car display $id")
     }
 
     private fun release(display: OwnedDisplay<IPrivilegedService>) {

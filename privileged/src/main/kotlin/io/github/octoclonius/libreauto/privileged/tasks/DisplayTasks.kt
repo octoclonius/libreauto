@@ -162,7 +162,7 @@ internal class DisplayTasks(
     private fun report() {
         val tasks =
             containedCall(TAG, "Listing the tasks on the display $displayId") {
-                taskManager.getTasks(Int.MAX_VALUE, false, false, displayId).mapNotNull { task ->
+                taskManager.getAllRootTaskInfosOnDisplay(displayId).mapNotNull { task ->
                     task.packageName?.let { DisplayTask(task.taskId, it) }
                 }
             } ?: return

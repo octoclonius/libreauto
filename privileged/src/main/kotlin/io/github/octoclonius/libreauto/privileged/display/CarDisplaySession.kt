@@ -14,6 +14,7 @@ import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener
 import io.github.octoclonius.libreauto.privileged.checkCaller
 import io.github.octoclonius.libreauto.privileged.checkedCall
 import io.github.octoclonius.libreauto.privileged.closeAll
+import io.github.octoclonius.libreauto.privileged.containedCall
 import io.github.octoclonius.libreauto.privileged.identityCall
 import io.github.octoclonius.libreauto.privileged.input.DisplayKeys
 import io.github.octoclonius.libreauto.privileged.input.TouchPointer
@@ -22,7 +23,6 @@ import io.github.octoclonius.libreauto.privileged.input.touchRequestError
 import io.github.octoclonius.libreauto.privileged.isAppCallAllowed
 import io.github.octoclonius.libreauto.privileged.reportingCall
 import io.github.octoclonius.libreauto.privileged.tasks.DisplayTasks
-import io.github.octoclonius.libreauto.privileged.tasks.restoreRequestError
 import io.github.octoclonius.libreauto.privileged.tasks.taskRequestError
 import java.io.Closeable
 
@@ -50,6 +50,8 @@ private constructor(
             height: Int,
             densityDpi: Int,
             home: ComponentName,
+            openTasks: List<DisplayTask>,
+            frontTaskId: Int,
             listener: IDisplayTaskListener,
         ): CarDisplaySession {
             val display =
@@ -71,7 +73,14 @@ private constructor(
                     "Watching the tasks on the car display",
                     onFailure = display::close,
                 ) {
-                    DisplayTasks(context, display.id, home.packageName, listener).apply { start() }
+                    DisplayTasks(context, display.id, home.packageName, listener).apply {
+                        if (openTasks.isNotEmpty()) {
+                            containedCall(TAG, "Bringing back the tasks to the car display") {
+                                restore(openTasks, frontTaskId)
+                            }
+                        }
+                        start()
+                    }
                 }
             val session =
                 CarDisplaySession(context, display, tasks, keys, appUid, listener.asBinder())
@@ -157,15 +166,6 @@ private constructor(
             { taskRequestError(taskId, tasks.taskIds) },
         ) {
             tasks.close(taskId)
-        }
-    }
-
-    override fun restoreTasks(requested: Array<DisplayTask>, frontTaskId: Int) {
-        call(
-            "Bringing back tasks to the car display $id",
-            { restoreRequestError(requested.map { it.taskId }, frontTaskId) },
-        ) {
-            tasks.restore(requested.toList(), frontTaskId)
         }
     }
 
