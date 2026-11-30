@@ -1,7 +1,6 @@
 package io.github.octoclonius.libreauto.privileged.api;
 
 import android.app.PendingIntent;
-import io.github.octoclonius.libreauto.privileged.api.DisplayTask;
 
 interface ICarDisplaySession {
     int getDisplayId() = 1;
@@ -17,8 +16,6 @@ interface ICarDisplaySession {
     oneway void showTask(int taskId) = 6;
 
     oneway void closeTask(int taskId) = 7;
-
-    oneway void restoreTasks(in DisplayTask[] requested, int frontTaskId) = 8;
 
     void release() = 9;
 

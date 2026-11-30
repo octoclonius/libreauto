@@ -30,8 +30,8 @@ class TaskRequestTest {
     }
 
     @Test
-    fun noTasksAreRefused() {
-        assertNotNull(restoreRequestError(emptyList(), NO_TASK))
+    fun noTasksAreAccepted() {
+        assertNull(restoreRequestError(emptyList(), NO_TASK))
     }
 
     @Test

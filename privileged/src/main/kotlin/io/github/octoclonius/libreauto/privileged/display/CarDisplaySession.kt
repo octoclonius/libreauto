@@ -22,7 +22,6 @@ import io.github.octoclonius.libreauto.privileged.input.touchRequestError
 import io.github.octoclonius.libreauto.privileged.isAppCallAllowed
 import io.github.octoclonius.libreauto.privileged.reportingCall
 import io.github.octoclonius.libreauto.privileged.tasks.DisplayTasks
-import io.github.octoclonius.libreauto.privileged.tasks.restoreRequestError
 import io.github.octoclonius.libreauto.privileged.tasks.taskRequestError
 import java.io.Closeable
 
@@ -50,6 +49,8 @@ private constructor(
             height: Int,
             densityDpi: Int,
             home: ComponentName,
+            openTasks: List<DisplayTask>,
+            frontTaskId: Int,
             listener: IDisplayTaskListener,
         ): CarDisplaySession {
             val display =
@@ -71,7 +72,9 @@ private constructor(
                     "Watching the tasks on the car display",
                     onFailure = display::close,
                 ) {
-                    DisplayTasks(context, display.id, home.packageName, listener).apply { start() }
+                    DisplayTasks(context, display.id, home.packageName, listener).apply {
+                        start(openTasks, frontTaskId)
+                    }
                 }
             val session =
                 CarDisplaySession(context, display, tasks, keys, appUid, listener.asBinder())
@@ -157,15 +160,6 @@ private constructor(
             { taskRequestError(taskId, tasks.taskIds) },
         ) {
             tasks.close(taskId)
-        }
-    }
-
-    override fun restoreTasks(requested: Array<DisplayTask>, frontTaskId: Int) {
-        call(
-            "Bringing back tasks to the car display $id",
-            { restoreRequestError(requested.map { it.taskId }, frontTaskId) },
-        ) {
-            tasks.restore(requested.toList(), frontTaskId)
         }
     }
 

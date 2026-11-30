@@ -11,6 +11,7 @@ import android.util.Log
 import android.view.Surface
 import io.github.octoclonius.libreauto.privileged.api.AudioInput
 import io.github.octoclonius.libreauto.privileged.api.AudioOutput
+import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 import io.github.octoclonius.libreauto.privileged.api.IAudioActivityListener
 import io.github.octoclonius.libreauto.privileged.api.ICarAudioSession
 import io.github.octoclonius.libreauto.privileged.api.ICarDisplaySession
@@ -30,6 +31,7 @@ import io.github.octoclonius.libreauto.privileged.notifications.NotificationActi
 import io.github.octoclonius.libreauto.privileged.notifications.notificationVisibilityRequestError
 import io.github.octoclonius.libreauto.privileged.settings.PhoneSettings
 import io.github.octoclonius.libreauto.privileged.settings.settingRequestError
+import io.github.octoclonius.libreauto.privileged.tasks.restoreRequestError
 import kotlin.system.exitProcess
 
 class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
@@ -80,10 +82,15 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
         height: Int,
         densityDpi: Int,
         home: ComponentName,
+        openTasks: Array<DisplayTask>,
+        frontTaskId: Int,
         tasks: IDisplayTaskListener,
     ): ICarDisplaySession {
         val error = displayRequestError(width, height, densityDpi, home.packageName, appPackage)
         if (error != null) throw IllegalArgumentException(error)
+        val restoreError = restoreRequestError(openTasks.map { it.taskId }, frontTaskId)
+        if (restoreError != null) Log.w(TAG, "Not bringing back the car's tasks: $restoreError")
+        val restored = if (restoreError == null) openTasks.toList() else emptyList()
         synchronized(displayLock) {
             releaseCarDisplay()
             val created =
@@ -98,6 +105,8 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
                     height,
                     densityDpi,
                     home,
+                    restored,
+                    frontTaskId,
                     tasks,
                 )
             carDisplay = created
