@@ -86,10 +86,11 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
         frontTaskId: Int,
         tasks: IDisplayTaskListener,
     ): ICarDisplaySession {
-        val error =
-            displayRequestError(width, height, densityDpi, home.packageName, appPackage)
-                ?: restoreRequestError(openTasks.map { it.taskId }, frontTaskId)
+        val error = displayRequestError(width, height, densityDpi, home.packageName, appPackage)
         if (error != null) throw IllegalArgumentException(error)
+        val restoreError = restoreRequestError(openTasks.map { it.taskId }, frontTaskId)
+        if (restoreError != null) Log.w(TAG, "Not bringing back the car's tasks: $restoreError")
+        val restored = if (restoreError == null) openTasks.toList() else emptyList()
         synchronized(displayLock) {
             releaseCarDisplay()
             val created =
@@ -104,7 +105,7 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
                     height,
                     densityDpi,
                     home,
-                    openTasks.toList(),
+                    restored,
                     frontTaskId,
                     tasks,
                 )

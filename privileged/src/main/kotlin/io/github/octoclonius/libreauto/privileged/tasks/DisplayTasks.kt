@@ -34,6 +34,7 @@ internal class DisplayTasks(
     private val thread = HandlerThread("display-tasks").apply { start() }
     private val handler = Handler(thread.looper)
     private var reported: List<DisplayTask>? = null
+    private var pendingRestore: PendingRestore? = null
     @Volatile private var isClosed = false
 
     @Volatile
@@ -67,7 +68,10 @@ internal class DisplayTasks(
             }
         }
 
-    fun start() {
+    fun start(openTasks: List<DisplayTask>, frontTaskId: Int) {
+        if (openTasks.isNotEmpty()) {
+            handler.post { pendingRestore = PendingRestore(openTasks, frontTaskId) }
+        }
         taskManager.registerTaskStackListener(stackListener)
         handler.post(::report)
     }
@@ -91,7 +95,7 @@ internal class DisplayTasks(
         }
     }
 
-    fun restore(requested: List<DisplayTask>, frontTaskId: Int) {
+    private fun restore(requested: List<DisplayTask>, frontTaskId: Int) {
         val packages = recentTaskPackages()
         val restorable = restorableTaskIds(requested, packages)
         for (task in requested) {
@@ -160,12 +164,17 @@ internal class DisplayTasks(
     }
 
     private fun report() {
-        val tasks =
-            containedCall(TAG, "Listing the tasks on the display $displayId") {
-                taskManager.getAllRootTaskInfosOnDisplay(displayId).mapNotNull { task ->
-                    task.packageName?.let { DisplayTask(task.taskId, it) }
-                }
-            } ?: return
+        val tasks = listTasks() ?: return
+        val restoring = pendingRestore
+        if (restoring != null) {
+            if (tasks.none { it.packageName == homePackage }) return
+            pendingRestore = null
+            containedCall(TAG, "Bringing back the tasks to the display $displayId") {
+                restore(restoring.tasks, restoring.frontTaskId)
+            }
+            report()
+            return
+        }
         taskIds = tasks.mapTo(HashSet()) { it.taskId }
         if (tasks == reported) return
         reported = tasks
@@ -173,7 +182,17 @@ internal class DisplayTasks(
             listener.onTasks(tasks.toTypedArray())
         }
     }
+
+    private fun listTasks(): List<DisplayTask>? =
+        containedCall(TAG, "Listing the tasks on the display $displayId") {
+            taskManager
+                .getAllRootTaskInfosOnDisplay(displayId)
+                .filter { it.isRunning }
+                .mapNotNull { task -> task.packageName?.let { DisplayTask(task.taskId, it) } }
+        }
 }
+
+private class PendingRestore(val tasks: List<DisplayTask>, val frontTaskId: Int)
 
 private val TaskInfo.packageName: String?
     get() = baseActivity?.packageName ?: baseIntent.component?.packageName

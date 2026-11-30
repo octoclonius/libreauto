@@ -14,7 +14,6 @@ import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener
 import io.github.octoclonius.libreauto.privileged.checkCaller
 import io.github.octoclonius.libreauto.privileged.checkedCall
 import io.github.octoclonius.libreauto.privileged.closeAll
-import io.github.octoclonius.libreauto.privileged.containedCall
 import io.github.octoclonius.libreauto.privileged.identityCall
 import io.github.octoclonius.libreauto.privileged.input.DisplayKeys
 import io.github.octoclonius.libreauto.privileged.input.TouchPointer
@@ -74,12 +73,7 @@ private constructor(
                     onFailure = display::close,
                 ) {
                     DisplayTasks(context, display.id, home.packageName, listener).apply {
-                        if (openTasks.isNotEmpty()) {
-                            containedCall(TAG, "Bringing back the tasks to the car display") {
-                                restore(openTasks, frontTaskId)
-                            }
-                        }
-                        start()
+                        start(openTasks, frontTaskId)
                     }
                 }
             val session =
