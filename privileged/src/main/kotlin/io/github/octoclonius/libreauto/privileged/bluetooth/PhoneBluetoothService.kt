@@ -5,7 +5,6 @@ import android.os.Parcel
 import android.os.Process
 import io.github.octoclonius.libreauto.privileged.api.IPhoneBluetoothService
 import io.github.octoclonius.libreauto.privileged.checkCaller
-import io.github.octoclonius.libreauto.privileged.checkedCall
 import io.github.octoclonius.libreauto.privileged.identityCall
 import io.github.octoclonius.libreauto.privileged.isAppCallAllowed
 import io.github.octoclonius.libreauto.privileged.settings.PhoneSettings
@@ -43,9 +42,7 @@ internal class PhoneBluetoothService(
         deviceCall("Removing the pairing with", address) { bluetooth.removePairing(address) }
 
     override fun setPin(address: String, pin: String): Boolean =
-        checkedCall(TAG, "Setting the PIN for $address", pinRequestError(address, pin)) {
-            bluetooth.setPin(address, pin)
-        } == true
+        deviceCall("Setting the PIN for", address) { bluetooth.setPin(address, pin) }
 
     override fun confirmPairing(address: String, isConfirmed: Boolean): Boolean =
         deviceCall("Answering the pairing with", address) {
@@ -59,5 +56,5 @@ internal class PhoneBluetoothService(
         deviceCall("Connecting hands-free to", address) { bluetooth.connectHandsFree(address) }
 
     private fun deviceCall(action: String, address: String, call: () -> Boolean): Boolean =
-        checkedCall(TAG, "$action $address", bluetoothRequestError(address), call) == true
+        identityCall(TAG, "$action $address", call) == true
 }
