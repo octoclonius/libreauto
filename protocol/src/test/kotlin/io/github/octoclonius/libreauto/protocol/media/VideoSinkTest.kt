@@ -1,6 +1,8 @@
 package io.github.octoclonius.libreauto.protocol.media
 
 import io.github.octoclonius.libreauto.protocol.control.parseServiceDiscoveryResponse
+import io.github.octoclonius.libreauto.protocol.message
+import io.github.octoclonius.libreauto.protocol.varint
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -72,12 +74,4 @@ class VideoSinkTest {
     private fun sink(channel: Int, vararg fields: ByteArray) = service(channel, message(3, *fields))
 
     private fun service(channel: Int, service: ByteArray) = varint(1, channel) + service
-
-    private fun varint(number: Int, value: Int) =
-        byteArrayOf((number shl 3).toByte(), value.toByte())
-
-    private fun message(number: Int, vararg fields: ByteArray): ByteArray {
-        val body = fields.fold(ByteArray(0), ByteArray::plus)
-        return byteArrayOf((number shl 3 or 2).toByte(), body.size.toByte()) + body
-    }
 }

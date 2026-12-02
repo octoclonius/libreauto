@@ -1,6 +1,8 @@
 package io.github.octoclonius.libreauto.protocol.media
 
-import io.github.octoclonius.libreauto.protocol.control.parseServiceDiscoveryResponse
+import io.github.octoclonius.libreauto.protocol.control.discovery
+import io.github.octoclonius.libreauto.protocol.message
+import io.github.octoclonius.libreauto.protocol.varint
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -144,9 +146,6 @@ class AudioSinkTest {
         assertEquals(listOf<Byte>(0x08, 0x04), audioSetupRequest(AudioCodec.AAC_LC_ADTS).toList())
     }
 
-    private fun discovery(vararg services: ByteArray) =
-        parseServiceDiscoveryResponse(services.map { message(1, it) }.reduce(ByteArray::plus))
-
     private fun pick(type: Int, vararg services: ByteArray) =
         audioSink(discovery(*services), type)?.channel
 
@@ -155,20 +154,4 @@ class AudioSinkTest {
 
     private fun config(sampleRate: Int, bitDepth: Int, channels: Int) =
         message(3, varint(1, sampleRate), varint(2, bitDepth), varint(3, channels))
-
-    private fun varint(number: Int, value: Int): ByteArray {
-        val out = mutableListOf((number shl 3).toByte())
-        var rest = value
-        while (rest >= 0x80) {
-            out += ((rest and 0x7F) or 0x80).toByte()
-            rest = rest ushr 7
-        }
-        out += rest.toByte()
-        return out.toByteArray()
-    }
-
-    private fun message(number: Int, vararg fields: ByteArray): ByteArray {
-        val body = fields.fold(ByteArray(0), ByteArray::plus)
-        return byteArrayOf((number shl 3 or 2).toByte(), body.size.toByte()) + body
-    }
 }

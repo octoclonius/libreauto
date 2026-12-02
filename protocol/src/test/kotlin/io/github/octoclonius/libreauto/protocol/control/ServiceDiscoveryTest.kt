@@ -1,5 +1,7 @@
 package io.github.octoclonius.libreauto.protocol.control
 
+import io.github.octoclonius.libreauto.protocol.message
+import io.github.octoclonius.libreauto.protocol.varint
 import java.net.ProtocolException
 import okio.ByteString.Companion.toByteString
 import org.junit.jupiter.api.Assertions.assertArrayEquals
@@ -110,12 +112,4 @@ class ServiceDiscoveryTest {
 
     private fun parse(vararg services: Service) =
         parseServiceDiscoveryResponse(ServiceDiscoveryResponse(services.toList()).encode())
-
-    private fun varint(number: Int, value: Int) =
-        byteArrayOf((number shl 3).toByte(), value.toByte())
-
-    private fun message(number: Int, vararg fields: ByteArray): ByteArray {
-        val body = fields.fold(ByteArray(0), ByteArray::plus)
-        return byteArrayOf((number shl 3 or 2).toByte(), body.size.toByte()) + body
-    }
 }
