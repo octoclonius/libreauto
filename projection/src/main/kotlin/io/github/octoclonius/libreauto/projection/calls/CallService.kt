@@ -1,7 +1,6 @@
 package io.github.octoclonius.libreauto.projection.calls
 
 import android.telecom.Call
-import android.telecom.CallAudioState
 import android.telecom.CallEndpoint
 import android.telecom.InCallService
 import android.util.Log
@@ -64,9 +63,8 @@ class CallService : InCallService() {
         calls.onCallRemoved(call)
     }
 
-    @Suppress("OVERRIDE_DEPRECATION")
-    override fun onCallAudioStateChanged(audioState: CallAudioState) {
-        calls.onMuteChanged(audioState.isMuted)
+    override fun onMuteStateChanged(isMuted: Boolean) {
+        calls.onMuteChanged(isMuted)
     }
 
     override fun onCallEndpointChanged(callEndpoint: CallEndpoint) {

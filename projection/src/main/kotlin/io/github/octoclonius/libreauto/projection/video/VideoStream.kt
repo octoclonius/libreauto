@@ -10,6 +10,7 @@ import io.github.octoclonius.libreauto.projection.display.OverlayVirtualDisplay
 import io.github.octoclonius.libreauto.projection.display.PrivilegedDisplay
 import io.github.octoclonius.libreauto.projection.display.RailVirtualDisplay
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
+import io.github.octoclonius.libreauto.projection.singleThreadExecutor
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
 import io.github.octoclonius.libreauto.protocol.media.MediaMessageType
 import io.github.octoclonius.libreauto.protocol.media.VideoCodec
@@ -17,7 +18,6 @@ import io.github.octoclonius.libreauto.protocol.media.VideoFormat
 import io.github.octoclonius.libreauto.protocol.media.mediaStart
 import java.io.Closeable
 import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
 
 internal class VideoStream(
     private val context: Context,
@@ -39,9 +39,7 @@ internal class VideoStream(
         private const val FIRST_OVERLAY_LAYER = 2
     }
 
-    private val executor: ExecutorService = Executors.newSingleThreadExecutor {
-        Thread(it, "video-stream").apply { isDaemon = true }
-    }
+    private val executor: ExecutorService = singleThreadExecutor("video-stream")
     private var session = FIRST_SESSION
     @Volatile private var encoder: VideoEncoder? = null
     private val displaysLock = Any()

@@ -1,12 +1,8 @@
 package io.github.octoclonius.libreauto.projection.display
 
 import android.graphics.Rect
-import android.view.MotionEvent
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
@@ -24,10 +20,7 @@ class OverlayDisplay internal constructor(val name: String) {
     private val _state = MutableStateFlow<OverlayDisplayState?>(null)
     val state: StateFlow<OverlayDisplayState?> = _state.asStateFlow()
 
-    private val _touches = MutableSharedFlow<MotionEvent>(extraBufferCapacity = TOUCH_BUFFER)
-    val touches: SharedFlow<MotionEvent> = _touches.asSharedFlow()
-
-    val outsideTouches = TouchCapture()
+    val input = DisplayInput()
 
     @Volatile
     var isShown = false
@@ -69,6 +62,4 @@ class OverlayDisplay internal constructor(val name: String) {
         isShown = false
         _state.update { if (it?.id == id) null else it }
     }
-
-    internal fun onTouch(event: MotionEvent): Boolean = _touches.tryEmit(event)
 }

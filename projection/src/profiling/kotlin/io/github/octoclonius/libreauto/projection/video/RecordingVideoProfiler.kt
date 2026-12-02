@@ -7,11 +7,11 @@ import android.util.Log
 import io.github.octoclonius.libreauto.projection.BuildConfig
 import io.github.octoclonius.libreauto.projection.display.Area
 import io.github.octoclonius.libreauto.projection.display.CarLayout
+import io.github.octoclonius.libreauto.projection.singleThreadExecutor
 import java.io.BufferedWriter
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 internal fun videoProfiler(context: Context): VideoProfiler = RecordingVideoProfiler(context)
@@ -25,9 +25,7 @@ internal class RecordingVideoProfiler(private val context: Context) : VideoProfi
         private const val LINES_PER_FLUSH = 120
     }
 
-    private val executor: ExecutorService = Executors.newSingleThreadExecutor {
-        Thread(it, "video-profiler").apply { isDaemon = true }
-    }
+    private val executor: ExecutorService = singleThreadExecutor("video-profiler")
     private var writer: BufferedWriter? = null
     private var lines = 0
     @Volatile private var frameTap: FrameTap? = null
