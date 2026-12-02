@@ -43,8 +43,5 @@ data class PhoneCall(
     val photo: Uri?,
     val app: CallingApp?,
     val capabilities: Int,
-    val isConference: Boolean,
-    val participants: List<PhoneCall>,
-    val postDialWait: String?,
     val disconnectLabel: String?,
 )

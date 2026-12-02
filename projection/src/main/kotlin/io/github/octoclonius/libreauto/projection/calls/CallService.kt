@@ -40,10 +40,6 @@ class CallService : InCallService() {
             ) {
                 calls.onCallChanged(call)
             }
-
-            override fun onPostDialWait(call: Call, remainingPostDialSequence: String) {
-                calls.onPostDialWait(call, remainingPostDialSequence)
-            }
         }
 
     override fun onCreate() {

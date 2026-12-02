@@ -259,5 +259,5 @@ class CallRulesTest {
     }
 
     private fun call(status: CallStatus) =
-        PhoneCall(0, status, 0, Caller.Unknown, null, null, 0, false, emptyList(), null, null)
+        PhoneCall(0, status, 0, Caller.Unknown, null, null, 0, null)
 }

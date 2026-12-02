@@ -584,9 +584,6 @@ class CallScreenRulesTest {
             null,
             null,
             capabilities,
-            false,
-            emptyList(),
-            null,
             null,
         )
 }
