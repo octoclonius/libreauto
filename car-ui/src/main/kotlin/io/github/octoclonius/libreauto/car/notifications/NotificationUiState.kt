@@ -3,14 +3,13 @@ package io.github.octoclonius.libreauto.car.notifications
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.LauncherApps
-import android.content.pm.PackageManager
-import android.content.res.Resources
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.Icon
 import android.os.Process
 import android.os.UserHandle
 import android.os.UserManager
 import io.github.octoclonius.libreauto.car.apps.loadCarAppIcon
+import io.github.octoclonius.libreauto.car.apps.withAppResources
 import io.github.octoclonius.libreauto.projection.notifications.PhoneNotification
 
 internal sealed interface NotificationIcon {
@@ -90,19 +89,16 @@ internal class NotificationApps(private val context: Context) {
     private fun loadSmallIcon(notification: PhoneNotification, carDensity: Int): Drawable? {
         val icon = notification.smallIcon ?: return null
         val app = notification.app
-        return try {
-                if (icon.type == Icon.TYPE_RESOURCE && icon.resPackage == app?.packageName) {
-                    packageManager
-                        .getResourcesForApplication(app)
-                        .getDrawableForDensity(icon.resId, carDensity, null)
-                } else {
-                    icon.loadDrawable(context)
+        val drawable =
+            if (
+                app != null && icon.type == Icon.TYPE_RESOURCE && icon.resPackage == app.packageName
+            ) {
+                withAppResources(packageManager, app) {
+                    it.getDrawableForDensity(icon.resId, carDensity, null)
                 }
-            } catch (e: PackageManager.NameNotFoundException) {
-                null
-            } catch (e: Resources.NotFoundException) {
-                null
+            } else {
+                icon.loadDrawable(context)
             }
-            ?.mutate()
+        return drawable?.mutate()
     }
 }

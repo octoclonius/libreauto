@@ -32,9 +32,9 @@ internal class InputChannel(
     private var state: InputChannelState? = InputChannelState.Opening(keycodes)
     private val router = TouchRouter()
     private val presses = ButtonPresses()
-    private val railTouches = WindowTouches("rail", displays.rail::onTouch)
+    private val railTouches = WindowTouches("rail", displays.rail.input::onTouch)
     private val overlayTouches =
-        displays.overlays.associateWith { WindowTouches(it.name, it::onTouch) }
+        displays.overlays.associateWith { WindowTouches(it.name, it.input::onTouch) }
     private var appsGesture: AppsGesture = AppsGesture.App
     private var isRailGestureCaptured = false
 
@@ -118,7 +118,8 @@ internal class InputChannel(
             }
             TouchTarget.Rail -> {
                 if (routed.touch.action == TouchAction.DOWN) {
-                    isRailGestureCaptured = displays.overlays.any { it.outsideTouches.capture() }
+                    isRailGestureCaptured =
+                        displays.overlays.any { it.input.outsideTouches.capture() }
                 }
                 if (!isRailGestureCaptured) railTouches.send(eventTimeNanos, routed.touch)
             }
@@ -126,7 +127,7 @@ internal class InputChannel(
     }
 
     private fun appsGesture(pointer: TouchPointer): AppsGesture {
-        if (displays.rail.outsideTouches.capture()) return AppsGesture.Captured
+        if (displays.rail.input.outsideTouches.capture()) return AppsGesture.Captured
         val overlay =
             displays.overlays.lastOrNull { it.takesTouchAt(pointer.x, pointer.y) }
                 ?: return AppsGesture.App

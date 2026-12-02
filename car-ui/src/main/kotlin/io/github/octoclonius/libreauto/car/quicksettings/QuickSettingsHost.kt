@@ -52,9 +52,9 @@ internal class QuickSettingsHost(
     fun start(scope: CoroutineScope) {
         host.start(scope)
         scope.launch { panel.state.collect { if (it == null) state.close() } }
-        scope.launch { panel.outsideTouches.captured.collect { state.close() } }
+        scope.launch { panel.input.outsideTouches.captured.collect { state.close() } }
         scope.launch {
-            state.isOpen.collect(panel.outsideTouches::setCapturing)
+            state.isOpen.collect(panel.input.outsideTouches::setCapturing)
         }
     }
 

@@ -1,7 +1,6 @@
 package io.github.octoclonius.libreauto.privileged.tasks
 
 import android.app.ActivityManager
-import android.app.ActivityOptions
 import android.app.TaskInfo
 import android.app.TaskStackListener
 import android.content.ComponentName
@@ -15,6 +14,7 @@ import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener
 import io.github.octoclonius.libreauto.privileged.closeAll
 import io.github.octoclonius.libreauto.privileged.containedCall
+import io.github.octoclonius.libreauto.privileged.display.unanimatedLaunchOptions
 import io.github.octoclonius.libreauto.privileged.listenerCall
 import java.io.Closeable
 
@@ -77,13 +77,10 @@ internal class DisplayTasks(
     }
 
     fun show(taskId: Int) {
-        val options =
-            ActivityOptions.makeCustomAnimation(context, 0, 0).setLaunchDisplayId(displayId)
-        ActivityOptions::class
-            .java
-            .getMethod("setOverrideTaskTransition", Boolean::class.javaPrimitiveType)
-            .invoke(options, true)
-        taskManager.startActivityFromRecents(taskId, options.toBundle())
+        taskManager.startActivityFromRecents(
+            taskId,
+            unanimatedLaunchOptions(context, displayId).toBundle(),
+        )
         Log.i(TAG, "Showed the task $taskId on the display $displayId")
     }
 

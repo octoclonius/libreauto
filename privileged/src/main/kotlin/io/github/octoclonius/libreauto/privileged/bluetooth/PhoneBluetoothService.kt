@@ -2,11 +2,9 @@ package io.github.octoclonius.libreauto.privileged.bluetooth
 
 import android.content.Context
 import android.os.Parcel
-import android.os.Process
 import io.github.octoclonius.libreauto.privileged.api.IPhoneBluetoothService
-import io.github.octoclonius.libreauto.privileged.checkCaller
+import io.github.octoclonius.libreauto.privileged.checkAppCaller
 import io.github.octoclonius.libreauto.privileged.identityCall
-import io.github.octoclonius.libreauto.privileged.isAppCallAllowed
 import io.github.octoclonius.libreauto.privileged.settings.PhoneSettings
 
 internal class PhoneBluetoothService(
@@ -22,7 +20,7 @@ internal class PhoneBluetoothService(
     private val bluetooth = PhoneBluetooth(context)
 
     override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
-        checkCaller(TAG, code) { isAppCallAllowed(code, it, appUid, Process.myUid()) }
+        checkAppCaller(TAG, code, appUid)
         return super.onTransact(code, data, reply, flags)
     }
 

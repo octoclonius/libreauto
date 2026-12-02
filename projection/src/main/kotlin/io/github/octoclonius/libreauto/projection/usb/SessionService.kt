@@ -20,10 +20,10 @@ import io.github.octoclonius.libreauto.projection.CarConnection
 import io.github.octoclonius.libreauto.projection.R
 import io.github.octoclonius.libreauto.projection.closeAll
 import io.github.octoclonius.libreauto.projection.projectionContainer
+import io.github.octoclonius.libreauto.projection.singleThreadExecutor
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
 
 class SessionService : Service() {
 
@@ -56,9 +56,7 @@ class SessionService : Service() {
     override fun onCreate() {
         super.onCreate()
         connection = projectionContainer.carConnection()
-        executor = Executors.newSingleThreadExecutor {
-            Thread(it, "usb-car").apply { isDaemon = true }
-        }
+        executor = singleThreadExecutor("usb-car")
         sessions = AccessorySessions(executor, ::stopSelf, ::leaveAccessoryMode)
         registerReceiver(
             detachReceiver,

@@ -1,8 +1,7 @@
 package io.github.octoclonius.libreauto.car.rail
 
+import io.github.octoclonius.libreauto.car.call
 import io.github.octoclonius.libreauto.projection.calls.CallStatus
-import io.github.octoclonius.libreauto.projection.calls.Caller
-import io.github.octoclonius.libreauto.projection.calls.PhoneCall
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -37,7 +36,4 @@ class CallIndicatorTest {
     fun aCallUnderWayShowsWhileAnotherRings() {
         assertTrue(isCallUnderWay(listOf(call(0, CallStatus.Active), call(1, CallStatus.Ringing))))
     }
-
-    private fun call(id: Int, status: CallStatus) =
-        PhoneCall(id, status, 0, Caller.Unknown, null, null, 0, null)
 }

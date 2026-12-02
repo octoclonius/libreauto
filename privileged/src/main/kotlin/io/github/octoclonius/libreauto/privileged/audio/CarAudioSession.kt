@@ -5,16 +5,14 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.Parcel
 import android.os.ParcelFileDescriptor
-import android.os.Process
 import android.util.Log
 import io.github.octoclonius.libreauto.privileged.api.AudioInput
 import io.github.octoclonius.libreauto.privileged.api.AudioOutput
 import io.github.octoclonius.libreauto.privileged.api.IAudioActivityListener
 import io.github.octoclonius.libreauto.privileged.api.ICarAudioSession
-import io.github.octoclonius.libreauto.privileged.checkCaller
+import io.github.octoclonius.libreauto.privileged.checkAppCaller
 import io.github.octoclonius.libreauto.privileged.closeAll
 import io.github.octoclonius.libreauto.privileged.identityCall
-import io.github.octoclonius.libreauto.privileged.isAppCallAllowed
 import io.github.octoclonius.libreauto.privileged.reportingCall
 import java.io.Closeable
 
@@ -41,7 +39,7 @@ internal class CarAudioSession(
     }
 
     override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
-        checkCaller(TAG, code) { isAppCallAllowed(code, it, appUid, Process.myUid()) }
+        checkAppCaller(TAG, code, appUid)
         return super.onTransact(code, data, reply, flags)
     }
 

@@ -1,10 +1,10 @@
 package io.github.octoclonius.libreauto.car.calls
 
+import io.github.octoclonius.libreauto.car.call
 import io.github.octoclonius.libreauto.projection.calls.AudioOutput
 import io.github.octoclonius.libreauto.projection.calls.AudioOutputType
 import io.github.octoclonius.libreauto.projection.calls.CallAudio
 import io.github.octoclonius.libreauto.projection.calls.CallStatus
-import io.github.octoclonius.libreauto.projection.calls.Caller
 import io.github.octoclonius.libreauto.projection.calls.PhoneCall
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -574,16 +574,4 @@ class CallScreenRulesTest {
     private val speaker = AudioOutput("speaker", AudioOutputType.Speaker, "Speaker")
     private val headset = AudioOutput("headset", AudioOutputType.WiredHeadset, "Wired headset")
     private val handset = AudioOutput("handset", AudioOutputType.Earpiece, "Earpiece")
-
-    private fun call(id: Int, status: CallStatus, capabilities: Int = 0) =
-        PhoneCall(
-            id,
-            status,
-            0,
-            Caller.Unknown,
-            null,
-            null,
-            capabilities,
-            null,
-        )
 }

@@ -147,15 +147,10 @@ private constructor(
 
     fun showActivity(context: Context, activity: PendingIntent) {
         val options =
-            ActivityOptions.makeCustomAnimation(context, 0, 0)
-                .setLaunchDisplayId(id)
+            unanimatedLaunchOptions(context, id)
                 .setPendingIntentBackgroundActivityStartMode(
                     ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS
                 )
-        ActivityOptions::class
-            .java
-            .getMethod("setOverrideTaskTransition", Boolean::class.javaPrimitiveType)
-            .invoke(options, true)
         activity.send(context, 0, null, null, null, null, options.toBundle())
         Log.i(TAG, "Started an activity on the display $id")
     }

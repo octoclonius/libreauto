@@ -2,6 +2,7 @@ package io.github.octoclonius.libreauto.projection.video
 
 import android.opengl.GLES20
 import android.util.Log
+import io.github.octoclonius.libreauto.projection.singleThreadExecutor
 import java.io.Closeable
 import java.io.File
 import java.io.FileOutputStream
@@ -9,7 +10,6 @@ import java.io.IOException
 import java.nio.ByteBuffer
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 
 internal class FrameTap(
@@ -27,9 +27,7 @@ internal class FrameTap(
         private const val BYTES_PER_PIXEL = 4
     }
 
-    private val writer: ExecutorService = Executors.newSingleThreadExecutor {
-        Thread(it, "frame-tap").apply { isDaemon = true }
-    }
+    private val writer: ExecutorService = singleThreadExecutor("frame-tap")
     private val free = ConcurrentLinkedQueue<ByteBuffer>()
     private var allocated = 0
     private var firstMicros: Long? = null

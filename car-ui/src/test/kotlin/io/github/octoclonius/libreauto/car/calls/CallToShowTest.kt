@@ -1,8 +1,7 @@
 package io.github.octoclonius.libreauto.car.calls
 
+import io.github.octoclonius.libreauto.car.call
 import io.github.octoclonius.libreauto.projection.calls.CallStatus
-import io.github.octoclonius.libreauto.projection.calls.Caller
-import io.github.octoclonius.libreauto.projection.calls.PhoneCall
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -75,7 +74,4 @@ class CallToShowTest {
         val active = call(0, CallStatus.Active)
         assertEquals(active, listedCall(listOf(active), call(1, CallStatus.Ringing)))
     }
-
-    private fun call(id: Int, status: CallStatus) =
-        PhoneCall(id, status, 0, Caller.Unknown, null, null, 0, null)
 }

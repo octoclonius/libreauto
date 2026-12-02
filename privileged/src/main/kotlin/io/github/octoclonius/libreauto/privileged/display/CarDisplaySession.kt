@@ -5,13 +5,12 @@ import android.content.ComponentName
 import android.content.Context
 import android.os.IBinder
 import android.os.Parcel
-import android.os.Process
 import android.util.Log
 import android.view.Surface
 import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 import io.github.octoclonius.libreauto.privileged.api.ICarDisplaySession
 import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener
-import io.github.octoclonius.libreauto.privileged.checkCaller
+import io.github.octoclonius.libreauto.privileged.checkAppCaller
 import io.github.octoclonius.libreauto.privileged.checkedCall
 import io.github.octoclonius.libreauto.privileged.closeAll
 import io.github.octoclonius.libreauto.privileged.identityCall
@@ -19,7 +18,6 @@ import io.github.octoclonius.libreauto.privileged.input.DisplayKeys
 import io.github.octoclonius.libreauto.privileged.input.TouchPointer
 import io.github.octoclonius.libreauto.privileged.input.keyRequestError
 import io.github.octoclonius.libreauto.privileged.input.touchRequestError
-import io.github.octoclonius.libreauto.privileged.isAppCallAllowed
 import io.github.octoclonius.libreauto.privileged.reportingCall
 import io.github.octoclonius.libreauto.privileged.tasks.DisplayTasks
 import io.github.octoclonius.libreauto.privileged.tasks.taskRequestError
@@ -96,7 +94,7 @@ private constructor(
     val id: Int = display.id
 
     override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
-        checkCaller(TAG, code) { isAppCallAllowed(code, it, appUid, Process.myUid()) }
+        checkAppCaller(TAG, code, appUid)
         return super.onTransact(code, data, reply, flags)
     }
 

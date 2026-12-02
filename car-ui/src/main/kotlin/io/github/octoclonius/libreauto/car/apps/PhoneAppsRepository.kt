@@ -167,11 +167,9 @@ internal fun loadCarIcon(
     fallback: () -> Drawable,
 ): Drawable {
     if (iconResource == 0) return fallback()
-    return try {
-        val resources = packageManager.getResourcesForApplication(app)
+    return withAppResources(packageManager, app) { resources ->
         val legacyDensity = iconDensity(carDensity, size.value / LEGACY_ICON_SIZE_DP)
         when (val icon = resources.getDrawableForDensity(iconResource, legacyDensity, null)) {
-            null -> fallback()
             is AdaptiveIconDrawable -> {
                 val layerScale = size.value * adaptiveIconLayerScale() / ADAPTIVE_ICON_LAYER_SIZE_DP
                 val layerDensity = iconDensity(carDensity, layerScale)
@@ -179,12 +177,21 @@ internal fun loadCarIcon(
             }
             else -> icon
         }
-    } catch (e: PackageManager.NameNotFoundException) {
-        fallback()
-    } catch (e: Resources.NotFoundException) {
-        fallback()
-    }
+    } ?: fallback()
 }
+
+internal fun <T> withAppResources(
+    packageManager: PackageManager,
+    app: ApplicationInfo,
+    read: (Resources) -> T?,
+): T? =
+    try {
+        read(packageManager.getResourcesForApplication(app))
+    } catch (e: PackageManager.NameNotFoundException) {
+        null
+    } catch (e: Resources.NotFoundException) {
+        null
+    }
 
 private fun adaptiveIconLayerScale(): Float = 1 + 2 * AdaptiveIconDrawable.getExtraInsetFraction()
 
