@@ -58,7 +58,6 @@ class CallRepository(
         calls.map { isInCall(it) }.stateIn(externalScope, SharingStarted.Eagerly, false)
 
     private val ids = LinkedHashMap<Call, Int>()
-    private val postDialWaits = HashMap<Call, String>()
     private val disconnected = HashSet<Call>()
     private val endedCalls = LinkedHashMap<Int, PhoneCall>()
     private var nextId = 0
@@ -147,24 +146,12 @@ class CallRepository(
         onCall(id, "swap the conference") { it.swapConference() }
     }
 
-    fun splitFromConference(id: Int) {
-        onCall(id, "split from its conference") { it.splitFromConference() }
-    }
-
     fun playDtmfTone(id: Int, digit: Char) {
         onCall(id, "play a keypad tone") { it.playDtmfTone(digit) }
     }
 
     fun stopDtmfTone(id: Int) {
         onCall(id, "stop the keypad tone") { it.stopDtmfTone() }
-    }
-
-    fun postDialContinue(id: Int, proceed: Boolean) {
-        onCall(id, if (proceed) "send the waiting tones" else "drop the waiting tones") { call ->
-            postDialWaits -= call
-            call.postDialContinue(proceed)
-            publish()
-        }
     }
 
     fun setMuted(isMuted: Boolean) {
@@ -216,7 +203,6 @@ class CallRepository(
         recordEnd(call)
         disconnected -= call
         ids -= call
-        postDialWaits -= call
         answerIfReleased(call)
         publish()
     }
@@ -224,11 +210,6 @@ class CallRepository(
     internal fun onCallChanged(call: Call) {
         recordEnd(call)
         answerIfReleased(call)
-        publish()
-    }
-
-    internal fun onPostDialWait(call: Call, remaining: String) {
-        postDialWaits[call] = remaining
         publish()
     }
 
@@ -249,7 +230,6 @@ class CallRepository(
         service = null
         endpoints = emptyList()
         ids.clear()
-        postDialWaits.clear()
         disconnected.clear()
         pendingAnswer = null
         _audio.value = NO_CALL_AUDIO
@@ -324,11 +304,6 @@ class CallRepository(
                 details.callCapabilities,
                 call.conferenceableCalls.any { !it.isRttActive },
             ),
-            details.hasProperty(Call.Details.PROPERTY_CONFERENCE),
-            call.children
-                .mapNotNull { child -> ids[child]?.let { phoneCall(child, it) } }
-                .filter { it.status.isLive },
-            postDialWaits[call],
             if (status == CallStatus.Disconnected) {
                 details.disconnectCause.label?.toString()?.takeIf { it.isNotBlank() }
             } else {

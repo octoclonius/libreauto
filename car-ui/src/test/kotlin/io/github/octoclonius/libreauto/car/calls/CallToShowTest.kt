@@ -77,5 +77,5 @@ class CallToShowTest {
     }
 
     private fun call(id: Int, status: CallStatus) =
-        PhoneCall(id, status, 0, Caller.Unknown, null, null, 0, false, emptyList(), null, null)
+        PhoneCall(id, status, 0, Caller.Unknown, null, null, 0, null)
 }
