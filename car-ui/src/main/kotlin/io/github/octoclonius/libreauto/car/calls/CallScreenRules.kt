@@ -115,7 +115,7 @@ internal data class CallScreenButtons(
     val sound: SoundButton,
     val holdOrMerge: CallButton?,
     val swap: CallButton?,
-    val end: CallAction,
+    val disconnect: CallAction,
 )
 
 internal fun callScreenCalls(calls: List<PhoneCall>): CallScreenCalls? {

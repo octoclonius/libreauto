@@ -92,7 +92,7 @@ class CallRulesTest {
     }
 
     @Test
-    fun declinedMissedAndCanceledCallsAreNotShownAsEnded() {
+    fun rejectedMissedAndCanceledCallsAreNotShownAsEnded() {
         assertEquals(0L, disconnectedCallDelayMillis(causeRejected))
         assertEquals(0L, disconnectedCallDelayMillis(causeMissed))
         assertEquals(0L, disconnectedCallDelayMillis(causeCanceled))

@@ -12,7 +12,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.octoclonius.libreauto.car.calls.CallCard
 import io.github.octoclonius.libreauto.car.calls.CallCardState
 import io.github.octoclonius.libreauto.car.calls.CallUiState
-import io.github.octoclonius.libreauto.car.calls.HangUpButton
+import io.github.octoclonius.libreauto.car.calls.DisconnectButton
 import io.github.octoclonius.libreauto.car.calls.RingingCallButtons
 import io.github.octoclonius.libreauto.car.notifications.NotificationList
 import io.github.octoclonius.libreauto.car.notifications.NotificationsState
@@ -115,9 +115,9 @@ private fun CallEntry(uiState: CallUiState, state: CallCardState, onClick: (Phon
         onClick = { onClick(uiState.call) },
     ) {
         if (isRinging) {
-            RingingCallButtons(onDecline = { state.decline(id) }, onAnswer = { state.answer(id) })
+            RingingCallButtons(onReject = { state.reject(id) }, onAnswer = { state.answer(id) })
         } else {
-            HangUpButton { state.hangUp(id) }
+            DisconnectButton { state.disconnect(id) }
         }
     }
 }

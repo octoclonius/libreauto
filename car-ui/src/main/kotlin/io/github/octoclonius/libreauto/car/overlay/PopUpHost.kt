@@ -87,7 +87,7 @@ private fun PopUpContent(
     IncomingCallPopUp(
         incoming = incoming,
         onAnswer = incomingCall::answer,
-        onDecline = incomingCall::decline,
+        onReject = incomingCall::reject,
         onOpen = onIncomingCallClick,
         onHide = incomingCall::hide,
         onOnScreen = onCallOnScreen,
