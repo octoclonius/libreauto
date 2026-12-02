@@ -1,7 +1,9 @@
 package io.github.octoclonius.libreauto.protocol.input
 
 import io.github.octoclonius.libreauto.protocol.bytes
-import io.github.octoclonius.libreauto.protocol.control.parseServiceDiscoveryResponse
+import io.github.octoclonius.libreauto.protocol.control.discovery
+import io.github.octoclonius.libreauto.protocol.message
+import io.github.octoclonius.libreauto.protocol.varint
 import java.io.IOException
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -127,17 +129,6 @@ class InputTest {
         assertThrows<IOException> { parseInputReport(bytes(0x1A, 0x04, 0x0A, 0x02, 0x08)) }
     }
 
-    private fun discovery(vararg services: ByteArray) =
-        parseServiceDiscoveryResponse(services.map { message(1, it) }.reduce(ByteArray::plus))
-
     private fun source(channel: Int, vararg fields: ByteArray) =
         varint(1, channel) + message(4, *fields)
-
-    private fun varint(number: Int, value: Int) =
-        byteArrayOf((number shl 3).toByte(), value.toByte())
-
-    private fun message(number: Int, vararg fields: ByteArray): ByteArray {
-        val body = fields.fold(ByteArray(0), ByteArray::plus)
-        return byteArrayOf((number shl 3 or 2).toByte(), body.size.toByte()) + body
-    }
 }

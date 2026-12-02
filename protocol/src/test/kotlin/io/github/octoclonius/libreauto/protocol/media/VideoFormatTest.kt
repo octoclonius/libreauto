@@ -5,6 +5,8 @@ import io.github.octoclonius.libreauto.protocol.control.UiConfig
 import io.github.octoclonius.libreauto.protocol.control.UiInsets
 import io.github.octoclonius.libreauto.protocol.control.VideoConfig
 import io.github.octoclonius.libreauto.protocol.control.parseServiceDiscoveryResponse
+import io.github.octoclonius.libreauto.protocol.message
+import io.github.octoclonius.libreauto.protocol.varint
 import java.net.ProtocolException
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -837,20 +839,4 @@ class VideoFormatTest {
 
     private fun sides(number: Int, top: Int, bottom: Int, left: Int, right: Int): ByteArray =
         message(number, varint(1, top), varint(2, bottom), varint(3, left), varint(4, right))
-
-    private fun varint(number: Int, value: Int): ByteArray {
-        val bytes = mutableListOf((number shl 3).toByte())
-        var rest = value.toLong()
-        while (rest and 0x7fL.inv() != 0L) {
-            bytes += (rest and 0x7f or 0x80).toByte()
-            rest = rest ushr 7
-        }
-        bytes += rest.toByte()
-        return bytes.toByteArray()
-    }
-
-    private fun message(number: Int, vararg fields: ByteArray): ByteArray {
-        val body = fields.fold(ByteArray(0), ByteArray::plus)
-        return byteArrayOf((number shl 3 or 2).toByte(), body.size.toByte()) + body
-    }
 }

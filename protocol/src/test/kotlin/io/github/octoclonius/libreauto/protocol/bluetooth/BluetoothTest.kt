@@ -2,7 +2,11 @@ package io.github.octoclonius.libreauto.protocol.bluetooth
 
 import io.github.octoclonius.libreauto.protocol.bytes
 import io.github.octoclonius.libreauto.protocol.control.ProtocolVersion
-import io.github.octoclonius.libreauto.protocol.control.parseServiceDiscoveryResponse
+import io.github.octoclonius.libreauto.protocol.control.discovery
+import io.github.octoclonius.libreauto.protocol.message
+import io.github.octoclonius.libreauto.protocol.packed
+import io.github.octoclonius.libreauto.protocol.string
+import io.github.octoclonius.libreauto.protocol.varint
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -104,38 +108,6 @@ class BluetoothTest {
         assertTrue(isAuthenticationResultSent(ProtocolVersion(2, 0)))
     }
 
-    private fun discovery(vararg services: ByteArray) =
-        parseServiceDiscoveryResponse(services.map { message(1, it) }.reduce(ByteArray::plus))
-
     private fun service(channel: Int, vararg fields: ByteArray) =
         varint(1, channel) + message(6, *fields)
-
-    private fun varint(number: Int, value: Int): ByteArray =
-        byteArrayOf((number shl 3).toByte()) + rawVarint(value)
-
-    private fun rawVarint(value: Int): ByteArray {
-        val out = mutableListOf<Byte>()
-        var rest = value
-        while (rest >= 0x80) {
-            out += ((rest and 0x7F) or 0x80).toByte()
-            rest = rest ushr 7
-        }
-        out += rest.toByte()
-        return out.toByteArray()
-    }
-
-    private fun packed(number: Int, vararg values: Int): ByteArray {
-        val body = values.map(::rawVarint).fold(ByteArray(0), ByteArray::plus)
-        return byteArrayOf((number shl 3 or 2).toByte(), body.size.toByte()) + body
-    }
-
-    private fun string(number: Int, value: String): ByteArray {
-        val body = value.toByteArray()
-        return byteArrayOf((number shl 3 or 2).toByte(), body.size.toByte()) + body
-    }
-
-    private fun message(number: Int, vararg fields: ByteArray): ByteArray {
-        val body = fields.fold(ByteArray(0), ByteArray::plus)
-        return byteArrayOf((number shl 3 or 2).toByte(), body.size.toByte()) + body
-    }
 }
