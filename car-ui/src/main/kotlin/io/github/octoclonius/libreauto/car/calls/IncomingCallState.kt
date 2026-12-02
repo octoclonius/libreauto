@@ -47,7 +47,7 @@ internal class IncomingCallState(
         if (acceptsTouch()) repository.answer(id)
     }
 
-    fun decline(id: Int) {
+    fun reject(id: Int) {
         if (acceptsTouch()) repository.reject(id)
     }
 

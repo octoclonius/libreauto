@@ -34,11 +34,11 @@ internal class CallCardState(
         repository.answer(id)
     }
 
-    fun decline(id: Int) {
+    fun reject(id: Int) {
         repository.reject(id)
     }
 
-    fun hangUp(id: Int) {
+    fun disconnect(id: Int) {
         repository.disconnect(id)
     }
 }

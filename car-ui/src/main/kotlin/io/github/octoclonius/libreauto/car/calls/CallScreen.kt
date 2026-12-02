@@ -63,7 +63,7 @@ private val HELD_CALL_ICON_SIZE = 18.dp
 private val SCREEN_MARGIN = CarSpacing.extraLarge * 2
 private val BUTTON_SIZE = RAIL_ICON_SIZE
 private val BUTTON_GAP = CarSpacing.extraLarge
-private val END_BUTTON_WIDTH = BUTTON_SIZE * 2 + BUTTON_GAP
+private val DISCONNECT_BUTTON_WIDTH = BUTTON_SIZE * 2 + BUTTON_GAP
 private val KEY_GAP = CarSpacing.small
 private val KEY_MAX_WIDTH = 200.dp
 private val KEY_MAX_HEIGHT = 72.dp
@@ -409,14 +409,14 @@ private fun CallButtons(buttons: CallScreenButtons, onAction: (CallAction) -> Un
         )
     val fromEnd =
         listOf(
-            ButtonSpot(END_BUTTON_WIDTH) {
+            ButtonSpot(DISCONNECT_BUTTON_WIDTH) {
                 PillButton(
                     CALL_NOTIFICATION_DECLINE_COLOR,
                     R.drawable.ic_call_end,
                     R.string.hang_up,
-                    Modifier.width(END_BUTTON_WIDTH),
+                    Modifier.width(DISCONNECT_BUTTON_WIDTH),
                 ) {
-                    onAction(buttons.end)
+                    onAction(buttons.disconnect)
                 }
             },
             ButtonSpot(BUTTON_SIZE) {

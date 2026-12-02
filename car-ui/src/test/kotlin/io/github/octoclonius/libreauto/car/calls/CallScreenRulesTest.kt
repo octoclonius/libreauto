@@ -175,13 +175,13 @@ class CallScreenRulesTest {
             assertFalse(buttons.keypad.isEnabled)
             assertFalse(buttons.holdOrMerge!!.isEnabled)
             assertFalse(buttons.swap!!.isEnabled)
-            assertEquals(CallAction.Disconnect(0), buttons.end)
+            assertEquals(CallAction.Disconnect(0), buttons.disconnect)
         }
     }
 
     @Test
     fun endHangsUpTheShownCall() {
-        assertEquals(CallAction.Disconnect(3), buttons(call(3, CallStatus.Active)).end)
+        assertEquals(CallAction.Disconnect(3), buttons(call(3, CallStatus.Active)).disconnect)
         assertTrue(buttons(call(3, CallStatus.Active, capabilityMute)).mute!!.isEnabled)
     }
 
@@ -251,7 +251,7 @@ class CallScreenRulesTest {
     }
 
     @Test
-    fun aDeclinedOrMissedCallLeavesTheStack() {
+    fun aRejectedOrMissedCallLeavesTheStack() {
         val calls = listOf(call(0, CallStatus.Active))
         assertEquals(
             listOf(CallScreenEntry.InCall),

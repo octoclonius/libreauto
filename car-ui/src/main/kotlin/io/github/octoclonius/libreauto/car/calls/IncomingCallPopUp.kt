@@ -9,7 +9,7 @@ import io.github.octoclonius.libreauto.car.overlay.PopUpDefaults
 internal fun IncomingCallPopUp(
     incoming: CallUiState?,
     onAnswer: (Int) -> Unit,
-    onDecline: (Int) -> Unit,
+    onReject: (Int) -> Unit,
     onOpen: (Int) -> Unit,
     onHide: () -> Unit,
     onOnScreen: (Boolean) -> Unit,
@@ -29,7 +29,7 @@ internal fun IncomingCallPopUp(
             onClick = { onOpen(shown.call.id) },
         ) {
             RingingCallButtons(
-                onDecline = { onDecline(shown.call.id) },
+                onReject = { onReject(shown.call.id) },
                 onAnswer = { onAnswer(shown.call.id) },
             )
         }
