@@ -97,12 +97,12 @@ class DebugCarService : Service() {
 
     private fun stopListening(socket: LocalServerSocket) {
         server = null
-        try {
-            LocalSocket().use { it.connect(LocalSocketAddress(SOCKET_NAME)) }
-        } catch (_: IOException) {}
-        try {
-            socket.close()
-        } catch (_: IOException) {}
+        closeAll(TAG) {
+            step("Waking the accept loop") {
+                LocalSocket().use { it.connect(LocalSocketAddress(SOCKET_NAME)) }
+            }
+            step("Closing @$SOCKET_NAME") { socket.close() }
+        }
         Log.i(TAG, "Stopped listening on @$SOCKET_NAME")
     }
 

@@ -18,10 +18,10 @@ import android.os.ParcelFileDescriptor
 import android.util.Log
 import io.github.octoclonius.libreauto.projection.CarConnection
 import io.github.octoclonius.libreauto.projection.R
+import io.github.octoclonius.libreauto.projection.closeAll
 import io.github.octoclonius.libreauto.projection.projectionContainer
 import java.io.FileInputStream
 import java.io.FileOutputStream
-import java.io.IOException
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -134,9 +134,7 @@ class SessionService : Service() {
         }
 
         override fun close() {
-            try {
-                fd.close()
-            } catch (_: IOException) {}
+            closeAll(TAG) { step("Closing the accessory") { fd.close() } }
         }
     }
 
