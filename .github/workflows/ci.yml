@@ -11,6 +11,8 @@ on:
 
 permissions: {}
 
+cache-mode: none
+
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
@@ -42,6 +44,8 @@ jobs:
     permissions:
       contents: read
 
+    cache-mode: write
+
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -49,7 +53,12 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
-          cache-disabled: true
+          cache-provider: external
+
+      - id: gradle-modules
+        uses: ./.github/actions/gradle-modules-cache/restore
+        with:
+          fallback: ${{ github.event_name != 'push' }}
 
       - run: ./gradlew build --continue --warning-mode=all
 
@@ -58,6 +67,12 @@ jobs:
           ./gradlew resolveAndLockAll :build-logic:dependencies --write-locks
           git status --short
           test -z "$(git status --porcelain)"
+
+      - if: github.event_name == 'push' && steps.gradle-modules.outputs.cache-hit != 'true'
+        uses: ./.github/actions/gradle-modules-cache/save
+        with:
+          key: ${{ steps.gradle-modules.outputs.key }}
+          path: ${{ steps.gradle-modules.outputs.path }}
 
   nix:
     needs: changes

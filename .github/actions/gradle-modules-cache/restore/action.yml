@@ -1,0 +1,36 @@
+name: Restore Gradle Modules Cache
+
+inputs:
+  fallback:
+    required: true
+
+outputs:
+  cache-hit:
+    value: ${{ steps.restore.outputs.cache-hit }}
+  key:
+    value: ${{ steps.restore.outputs.cache-primary-key }}
+  path:
+    value: ${{ steps.cache.outputs.path }}
+
+runs:
+  using: composite
+
+  steps:
+    - id: cache
+      shell: bash
+      run: |
+        echo "prefix=gradle-modules-v1-$RUNNER_OS-$RUNNER_ARCH-" >> "$GITHUB_OUTPUT"
+        cat >> "$GITHUB_OUTPUT" <<'EOF'
+        path<<PATH
+        ~/.gradle/caches/modules-2
+        !~/.gradle/caches/modules-2/**/*.lock
+        !~/.gradle/caches/modules-2/gc.properties
+        PATH
+        EOF
+
+    - id: restore
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.cache.outputs.path }}
+        key: ${{ steps.cache.outputs.prefix }}${{ hashFiles('**/*.lockfile', 'gradle/libs.versions.toml', 'gradle/verification-metadata.xml', 'gradle/wrapper/gradle-wrapper.properties') }}
+        restore-keys: ${{ inputs.fallback == 'true' && steps.cache.outputs.prefix || '' }}
