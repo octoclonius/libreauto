@@ -83,7 +83,7 @@ internal class VideoCompositor(
     private val quad = floatBuffer(QUAD)
     private val textureQuad = floatBuffer(TEXTURE_QUAD)
     private val pacer = FramePacer(format.framesPerSecond)
-    private val topOff = TopOff(decoderDepth)
+    private val settler = FrameSettler(decoderDepth, format.framesPerSecond)
     private val onVsync = Choreographer.FrameCallback(::onVsync)
     private val firstOverlay = areas.size - overlayCount
     private val overlaySwitch = OverlaySwitch(overlayCount)
@@ -178,7 +178,7 @@ internal class VideoCompositor(
                 "eglMakeCurrent",
             )
             pacer.reset()
-            topOff.reset()
+            settler.reset()
             lastFrameNanos = null
             pendingFrames.clear()
             onNewPicture()
@@ -189,11 +189,11 @@ internal class VideoCompositor(
         onThread(::detachOutput)
     }
 
-    fun onFrameSent(presentationMicros: Long, sizeBits: Long, shareBits: Long) {
+    fun onFrameSent(presentationMicros: Long, qp: Int?, isKeyFrame: Boolean) {
         handler.post {
             pendingFrames.onSent(presentationMicros)
-            topOff.onEncoded(sizeBits, shareBits)
-            if (eglSurface != EGL14.EGL_NO_SURFACE && topOff.isNeeded) schedule()
+            settler.onEncoded(presentationMicros, qp, isKeyFrame)
+            if (eglSurface != EGL14.EGL_NO_SURFACE && settler.needsFrame) schedule()
         }
     }
 
@@ -372,7 +372,7 @@ internal class VideoCompositor(
     }
 
     private fun onNewPicture() {
-        topOff.onNewPicture()
+        settler.onNewPicture()
         if (eglSurface != EGL14.EGL_NO_SURFACE) schedule()
     }
 
@@ -385,12 +385,13 @@ internal class VideoCompositor(
     private fun onVsync(vsyncNanos: Long) {
         isScheduled = false
         if (isReleased || isFailed || eglSurface == EGL14.EGL_NO_SURFACE) return
-        if (!topOff.isNeeded) return
+        if (!settler.needsFrame) return
         if (pacer.isDue(vsyncNanos)) {
             if (!pendingFrames.hasRoom) return
             pacer.onDrawn(vsyncNanos)
-            topOff.onDrawn()
-            guarded { drawFrame(vsyncNanos) }
+            val presentationMicros = TimeUnit.NANOSECONDS.toMicros(vsyncNanos)
+            settler.onDrawn(presentationMicros)
+            guarded { drawFrame(vsyncNanos, presentationMicros) }
             if (isFailed) return
         }
         schedule()
@@ -406,7 +407,7 @@ internal class VideoCompositor(
         }
     }
 
-    private fun drawFrame(presentationNanos: Long) {
+    private fun drawFrame(presentationNanos: Long, presentationMicros: Long) {
         GLES20.glViewport(0, 0, format.frameWidth, format.frameHeight)
         GLES20.glClearColor(0f, 0f, 0f, 1f)
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
@@ -430,7 +431,7 @@ internal class VideoCompositor(
         profiler.onDrawn(presentationNanos)
         EGLExt.eglPresentationTimeANDROID(eglDisplay, eglSurface, presentationNanos)
         EGL14.eglSwapBuffers(eglDisplay, eglSurface)
-        pendingFrames.onDrawn(TimeUnit.NANOSECONDS.toMicros(presentationNanos))
+        pendingFrames.onDrawn(presentationMicros)
         lastFrameNanos = presentationNanos
     }
 
