@@ -1,6 +1,7 @@
 package io.github.octoclonius.libreauto.projection.video
 
 import android.media.MediaCodec
+import android.media.MediaFormat
 import android.os.Bundle
 import android.util.Log
 import android.view.Surface
@@ -36,7 +37,6 @@ internal class VideoEncoder(
     private val sentActions = FrameSentActions()
     @Volatile private var isClosed = false
     @Volatile private var mediaCodec: MediaCodec? = null
-    @Volatile private var bitRate = 0
 
     fun acknowledge(count: Int) {
         lock.withLock {
@@ -64,7 +64,6 @@ internal class VideoEncoder(
             current.setParameters(
                 Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_VIDEO_BITRATE, bitRate) }
             )
-            this.bitRate = bitRate
             Log.i(TAG, "Changed the bit rate of session $session to $bitRate bit/s")
         } catch (e: IllegalStateException) {
             Log.w(TAG, "Changing the bit rate of session $session failed", e)
@@ -77,7 +76,6 @@ internal class VideoEncoder(
         val height = format.frameHeight
         val framesPerSecond = format.framesPerSecond
         val bitRate = EncoderSettings.bitRate(codec, format.pixelsOutsideCutouts, framesPerSecond)
-        this.bitRate = bitRate
         val encoderFormat =
             EncoderSettings.format(VideoMode(codec, width, height, framesPerSecond), bitRate)
         val name = findEncoder(encoderFormat)?.name
@@ -111,7 +109,7 @@ internal class VideoEncoder(
             )
             profiler.onStart(session, layout, name, bitRate)
             compositor.attach(input)
-            drain(encoder, compositor, framesPerSecond)
+            drain(encoder, compositor)
         } catch (e: IllegalStateException) {
             Log.w(TAG, "The $codec encoder or the compositor failed", e)
         } catch (e: IllegalArgumentException) {
@@ -131,13 +129,15 @@ internal class VideoEncoder(
         }
     }
 
-    private fun drain(encoder: MediaCodec, compositor: VideoCompositor, framesPerSecond: Int) {
+    private fun drain(encoder: MediaCodec, compositor: VideoCompositor) {
         val info = MediaCodec.BufferInfo()
         while (!isClosed) {
             val index = encoder.dequeueOutputBuffer(info, DEQUEUE_TIMEOUT_US)
             if (index < 0) continue
             val buffer = checkNotNull(encoder.getOutputBuffer(index))
             val data = ByteArray(buffer.remaining()).also { buffer.get(it) }
+            val qp =
+                encoder.getOutputFormat(index).getNumber(MediaFormat.KEY_VIDEO_QP_AVERAGE)?.toInt()
             encoder.releaseOutputBuffer(index, false)
             when {
                 info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0 ->
@@ -152,19 +152,12 @@ internal class VideoEncoder(
                     }
                     profiler.onSent(info.presentationTimeUs)
                     sentActions.onFrameSent(info.presentationTimeUs)
-                    compositor.onFrameSent(
-                        info.presentationTimeUs,
-                        data.size * Byte.SIZE_BITS.toLong(),
-                        shareBits(framesPerSecond),
-                    )
+                    compositor.onFrameSent(info.presentationTimeUs, qp, isKeyFrame)
                 }
-                else ->
-                    compositor.onFrameSent(info.presentationTimeUs, 0, shareBits(framesPerSecond))
+                else -> compositor.onFrameSent(info.presentationTimeUs, qp, isKeyFrame = false)
             }
         }
     }
-
-    private fun shareBits(framesPerSecond: Int): Long = bitRate.toLong() / framesPerSecond
 
     private fun takePermit(): Boolean = lock.withLock {
         while (unacked >= maxUnacked && !isClosed) permitFreed.await()
