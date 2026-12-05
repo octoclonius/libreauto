@@ -1,28 +1,24 @@
 package io.github.octoclonius.libreauto.projection.usb
 
+import io.github.octoclonius.libreauto.projection.CarTransport
 import java.util.concurrent.Executor
-
-internal interface AccessoryLink {
-    fun run(): Boolean
-
-    fun close()
-}
 
 internal class AccessorySessions<A>(
     private val executor: Executor,
+    private val run: (CarTransport) -> Boolean,
     private val stop: (startId: Int) -> Unit,
-    private val onLinkLost: () -> Unit,
+    private val onTransportLost: () -> Unit,
 ) {
     private val lock = Any()
     private var current: Session<A>? = null
 
-    fun start(startId: Int, accessory: A, open: (A) -> AccessoryLink?) {
+    fun start(startId: Int, accessory: A, open: (A) -> CarTransport?) {
         val session = Session(startId, accessory)
         synchronized(lock) {
             current?.close()
             current = session
         }
-        executor.execute { run(session, open) }
+        executor.execute { runSession(session, open) }
     }
 
     fun detach() {
@@ -36,22 +32,22 @@ internal class AccessorySessions<A>(
         }
     }
 
-    private fun run(session: Session<A>, open: (A) -> AccessoryLink?) {
+    private fun runSession(session: Session<A>, open: (A) -> CarTransport?) {
         try {
             if (synchronized(lock) { session.isClosed }) return
-            val link = open(session.accessory) ?: return
+            val transport = open(session.accessory) ?: return
             val isOpen =
                 synchronized(lock) {
-                    if (!session.isClosed) session.link = link
+                    if (!session.isClosed) session.transport = transport
                     !session.isClosed
                 }
             val isLost =
                 try {
-                    isOpen && link.run()
+                    isOpen && run(transport)
                 } finally {
-                    link.close()
+                    transport.close()
                 }
-            if (isLost && synchronized(lock) { !session.isClosed }) onLinkLost()
+            if (isLost && synchronized(lock) { !session.isClosed }) onTransportLost()
         } finally {
             synchronized(lock) { if (current === session) current = null }
             stop(session.startId)
@@ -60,11 +56,11 @@ internal class AccessorySessions<A>(
 
     private class Session<A>(val startId: Int, val accessory: A) {
         var isClosed = false
-        var link: AccessoryLink? = null
+        var transport: CarTransport? = null
 
         fun close() {
             isClosed = true
-            link?.close()
+            transport?.close()
         }
     }
 }

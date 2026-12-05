@@ -15,6 +15,8 @@ import android.os.IBinder
 import android.os.Process
 import android.util.Log
 import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import kotlin.concurrent.thread
 
 class DebugCarService : Service() {
@@ -92,7 +94,19 @@ class DebugCarService : Service() {
             return
         }
         Log.i(TAG, "Car connected on @$SOCKET_NAME (pid ${peer.pid})")
-        connection.run(client.inputStream, client.outputStream)
+        connection.run(SocketTransport(client))
+    }
+
+    private class SocketTransport(private val socket: LocalSocket) : CarTransport {
+        override val input: InputStream = socket.inputStream
+        override val output: OutputStream = socket.outputStream
+
+        override fun close() {
+            closeAll(TAG) {
+                step("Shutting down the input from the car") { socket.shutdownInput() }
+                step("Shutting down the output to the car") { socket.shutdownOutput() }
+            }
+        }
     }
 
     private fun stopListening(socket: LocalServerSocket) {
