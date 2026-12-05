@@ -1,5 +1,8 @@
 package io.github.octoclonius.libreauto.projection.usb
 
+import io.github.octoclonius.libreauto.projection.CarTransport
+import java.io.InputStream
+import java.io.OutputStream
 import java.util.concurrent.Executor
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -18,15 +21,17 @@ class AccessorySessionsTest {
         fun runNext() = tasks.removeFirst().run()
     }
 
-    private class FakeLink(
+    private class FakeTransport(
         private val isLost: Boolean = false,
         private val during: () -> Unit = {},
-    ) : AccessoryLink {
+    ) : CarTransport {
+        override val input: InputStream = InputStream.nullInputStream()
+        override val output: OutputStream = OutputStream.nullOutputStream()
         var runs = 0
         var isClosed = false
         var wasClosedWhileRunning = false
 
-        override fun run(): Boolean {
+        fun run(): Boolean {
             runs++
             during()
             wasClosedWhileRunning = isClosed
@@ -40,21 +45,27 @@ class AccessorySessionsTest {
 
     private val executor = QueueExecutor()
     private val stops = mutableListOf<Int>()
-    private var linksLost = 0
-    private val sessions = AccessorySessions<String>(executor, { stops += it }, { linksLost++ })
+    private var transportsLost = 0
+    private val sessions =
+        AccessorySessions<String>(
+            executor,
+            { (it as FakeTransport).run() },
+            { stops += it },
+            { transportsLost++ },
+        )
 
     @Test
-    fun aSessionRunsItsLinkAndStopsWithItsStartId() {
-        val link = FakeLink()
-        sessions.start(1, "car") { link }
+    fun aSessionRunsItsTransportAndStopsWithItsStartId() {
+        val transport = FakeTransport()
+        sessions.start(1, "car") { transport }
         executor.runNext()
-        assertEquals(1, link.runs)
-        assertTrue(link.isClosed)
+        assertEquals(1, transport.runs)
+        assertTrue(transport.isClosed)
         assertEquals(listOf(1), stops)
     }
 
     @Test
-    fun aLinkThatDoesNotOpenStopsWithItsStartId() {
+    fun aTransportThatDoesNotOpenStopsWithItsStartId() {
         sessions.start(1, "car") { null }
         executor.runNext()
         assertEquals(listOf(1), stops)
@@ -62,8 +73,8 @@ class AccessorySessionsTest {
 
     @Test
     fun aNewSessionClosesTheRunningOneAndEachStopsWithItsOwnStartId() {
-        val second = FakeLink()
-        val first = FakeLink(during = { sessions.start(2, "car") { second } })
+        val second = FakeTransport()
+        val first = FakeTransport(during = { sessions.start(2, "car") { second } })
         sessions.start(1, "car") { first }
         executor.runNext()
         assertTrue(first.wasClosedWhileRunning)
@@ -75,9 +86,9 @@ class AccessorySessionsTest {
 
     @Test
     fun aSessionReplacedBeforeItRunsNeverOpens() {
-        val first = FakeLink()
+        val first = FakeTransport()
         sessions.start(1, "car") { first }
-        sessions.start(2, "car") { FakeLink() }
+        sessions.start(2, "car") { FakeTransport() }
         executor.runNext()
         assertEquals(0, first.runs)
         assertFalse(first.isClosed)
@@ -88,57 +99,58 @@ class AccessorySessionsTest {
 
     @Test
     fun detachingClosesTheRunningSession() {
-        val link = FakeLink(during = { sessions.detach() })
-        sessions.start(1, "car") { link }
+        val transport = FakeTransport(during = { sessions.detach() })
+        sessions.start(1, "car") { transport }
         executor.runNext()
-        assertTrue(link.wasClosedWhileRunning)
+        assertTrue(transport.wasClosedWhileRunning)
         assertEquals(listOf(1), stops)
     }
 
     @Test
     fun aDetachAfterTheSessionEndedDoesNotCloseTheNextOne() {
-        sessions.start(1, "car") { FakeLink() }
+        sessions.start(1, "car") { FakeTransport() }
         executor.runNext()
         sessions.detach()
-        val link = FakeLink()
-        sessions.start(2, "car") { link }
+        val transport = FakeTransport()
+        sessions.start(2, "car") { transport }
         executor.runNext()
-        assertFalse(link.wasClosedWhileRunning)
+        assertFalse(transport.wasClosedWhileRunning)
         assertEquals(listOf(1, 2), stops)
     }
 
     @Test
     fun closingClosesTheRunningSession() {
-        val link = FakeLink(during = { sessions.close() })
-        sessions.start(1, "car") { link }
+        val transport = FakeTransport(during = { sessions.close() })
+        sessions.start(1, "car") { transport }
         executor.runNext()
-        assertTrue(link.wasClosedWhileRunning)
+        assertTrue(transport.wasClosedWhileRunning)
         assertEquals(listOf(1), stops)
     }
 
     @Test
-    fun aLinkLostOnItsOwnIsReported() {
-        sessions.start(1, "car") { FakeLink(isLost = true) }
+    fun aTransportLostOnItsOwnIsReported() {
+        sessions.start(1, "car") { FakeTransport(isLost = true) }
         executor.runNext()
-        assertEquals(1, linksLost)
+        assertEquals(1, transportsLost)
         assertEquals(listOf(1), stops)
     }
 
     @Test
-    fun aLinkThatEndsWithoutBeingLostIsNotReported() {
-        sessions.start(1, "car") { FakeLink(isLost = false) }
+    fun aTransportThatEndsWithoutBeingLostIsNotReported() {
+        sessions.start(1, "car") { FakeTransport(isLost = false) }
         executor.runNext()
-        assertEquals(0, linksLost)
+        assertEquals(0, transportsLost)
     }
 
     @Test
-    fun aLinkClosedByUsIsNotReportedEvenIfItsReadFailed() {
-        val detached = FakeLink(isLost = true, during = { sessions.detach() })
+    fun aTransportClosedByUsIsNotReportedEvenIfItsReadFailed() {
+        val detached = FakeTransport(isLost = true, during = { sessions.detach() })
         sessions.start(1, "car") { detached }
         executor.runNext()
-        val replaced = FakeLink(isLost = true, during = { sessions.start(3, "car") { FakeLink() } })
+        val replaced =
+            FakeTransport(isLost = true, during = { sessions.start(3, "car") { FakeTransport() } })
         sessions.start(2, "car") { replaced }
         executor.runNext()
-        assertEquals(0, linksLost)
+        assertEquals(0, transportsLost)
     }
 }

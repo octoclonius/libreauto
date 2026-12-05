@@ -31,6 +31,11 @@ class PingTest {
     }
 
     @Test
+    fun theRequestCarriesTheTimestampAsField1() {
+        assertArrayEquals(bytes(0x08, 0x80, 0x80, 0x80, 0x80, 0x10), pingRequest(1L shl 32))
+    }
+
+    @Test
     fun theResponseRepeatsTheTimestampAsField1() {
         assertArrayEquals(bytes(0x08, 0x80, 0x80, 0x80, 0x80, 0x10), pingResponse(1L shl 32))
     }

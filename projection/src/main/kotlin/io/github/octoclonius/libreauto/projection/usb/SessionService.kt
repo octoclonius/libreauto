@@ -16,13 +16,15 @@ import android.hardware.usb.UsbManager
 import android.os.IBinder
 import android.os.ParcelFileDescriptor
 import android.util.Log
-import io.github.octoclonius.libreauto.projection.CarConnection
+import io.github.octoclonius.libreauto.projection.CarTransport
 import io.github.octoclonius.libreauto.projection.R
 import io.github.octoclonius.libreauto.projection.closeAll
 import io.github.octoclonius.libreauto.projection.projectionContainer
 import io.github.octoclonius.libreauto.projection.singleThreadExecutor
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.io.InputStream
+import java.io.OutputStream
 import java.util.concurrent.ExecutorService
 
 class SessionService : Service() {
@@ -40,7 +42,6 @@ class SessionService : Service() {
         }
     }
 
-    private lateinit var connection: CarConnection
     private lateinit var executor: ExecutorService
     private lateinit var sessions: AccessorySessions<UsbAccessory>
 
@@ -55,9 +56,14 @@ class SessionService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        connection = projectionContainer.carConnection()
         executor = singleThreadExecutor("usb-car")
-        sessions = AccessorySessions(executor, ::stopSelf, ::leaveAccessoryMode)
+        sessions =
+            AccessorySessions(
+                executor,
+                projectionContainer.carConnection()::run,
+                ::stopSelf,
+                ::leaveAccessoryMode,
+            )
         registerReceiver(
             detachReceiver,
             IntentFilter(UsbManager.ACTION_USB_ACCESSORY_DETACHED),
@@ -108,7 +114,7 @@ class SessionService : Service() {
         Log.i(TAG, "Leaving accessory mode so the car can connect again")
     }
 
-    private fun open(accessory: UsbAccessory): AccessoryLink? {
+    private fun open(accessory: UsbAccessory): CarTransport? {
         val fd =
             try {
                 getSystemService(UsbManager::class.java).openAccessory(accessory)
@@ -120,16 +126,12 @@ class SessionService : Service() {
             Log.w(TAG, "Can't open ${accessory.model}")
             return null
         }
-        return FileDescriptorLink(fd)
+        return FileDescriptorTransport(fd)
     }
 
-    private inner class FileDescriptorLink(private val fd: ParcelFileDescriptor) : AccessoryLink {
-        override fun run(): Boolean {
-            return connection.run(
-                FileInputStream(fd.fileDescriptor),
-                FileOutputStream(fd.fileDescriptor),
-            )
-        }
+    private class FileDescriptorTransport(private val fd: ParcelFileDescriptor) : CarTransport {
+        override val input: InputStream = FileInputStream(fd.fileDescriptor)
+        override val output: OutputStream = FileOutputStream(fd.fileDescriptor)
 
         override fun close() {
             closeAll(TAG) { step("Closing the accessory") { fd.close() } }

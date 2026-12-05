@@ -25,12 +25,11 @@ import io.github.octoclonius.libreauto.protocol.control.isPhoneSignalOnCar
 import io.github.octoclonius.libreauto.protocol.control.parseByeByeRequest
 import io.github.octoclonius.libreauto.protocol.control.parsePingRequest
 import io.github.octoclonius.libreauto.protocol.control.parseServiceDiscoveryResponse
+import io.github.octoclonius.libreauto.protocol.control.pingRequest
 import io.github.octoclonius.libreauto.protocol.control.pingResponse
 import io.github.octoclonius.libreauto.protocol.control.serviceDiscoveryRequest
 import java.io.EOFException
 import java.io.IOException
-import java.io.InputStream
-import java.io.OutputStream
 import java.net.ProtocolException
 import javax.net.ssl.SSLException
 import kotlinx.coroutines.flow.first
@@ -46,22 +45,22 @@ internal class CarConnection(
         private const val TAG = "CarConnection"
     }
 
-    fun run(input: InputStream, output: OutputStream): Boolean {
+    fun run(transport: CarTransport): Boolean {
         holder.onState(CarConnectionState.Connecting)
         try {
             val credentials = runBlocking { credentials() } ?: return false
             val tls = TlsServer(credentials.certificate, credentials.key)
-            val reader = FrameReader(input, tls::decrypt, SystemClock::uptimeNanos)
-            val version = Handshake(reader, FrameWriter(output), tls).run()
+            val reader = FrameReader(transport.input, tls::decrypt, SystemClock::uptimeNanos)
+            val version = Handshake(reader, FrameWriter(transport.output), tls).run()
             Log.i(TAG, "Handshake done with a car on protocol $version")
-            CarLink(FrameWriter(output, tls::encrypt)).use { link ->
+            CarLink(FrameWriter(transport.output, tls::encrypt)).use { link ->
                 link.start()
                 val control = link.sender(CONTROL_CHANNEL, SendPriority.DEFAULT)
                 control.send(
                     MessageType.SERVICE_DISCOVERY_REQUEST,
                     serviceDiscoveryRequest("${Build.MANUFACTURER} ${Build.MODEL}"),
                 )
-                serve(reader, link, control, version)
+                serve(reader, link, control, version, transport)
             }
             return false
         } catch (_: EOFException) {
@@ -84,10 +83,7 @@ internal class CarConnection(
                     CarConnectionState.Failed
                 }
             )
-            closeAll(TAG) {
-                step("Closing the input from the car") { input.close() }
-                step("Closing the output to the car") { output.close() }
-            }
+            transport.close()
         }
     }
 
@@ -96,11 +92,20 @@ internal class CarConnection(
         link: CarLink,
         control: ChannelSender,
         version: ProtocolVersion,
+        transport: CarTransport,
     ) {
         var session: CarSession? = null
+        val ping =
+            CarPing(
+                SystemClock::uptimeNanos,
+                { timestamp -> control.send(MessageType.PING_REQUEST, pingRequest(timestamp)) },
+                transport::close,
+            )
         try {
+            ping.start()
             while (true) {
                 val message = reader.readMessage()
+                ping.onHeard()
                 if (link.isLost) throw IOException("Sending to the car failed")
                 session?.failure?.let { throw it }
                 if (!message.isEncrypted) {
@@ -126,6 +131,7 @@ internal class CarConnection(
                             MessageType.PING_RESPONSE,
                             pingResponse(parsePingRequest(message.body)),
                         )
+                    MessageType.PING_RESPONSE -> {}
                     MessageType.BYE_BYE_REQUEST -> {
                         val reason = parseByeByeRequest(message.body)
                         Log.i(TAG, "The car says bye-bye with reason $reason")
@@ -135,9 +141,16 @@ internal class CarConnection(
                     else -> logUnhandled(TAG, message)
                 }
             }
+        } catch (e: IOException) {
+            throw ping.failure ?: e
         } finally {
-            if (session != null) holder.onSession(null)
-            session?.close()
+            closeAll(TAG) {
+                step("Stopping the pings") { ping.close() }
+                step("Closing the session") {
+                    if (session != null) holder.onSession(null)
+                    session?.close()
+                }
+            }
         }
     }
 
