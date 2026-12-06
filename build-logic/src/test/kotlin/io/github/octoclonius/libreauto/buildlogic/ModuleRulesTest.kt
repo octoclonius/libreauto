@@ -1,0 +1,65 @@
+package io.github.octoclonius.libreauto.buildlogic
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Test
+
+class ModuleRulesTest {
+
+    @Test
+    fun `core modules follow the table`() {
+        assertNull(moduleRuleViolation(":core:projection", ":core:protocol"))
+        assertNull(moduleRuleViolation(":core:projection", ":core:privileged-api"))
+        assertNull(moduleRuleViolation(":core:privileged", ":core:hidden-api"))
+        assertNull(moduleRuleViolation(":core:car-ui", ":core:projection"))
+        assertNull(moduleRuleViolation(":core:app", ":core:privileged"))
+        assertNull(moduleRuleViolation(":core:protocol", ":core:protocol"))
+    }
+
+    @Test
+    fun `core modules may not depend up or sideways`() {
+        assertEquals(
+            ":core:protocol may not depend on :core:projection",
+            moduleRuleViolation(":core:protocol", ":core:projection"),
+        )
+        assertEquals(
+            ":core:car-ui may not depend on :core:phone-ui",
+            moduleRuleViolation(":core:car-ui", ":core:phone-ui"),
+        )
+        assertEquals(
+            ":core:projection may not depend on :core:privileged",
+            moduleRuleViolation(":core:projection", ":core:privileged"),
+        )
+    }
+
+    @Test
+    fun `components reach only the api and shared modules`() {
+        assertNull(moduleRuleViolation(":components:launcher", ":api:car-api"))
+        assertNull(moduleRuleViolation(":components:launcher", ":shared:car-ui-lib"))
+        assertEquals(
+            ":components:launcher may not depend on :core:projection",
+            moduleRuleViolation(":components:launcher", ":core:projection"),
+        )
+        assertEquals(
+            ":components:launcher may not depend on :components:systemui",
+            moduleRuleViolation(":components:launcher", ":components:systemui"),
+        )
+    }
+
+    @Test
+    fun `shared and api modules stay below everything else`() {
+        assertNull(moduleRuleViolation(":shared:car-ui-lib", ":shared:datastore"))
+        assertEquals(
+            ":shared:car-ui-lib may not depend on :api:car-api",
+            moduleRuleViolation(":shared:car-ui-lib", ":api:car-api"),
+        )
+        assertEquals(
+            ":api:car-api may not depend on :shared:datastore",
+            moduleRuleViolation(":api:car-api", ":shared:datastore"),
+        )
+        assertEquals(
+            ":core:app may not depend on :components:launcher",
+            moduleRuleViolation(":core:app", ":components:launcher"),
+        )
+    }
+}

@@ -20,4 +20,5 @@ internal fun Project.configureAndroid(android: CommonExtension) {
     }
     configureTests()
     configureDependencyLocking()
+    configureModuleRules()
 }

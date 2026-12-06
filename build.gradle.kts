@@ -17,3 +17,5 @@ plugins {
     alias(libs.plugins.wire) apply false
     id("libreauto.spotless")
 }
+
+tasks.named("check") { dependsOn(gradle.includedBuild("build-logic").task(":check")) }
