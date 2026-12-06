@@ -33,7 +33,6 @@ internal class RailHost(
         val display = session.displays.rail
         val carTasks = session.tasks
         scope.launch { display.state.collect(::show) }
-        scope.launch { display.input.touches.collect { window?.dispatchTouchEvent(it) } }
         scope.launch { display.input.outsideTouches.captured.collect { state.cancelClosing() } }
         scope.launch {
             state.closingTaskId.collect { display.input.outsideTouches.setCapturing(it != null) }

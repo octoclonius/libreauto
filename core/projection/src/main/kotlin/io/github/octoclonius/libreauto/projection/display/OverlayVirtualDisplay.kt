@@ -13,13 +13,13 @@ internal class OverlayVirtualDisplay(
     layout: CarLayout,
     private val overlay: OverlayDisplay,
     layer: OverlayLayer,
-) : Closeable {
+) : PrivateDisplay, Closeable {
 
     companion object {
         private const val TAG = "OverlayVirtualDisplay"
     }
 
-    val name: String
+    override val name: String
         get() = overlay.name
 
     private val display: VirtualDisplay =
@@ -34,7 +34,10 @@ internal class OverlayVirtualDisplay(
                 0,
             ) ?: error("No $name display")
 
-    private val id = display.display.displayId
+    override val id = display.display.displayId
+
+    override val input: DisplayInput
+        get() = overlay.input
 
     init {
         Log.i(

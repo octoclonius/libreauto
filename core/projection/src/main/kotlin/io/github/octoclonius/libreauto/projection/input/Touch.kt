@@ -43,3 +43,16 @@ internal fun Touch.onDisplay(format: VideoFormat): Touch =
 
 internal fun Touch.relativeTo(area: Area): Touch =
     copy(pointers = pointers.map { it.copy(x = it.x - area.left, y = it.y - area.top) })
+
+internal inline fun <T> Touch.sendTo(
+    eventTimeNanos: Long,
+    sendTouch: (Long, Int, Int, IntArray, IntArray, IntArray) -> T,
+): T =
+    sendTouch(
+        eventTimeNanos,
+        action,
+        actionIndex,
+        IntArray(pointers.size) { pointers[it].id },
+        IntArray(pointers.size) { pointers[it].x },
+        IntArray(pointers.size) { pointers[it].y },
+    )

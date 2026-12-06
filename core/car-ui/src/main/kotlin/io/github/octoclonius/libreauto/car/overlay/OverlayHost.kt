@@ -21,7 +21,6 @@ internal class OverlayHost(
 
     fun start(scope: CoroutineScope) {
         scope.launch { overlay.state.collect(::show) }
-        scope.launch { overlay.input.touches.collect { window?.dispatchTouchEvent(it) } }
     }
 
     override fun close() {

@@ -16,6 +16,7 @@ class CallerPolicyTest {
     private val createDisplay = 3
     private val exitAccessoryMode = 6
     private val startAudio = 8
+    private val createInputSession = 31
 
     @Test
     fun onlyPorterMayDestroy() {
@@ -26,7 +27,8 @@ class CallerPolicyTest {
 
     @Test
     fun onlyLibreAutoMayMakeTheOtherCalls() {
-        for (code in listOf(getUid, createDisplay, exitAccessoryMode, startAudio)) {
+        for (code in
+            listOf(getUid, createDisplay, createInputSession, exitAccessoryMode, startAudio)) {
             assertTrue(isCallerAllowed(code, appUid, appUid, serviceUid))
             assertFalse(isCallerAllowed(code, serviceUid, appUid, serviceUid))
             assertFalse(isCallerAllowed(code, otherUid, appUid, serviceUid))

@@ -1,6 +1,7 @@
 package io.github.octoclonius.libreauto.privileged.api;
 
 import android.content.ComponentName;
+import android.os.IBinder;
 import android.os.UserHandle;
 import android.view.Surface;
 import io.github.octoclonius.libreauto.privileged.api.AudioInput;
@@ -9,6 +10,7 @@ import io.github.octoclonius.libreauto.privileged.api.DisplayTask;
 import io.github.octoclonius.libreauto.privileged.api.IAudioActivityListener;
 import io.github.octoclonius.libreauto.privileged.api.ICarAudioSession;
 import io.github.octoclonius.libreauto.privileged.api.ICarDisplaySession;
+import io.github.octoclonius.libreauto.privileged.api.IDisplayInputSession;
 import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener;
 import io.github.octoclonius.libreauto.privileged.api.IPhoneBluetoothService;
 
@@ -18,6 +20,8 @@ interface IPrivilegedService {
     int getUid() = 1;
 
     ICarDisplaySession createDisplay(in Surface surface, int width, int height, int densityDpi, in ComponentName home, in DisplayTask[] openTasks, int frontTaskId, IDisplayTaskListener tasks) = 2;
+
+    IDisplayInputSession createInputSession(int displayId, String targetPackage, IBinder app) = 30;
 
     oneway void exitAccessoryMode() = 5;
 
