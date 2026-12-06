@@ -11,7 +11,7 @@ import android.util.Log
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.Dp
-import io.github.octoclonius.libreauto.car.apps.carDensities
+import io.github.octoclonius.libreauto.car.carDensities
 import io.github.octoclonius.libreauto.car.designsystem.icon.loadCarAppIcon
 import io.github.octoclonius.libreauto.projection.calls.CallingApp
 import io.github.octoclonius.libreauto.projection.calls.PhoneCall

@@ -23,7 +23,6 @@ open class LibreAutoApplication :
         container.projectionContainer.callRepository.start()
         container.projectionContainer.permissionsRepository.start()
         container.projectionContainer.notificationRepository.start()
-        container.carContainer.phoneAppsRepository.start()
         container.carContainer.carUiHolder.start()
     }
 }

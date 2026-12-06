@@ -41,7 +41,7 @@ class ModuleRulesTest {
 
     @Test
     fun `components reach only the api and shared modules`() {
-        assertNull(moduleRuleViolation(":components:launcher", ":api:car-api"))
+        assertNull(moduleRuleViolation(":components:launcher", ":api:car-component"))
         assertNull(moduleRuleViolation(":components:launcher", ":shared:car-ui-lib"))
         assertEquals(
             ":components:launcher may not depend on :core:projection",
@@ -56,6 +56,7 @@ class ModuleRulesTest {
     @Test
     fun `shared and api modules stay below everything else`() {
         assertNull(moduleRuleViolation(":shared:car-ui-lib", ":shared:datastore"))
+        assertNull(moduleRuleViolation(":api:car-component", ":api:car-api"))
         assertEquals(
             ":shared:car-ui-lib may not depend on :api:car-api",
             moduleRuleViolation(":shared:car-ui-lib", ":api:car-api"),
@@ -63,6 +64,10 @@ class ModuleRulesTest {
         assertEquals(
             ":api:car-api may not depend on :shared:datastore",
             moduleRuleViolation(":api:car-api", ":shared:datastore"),
+        )
+        assertEquals(
+            ":api:car-api may not depend on :api:car-component",
+            moduleRuleViolation(":api:car-api", ":api:car-component"),
         )
         assertEquals(
             ":core:app may not depend on :components:launcher",

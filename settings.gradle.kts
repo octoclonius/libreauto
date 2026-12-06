@@ -47,6 +47,8 @@ rootProject.name = "LibreAuto"
 
 include(
     ":api:car-api",
+    ":api:car-component",
+    ":components:launcher",
     ":core:app",
     ":core:phone-ui",
     ":core:car-ui",

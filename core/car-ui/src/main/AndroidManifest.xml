@@ -14,14 +14,4 @@
         </intent>
     </queries>
 
-    <application>
-
-        <activity
-            android:name=".CarHomeActivity"
-            android:exported="true"
-            android:permission="io.github.octoclonius.libreauto.permission.START_CAR_HOME"
-            android:theme="@style/Theme.LibreAuto.Car" />
-
-    </application>
-
 </manifest>

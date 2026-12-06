@@ -4,7 +4,6 @@ import android.content.ComponentName
 import android.content.Context
 import io.github.octoclonius.libreauto.projection.calls.CallRepository
 import io.github.octoclonius.libreauto.projection.certificate.CertificateRepository
-import io.github.octoclonius.libreauto.projection.display.CarHome
 import io.github.octoclonius.libreauto.projection.media.MediaResumption
 import io.github.octoclonius.libreauto.projection.notifications.NotificationRepository
 import io.github.octoclonius.libreauto.projection.permissions.PermissionsRepository
@@ -20,7 +19,6 @@ class ProjectionContainer(
     private val context: Context,
     applicationScope: CoroutineScope,
     privilegedService: ComponentName,
-    carHome: ComponentName,
 ) {
 
     val privilegedServiceConnection =
@@ -46,13 +44,17 @@ class ProjectionContainer(
     val carLauncherRepository = CarLauncherRepository(context, applicationScope)
     val phoneSettingsRepository =
         PhoneSettingsRepository(context, privilegedServiceConnection, permissionsRepository)
-    private val carHome = CarHome(context, carHome)
     private val openCarTasksRepository = OpenCarTasksRepository(context, applicationScope)
     private val mediaResumption = MediaResumption(context, applicationScope)
     private val videoProfiler = videoProfiler(context)
 
     internal fun carConnection(): CarConnection =
-        CarConnection(carSessionHolder, certificateRepository) { link, control, version, car ->
+        CarConnection(carSessionHolder, certificateRepository, carLauncherRepository) {
+            link,
+            control,
+            version,
+            car,
+            launcher ->
             CarSession(
                 context,
                 link,
@@ -62,7 +64,7 @@ class ProjectionContainer(
                 callRepository,
                 privilegedServiceConnection,
                 permissionsRepository,
-                carHome,
+                launcher,
                 openCarTasksRepository,
                 mediaResumption,
                 videoProfiler,

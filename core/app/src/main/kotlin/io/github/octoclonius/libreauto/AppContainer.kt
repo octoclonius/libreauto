@@ -3,7 +3,6 @@ package io.github.octoclonius.libreauto
 import android.content.ComponentName
 import android.content.Context
 import io.github.octoclonius.libreauto.car.CarContainer
-import io.github.octoclonius.libreauto.car.CarHomeActivity
 import io.github.octoclonius.libreauto.privileged.PrivilegedService
 import io.github.octoclonius.libreauto.projection.ProjectionContainer
 import kotlinx.coroutines.CoroutineScope
@@ -18,7 +17,6 @@ class AppContainer(context: Context) {
             context,
             applicationScope,
             privilegedService = ComponentName(context, PrivilegedService::class.java),
-            carHome = ComponentName(context, CarHomeActivity::class.java),
         )
     val carContainer =
         CarContainer(

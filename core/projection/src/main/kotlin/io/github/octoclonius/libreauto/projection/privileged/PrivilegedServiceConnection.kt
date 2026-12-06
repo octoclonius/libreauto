@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.os.IBinder
 import android.os.IInterface
-import android.os.RemoteException
 import android.util.Log
 import eu.darken.porter.sdk.PermissionState
 import eu.darken.porter.sdk.Porter
@@ -13,6 +12,7 @@ import eu.darken.porter.sdk.PorterConnection
 import eu.darken.porter.sdk.PorterConnectionState
 import eu.darken.porter.sdk.UserServiceArgs
 import io.github.octoclonius.libreauto.privileged.api.IPrivilegedService
+import io.github.octoclonius.libreauto.projection.call
 import io.github.octoclonius.libreauto.projection.describe
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceState.Failed
 import kotlin.coroutines.cancellation.CancellationException
@@ -29,15 +29,7 @@ import kotlinx.coroutines.launch
 private const val TAG = "PrivilegedServiceConnection"
 
 internal fun <B : IInterface, T> B.call(action: String, block: (B) -> T): T? =
-    try {
-        block(this)
-    } catch (e: RemoteException) {
-        Log.w(TAG, "The privileged service didn't $action", e)
-        null
-    } catch (e: RuntimeException) {
-        Log.w(TAG, "The privileged service refused to $action", e)
-        null
-    }
+    call("The privileged service", action, block)
 
 class PrivilegedServiceConnection(
     context: Context,

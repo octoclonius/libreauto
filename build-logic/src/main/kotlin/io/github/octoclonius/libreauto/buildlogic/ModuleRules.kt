@@ -14,13 +14,7 @@ import org.gradle.api.tasks.TaskAction
 private val CORE_DEPENDENCIES =
     mapOf(
         ":core:phone-ui" to setOf(":core:projection"),
-        ":core:car-ui" to
-            setOf(
-                ":core:projection",
-                ":shared:car-ui-lib",
-                ":shared:datastore",
-                ":shared:packages",
-            ),
+        ":core:car-ui" to setOf(":core:projection", ":shared:car-ui-lib", ":shared:datastore"),
         ":core:projection" to
             setOf(
                 ":api:car-api",
@@ -38,6 +32,7 @@ internal fun moduleRuleViolation(from: String, to: String): String? {
             to == from -> true
             from.startsWith(":components:") -> to.startsWith(":api:") || to.startsWith(":shared:")
             from.startsWith(":shared:") -> to.startsWith(":shared:")
+            from == ":api:car-component" -> to == ":api:car-api"
             from.startsWith(":api:") -> false
             from == ":core:app" -> to.startsWith(":core:")
             from.startsWith(":core:") -> to in CORE_DEPENDENCIES[from].orEmpty()
