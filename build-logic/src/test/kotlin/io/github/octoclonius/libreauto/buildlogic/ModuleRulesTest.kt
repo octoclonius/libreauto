@@ -12,6 +12,7 @@ class ModuleRulesTest {
         assertNull(moduleRuleViolation(":core:projection", ":core:privileged-api"))
         assertNull(moduleRuleViolation(":core:privileged", ":core:hidden-api"))
         assertNull(moduleRuleViolation(":core:car-ui", ":core:projection"))
+        assertNull(moduleRuleViolation(":core:projection", ":shared:datastore"))
         assertNull(moduleRuleViolation(":core:app", ":core:privileged"))
         assertNull(moduleRuleViolation(":core:protocol", ":core:protocol"))
     }
@@ -29,6 +30,10 @@ class ModuleRulesTest {
         assertEquals(
             ":core:projection may not depend on :core:privileged",
             moduleRuleViolation(":core:projection", ":core:privileged"),
+        )
+        assertEquals(
+            ":core:protocol may not depend on :shared:datastore",
+            moduleRuleViolation(":core:protocol", ":shared:datastore"),
         )
     }
 

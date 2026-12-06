@@ -64,6 +64,11 @@ gradlePlugin {
             implementationClass =
                 "io.github.octoclonius.libreauto.buildlogic.AndroidComposeConventionPlugin"
         }
+        register("androidTestFixtures") {
+            id = "libreauto.android.testfixtures"
+            implementationClass =
+                "io.github.octoclonius.libreauto.buildlogic.AndroidTestFixturesConventionPlugin"
+        }
         register("spotless") {
             id = "libreauto.spotless"
             implementationClass =

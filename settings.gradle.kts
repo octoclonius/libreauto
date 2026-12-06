@@ -54,4 +54,5 @@ include(
     ":core:privileged-api",
     ":core:hidden-api",
     ":core:protocol",
+    ":shared:datastore",
 )
