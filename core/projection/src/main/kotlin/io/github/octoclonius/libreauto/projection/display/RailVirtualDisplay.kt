@@ -12,7 +12,7 @@ internal class RailVirtualDisplay(
     surface: Surface,
     layout: CarLayout,
     private val rail: RailDisplay,
-) : Closeable {
+) : PrivateDisplay, Closeable {
 
     companion object {
         private const val TAG = "RailVirtualDisplay"
@@ -31,7 +31,12 @@ internal class RailVirtualDisplay(
                 0,
             ) ?: error("No rail display")
 
-    private val id = display.display.displayId
+    override val name = "rail"
+
+    override val id = display.display.displayId
+
+    override val input: DisplayInput
+        get() = rail.input
 
     init {
         Log.i(

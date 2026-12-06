@@ -2,8 +2,10 @@ package io.github.octoclonius.libreauto.privileged
 
 import android.content.ComponentName
 import android.content.Context
+import android.hardware.display.DisplayManager
 import android.hardware.usb.UsbManager
 import android.os.HandlerThread
+import android.os.IBinder
 import android.os.Parcel
 import android.os.Process
 import android.os.UserHandle
@@ -15,6 +17,7 @@ import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 import io.github.octoclonius.libreauto.privileged.api.IAudioActivityListener
 import io.github.octoclonius.libreauto.privileged.api.ICarAudioSession
 import io.github.octoclonius.libreauto.privileged.api.ICarDisplaySession
+import io.github.octoclonius.libreauto.privileged.api.IDisplayInputSession
 import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener
 import io.github.octoclonius.libreauto.privileged.api.IPhoneBluetoothService
 import io.github.octoclonius.libreauto.privileged.api.IPrivilegedService
@@ -26,7 +29,10 @@ import io.github.octoclonius.libreauto.privileged.display.AmbientDisplay
 import io.github.octoclonius.libreauto.privileged.display.CarDisplaySession
 import io.github.octoclonius.libreauto.privileged.display.CompanionAssociation
 import io.github.octoclonius.libreauto.privileged.display.displayRequestError
+import io.github.octoclonius.libreauto.privileged.input.DisplayInputSession
 import io.github.octoclonius.libreauto.privileged.input.DisplayKeys
+import io.github.octoclonius.libreauto.privileged.input.InputInjector
+import io.github.octoclonius.libreauto.privileged.input.inputSessionRequestError
 import io.github.octoclonius.libreauto.privileged.notifications.NotificationActions
 import io.github.octoclonius.libreauto.privileged.notifications.notificationVisibilityRequestError
 import io.github.octoclonius.libreauto.privileged.settings.PhoneSettings
@@ -45,7 +51,9 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
     private val shellContext = ShellContext(context)
     private val association = CompanionAssociation(shellContext)
     private val ambientDisplay = AmbientDisplay(shellContext)
-    private val keys = DisplayKeys(shellContext)
+    private val injector = InputInjector(shellContext)
+    private val keys = DisplayKeys(injector)
+    private val displayManager = shellContext.getSystemService(DisplayManager::class.java)
     private val settings = PhoneSettings(shellContext, appPackage)
     private val bluetoothService = PhoneBluetoothService(shellContext, settings, appUid)
     private val callAccess = CallAccess(shellContext)
@@ -112,6 +120,20 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
             carDisplay = created
             return created
         }
+    }
+
+    override fun createInputSession(
+        displayId: Int,
+        targetPackage: String,
+        app: IBinder,
+    ): IDisplayInputSession {
+        val isDisplayVisible =
+            reportingCall(TAG, "Looking up the display $displayId") {
+                displayManager.getDisplay(displayId) != null
+            }
+        val error = inputSessionRequestError(displayId, isDisplayVisible, targetPackage, appPackage)
+        if (error != null) throw IllegalArgumentException(error)
+        return DisplayInputSession.create(injector, displayId, appUid, appUid, app)
     }
 
     override fun startAudio(

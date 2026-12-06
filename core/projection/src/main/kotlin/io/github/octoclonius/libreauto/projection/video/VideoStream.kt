@@ -8,6 +8,7 @@ import io.github.octoclonius.libreauto.projection.display.CarDisplays
 import io.github.octoclonius.libreauto.projection.display.CarLayout
 import io.github.octoclonius.libreauto.projection.display.OverlayVirtualDisplay
 import io.github.octoclonius.libreauto.projection.display.PrivilegedDisplay
+import io.github.octoclonius.libreauto.projection.display.PrivilegedInput
 import io.github.octoclonius.libreauto.projection.display.RailVirtualDisplay
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.projection.singleThreadExecutor
@@ -47,6 +48,7 @@ internal class VideoStream(
     private var rail: RailVirtualDisplay? = null
     private val overlays = mutableListOf<OverlayVirtualDisplay>()
     private var display: PrivilegedDisplay? = null
+    private var input: PrivilegedInput? = null
 
     fun start() {
         executor.execute(::setUp)
@@ -166,6 +168,9 @@ internal class VideoStream(
                             tasks,
                         )
                         .also { it.start() }
+                input =
+                    PrivilegedInput(listOfNotNull(rail) + overlays, context.packageName, privileged)
+                        .also { it.start() }
             } catch (e: IllegalStateException) {
                 Log.w(TAG, "The compositor failed", e)
                 release()
@@ -183,6 +188,7 @@ internal class VideoStream(
         synchronized(displaysLock) {
             closeAll(TAG) {
                 step("Detaching the overlays") { displays.onOverlaysReleased() }
+                step("Releasing the input sessions") { input?.close() }
                 step("Releasing the car display") { display?.close() }
                 overlays.asReversed().forEach {
                     step("Releasing the ${it.name} display") { it.close() }
@@ -191,6 +197,7 @@ internal class VideoStream(
                 step("Releasing the compositor") { compositor?.close() }
             }
             display = null
+            input = null
             overlays.clear()
             rail = null
             compositor = null

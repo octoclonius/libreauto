@@ -1,17 +1,23 @@
 package io.github.octoclonius.libreauto.projection.display
 
-import android.view.MotionEvent
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
-
-internal const val TOUCH_BUFFER = 64
+import io.github.octoclonius.libreauto.privileged.api.IDisplayInputSession
+import io.github.octoclonius.libreauto.projection.privileged.call
 
 class DisplayInput internal constructor() {
-    private val _touches = MutableSharedFlow<MotionEvent>(extraBufferCapacity = TOUCH_BUFFER)
-    val touches: SharedFlow<MotionEvent> = _touches.asSharedFlow()
-
     val outsideTouches = TouchCapture()
 
-    internal fun onTouch(event: MotionEvent): Boolean = _touches.tryEmit(event)
+    @Volatile private var session: IDisplayInputSession? = null
+
+    internal fun <T> call(action: String, block: (IDisplayInputSession) -> T): T? =
+        session?.call(action, block)
+
+    internal fun onSessionCreated(session: IDisplayInputSession) {
+        this.session = session
+    }
+
+    internal fun onSessionReleased(): IDisplayInputSession? {
+        val released = session
+        session = null
+        return released
+    }
 }

@@ -44,6 +44,7 @@ internal class CarDisplayWindow(
                 setBackgroundDrawable(Color.TRANSPARENT.toDrawable())
             }
             clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
         }
     }
 }
