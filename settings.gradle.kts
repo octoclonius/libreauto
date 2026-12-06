@@ -46,6 +46,7 @@ dependencyResolutionManagement {
 rootProject.name = "LibreAuto"
 
 include(
+    ":api:car-api",
     ":core:app",
     ":core:phone-ui",
     ":core:car-ui",
@@ -56,4 +57,5 @@ include(
     ":core:protocol",
     ":shared:car-ui-lib",
     ":shared:datastore",
+    ":shared:packages",
 )

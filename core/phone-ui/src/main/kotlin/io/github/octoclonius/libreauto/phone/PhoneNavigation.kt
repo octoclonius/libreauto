@@ -16,6 +16,8 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.ui.NavDisplay
+import io.github.octoclonius.libreauto.phone.customization.CustomizationScreen
+import io.github.octoclonius.libreauto.phone.customization.CustomizationViewModel
 import io.github.octoclonius.libreauto.phone.licenses.LicenseScreen
 import io.github.octoclonius.libreauto.phone.licenses.LicensesScreen
 import io.github.octoclonius.libreauto.phone.licenses.LicensesViewModel
@@ -28,6 +30,8 @@ import kotlinx.serialization.Serializable
 @Serializable private data object Main : NavKey
 
 @Serializable private data object Settings : NavKey
+
+@Serializable private data object Customization : NavKey
 
 @Serializable private data object Permissions : NavKey
 
@@ -71,8 +75,22 @@ fun PhoneNavigation(mainViewModel: MainViewModel) {
                 entry<Settings> {
                     SettingsScreen(
                         onBack = onBack,
+                        onCustomizationClick = { backStack.add(Customization) },
                         onPermissionsClick = { backStack.add(Permissions) },
                         onAboutClick = { backStack.add(About) },
+                    )
+                }
+                entry<Customization> {
+                    val viewModel: CustomizationViewModel =
+                        viewModel(factory = CustomizationViewModel.Factory)
+                    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+                    CustomizationScreen(
+                        uiState = uiState,
+                        onBack = onBack,
+                        onRefresh = viewModel::refresh,
+                        onOpenLauncherPicker = viewModel::openLauncherPicker,
+                        onChooseLauncher = viewModel::chooseLauncher,
+                        onCloseLauncherPicker = viewModel::closeLauncherPicker,
                     )
                 }
                 entry<Permissions> {

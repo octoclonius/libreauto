@@ -1,11 +1,12 @@
 package io.github.octoclonius.libreauto.phone.certificate
 
-import io.github.octoclonius.libreauto.projection.certificate.CertificateRepository
+import io.github.octoclonius.libreauto.phone.trust.PackagePicker
+import io.github.octoclonius.libreauto.projection.trust.PackageChoice
 import java.time.Instant
 
 data class CertificateProviderUiState(
     val selection: Selection = Selection.Loading,
-    val picker: Picker? = null,
+    val picker: PackagePicker? = null,
 ) {
     sealed interface Selection {
         data object Loading : Selection
@@ -13,7 +14,7 @@ data class CertificateProviderUiState(
         data object None : Selection
 
         data class Selected(
-            val choice: CertificateRepository.Choice,
+            val choice: PackageChoice,
             val certificate: CertificateState,
         ) : Selection
     }
@@ -24,11 +25,5 @@ data class CertificateProviderUiState(
         data class Success(val notBefore: Instant, val notAfter: Instant) : CertificateState
 
         data class Error(val message: String) : CertificateState
-    }
-
-    sealed interface Picker {
-        data object Loading : Picker
-
-        data class Success(val options: List<CertificateRepository.Option>) : Picker
     }
 }

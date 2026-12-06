@@ -21,16 +21,27 @@
     <string name="certificate_provider_title">Certificate provider</string>
     <string name="certificate_provider_loading">Loading…</string>
     <string name="certificate_provider_not_selected">Tap to configure</string>
-    <string name="certificate_provider_none">None</string>
     <string name="certificate_pending">Pending…</string>
     <string name="certificate_error">Error: %1$s</string>
     <string name="certificate_invalid_until">Invalid until %1$s (%2$s)</string>
     <string name="certificate_valid_until">Valid until %1$s (%2$s)</string>
     <string name="certificate_invalid_since">Invalid since %1$s (%2$s)</string>
 
+    <string name="car_launcher_title">Car launcher</string>
+    <string name="car_launcher_loading">Loading…</string>
+    <string name="car_launcher_not_selected">Tap to configure</string>
+    <string name="car_launcher_checking">Checking…</string>
+    <string name="car_launcher_warning">The car launcher shows the car\'s home screen and opens apps on the car. Only choose one you trust.</string>
+    <string name="car_launcher_not_installed">Not installed</string>
+    <string name="car_launcher_signed_with_another_key">Signed with another key</string>
+    <string name="car_launcher_invalid">Invalid launcher</string>
+
+    <string name="package_picker_none">None</string>
+
     <string name="navigate_back">Back</string>
 
     <string name="settings_title">Settings</string>
+    <string name="customization_title">Customization</string>
     <string name="about_title">About</string>
     <string name="permissions_title">Permissions</string>
     <string name="permission_allowed">Allowed</string>

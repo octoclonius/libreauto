@@ -9,9 +9,11 @@ android {
 }
 
 dependencies {
+    implementation(project(":api:car-api"))
     implementation(project(":core:privileged-api"))
     implementation(project(":core:protocol"))
     implementation(project(":shared:datastore"))
+    implementation(project(":shared:packages"))
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.core)
     implementation(libs.porter.sdk)
