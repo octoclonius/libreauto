@@ -14,7 +14,7 @@ import org.gradle.api.tasks.TaskAction
 private val CORE_DEPENDENCIES =
     mapOf(
         ":core:phone-ui" to setOf(":core:projection"),
-        ":core:car-ui" to setOf(":core:projection", ":shared:datastore"),
+        ":core:car-ui" to setOf(":core:projection", ":shared:car-ui-lib", ":shared:datastore"),
         ":core:projection" to setOf(":core:privileged-api", ":core:protocol", ":shared:datastore"),
         ":core:privileged" to setOf(":core:hidden-api", ":core:privileged-api"),
     )

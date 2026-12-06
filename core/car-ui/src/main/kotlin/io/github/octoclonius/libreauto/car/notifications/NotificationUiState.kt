@@ -8,8 +8,8 @@ import android.graphics.drawable.Icon
 import android.os.Process
 import android.os.UserHandle
 import android.os.UserManager
-import io.github.octoclonius.libreauto.car.apps.loadCarAppIcon
-import io.github.octoclonius.libreauto.car.apps.withAppResources
+import io.github.octoclonius.libreauto.car.designsystem.icon.loadCarAppIcon
+import io.github.octoclonius.libreauto.car.designsystem.icon.withAppResources
 import io.github.octoclonius.libreauto.projection.notifications.PhoneNotification
 
 internal sealed interface NotificationIcon {
