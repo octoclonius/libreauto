@@ -11,11 +11,12 @@ android {
 dependencies {
     implementation(project(":core:privileged-api"))
     implementation(project(":core:protocol"))
-    api(libs.androidx.datastore)
+    implementation(project(":shared:datastore"))
     implementation(libs.kotlinx.coroutines.android)
-    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.kotlinx.serialization.core)
     implementation(libs.porter.sdk)
 
+    testImplementation(testFixtures(project(":shared:datastore")))
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)
