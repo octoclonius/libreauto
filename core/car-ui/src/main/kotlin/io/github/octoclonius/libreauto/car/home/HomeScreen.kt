@@ -50,13 +50,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.octoclonius.libreauto.car.R
-import io.github.octoclonius.libreauto.car.apps.AppIcon
 import io.github.octoclonius.libreauto.car.apps.AppSection
 import io.github.octoclonius.libreauto.car.apps.AppTile
 import io.github.octoclonius.libreauto.car.apps.AppTileSize
 import io.github.octoclonius.libreauto.car.apps.HOME_TILE
 import io.github.octoclonius.libreauto.car.apps.PhoneApp
 import io.github.octoclonius.libreauto.car.apps.TILE_GAP
+import io.github.octoclonius.libreauto.car.designsystem.component.AppIcon
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarAlpha
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarShapes
 import kotlin.math.ceil

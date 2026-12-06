@@ -36,7 +36,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.octoclonius.libreauto.car.R
-import io.github.octoclonius.libreauto.car.apps.AppIcon
+import io.github.octoclonius.libreauto.car.designsystem.component.AppIcon
 import io.github.octoclonius.libreauto.car.designsystem.theme.CALL_NOTIFICATION_ANSWER_COLOR
 import io.github.octoclonius.libreauto.car.designsystem.theme.CALL_NOTIFICATION_DECLINE_COLOR
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarShapes

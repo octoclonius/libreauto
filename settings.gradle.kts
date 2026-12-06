@@ -54,5 +54,6 @@ include(
     ":core:privileged-api",
     ":core:hidden-api",
     ":core:protocol",
+    ":shared:car-ui-lib",
     ":shared:datastore",
 )

@@ -5,22 +5,16 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
-import android.content.pm.ResolveInfo
-import android.content.res.Resources
-import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
 import android.icu.text.AlphabeticIndex
 import android.icu.text.AlphabeticIndex.Bucket.LabelType.NORMAL
 import android.icu.text.AlphabeticIndex.Bucket.LabelType.UNDERFLOW
 import android.os.LocaleList
-import android.os.UserHandle
-import androidx.compose.ui.unit.Dp
+import io.github.octoclonius.libreauto.car.designsystem.icon.loadCarIcon
 import io.github.octoclonius.libreauto.projection.CarSessionHolder
 import io.github.octoclonius.libreauto.projection.display.CarDisplay
 import java.util.Locale
-import kotlin.math.ceil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -41,8 +35,6 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-private const val LEGACY_ICON_SIZE_DP = 48f
-private const val ADAPTIVE_ICON_LAYER_SIZE_DP = 108f
 private const val UNDERFLOW_LABEL = "#"
 
 class PhoneApp(val component: ComponentName, val label: String, val icon: Drawable)
@@ -134,65 +126,3 @@ private fun appIndex(): AlphabeticIndex<PhoneApp> {
         .addLabels(*additions.toTypedArray())
         .setUnderflowLabel(UNDERFLOW_LABEL)
 }
-
-internal fun ResolveInfo.loadCarIcon(
-    packageManager: PackageManager,
-    carDensity: Int,
-    size: Dp,
-): Drawable =
-    loadCarIcon(packageManager, activityInfo.applicationInfo, iconResource, carDensity, size) {
-        loadIcon(packageManager)
-    }
-
-internal fun loadCarAppIcon(
-    packageManager: PackageManager,
-    app: ApplicationInfo,
-    user: UserHandle,
-    carDensity: Int,
-    size: Dp,
-): Drawable =
-    packageManager.getUserBadgedIcon(
-        loadCarIcon(packageManager, app, app.icon, carDensity, size) {
-            app.loadIcon(packageManager)
-        },
-        user,
-    )
-
-internal fun loadCarIcon(
-    packageManager: PackageManager,
-    app: ApplicationInfo,
-    iconResource: Int,
-    carDensity: Int,
-    size: Dp,
-    fallback: () -> Drawable,
-): Drawable {
-    if (iconResource == 0) return fallback()
-    return withAppResources(packageManager, app) { resources ->
-        val legacyDensity = iconDensity(carDensity, size.value / LEGACY_ICON_SIZE_DP)
-        when (val icon = resources.getDrawableForDensity(iconResource, legacyDensity, null)) {
-            is AdaptiveIconDrawable -> {
-                val layerScale = size.value * adaptiveIconLayerScale() / ADAPTIVE_ICON_LAYER_SIZE_DP
-                val layerDensity = iconDensity(carDensity, layerScale)
-                resources.getDrawableForDensity(iconResource, layerDensity, null) ?: icon
-            }
-            else -> icon
-        }
-    } ?: fallback()
-}
-
-internal fun <T> withAppResources(
-    packageManager: PackageManager,
-    app: ApplicationInfo,
-    read: (Resources) -> T?,
-): T? =
-    try {
-        read(packageManager.getResourcesForApplication(app))
-    } catch (e: PackageManager.NameNotFoundException) {
-        null
-    } catch (e: Resources.NotFoundException) {
-        null
-    }
-
-private fun adaptiveIconLayerScale(): Float = 1 + 2 * AdaptiveIconDrawable.getExtraInsetFraction()
-
-private fun iconDensity(carDensity: Int, scale: Float): Int = ceil(carDensity * scale).toInt()

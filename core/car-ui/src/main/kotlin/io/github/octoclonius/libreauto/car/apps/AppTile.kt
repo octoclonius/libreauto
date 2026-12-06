@@ -1,6 +1,5 @@
 package io.github.octoclonius.libreauto.car.apps
 
-import android.graphics.drawable.Drawable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,9 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -24,6 +20,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.octoclonius.libreauto.car.designsystem.component.AppIcon
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarShapes
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarSpacing
 
@@ -68,16 +65,4 @@ fun AppTile(
             textAlign = TextAlign.Center,
         )
     }
-}
-
-@Composable
-fun AppIcon(icon: Drawable, iconSize: Dp, modifier: Modifier = Modifier) {
-    Spacer(
-        modifier.size(iconSize).drawBehind {
-            drawIntoCanvas { canvas ->
-                icon.setBounds(0, 0, size.width.toInt(), size.height.toInt())
-                icon.draw(canvas.nativeCanvas)
-            }
-        }
-    )
 }
