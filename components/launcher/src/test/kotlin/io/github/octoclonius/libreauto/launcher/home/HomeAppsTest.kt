@@ -26,7 +26,7 @@ class HomeAppsTest {
     }
 
     @Test
-    fun anAppFromTheDrawerDroppedOnRemoveChangesNothing() {
+    fun anAppFromAllAppsDroppedOnRemoveChangesNothing() {
         assertEquals(apps, withDropped(apps, "phone", null, null))
     }
 

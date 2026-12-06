@@ -8,8 +8,8 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 internal class HomeState {
-    private val _isDrawerOpen = MutableStateFlow(false)
-    val isDrawerOpen: StateFlow<Boolean> = _isDrawerOpen.asStateFlow()
+    private val _isAllAppsOpen = MutableStateFlow(false)
+    val isAllAppsOpen: StateFlow<Boolean> = _isAllAppsOpen.asStateFlow()
 
     private val _firstPageRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val firstPageRequests: SharedFlow<Unit> = _firstPageRequests.asSharedFlow()
@@ -18,11 +18,11 @@ internal class HomeState {
         _firstPageRequests.tryEmit(Unit)
     }
 
-    fun closeDrawer() {
-        _isDrawerOpen.value = false
+    fun closeAllApps() {
+        _isAllAppsOpen.value = false
     }
 
-    fun toggleDrawer() {
-        _isDrawerOpen.value = !_isDrawerOpen.value
+    fun toggleAllApps() {
+        _isAllAppsOpen.value = !_isAllAppsOpen.value
     }
 }
