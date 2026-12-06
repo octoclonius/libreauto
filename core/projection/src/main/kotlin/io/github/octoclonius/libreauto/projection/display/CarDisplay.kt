@@ -24,6 +24,10 @@ class CarDisplay internal constructor(internal val home: CarHome) {
         call("show the home") { it.showActivity(home.intent) }
     }
 
+    fun showAllApps() {
+        call("show all apps") { it.showActivity(home.allAppsIntent) }
+    }
+
     fun show(activity: PendingIntent) {
         call("show an activity") { it.showActivity(activity) }
     }

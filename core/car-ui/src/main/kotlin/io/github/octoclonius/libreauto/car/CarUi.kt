@@ -6,7 +6,6 @@ import io.github.octoclonius.libreauto.car.calls.CallScreenHost
 import io.github.octoclonius.libreauto.car.calls.CallScreenState
 import io.github.octoclonius.libreauto.car.calls.CallUiStates
 import io.github.octoclonius.libreauto.car.calls.IncomingCallState
-import io.github.octoclonius.libreauto.car.home.HomeState
 import io.github.octoclonius.libreauto.car.notifications.NotificationsState
 import io.github.octoclonius.libreauto.car.overlay.CarOverlays
 import io.github.octoclonius.libreauto.car.overlay.PopUpHost
@@ -35,14 +34,12 @@ internal constructor(
     callRepository: CallRepository,
 ) : Closeable {
 
-    internal val home = HomeState()
     internal val rail = RailState()
     internal val quickSettings = QuickSettingsState()
     private val callUiStates = CallUiStates(context, session.displays.car)
     private val incomingCall = IncomingCallState(callRepository, callUiStates)
     private val callScreen = CallScreenState(callRepository, callUiStates, incomingCall.call)
-    internal val navigation =
-        CarNavigation(session, home, rail, quickSettings, callScreen, incomingCall)
+    internal val navigation = CarNavigation(session, rail, quickSettings, callScreen, incomingCall)
 
     private val scope = MainScope()
     private val railHost =

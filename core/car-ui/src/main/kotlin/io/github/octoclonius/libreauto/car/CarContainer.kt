@@ -3,6 +3,7 @@ package io.github.octoclonius.libreauto.car
 import android.content.Context
 import io.github.octoclonius.libreauto.car.apps.PhoneAppsRepository
 import io.github.octoclonius.libreauto.car.home.HomeAppsRepository
+import io.github.octoclonius.libreauto.car.home.HomeState
 import io.github.octoclonius.libreauto.car.rail.RailOrderRepository
 import io.github.octoclonius.libreauto.projection.CarSessionHolder
 import io.github.octoclonius.libreauto.projection.calls.CallRepository
@@ -21,6 +22,7 @@ class CarContainer(
 
     val phoneAppsRepository = PhoneAppsRepository(context, carSessionHolder, applicationScope)
     val homeAppsRepository = HomeAppsRepository(context, phoneAppsRepository, applicationScope)
+    internal val homeState = HomeState()
     val railOrderRepository = RailOrderRepository(context, applicationScope)
     val carUiHolder =
         CarUiHolder(
