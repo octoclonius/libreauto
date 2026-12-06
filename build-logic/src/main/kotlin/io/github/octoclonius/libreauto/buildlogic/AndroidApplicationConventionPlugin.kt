@@ -12,6 +12,22 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
             extensions.configure<ApplicationExtension> {
                 configureAndroid(this)
                 defaultConfig.targetSdk = SDK
+                defaultConfig.versionCode = 1
+                defaultConfig.versionName = "0.1.0"
+                buildTypes {
+                    getByName("release") {
+                        optimization {
+                            enable = true
+                            packageScope.set(setOf("androidx.**", "kotlin.**", "kotlinx.**"))
+                        }
+                    }
+                    create(BENCHMARK) {
+                        initWith(getByName("release"))
+                        signingConfig = signingConfigs.getByName("debug")
+                        matchingFallbacks += "release"
+                        isProfileable = true
+                    }
+                }
             }
         }
     }
