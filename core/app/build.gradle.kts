@@ -29,8 +29,8 @@ android {
 }
 
 dependencies {
-    implementation(project(":car-ui"))
-    implementation(project(":phone-ui"))
-    implementation(project(":privileged"))
-    implementation(project(":projection"))
+    implementation(project(":core:car-ui"))
+    implementation(project(":core:phone-ui"))
+    implementation(project(":core:privileged"))
+    implementation(project(":core:projection"))
 }

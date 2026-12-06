@@ -9,7 +9,7 @@ android {
 }
 
 dependencies {
-    implementation(project(":projection"))
+    implementation(project(":core:projection"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.aboutlibraries.core)

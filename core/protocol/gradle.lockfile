@@ -1,7 +1,7 @@
 # This is a Gradle generated file for dependency locking.
 # Manual edits can break the build and are not advised.
 # This file is expected to be part of source control.
-# To regenerate this file, run: ./gradlew :protocol:dependencies --write-locks
+# To regenerate this file, run: ./gradlew :core:protocol:dependencies --write-locks
 com.squareup.okio:okio-jvm:3.18.2=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
 com.squareup.okio:okio:3.18.2=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
 com.squareup.wire:wire-runtime-jvm:7.2.2=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
