@@ -16,26 +16,13 @@ class CarLauncherDeclarationTest {
         const val SINGLE_INSTANCE_PER_TASK = 4
     }
 
-    private val service = DeclaredComponent(isExported = true, BIND_CAR_LAUNCHER_SERVICE)
     private val home = DeclaredComponent(isExported = true, START_CAR_HOME)
 
     @Test
-    fun aProtectedServiceAndHomeAreValid() {
-        assertNull(carLauncherDeclarationError(service, home, STANDARD))
-        assertNull(carLauncherDeclarationError(service, home, SINGLE_TOP))
-        assertNull(carLauncherDeclarationError(service, home, SINGLE_INSTANCE_PER_TASK))
-    }
-
-    @Test
-    fun onlyLibreAutoMayBindTheService() {
-        for (unprotected in
-            listOf(
-                DeclaredComponent(isExported = false, BIND_CAR_LAUNCHER_SERVICE),
-                DeclaredComponent(isExported = true, null),
-                DeclaredComponent(isExported = true, START_CAR_HOME),
-            )) {
-            assertNotNull(carLauncherDeclarationError(unprotected, home, STANDARD))
-        }
+    fun aProtectedHomeIsValid() {
+        assertNull(carHomeDeclarationError(home, STANDARD))
+        assertNull(carHomeDeclarationError(home, SINGLE_TOP))
+        assertNull(carHomeDeclarationError(home, SINGLE_INSTANCE_PER_TASK))
     }
 
     @Test
@@ -46,13 +33,13 @@ class CarLauncherDeclarationTest {
                 DeclaredComponent(isExported = true, null),
                 DeclaredComponent(isExported = true, BIND_CAR_LAUNCHER_SERVICE),
             )) {
-            assertNotNull(carLauncherDeclarationError(service, unprotected, STANDARD))
+            assertNotNull(carHomeDeclarationError(unprotected, STANDARD))
         }
     }
 
     @Test
     fun aCarHomeAndroidWouldReplaceIsRefused() {
-        assertNotNull(carLauncherDeclarationError(service, home, SINGLE_TASK))
-        assertNotNull(carLauncherDeclarationError(service, home, SINGLE_INSTANCE))
+        assertNotNull(carHomeDeclarationError(home, SINGLE_TASK))
+        assertNotNull(carHomeDeclarationError(home, SINGLE_INSTANCE))
     }
 }

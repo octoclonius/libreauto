@@ -6,10 +6,14 @@
         android:name="io.github.octoclonius.libreauto.permission.BIND_CAR_LAUNCHER_SERVICE"
         android:protectionLevel="signature" />
     <permission
+        android:name="io.github.octoclonius.libreauto.permission.BIND_CAR_SYSTEM_UI_SERVICE"
+        android:protectionLevel="signature" />
+    <permission
         android:name="io.github.octoclonius.libreauto.permission.START_CAR_HOME"
         android:protectionLevel="signature" />
 
     <uses-permission android:name="io.github.octoclonius.libreauto.permission.BIND_CAR_LAUNCHER_SERVICE" />
+    <uses-permission android:name="io.github.octoclonius.libreauto.permission.BIND_CAR_SYSTEM_UI_SERVICE" />
     <uses-permission android:name="io.github.octoclonius.libreauto.permission.START_CAR_HOME" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -26,6 +30,9 @@
         </intent>
         <intent>
             <action android:name="io.github.octoclonius.libreauto.car.api.CarLauncherService" />
+        </intent>
+        <intent>
+            <action android:name="io.github.octoclonius.libreauto.car.api.CarSystemUiService" />
         </intent>
         <package
             android:name="moe.shizuku.privileged.api"

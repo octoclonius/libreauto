@@ -9,6 +9,7 @@ import io.github.octoclonius.libreauto.projection.certificate.CertificateReposit
 import io.github.octoclonius.libreauto.projection.channel.CarLink
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
 import io.github.octoclonius.libreauto.projection.channel.logUnhandled
+import io.github.octoclonius.libreauto.projection.roles.CarComponentRepository
 import io.github.octoclonius.libreauto.projection.roles.CarLauncherRepository
 import io.github.octoclonius.libreauto.projection.roles.CarLauncherRepository.CarLauncher
 import io.github.octoclonius.libreauto.protocol.CONTROL_CHANNEL
@@ -198,8 +199,8 @@ internal class CarConnection(
             return null
         }
         return when (val result = launchers.resolve(choice)) {
-            is CarLauncherRepository.ResolveResult.Success -> result.launcher
-            is CarLauncherRepository.ResolveResult.Error -> null
+            is CarComponentRepository.ResolveResult.Success -> result.component
+            is CarComponentRepository.ResolveResult.Error -> null
         }
     }
 
