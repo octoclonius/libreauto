@@ -46,8 +46,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 
-internal class CarSession
-internal constructor(
+internal class CarSession(
     private val context: Context,
     private val link: CarLink,
     private val control: ChannelSender,
@@ -89,10 +88,10 @@ internal constructor(
     private val channels = LinkedHashMap<Int, CarChannel>()
     private var audio: CarAudio? = null
 
-    internal val failure: IOException?
+    val failure: IOException?
         get() = inbox.failure
 
-    internal fun start(services: ServiceDiscoveryResponse) {
+    fun start(services: ServiceDiscoveryResponse) {
         launcherConnection.start(scope)
         systemUi.start(scope)
         inbox.start {
@@ -103,7 +102,7 @@ internal constructor(
         }
     }
 
-    internal fun onMessage(message: ChannelMessage) {
+    fun onMessage(message: ChannelMessage) {
         inbox.send(message)
     }
 

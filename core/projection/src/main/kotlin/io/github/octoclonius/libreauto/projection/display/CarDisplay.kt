@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 internal data class CarDisplayState(val id: Int, val carDensity: Int)
 
-internal class CarDisplay(internal val home: CarHome) {
+internal class CarDisplay(val home: CarHome) {
     private val _state = MutableStateFlow<CarDisplayState?>(null)
     val state: StateFlow<CarDisplayState?> = _state.asStateFlow()
 
@@ -34,19 +34,19 @@ internal class CarDisplay(internal val home: CarHome) {
         call("take key $keyCode") { it.sendKey(keyCode) }
     }
 
-    internal fun <T> call(action: String, block: (ICarDisplaySession) -> T): T? =
+    fun <T> call(action: String, block: (ICarDisplaySession) -> T): T? =
         session?.call(action, block)
 
-    internal fun onCarDensity(carDensity: Int?) {
+    fun onCarDensity(carDensity: Int?) {
         _carDensity.value = carDensity
     }
 
-    internal fun onCreated(session: ICarDisplaySession, id: Int, carDensity: Int) {
+    fun onCreated(session: ICarDisplaySession, id: Int, carDensity: Int) {
         this.session = session
         _state.value = CarDisplayState(id, carDensity)
     }
 
-    internal fun onReleased(id: Int) {
+    fun onReleased(id: Int) {
         if (_state.value?.id != id) return
         session = null
         _state.value = null
