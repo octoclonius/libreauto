@@ -31,7 +31,7 @@
     <string name="car_launcher_loading">Loading…</string>
     <string name="car_launcher_not_selected">Tap to configure</string>
     <string name="car_launcher_checking">Checking…</string>
-    <string name="car_launcher_warning">The car launcher shows the car\'s home screen and opens apps on the car. Only choose one you trust.</string>
+    <string name="car_launcher_warning">The car launcher shows the car\'s home screen and opens apps. Only choose one you trust.</string>
     <string name="car_launcher_not_installed">Not installed</string>
     <string name="car_launcher_signed_with_another_key">Signed with another key</string>
     <string name="car_launcher_invalid">Invalid launcher</string>
