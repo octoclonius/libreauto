@@ -206,10 +206,7 @@ internal class CarConnection(
             Log.w(TAG, "No $role chosen")
             return null
         }
-        return when (val result = resolve(choice)) {
-            is CarComponentRepository.ResolveResult.Success -> result.component
-            is CarComponentRepository.ResolveResult.Error -> null
-        }
+        return resolveOrNull(choice)
     }
 
     private suspend fun credentials(): FetchResult.Success? {

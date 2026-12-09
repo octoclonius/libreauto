@@ -6,12 +6,13 @@ import io.github.octoclonius.libreauto.privileged.api.IPrivilegedService
 import io.github.octoclonius.libreauto.projection.CarSessionHolder
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.projection.privileged.call
+import io.github.octoclonius.libreauto.projection.trust.PackageChoice
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.serialization.builtins.nullable
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 
 class CarSystemUiCallAccess(
@@ -26,7 +27,8 @@ class CarSystemUiCallAccess(
         const val NAME = "car_system_ui_call_access"
     }
 
-    private val dataStore = jsonDataStore(context, NAME, String.serializer().nullable, null)
+    private val dataStore =
+        jsonDataStore(context, NAME, ListSerializer(String.serializer()), emptyList())
 
     fun start() {
         externalScope.launch(Dispatchers.IO) {
@@ -34,27 +36,30 @@ class CarSystemUiCallAccess(
                     service,
                     choice,
                     _ ->
-                    service to choice?.packageName
+                    service to choice
                 }
-                .collect { (service, chosen) -> if (service != null) follow(service, chosen) }
+                .collect { (service, choice) -> if (service != null) follow(service, choice) }
         }
     }
 
-    private suspend fun follow(service: IPrivilegedService, chosen: String?) {
+    private suspend fun follow(service: IPrivilegedService, choice: PackageChoice?) {
+        val chosen = choice?.let { systemUis.resolveOrNull(it) }?.service?.packageName
         val granted = dataStore.data.first()
-        if (granted != null && granted != chosen) {
-            service.call("reset $granted's access to the phone's calls") {
-                it.resetCallAccess(granted)
-            }
-            save(null)
+        val kept = granted.filter { it == chosen || !reset(service, it) }.toMutableList()
+        if (chosen != null) {
+            val isGranted =
+                service.call("allow $chosen the phone's calls") { it.allowCallAccess(chosen) }
+            if (isGranted == true && chosen !in kept) kept += chosen
         }
-        if (chosen == null) return
-        val isGranted =
-            service.call("allow $chosen the phone's calls") { it.allowCallAccess(chosen) }
-        if (isGranted == true) save(chosen)
+        if (kept != granted) save(kept)
     }
 
-    private suspend fun save(packageName: String?) {
-        externalScope.launch { dataStore.updateData { packageName } }.join()
+    private fun reset(service: IPrivilegedService, packageName: String): Boolean =
+        service.call("reset $packageName's access to the phone's calls") {
+            it.resetCallAccess(packageName)
+        } != null
+
+    private suspend fun save(packageNames: List<String>) {
+        externalScope.launch { dataStore.updateData { packageNames } }.join()
     }
 }

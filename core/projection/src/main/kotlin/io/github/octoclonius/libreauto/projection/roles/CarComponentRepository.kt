@@ -70,6 +70,12 @@ internal constructor(
         externalScope.launch { dataStore.updateData { choice } }.join()
     }
 
+    internal suspend fun resolveOrNull(choice: PackageChoice): T? =
+        when (val result = resolve(choice)) {
+            is ResolveResult.Success -> result.component
+            is ResolveResult.Error -> null
+        }
+
     suspend fun resolve(choice: PackageChoice): ResolveResult<T> =
         withContext(Dispatchers.IO) {
             try {
