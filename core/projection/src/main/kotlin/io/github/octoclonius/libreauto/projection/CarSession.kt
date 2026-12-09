@@ -158,7 +158,7 @@ internal class CarSession(
                 tasks,
                 privileged,
                 videoProfiler,
-                systemUi::layout,
+                systemUi::getAppsArea,
             )
         open(video)
         val source = inputSource(services, sink.displayId)

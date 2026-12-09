@@ -50,7 +50,7 @@ internal class VideoChannel(
     private val tasks: CarTasks,
     private val privileged: PrivilegedServiceConnection,
     private val profiler: VideoProfiler,
-    private val systemUiLayout: (CarGeometry) -> ScreenRect?,
+    private val getAppsArea: (CarGeometry) -> ScreenRect?,
 ) : CarChannel {
 
     companion object {
@@ -232,7 +232,7 @@ internal class VideoChannel(
 
     private fun layout(format: VideoFormat, maxAppsDensity: Int, previous: ScreenRect?): CarLayout {
         val geometry = carGeometry(format, isDriverOnRight)
-        val apps = systemUiLayout(geometry)
+        val apps = getAppsArea(geometry)
         val error =
             if (apps == null) "No layout from the car system UI" else layoutError(geometry, apps)
         if (apps != null && error == null) return carLayout(format, geometry, apps, maxAppsDensity)
