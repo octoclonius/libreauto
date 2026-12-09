@@ -36,7 +36,7 @@
     <string name="car_launcher_warning">The car launcher shows the car\'s home screen and opens apps. Only choose one you trust.</string>
     <string name="car_launcher_invalid">Invalid launcher</string>
     <string name="car_system_ui_title">Car system UI</string>
-    <string name="car_system_ui_warning">The car system UI shows the car\'s status bar, quick settings, notifications and calls. It can turn Wi-Fi, mobile data, airplane mode and location on or off, open and close apps on the car, and take the touches it shows something under. Only choose one you trust.</string>
+    <string name="car_system_ui_warning">The car system UI handles phone settings, notifications, calls, and more. Only choose one you trust.</string>
     <string name="car_system_ui_invalid">Invalid system UI</string>
 
     <string name="package_picker_none">None</string>
