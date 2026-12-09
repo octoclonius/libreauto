@@ -1,10 +1,10 @@
-package io.github.octoclonius.libreauto.phone.permissions
+package io.github.octoclonius.libreauto.phone.designsystem.component
 
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-class PermissionRequestTest {
+class PermissionRowTest {
 
     @Test
     fun aGrantIsNotADenial() {

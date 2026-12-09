@@ -1,7 +1,16 @@
 package io.github.octoclonius.libreauto.phone.customization
 
+import android.content.ActivityNotFoundException
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.util.Log
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import io.github.octoclonius.libreauto.phone.R
 import io.github.octoclonius.libreauto.phone.customization.CarComponentUiState.ComponentState
@@ -10,6 +19,8 @@ import io.github.octoclonius.libreauto.phone.designsystem.component.StatusRow
 import io.github.octoclonius.libreauto.phone.trust.PackagePickerDialog
 import io.github.octoclonius.libreauto.projection.roles.CarComponentError
 import io.github.octoclonius.libreauto.projection.trust.PackageChoice
+
+private const val TAG = "CarComponentRow"
 
 @Composable
 fun CarComponentRow(
@@ -46,6 +57,10 @@ fun CarComponentRow(
         onClick = onClick,
         modifier = modifier,
         enabled = selection != Selection.Loading && state.picker == null,
+        trailingContent =
+            ((selection as? Selection.Selected)?.component as? ComponentState.Success)
+                ?.settings
+                ?.let { settings -> { SettingsButton(settings) } },
     )
 
     state.picker?.let { picker ->
@@ -57,5 +72,25 @@ fun CarComponentRow(
             onDismiss = onDismissPicker,
             warning = warning,
         )
+    }
+}
+
+@Composable
+private fun SettingsButton(settings: ComponentName) {
+    val context = LocalContext.current
+    IconButton(onClick = { context.startSettings(settings) }) {
+        Icon(
+            painterResource(R.drawable.ic_settings),
+            contentDescription = stringResource(R.string.settings_title),
+        )
+    }
+}
+
+private fun Context.startSettings(settings: ComponentName) {
+    try {
+        startActivity(Intent(Intent.ACTION_APPLICATION_PREFERENCES).setComponent(settings))
+    } catch (e: RuntimeException) {
+        if (e !is ActivityNotFoundException && e !is SecurityException) throw e
+        Log.w(TAG, "Can't open the settings of $settings", e)
     }
 }

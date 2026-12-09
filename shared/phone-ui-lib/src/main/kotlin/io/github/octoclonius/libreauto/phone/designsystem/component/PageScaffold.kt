@@ -11,7 +11,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import io.github.octoclonius.libreauto.phone.R
+import io.github.octoclonius.libreauto.phone.designsystem.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
