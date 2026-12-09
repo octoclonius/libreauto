@@ -13,25 +13,36 @@ import io.github.octoclonius.libreauto.projection.display.CarDisplays
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.projection.roles.CarSystemUiRepository.CarSystemUi
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
+import java.io.Closeable
 
 internal class CarSystemUiSession(
     private val displays: CarDisplays,
     private val tasks: CarTasks,
     private val privileged: PrivilegedServiceConnection,
     private val systemUi: CarSystemUi,
-) : ICarSystemUiSession.Stub() {
+) : ICarSystemUiSession.Stub(), Closeable {
 
     private companion object {
         const val TAG = "CarSystemUiSession"
     }
 
     private val systemUiPackage = systemUi.service.packageName
+    @Volatile private var isClosed = false
 
     override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
-        if (code != INTERFACE_TRANSACTION && Binder.getCallingUid() != systemUi.uid) {
+        if (code == INTERFACE_TRANSACTION) return super.onTransact(code, data, reply, flags)
+        if (Binder.getCallingUid() != systemUi.uid) {
             throw SecurityException("Only the car system UI may call its session")
         }
+        if (isClosed) {
+            Log.w(TAG, "Refused the call $code: the car system UI's session ended")
+            return true
+        }
         return super.onTransact(code, data, reply, flags)
+    }
+
+    override fun close() {
+        isClosed = true
     }
 
     override fun setTouchableRegions(regions: List<ScreenRect?>) {

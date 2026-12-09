@@ -119,6 +119,11 @@ internal class CarSystemUiConnection(
         }
     }
 
+    override fun close() {
+        session.close()
+        super.close()
+    }
+
     override fun asInterface(binder: IBinder): ICarSystemUiService =
         ICarSystemUiService.Stub.asInterface(binder)
 
