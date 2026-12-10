@@ -11,7 +11,6 @@ import io.github.octoclonius.libreauto.protocol.MessageStatus
 import io.github.octoclonius.libreauto.protocol.control.MessageType
 import io.github.octoclonius.libreauto.protocol.input.InputMessageType
 import io.github.octoclonius.libreauto.protocol.input.InputReport
-import io.github.octoclonius.libreauto.protocol.input.TouchAction
 import io.github.octoclonius.libreauto.protocol.input.buttonPresses
 import io.github.octoclonius.libreauto.protocol.input.inputBindingRequest
 import io.github.octoclonius.libreauto.protocol.input.parseInputBindingResponse
@@ -32,11 +31,7 @@ internal class InputChannel(
     private var state: InputChannelState? = InputChannelState.Opening(keycodes)
     private val router = TouchRouter()
     private val presses = ButtonPresses()
-    private val railTouches = WindowTouches("rail", displays.rail.input::onTouch)
-    private val overlayTouches =
-        displays.overlays.associateWith { WindowTouches(it.name, it.input::onTouch) }
-    private var appsGesture: AppsGesture = AppsGesture.App
-    private var isRailGestureCaptured = false
+    private val systemUiTouches = SystemUiTouches(displays.systemUi.input::onTouch)
 
     override val channel: Int
         get() = sender.channel
@@ -100,38 +95,18 @@ internal class InputChannel(
         when {
             touch == null -> Log.w(TAG, "Dropped touch report $report")
             layout == null -> Log.w(TAG, "Dropped touch $touch before the video started")
-            else -> router.route(touch, layout)?.let { send(receivedNanos, it) }
+            else ->
+                router.route(touch, layout, displays.systemUi::takesTouchAt)?.let {
+                    send(receivedNanos, it)
+                }
         }
     }
 
     private fun send(eventTimeNanos: Long, routed: RoutedTouch) {
         when (routed.target) {
-            TouchTarget.Apps -> {
-                if (routed.touch.action == TouchAction.DOWN) {
-                    appsGesture = appsGesture(routed.touch.pointers[routed.touch.actionIndex])
-                }
-                when (val gesture = appsGesture) {
-                    AppsGesture.App -> sendToApps(eventTimeNanos, routed.touch)
-                    is AppsGesture.Overlay -> gesture.touches.send(eventTimeNanos, routed.touch)
-                    AppsGesture.Captured -> {}
-                }
-            }
-            TouchTarget.Rail -> {
-                if (routed.touch.action == TouchAction.DOWN) {
-                    isRailGestureCaptured =
-                        displays.overlays.any { it.input.outsideTouches.capture() }
-                }
-                if (!isRailGestureCaptured) railTouches.send(eventTimeNanos, routed.touch)
-            }
+            TouchTarget.Apps -> sendToApps(eventTimeNanos, routed.touch)
+            TouchTarget.SystemUi -> systemUiTouches.send(eventTimeNanos, routed.touch)
         }
-    }
-
-    private fun appsGesture(pointer: TouchPointer): AppsGesture {
-        if (displays.rail.input.outsideTouches.capture()) return AppsGesture.Captured
-        val overlay =
-            displays.overlays.lastOrNull { it.takesTouchAt(pointer.x, pointer.y) }
-                ?: return AppsGesture.App
-        return AppsGesture.Overlay(overlayTouches.getValue(overlay))
     }
 
     private fun sendToApps(eventTimeNanos: Long, touch: Touch) {
@@ -146,14 +121,6 @@ internal class InputChannel(
             )
         }
     }
-}
-
-private sealed interface AppsGesture {
-    data object App : AppsGesture
-
-    class Overlay(val touches: WindowTouches) : AppsGesture
-
-    data object Captured : AppsGesture
 }
 
 private sealed interface InputChannelState {

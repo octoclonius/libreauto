@@ -19,14 +19,12 @@ internal fun HeadsUp(
     onHide: () -> Unit,
     onDismiss: (NotificationUiState) -> Unit,
     onHold: (Boolean) -> Unit,
-    onOnScreen: (Boolean) -> Unit,
     onBounds: (Rect?) -> Unit,
 ) {
     PopUp(
         headsUp,
         key = { it.notification.key },
         onHide = onHide,
-        onOnScreen = onOnScreen,
         onBounds = onBounds,
         modifier = Modifier.holdOnTouch(onHold),
     ) { shown ->

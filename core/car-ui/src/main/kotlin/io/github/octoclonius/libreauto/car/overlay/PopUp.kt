@@ -63,7 +63,6 @@ internal fun <T : Any> PopUp(
     item: T?,
     key: (T) -> Any,
     onHide: () -> Unit,
-    onOnScreen: (Boolean) -> Unit,
     onBounds: (Rect?) -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable (T) -> Unit,
@@ -74,10 +73,7 @@ internal fun <T : Any> PopUp(
     if (item != null) lastShown.item = item
     val shown = lastShown.item
     val isOnScreen = visibility.currentState || visibility.targetState
-    LaunchedEffect(isOnScreen) {
-        onOnScreen(isOnScreen)
-        if (!isOnScreen) onBounds(null)
-    }
+    LaunchedEffect(isOnScreen) { if (!isOnScreen) onBounds(null) }
     BoxWithConstraints(Modifier.fillMaxSize().padding(MARGIN)) {
         AnimatedVisibility(
             visibility,

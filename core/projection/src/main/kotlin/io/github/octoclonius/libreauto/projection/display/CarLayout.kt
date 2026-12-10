@@ -27,6 +27,7 @@ internal data class Area(val left: Int, val top: Int, val right: Int, val bottom
 
 internal data class CarLayout(
     val format: VideoFormat,
+    val display: Area,
     val railSide: RailSide,
     val rail: Area,
     val railContentInsets: CarInsets,
@@ -71,6 +72,7 @@ internal fun carLayout(
     val apps = besideRail.inset(covered.within(besideRail, width, height))
     return CarLayout(
         format,
+        Area(0, 0, width, height),
         side,
         rail = rail,
         railContentInsets = covered.within(rail, width, height),
