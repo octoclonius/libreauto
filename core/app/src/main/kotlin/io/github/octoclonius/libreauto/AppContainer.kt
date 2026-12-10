@@ -2,9 +2,9 @@ package io.github.octoclonius.libreauto
 
 import android.content.ComponentName
 import android.content.Context
-import io.github.octoclonius.libreauto.car.CarContainer
 import io.github.octoclonius.libreauto.privileged.PrivilegedService
 import io.github.octoclonius.libreauto.projection.ProjectionContainer
+import io.github.octoclonius.libreauto.systemui.CarContainer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

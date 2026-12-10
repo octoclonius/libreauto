@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "io.github.octoclonius.libreauto.car"
+    namespace = "io.github.octoclonius.libreauto.systemui"
 }
 
 dependencies {

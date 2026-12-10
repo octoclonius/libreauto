@@ -1,8 +1,8 @@
 package io.github.octoclonius.libreauto
 
 import android.app.Application
-import io.github.octoclonius.libreauto.car.CarContainer
 import io.github.octoclonius.libreauto.projection.ProjectionContainer
+import io.github.octoclonius.libreauto.systemui.CarContainer
 
 open class LibreAutoApplication :
     Application(), ProjectionContainer.Provider, CarContainer.Provider {
