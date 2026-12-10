@@ -1,8 +1,9 @@
 package io.github.octoclonius.libreauto.car.rail
 
 import android.content.Context
-import io.github.octoclonius.libreauto.car.CarDisplayWindow
-import io.github.octoclonius.libreauto.car.showCarDisplayWindow
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.octoclonius.libreauto.car.CarPresentation
 import io.github.octoclonius.libreauto.projection.CarSession
 import io.github.octoclonius.libreauto.projection.calls.PhoneCall
 import io.github.octoclonius.libreauto.projection.display.RailDisplayState
@@ -24,16 +25,23 @@ internal class RailHost(
     private val isCallScreenShown: StateFlow<Boolean>,
 ) : Closeable {
 
-    private val context = context.applicationContext
     private val shownCount = MutableStateFlow(MAX_RAIL_APPS)
     private val order = MutableStateFlow<List<CarTask>>(emptyList())
-    private var window: CarDisplayWindow? = null
+    private val presentation =
+        CarPresentation(context, "rail", isTranslucent = false) {
+            val rail by session.displays.rail.state.collectAsStateWithLifecycle()
+            rail?.let {
+                RailContent(it, session, state, actions, order, calls, isCallScreenShown) { count ->
+                    shownCount.value = count
+                }
+            }
+        }
 
     fun start(scope: CoroutineScope) {
         val display = session.displays.rail
         val carTasks = session.tasks
         scope.launch { display.state.collect(::show) }
-        scope.launch { display.input.touches.collect { window?.dispatchTouchEvent(it) } }
+        scope.launch { display.input.touches.collect(presentation::dispatchTouchEvent) }
         scope.launch { display.input.outsideTouches.captured.collect { state.cancelClosing() } }
         scope.launch {
             state.closingTaskId.collect { display.input.outsideTouches.setCapturing(it != null) }
@@ -53,8 +61,7 @@ internal class RailHost(
     }
 
     override fun close() {
-        window?.dismiss()
-        window = null
+        presentation.close()
     }
 
     private fun onOrder(next: List<CarTask>) {
@@ -63,22 +70,10 @@ internal class RailHost(
     }
 
     private fun show(rail: RailDisplayState?) {
-        window?.dismiss()
-        window = null
-        if (rail == null) return
-        window =
-            showCarDisplayWindow(context, rail.id, "rail", isTranslucent = false) {
-                RailContent(
-                    rail,
-                    session,
-                    state,
-                    actions,
-                    order,
-                    calls,
-                    isCallScreenShown,
-                ) {
-                    shownCount.value = it
-                }
-            }
+        if (rail == null) {
+            presentation.close()
+        } else {
+            presentation.show(rail.surface, rail.width, rail.height, rail.densityDpi)
+        }
     }
 }

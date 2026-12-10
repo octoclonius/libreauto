@@ -130,7 +130,6 @@ internal constructor(
         }
         val video =
             VideoChannel(
-                context,
                 link.sender(sink.channel, SendPriority.VIDEO),
                 sink.configs,
                 version,

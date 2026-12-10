@@ -1,6 +1,5 @@
 package io.github.octoclonius.libreauto.projection.video
 
-import android.content.Context
 import android.util.Log
 import io.github.octoclonius.libreauto.projection.channel.CarChannel
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
@@ -39,7 +38,6 @@ import java.io.IOException
 import java.net.ProtocolException
 
 internal class VideoChannel(
-    private val context: Context,
     private val sender: ChannelSender,
     configs: List<VideoConfig>,
     private val car: ProtocolVersion,
@@ -308,7 +306,6 @@ internal class VideoChannel(
         val layout = carLayout(ready.format, isDriverOnRight)
         val stream =
             VideoStream(
-                context,
                 layout,
                 ready.configIndex,
                 ready.codec,

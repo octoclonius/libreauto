@@ -1,14 +1,12 @@
 package io.github.octoclonius.libreauto.projection.video
 
-import android.content.Context
 import android.util.Log
+import android.view.Surface
 import io.github.octoclonius.libreauto.projection.closeAll
 import io.github.octoclonius.libreauto.projection.display.Area
 import io.github.octoclonius.libreauto.projection.display.CarDisplays
 import io.github.octoclonius.libreauto.projection.display.CarLayout
-import io.github.octoclonius.libreauto.projection.display.OverlayVirtualDisplay
 import io.github.octoclonius.libreauto.projection.display.PrivilegedDisplay
-import io.github.octoclonius.libreauto.projection.display.RailVirtualDisplay
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.projection.singleThreadExecutor
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
@@ -20,7 +18,6 @@ import java.io.Closeable
 import java.util.concurrent.ExecutorService
 
 internal class VideoStream(
-    private val context: Context,
     @Volatile private var layout: CarLayout,
     private val configIndex: Int,
     private val codec: VideoCodec,
@@ -44,8 +41,8 @@ internal class VideoStream(
     @Volatile private var encoder: VideoEncoder? = null
     private val displaysLock = Any()
     private var compositor: VideoCompositor? = null
-    private var rail: RailVirtualDisplay? = null
-    private val overlays = mutableListOf<OverlayVirtualDisplay>()
+    private var railSurface: Surface? = null
+    private val overlaySurfaces = mutableListOf<Surface>()
     private var display: PrivilegedDisplay? = null
 
     fun start() {
@@ -87,17 +84,9 @@ internal class VideoStream(
         if (bitRate != bitRate(this.layout.format)) encoder?.setBitRate(bitRate)
         synchronized(displaysLock) {
             this.layout = layout
-            try {
-                rail?.resize(layout)
-            } catch (e: RuntimeException) {
-                Log.w(TAG, "Resizing the rail display failed", e)
-            }
-            overlays.forEach { overlay ->
-                try {
-                    overlay.resize(layout)
-                } catch (e: RuntimeException) {
-                    Log.w(TAG, "Resizing the ${overlay.name} display failed", e)
-                }
+            railSurface?.let { displays.rail.onLayout(it, layout) }
+            displays.overlays.zip(overlaySurfaces).forEach { (overlay, surface) ->
+                overlay.onLayout(surface, layout)
             }
             display?.resize(layout)
             val current = compositor
@@ -145,16 +134,12 @@ internal class VideoStream(
                     }
                 compositor = created
                 val (appsInput, railInput) = created.inputs
-                rail = RailVirtualDisplay(context, railInput, layout, displays.rail)
+                railSurface = railInput
+                displays.rail.onCreated(railInput, layout)
                 displays.overlays.forEachIndexed { index, overlay ->
-                    overlays +=
-                        OverlayVirtualDisplay(
-                            context,
-                            created.inputs[FIRST_OVERLAY_LAYER + index],
-                            layout,
-                            overlay,
-                            created.overlayLayer(index),
-                        )
+                    val surface = created.inputs[FIRST_OVERLAY_LAYER + index]
+                    overlaySurfaces += surface
+                    overlay.onCreated(surface, layout, created.overlayLayer(index))
                 }
                 displays.onOverlaysCreated(created::showOverlays)
                 display =
@@ -184,15 +169,15 @@ internal class VideoStream(
             closeAll(TAG) {
                 step("Detaching the overlays") { displays.onOverlaysReleased() }
                 step("Releasing the car display") { display?.close() }
-                overlays.asReversed().forEach {
-                    step("Releasing the ${it.name} display") { it.close() }
+                displays.overlays.zip(overlaySurfaces).asReversed().forEach { (overlay, surface) ->
+                    step("Detaching the ${overlay.name} surface") { overlay.onReleased(surface) }
                 }
-                step("Releasing the rail display") { rail?.close() }
+                step("Detaching the rail surface") { railSurface?.let(displays.rail::onReleased) }
                 step("Releasing the compositor") { compositor?.close() }
             }
             display = null
-            overlays.clear()
-            rail = null
+            overlaySurfaces.clear()
+            railSurface = null
             compositor = null
         }
     }
