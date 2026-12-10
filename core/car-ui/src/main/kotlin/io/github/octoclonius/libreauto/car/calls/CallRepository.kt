@@ -1,7 +1,9 @@
-package io.github.octoclonius.libreauto.projection.calls
+package io.github.octoclonius.libreauto.car.calls
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.OutcomeReceiver
 import android.os.Process
 import android.telecom.Call
@@ -14,28 +16,16 @@ import android.telecom.VideoProfile
 import android.telephony.PhoneNumberUtils
 import android.telephony.TelephonyManager
 import android.util.Log
-import io.github.octoclonius.libreauto.projection.permissions.PermissionsRepository
-import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
-import io.github.octoclonius.libreauto.projection.privileged.call
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class CallRepository(
-    context: Context,
-    private val privileged: PrivilegedServiceConnection,
-    private val permissions: PermissionsRepository,
-    private val externalScope: CoroutineScope,
-) {
+class CallRepository(context: Context, private val externalScope: CoroutineScope) {
 
     private companion object {
         const val TAG = "CallRepository"
@@ -45,6 +35,7 @@ class CallRepository(
 
     private class PendingAnswer(val released: Call, val ringing: Call)
 
+    private val context = context.applicationContext
     private val telecom = context.getSystemService(TelecomManager::class.java)
     private val telephony = context.getSystemService(TelephonyManager::class.java)
 
@@ -54,9 +45,6 @@ class CallRepository(
     private val _audio = MutableStateFlow(NO_CALL_AUDIO)
     val audio: StateFlow<CallAudio> = _audio.asStateFlow()
 
-    val isInCall: StateFlow<Boolean> =
-        calls.map { isInCall(it) }.stateIn(externalScope, SharingStarted.Eagerly, false)
-
     private val ids = LinkedHashMap<Call, Int>()
     private val disconnected = HashSet<Call>()
     private val endedCalls = LinkedHashMap<Int, PhoneCall>()
@@ -64,41 +52,6 @@ class CallRepository(
     private var service: InCallService? = null
     private var endpoints: List<CallEndpoint> = emptyList()
     private var pendingAnswer: PendingAnswer? = null
-
-    fun start() {
-        externalScope.launch(Dispatchers.IO) {
-            privileged.service.collect { service ->
-                service?.call("allow the phone's calls") { it.allowCallAccess() }
-            }
-        }
-    }
-
-    fun acceptRingingCall() {
-        externalScope.launch {
-            val ringing = topLevelCall(::ringingCallIndex)
-            if (ringing == null) {
-                Log.i(TAG, "No ringing call to answer")
-                return@launch
-            }
-            answer(ringing)
-        }
-    }
-
-    fun endCall() {
-        externalScope.launch {
-            val ringing = topLevelCall(::ringingCallIndex)
-            if (ringing != null) {
-                reject(ringing)
-                return@launch
-            }
-            val ongoing = topLevelCall(::ongoingCallIndex)
-            if (ongoing == null) {
-                Log.i(TAG, "No call to end")
-                return@launch
-            }
-            disconnect(ongoing)
-        }
-    }
 
     fun answer(id: Int) {
         onCall(id, "answer") { it.answer(ANSWER_VIDEO_STATE) }
@@ -246,11 +199,6 @@ class CallRepository(
         block(call)
     }
 
-    private fun topLevelCall(pick: (List<Int>) -> Int?): Int? {
-        val calls = ids.entries.filter { it.key.parent == null }
-        return pick(calls.map { it.key.details.state })?.let { calls[it].value }
-    }
-
     private fun answerIfReleased(call: Call) {
         val pending = pendingAnswer?.takeIf { it.released == call } ?: return
         if (call in ids && call.details.state != Call.STATE_DISCONNECTED) return
@@ -329,7 +277,7 @@ class CallRepository(
     @SuppressLint("MissingPermission")
     private fun voicemailName(details: Call.Details): String? {
         val handle = details.handle ?: return null
-        if (!permissions.state.value.isPhoneAllowed) return null
+        if (!isPhoneAllowed()) return null
         val number = handle.schemeSpecificPart
         val isVoicemail =
             handle.scheme == PhoneAccount.SCHEME_VOICEMAIL ||
@@ -338,6 +286,10 @@ class CallRepository(
         val account = details.accountHandle?.let(telephony::createForPhoneAccountHandle)
         return (account ?: telephony).voiceMailAlphaTag
     }
+
+    private fun isPhoneAllowed(): Boolean =
+        context.checkSelfPermission(Manifest.permission.READ_PHONE_STATE) ==
+            PackageManager.PERMISSION_GRANTED
 
     private fun audioOutput(endpoint: CallEndpoint): AudioOutput? =
         audioOutputType(endpoint.endpointType)?.let { type ->

@@ -3,14 +3,12 @@ package io.github.octoclonius.libreauto.projection
 import android.content.ComponentName
 import android.content.Context
 import io.github.octoclonius.libreauto.car.api.ICarSystemUiService
-import io.github.octoclonius.libreauto.projection.calls.CallRepository
+import io.github.octoclonius.libreauto.projection.calls.PhoneCalls
 import io.github.octoclonius.libreauto.projection.certificate.CertificateRepository
 import io.github.octoclonius.libreauto.projection.media.MediaResumption
-import io.github.octoclonius.libreauto.projection.notifications.NotificationRepository
 import io.github.octoclonius.libreauto.projection.permissions.PermissionsRepository
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.projection.roles.CarLauncherRepository
-import io.github.octoclonius.libreauto.projection.settings.PhoneSettingsRepository
 import io.github.octoclonius.libreauto.projection.tasks.OpenCarTasksRepository
 import io.github.octoclonius.libreauto.projection.video.videoProfiler
 import kotlinx.coroutines.CoroutineScope
@@ -20,30 +18,18 @@ class ProjectionContainer(
     private val context: Context,
     applicationScope: CoroutineScope,
     privilegedService: ComponentName,
-    private val systemUiService: () -> ICarSystemUiService?,
+    notificationListener: ComponentName,
+    private val systemUiService: ICarSystemUiService,
 ) {
 
     val privilegedServiceConnection =
         PrivilegedServiceConnection(context, privilegedService, applicationScope)
     val carSessionHolder = CarSessionHolder()
-    val permissionsRepository = PermissionsRepository(context, carSessionHolder, applicationScope)
-    val callRepository =
-        CallRepository(
-            context,
-            privilegedServiceConnection,
-            permissionsRepository,
-            applicationScope,
-        )
-    val notificationRepository =
-        NotificationRepository(
-            context,
-            carSessionHolder,
-            permissionsRepository,
-            applicationScope,
-        )
+    val permissionsRepository =
+        PermissionsRepository(context, notificationListener, carSessionHolder, applicationScope)
+    val phoneCalls = PhoneCalls(privilegedServiceConnection, applicationScope)
     val certificateRepository = CertificateRepository(context, applicationScope)
     val carLauncherRepository = CarLauncherRepository(context, applicationScope)
-    val phoneSettingsRepository = PhoneSettingsRepository(context, permissionsRepository)
     private val openCarTasksRepository = OpenCarTasksRepository(context, applicationScope)
     private val mediaResumption = MediaResumption(context, applicationScope)
     private val videoProfiler = videoProfiler(context)
@@ -61,14 +47,14 @@ class ProjectionContainer(
                 control,
                 version,
                 car,
-                callRepository,
+                phoneCalls,
                 privilegedServiceConnection,
                 permissionsRepository,
                 launcher,
                 openCarTasksRepository,
                 mediaResumption,
                 videoProfiler,
-                systemUiService(),
+                systemUiService,
                 Dispatchers.IO.limitedParallelism(1),
             )
         }

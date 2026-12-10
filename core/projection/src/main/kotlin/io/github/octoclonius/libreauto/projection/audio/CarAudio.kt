@@ -8,7 +8,7 @@ import io.github.octoclonius.libreauto.privileged.api.AudioFocusHolder
 import io.github.octoclonius.libreauto.privileged.api.AudioInput
 import io.github.octoclonius.libreauto.privileged.api.AudioOutput
 import io.github.octoclonius.libreauto.privileged.api.AudioPlayer
-import io.github.octoclonius.libreauto.projection.calls.CallRepository
+import io.github.octoclonius.libreauto.projection.calls.PhoneCalls
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
 import io.github.octoclonius.libreauto.projection.closeAll
 import io.github.octoclonius.libreauto.projection.media.MediaResumption
@@ -26,7 +26,7 @@ import kotlinx.coroutines.launch
 internal class CarAudio(
     private val context: Context,
     private val control: ChannelSender,
-    private val calls: CallRepository,
+    private val calls: PhoneCalls,
     private val privileged: PrivilegedServiceConnection,
     private val resumption: MediaResumption,
     private val scope: CoroutineScope,

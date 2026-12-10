@@ -5,10 +5,12 @@ import android.view.MotionEvent
 import io.github.octoclonius.libreauto.car.api.CarStatusBar
 import io.github.octoclonius.libreauto.car.api.ICarSystemUiSession
 import io.github.octoclonius.libreauto.car.calls.CallCardState
+import io.github.octoclonius.libreauto.car.calls.CallRepository
 import io.github.octoclonius.libreauto.car.calls.CallScreenHost
 import io.github.octoclonius.libreauto.car.calls.CallScreenState
 import io.github.octoclonius.libreauto.car.calls.CallUiStates
 import io.github.octoclonius.libreauto.car.calls.IncomingCallState
+import io.github.octoclonius.libreauto.car.notifications.NotificationRepository
 import io.github.octoclonius.libreauto.car.notifications.NotificationsState
 import io.github.octoclonius.libreauto.car.overlay.PopUpHost
 import io.github.octoclonius.libreauto.car.quicksettings.QuickSettingsHost
@@ -16,9 +18,7 @@ import io.github.octoclonius.libreauto.car.quicksettings.QuickSettingsState
 import io.github.octoclonius.libreauto.car.rail.RailHost
 import io.github.octoclonius.libreauto.car.rail.RailOrderRepository
 import io.github.octoclonius.libreauto.car.rail.RailState
-import io.github.octoclonius.libreauto.projection.calls.CallRepository
-import io.github.octoclonius.libreauto.projection.notifications.NotificationRepository
-import io.github.octoclonius.libreauto.projection.settings.PhoneSettingsRepository
+import io.github.octoclonius.libreauto.car.settings.PhoneSettingsRepository
 import java.io.Closeable
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel

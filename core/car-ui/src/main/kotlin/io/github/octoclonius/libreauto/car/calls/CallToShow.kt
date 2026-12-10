@@ -1,8 +1,5 @@
 package io.github.octoclonius.libreauto.car.calls
 
-import io.github.octoclonius.libreauto.projection.calls.CallStatus
-import io.github.octoclonius.libreauto.projection.calls.PhoneCall
-
 private val CALL_TO_SHOW_ORDER =
     listOf(CallStatus.Ringing, CallStatus.Dialing, CallStatus.Active, CallStatus.Holding)
 

@@ -12,19 +12,13 @@ import kotlinx.coroutines.SupervisorJob
 class AppContainer(context: Context) {
 
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    val projectionContainer: ProjectionContainer =
+    val carContainer = CarContainer(context, applicationScope)
+    val projectionContainer =
         ProjectionContainer(
             context,
             applicationScope,
             privilegedService = ComponentName(context, PrivilegedService::class.java),
-            systemUiService = { carContainer.systemUiService },
-        )
-    val carContainer: CarContainer =
-        CarContainer(
-            context,
-            applicationScope,
-            projectionContainer.phoneSettingsRepository,
-            projectionContainer.notificationRepository,
-            projectionContainer.callRepository,
+            notificationListener = carContainer.notificationRepository.notificationListener,
+            systemUiService = carContainer.systemUiService,
         )
 }

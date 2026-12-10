@@ -7,7 +7,7 @@ import io.github.octoclonius.libreauto.projection.audio.AudioChannel
 import io.github.octoclonius.libreauto.projection.audio.CarAudio
 import io.github.octoclonius.libreauto.projection.audio.MicrophoneChannel
 import io.github.octoclonius.libreauto.projection.bluetooth.BluetoothChannel
-import io.github.octoclonius.libreauto.projection.calls.CallRepository
+import io.github.octoclonius.libreauto.projection.calls.PhoneCalls
 import io.github.octoclonius.libreauto.projection.channel.CarChannel
 import io.github.octoclonius.libreauto.projection.channel.CarLink
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
@@ -54,14 +54,14 @@ internal constructor(
     private val control: ChannelSender,
     private val version: ProtocolVersion,
     val car: CarInfo,
-    private val calls: CallRepository,
+    private val calls: PhoneCalls,
     private val privileged: PrivilegedServiceConnection,
     private val permissions: PermissionsRepository,
     launcher: CarLauncher,
     openTasks: OpenCarTasksRepository,
     private val mediaResumption: MediaResumption,
     private val videoProfiler: VideoProfiler,
-    systemUiService: ICarSystemUiService?,
+    systemUiService: ICarSystemUiService,
     private val dispatcher: CoroutineDispatcher,
 ) : Closeable {
 

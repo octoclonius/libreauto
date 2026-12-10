@@ -4,13 +4,13 @@ import android.content.Context
 import android.media.AudioManager
 import android.util.Log
 import android.view.KeyEvent
-import io.github.octoclonius.libreauto.projection.calls.CallRepository
+import io.github.octoclonius.libreauto.projection.calls.PhoneCalls
 import io.github.octoclonius.libreauto.projection.media.pressMediaKey
 import io.github.octoclonius.libreauto.protocol.input.CarButton
 
 internal class CarButtons(
     context: Context,
-    private val calls: CallRepository,
+    private val calls: PhoneCalls,
     private val onNavigationKey: (keyCode: Int) -> Unit,
 ) {
 

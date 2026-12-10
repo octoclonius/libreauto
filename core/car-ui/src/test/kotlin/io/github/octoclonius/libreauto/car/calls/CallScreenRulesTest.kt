@@ -1,11 +1,6 @@
 package io.github.octoclonius.libreauto.car.calls
 
 import io.github.octoclonius.libreauto.car.call
-import io.github.octoclonius.libreauto.projection.calls.AudioOutput
-import io.github.octoclonius.libreauto.projection.calls.AudioOutputType
-import io.github.octoclonius.libreauto.projection.calls.CallAudio
-import io.github.octoclonius.libreauto.projection.calls.CallStatus
-import io.github.octoclonius.libreauto.projection.calls.PhoneCall
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull

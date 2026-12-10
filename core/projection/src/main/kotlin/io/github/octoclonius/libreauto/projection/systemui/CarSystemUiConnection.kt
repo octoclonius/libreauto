@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 internal class CarSystemUiConnection(
-    private val service: ICarSystemUiService?,
+    private val service: ICarSystemUiService,
     private val session: CarSystemUiSession,
     private val displays: CarDisplays,
     private val tasks: CarTasks,
@@ -37,10 +37,6 @@ internal class CarSystemUiConnection(
 
     fun start(scope: CoroutineScope) {
         val connected = service
-        if (connected == null) {
-            Log.w(TAG, "No car system UI: HOME and BACK act on their own")
-            return
-        }
         val apiVersion = connected.call(PEER, "tell its API version") { it.apiVersion } ?: return
         connected.call(PEER, "start its session") {
             it.startSession(CAR_API_VERSION, session, statusBar)

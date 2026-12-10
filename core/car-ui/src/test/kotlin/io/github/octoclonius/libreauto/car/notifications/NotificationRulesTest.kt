@@ -1,4 +1,4 @@
-package io.github.octoclonius.libreauto.projection.notifications
+package io.github.octoclonius.libreauto.car.notifications
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse

@@ -1,11 +1,6 @@
 package io.github.octoclonius.libreauto.car.calls
 
 import android.telecom.Call
-import io.github.octoclonius.libreauto.projection.calls.AudioOutput
-import io.github.octoclonius.libreauto.projection.calls.AudioOutputType
-import io.github.octoclonius.libreauto.projection.calls.CallAudio
-import io.github.octoclonius.libreauto.projection.calls.CallStatus
-import io.github.octoclonius.libreauto.projection.calls.PhoneCall
 
 private val PRIMARY_ORDER =
     listOf(

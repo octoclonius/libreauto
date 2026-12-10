@@ -1,4 +1,4 @@
-package io.github.octoclonius.libreauto.projection.calls
+package io.github.octoclonius.libreauto.car.calls
 
 enum class AudioOutputType {
     Bluetooth,

@@ -1,8 +1,5 @@
 package io.github.octoclonius.libreauto.car.calls
 
-import io.github.octoclonius.libreauto.projection.calls.CallStatus
-import io.github.octoclonius.libreauto.projection.calls.Caller
-import io.github.octoclonius.libreauto.projection.calls.CallerNumber
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test

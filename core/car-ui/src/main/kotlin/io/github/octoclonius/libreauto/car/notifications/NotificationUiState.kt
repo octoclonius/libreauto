@@ -10,7 +10,6 @@ import android.os.UserHandle
 import android.os.UserManager
 import io.github.octoclonius.libreauto.car.designsystem.icon.loadCarAppIcon
 import io.github.octoclonius.libreauto.car.designsystem.icon.withAppResources
-import io.github.octoclonius.libreauto.projection.notifications.PhoneNotification
 
 internal sealed interface NotificationIcon {
     class App(val drawable: Drawable) : NotificationIcon
