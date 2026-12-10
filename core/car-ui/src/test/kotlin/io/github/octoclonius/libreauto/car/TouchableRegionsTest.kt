@@ -9,7 +9,7 @@ class TouchableRegionsTest {
 
     private val rail = ScreenRect(0, 0, 80, 480)
     private val apps = ScreenRect(80, 0, 800, 480)
-    private val layout = SystemUiLayout(RailSide.Left, rail, NO_INSETS, apps)
+    private val layout = SystemUiLayout(false, RailSide.Left, rail, NO_INSETS, apps)
     private val popUp = ScreenRect(200, 10, 680, 90)
 
     @Test

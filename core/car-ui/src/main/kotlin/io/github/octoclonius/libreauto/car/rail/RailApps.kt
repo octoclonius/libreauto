@@ -5,9 +5,9 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
 import androidx.compose.ui.unit.Dp
+import io.github.octoclonius.libreauto.car.CarTasksState
+import io.github.octoclonius.libreauto.car.api.CarTask
 import io.github.octoclonius.libreauto.car.designsystem.icon.loadCarIcon
-import io.github.octoclonius.libreauto.projection.tasks.CarTask
-import io.github.octoclonius.libreauto.projection.tasks.CarTasksState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine

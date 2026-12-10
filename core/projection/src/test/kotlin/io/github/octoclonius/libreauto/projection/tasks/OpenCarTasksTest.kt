@@ -5,9 +5,9 @@ import org.junit.jupiter.api.Test
 
 class OpenCarTasksTest {
 
-    private val maps = CarTask(42, "org.example.maps")
-    private val music = CarTask(7, "org.example.music")
-    private val video = CarTask(1300, "org.example.video")
+    private val maps = SavedTask(42, "org.example.maps")
+    private val music = SavedTask(7, "org.example.music")
+    private val video = SavedTask(1300, "org.example.video")
 
     @Test
     fun openTasksAreKeptAsSaved() {
@@ -33,7 +33,7 @@ class OpenCarTasksTest {
     fun aTaskSavedTwiceKeepsItsFirstPackage() {
         assertEquals(
             OpenTasks(listOf(maps), 42),
-            OpenTasks(listOf(maps, CarTask(42, "org.example.other")), 42).sanitized(),
+            OpenTasks(listOf(maps, SavedTask(42, "org.example.other")), 42).sanitized(),
         )
     }
 

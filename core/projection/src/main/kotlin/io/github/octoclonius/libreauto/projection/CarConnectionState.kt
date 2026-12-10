@@ -1,5 +1,7 @@
 package io.github.octoclonius.libreauto.projection
 
+import io.github.octoclonius.libreauto.car.api.CarStatusBar
+
 sealed interface CarConnectionState {
     data object Disconnected : CarConnectionState
 
@@ -11,8 +13,3 @@ sealed interface CarConnectionState {
 }
 
 data class CarInfo(val name: String?, val isDriverOnRight: Boolean, val statusBar: CarStatusBar)
-
-data class CarStatusBar(
-    val isPhoneSignalShown: Boolean,
-    val isBatteryShown: Boolean,
-)

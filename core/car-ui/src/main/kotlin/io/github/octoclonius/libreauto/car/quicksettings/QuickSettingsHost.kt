@@ -9,6 +9,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.octoclonius.libreauto.car.SystemUiLayout
+import io.github.octoclonius.libreauto.car.SystemUiSurface
+import io.github.octoclonius.libreauto.car.api.ICarSystemUiSession
 import io.github.octoclonius.libreauto.car.calls.CallCard
 import io.github.octoclonius.libreauto.car.calls.CallCardState
 import io.github.octoclonius.libreauto.car.calls.CallUiState
@@ -16,15 +18,16 @@ import io.github.octoclonius.libreauto.car.calls.DisconnectButton
 import io.github.octoclonius.libreauto.car.calls.RingingCallButtons
 import io.github.octoclonius.libreauto.car.notifications.NotificationList
 import io.github.octoclonius.libreauto.car.notifications.NotificationsState
-import io.github.octoclonius.libreauto.projection.CarSession
 import io.github.octoclonius.libreauto.projection.calls.CallStatus
 import io.github.octoclonius.libreauto.projection.calls.PhoneCall
 import io.github.octoclonius.libreauto.projection.settings.PhoneSettingsRepository
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 internal class QuickSettingsHost(
-    private val session: CarSession,
+    private val session: ICarSystemUiSession,
+    private val surface: StateFlow<SystemUiSurface?>,
     private val state: QuickSettingsState,
     private val phoneSettings: PhoneSettingsRepository,
     private val notifications: NotificationsState,
@@ -33,16 +36,13 @@ internal class QuickSettingsHost(
 ) {
 
     fun start(scope: CoroutineScope) {
-        scope.launch {
-            session.displays.systemUi.state.collect { if (it == null) state.close() }
-        }
+        scope.launch { surface.collect { if (it == null) state.close() } }
     }
 
     @Composable
     fun Content(layout: SystemUiLayout) {
         QuickSettingsContent(
             layout,
-            session,
             state,
             phoneSettings,
             notifications,
@@ -54,14 +54,13 @@ internal class QuickSettingsHost(
 
     private fun showPage(page: PendingIntent) {
         state.close()
-        session.displays.car.show(page)
+        session.showActivity(page)
     }
 }
 
 @Composable
 private fun QuickSettingsContent(
     layout: SystemUiLayout,
-    session: CarSession,
     state: QuickSettingsState,
     phoneSettings: PhoneSettingsRepository,
     notifications: NotificationsState,
@@ -78,7 +77,7 @@ private fun QuickSettingsContent(
     QuickSettingsPanel(
         settings = settings,
         railSide = layout.railSide,
-        isDriverOnRight = session.car.isDriverOnRight,
+        isDriverOnRight = layout.isDriverOnRight,
         onToggle = phoneSettings::set,
         onShowPage = onShowPage,
         hasNotifications = list.isNotEmpty() || call != null,

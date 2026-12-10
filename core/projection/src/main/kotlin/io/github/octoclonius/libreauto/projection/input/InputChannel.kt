@@ -1,6 +1,7 @@
 package io.github.octoclonius.libreauto.projection.input
 
 import android.util.Log
+import android.view.MotionEvent
 import io.github.octoclonius.libreauto.projection.channel.CarChannel
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
 import io.github.octoclonius.libreauto.projection.channel.isChannelOpened
@@ -22,6 +23,7 @@ internal class InputChannel(
     private val layout: () -> CarLayout?,
     private val buttons: CarButtons,
     private val displays: CarDisplays,
+    onSystemUiTouchEvent: (MotionEvent) -> Boolean,
 ) : CarChannel {
 
     companion object {
@@ -31,7 +33,7 @@ internal class InputChannel(
     private var state: InputChannelState? = InputChannelState.Opening(keycodes)
     private val router = TouchRouter()
     private val presses = ButtonPresses()
-    private val systemUiTouches = SystemUiTouches(displays.systemUi.input::onTouch)
+    private val systemUiTouches = SystemUiTouches(onSystemUiTouchEvent)
 
     override val channel: Int
         get() = sender.channel

@@ -57,6 +57,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.octoclonius.libreauto.car.R
 import io.github.octoclonius.libreauto.car.RAIL_THICKNESS_DP
 import io.github.octoclonius.libreauto.car.RailSide
+import io.github.octoclonius.libreauto.car.api.CarStatusBar
 import io.github.octoclonius.libreauto.car.designsystem.component.AppIcon
 import io.github.octoclonius.libreauto.car.designsystem.component.BatteryBadge
 import io.github.octoclonius.libreauto.car.designsystem.component.BatteryIndicator
@@ -65,7 +66,6 @@ import io.github.octoclonius.libreauto.car.designsystem.component.SquircleButton
 import io.github.octoclonius.libreauto.car.designsystem.component.dismissOnTouchDown
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarShapes
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarSpacing
-import io.github.octoclonius.libreauto.projection.CarStatusBar
 
 internal val RAIL_ICON_SIZE = 48.dp
 private val RAIL_THICKNESS = RAIL_THICKNESS_DP.dp

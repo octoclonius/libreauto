@@ -1,16 +1,16 @@
 package io.github.octoclonius.libreauto.car.notifications
 
+import android.app.PendingIntent
 import android.content.Context
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityManager
-import io.github.octoclonius.libreauto.car.carDensities
 import io.github.octoclonius.libreauto.car.overlay.isTouchAccepted
 import io.github.octoclonius.libreauto.car.quicksettings.QuickSettingsState
-import io.github.octoclonius.libreauto.projection.display.CarDisplay
 import io.github.octoclonius.libreauto.projection.notifications.NotificationRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,7 +28,8 @@ internal class NotificationsState(
     context: Context,
     private val repository: NotificationRepository,
     private val quickSettings: QuickSettingsState,
-    private val carDisplay: CarDisplay,
+    private val carDensities: Flow<Int>,
+    private val showActivity: (PendingIntent) -> Unit,
     private val isCallShown: StateFlow<Boolean>,
 ) {
     private val apps = NotificationApps(context)
@@ -48,7 +49,7 @@ internal class NotificationsState(
 
     fun start(scope: CoroutineScope) {
         scope.launch {
-            combine(repository.notifications, carDensities(carDisplay)) { list, carDensity ->
+            combine(repository.notifications, carDensities) { list, carDensity ->
                     apps.uiStates(list, carDensity)
                 }
                 .flowOn(Dispatchers.IO)
@@ -101,7 +102,7 @@ internal class NotificationsState(
         val activity = notification.contentIntent?.takeIf { it.isActivity } ?: return
         quickSettings.close()
         hideHeadsUp()
-        carDisplay.show(activity)
+        showActivity(activity)
         repository.onClicked(notification.key)
     }
 

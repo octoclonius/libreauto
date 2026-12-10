@@ -2,6 +2,7 @@ package io.github.octoclonius.libreauto.projection
 
 import android.content.Context
 import android.util.Log
+import io.github.octoclonius.libreauto.car.api.ICarSystemUiService
 import io.github.octoclonius.libreauto.projection.audio.AudioChannel
 import io.github.octoclonius.libreauto.projection.audio.CarAudio
 import io.github.octoclonius.libreauto.projection.audio.MicrophoneChannel
@@ -13,7 +14,6 @@ import io.github.octoclonius.libreauto.projection.channel.ChannelSender
 import io.github.octoclonius.libreauto.projection.channel.logUnhandled
 import io.github.octoclonius.libreauto.projection.display.CarDisplays
 import io.github.octoclonius.libreauto.projection.display.CarHome
-import io.github.octoclonius.libreauto.projection.display.SystemUiLayoutProvider
 import io.github.octoclonius.libreauto.projection.input.CarButtons
 import io.github.octoclonius.libreauto.projection.input.InputChannel
 import io.github.octoclonius.libreauto.projection.media.MediaResumption
@@ -21,6 +21,8 @@ import io.github.octoclonius.libreauto.projection.permissions.PermissionsReposit
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.projection.roles.CarLauncherConnection
 import io.github.octoclonius.libreauto.projection.roles.CarLauncherRepository.CarLauncher
+import io.github.octoclonius.libreauto.projection.systemui.CarSystemUiConnection
+import io.github.octoclonius.libreauto.projection.systemui.CarSystemUiSession
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
 import io.github.octoclonius.libreauto.projection.tasks.OpenCarTasksRepository
 import io.github.octoclonius.libreauto.projection.video.VideoChannel
@@ -45,7 +47,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 
-class CarSession
+internal class CarSession
 internal constructor(
     private val context: Context,
     private val link: CarLink,
@@ -59,7 +61,7 @@ internal constructor(
     openTasks: OpenCarTasksRepository,
     private val mediaResumption: MediaResumption,
     private val videoProfiler: VideoProfiler,
-    private val systemUiLayout: SystemUiLayoutProvider,
+    systemUiService: ICarSystemUiService?,
     private val dispatcher: CoroutineDispatcher,
 ) : Closeable {
 
@@ -71,7 +73,15 @@ internal constructor(
 
     val displays = CarDisplays(CarHome(context, launcher.home))
     val tasks = CarTasks(displays.car, scope, openTasks)
-    val buttons = CarButtons(context, calls)
+    private val systemUi =
+        CarSystemUiConnection(
+            systemUiService,
+            CarSystemUiSession(displays, tasks),
+            displays,
+            tasks,
+            car.statusBar,
+        )
+    private val buttons = CarButtons(context, calls, systemUi::onKey)
     private val launcherConnection =
         CarLauncherConnection(context, launcher, displays.car.carDensity)
 
@@ -84,6 +94,7 @@ internal constructor(
 
     internal fun start(services: ServiceDiscoveryResponse) {
         launcherConnection.start(scope)
+        systemUi.start(scope)
         inbox.start {
             startVideo(services)
             startAudio(services)
@@ -99,6 +110,7 @@ internal constructor(
         closeAll(TAG) {
             step("Stopping the messages from the car") { inbox.close() }
             step("Closing the channels") { runBlocking(dispatcher) { closeChannels() } }
+            step("Ending the car system UI's session") { systemUi.close() }
             step("Disconnecting the car launcher") { launcherConnection.close() }
             step("Canceling the session's work") { scope.cancel() }
         }
@@ -146,7 +158,7 @@ internal constructor(
                 tasks,
                 privileged,
                 videoProfiler,
-                systemUiLayout,
+                systemUi::layout,
             )
         open(video)
         val source = inputSource(services, sink.displayId)
@@ -161,6 +173,7 @@ internal constructor(
                 video::layout,
                 buttons,
                 displays,
+                systemUi::onTouchEvent,
             )
         )
     }

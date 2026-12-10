@@ -11,11 +11,9 @@ import android.util.Log
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.Dp
-import io.github.octoclonius.libreauto.car.carDensities
 import io.github.octoclonius.libreauto.car.designsystem.icon.loadCarAppIcon
 import io.github.octoclonius.libreauto.projection.calls.CallingApp
 import io.github.octoclonius.libreauto.projection.calls.PhoneCall
-import io.github.octoclonius.libreauto.projection.display.CarDisplay
 import java.io.IOException
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
@@ -33,7 +31,7 @@ internal data class CallUiState(
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
-internal class CallUiStates(context: Context, private val carDisplay: CarDisplay) {
+internal class CallUiStates(context: Context, private val carDensities: Flow<Int>) {
 
     private companion object {
         const val TAG = "CallUiStates"
@@ -47,7 +45,7 @@ internal class CallUiStates(context: Context, private val carDisplay: CarDisplay
     private val callerLookup = CallerLookup(context)
 
     fun of(calls: Flow<PhoneCall?>, avatarSize: Dp): Flow<CallUiState?> =
-        combine(calls, carDensities(carDisplay)) { call, carDensity ->
+        combine(calls, carDensities) { call, carDensity ->
                 call?.let { it to carDensity }
             }
             .mapLatest { shown ->

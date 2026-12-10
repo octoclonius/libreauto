@@ -7,9 +7,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-data class CarDisplayState(val id: Int, val carDensity: Int)
+internal data class CarDisplayState(val id: Int, val carDensity: Int)
 
-class CarDisplay internal constructor(internal val home: CarHome) {
+internal class CarDisplay(internal val home: CarHome) {
     private val _state = MutableStateFlow<CarDisplayState?>(null)
     val state: StateFlow<CarDisplayState?> = _state.asStateFlow()
 
@@ -26,7 +26,7 @@ class CarDisplay internal constructor(internal val home: CarHome) {
         call("show all apps") { it.showActivity(home.allAppsIntent) }
     }
 
-    fun show(activity: PendingIntent) {
+    fun showActivity(activity: PendingIntent) {
         call("show an activity") { it.showActivity(activity) }
     }
 

@@ -1,5 +1,6 @@
 package io.github.octoclonius.libreauto.projection.tasks
 
+import io.github.octoclonius.libreauto.car.api.CarTask
 import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
