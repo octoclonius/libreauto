@@ -51,7 +51,8 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
     private val settings = PhoneSettings(shellContext, appPackage)
     private val bluetoothService = PhoneBluetoothService(shellContext, settings, appUid)
     private val callAccess = CallAccess(shellContext)
-    private val notificationActions = NotificationActions()
+    private val notificationActions =
+        NotificationActions(UserHandle.getUserHandleForUid(appUid).userId)
     private val displayLock = Any()
     private val audioLock = Any()
     private var carDisplay: CarDisplaySession? = null
@@ -147,9 +148,9 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
         }
     }
 
-    override fun setPhoneSetting(setting: Int, isOn: Boolean) {
+    override fun setPhoneSetting(requester: String, setting: Int, isOn: Boolean) {
         checkedCall(TAG, "Changing the setting $setting", settingRequestError(setting)) {
-            settings.set(setting, isOn)
+            settings.set(requester, setting, isOn)
         }
     }
 
@@ -159,17 +160,18 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
         }
     }
 
-    override fun onNotificationClick(key: String, rank: Int, count: Int) {
+    override fun onNotificationClick(requester: String, key: String, rank: Int, count: Int) {
         checkedCall(
             TAG,
             "Reporting a notification click",
             notificationVisibilityRequestError(rank, count),
         ) {
-            notificationActions.click(key, rank, count)
+            notificationActions.click(requester, key, rank, count)
         }
     }
 
     override fun onNotificationClear(
+        requester: String,
         pkg: String,
         user: UserHandle,
         key: String,
@@ -182,7 +184,7 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
             "Reporting a notification dismissal",
             notificationVisibilityRequestError(rank, count),
         ) {
-            notificationActions.clear(pkg, user.userId, key, isHeadsUp, rank, count)
+            notificationActions.clear(requester, pkg, user.userId, key, isHeadsUp, rank, count)
         }
     }
 

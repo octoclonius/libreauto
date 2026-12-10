@@ -37,15 +37,13 @@ class ProjectionContainer(
     val notificationRepository =
         NotificationRepository(
             context,
-            privilegedServiceConnection,
             carSessionHolder,
             permissionsRepository,
             applicationScope,
         )
     val certificateRepository = CertificateRepository(context, applicationScope)
     val carLauncherRepository = CarLauncherRepository(context, applicationScope)
-    val phoneSettingsRepository =
-        PhoneSettingsRepository(context, privilegedServiceConnection, permissionsRepository)
+    val phoneSettingsRepository = PhoneSettingsRepository(context, permissionsRepository)
     private val openCarTasksRepository = OpenCarTasksRepository(context, applicationScope)
     private val mediaResumption = MediaResumption(context, applicationScope)
     private val videoProfiler = videoProfiler(context)

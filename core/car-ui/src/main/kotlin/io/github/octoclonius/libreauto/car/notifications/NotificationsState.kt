@@ -1,12 +1,13 @@
 package io.github.octoclonius.libreauto.car.notifications
 
-import android.app.PendingIntent
 import android.content.Context
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityManager
+import io.github.octoclonius.libreauto.car.api.ICarSystemUiSession
 import io.github.octoclonius.libreauto.car.overlay.isTouchAccepted
 import io.github.octoclonius.libreauto.car.quicksettings.QuickSettingsState
 import io.github.octoclonius.libreauto.projection.notifications.NotificationRepository
+import io.github.octoclonius.libreauto.projection.notifications.PhoneNotification
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -29,7 +30,7 @@ internal class NotificationsState(
     private val repository: NotificationRepository,
     private val quickSettings: QuickSettingsState,
     private val carDensities: Flow<Int>,
-    private val showActivity: (PendingIntent) -> Unit,
+    private val session: ICarSystemUiSession,
     private val isCallShown: StateFlow<Boolean>,
 ) {
     private val apps = NotificationApps(context)
@@ -102,8 +103,10 @@ internal class NotificationsState(
         val activity = notification.contentIntent?.takeIf { it.isActivity } ?: return
         quickSettings.close()
         hideHeadsUp()
-        showActivity(activity)
-        repository.onClicked(notification.key)
+        session.showActivity(activity)
+        withRank(notification.key) { rank, count ->
+            session.onNotificationClick(notification.key, rank, count)
+        }
     }
 
     fun openHeadsUp(item: NotificationUiState) {
@@ -114,12 +117,12 @@ internal class NotificationsState(
     }
 
     fun dismiss(item: NotificationUiState) {
-        repository.dismiss(item.notification.key, isHeadsUp = false)
+        clear(item.notification, isHeadsUp = false)
     }
 
     fun dismissHeadsUp(item: NotificationUiState) {
         hideHeadsUp()
-        repository.dismiss(item.notification.key, isHeadsUp = true)
+        clear(item.notification, isHeadsUp = true)
     }
 
     fun hideHeadsUp() {
@@ -136,6 +139,25 @@ internal class NotificationsState(
             return
         }
         alert.value = HeadsUpAlert(key, SystemClock.elapsedRealtime())
+    }
+
+    private fun clear(notification: PhoneNotification, isHeadsUp: Boolean) {
+        withRank(notification.key) { rank, count ->
+            session.onNotificationClear(
+                notification.packageName,
+                notification.user,
+                notification.key,
+                isHeadsUp,
+                rank,
+                count,
+            )
+        }
+    }
+
+    private inline fun withRank(key: String, block: (rank: Int, count: Int) -> Unit) {
+        val listed = repository.notifications.value
+        val rank = listed.indexOfFirst { it.key == key }
+        if (rank >= 0) block(rank, listed.size)
     }
 
     private fun headsUpMillis(): Long =

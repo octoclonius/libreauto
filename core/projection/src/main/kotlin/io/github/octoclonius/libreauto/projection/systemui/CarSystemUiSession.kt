@@ -1,17 +1,21 @@
 package io.github.octoclonius.libreauto.projection.systemui
 
 import android.app.PendingIntent
+import android.os.UserHandle
 import android.util.Log
 import android.view.KeyEvent
 import io.github.octoclonius.libreauto.car.api.CarTask
 import io.github.octoclonius.libreauto.car.api.ICarSystemUiSession
 import io.github.octoclonius.libreauto.car.api.ScreenRect
 import io.github.octoclonius.libreauto.projection.display.CarDisplays
+import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
 
 internal class CarSystemUiSession(
     private val displays: CarDisplays,
     private val tasks: CarTasks,
+    private val privileged: PrivilegedServiceConnection,
+    private val systemUiPackage: String,
 ) : ICarSystemUiSession.Stub() {
 
     private companion object {
@@ -44,6 +48,31 @@ internal class CarSystemUiSession(
 
     override fun showActivity(activity: PendingIntent) {
         displays.car.showActivity(activity)
+    }
+
+    override fun setPhoneSetting(setting: Int, isOn: Boolean) {
+        privileged.call("change the setting $setting") {
+            it.setPhoneSetting(systemUiPackage, setting, isOn)
+        }
+    }
+
+    override fun onNotificationClick(key: String, rank: Int, count: Int) {
+        privileged.call("report a notification click") {
+            it.onNotificationClick(systemUiPackage, key, rank, count)
+        }
+    }
+
+    override fun onNotificationClear(
+        packageName: String,
+        user: UserHandle,
+        key: String,
+        isHeadsUp: Boolean,
+        rank: Int,
+        count: Int,
+    ) {
+        privileged.call("dismiss the notification $key") {
+            it.onNotificationClear(systemUiPackage, packageName, user, key, isHeadsUp, rank, count)
+        }
     }
 
     private fun carTask(taskId: Int): CarTask? {

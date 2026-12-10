@@ -1,6 +1,8 @@
 package io.github.octoclonius.libreauto.car.api;
 
 import android.app.PendingIntent;
+import android.os.UserHandle;
+import io.github.octoclonius.libreauto.car.api.PhoneSetting;
 import io.github.octoclonius.libreauto.car.api.ScreenRect;
 
 interface ICarSystemUiSession {
@@ -17,4 +19,10 @@ interface ICarSystemUiSession {
     oneway void closeTask(int taskId) = 6;
 
     oneway void showActivity(in PendingIntent activity) = 7;
+
+    oneway void setPhoneSetting(PhoneSetting setting, boolean isOn) = 8;
+
+    oneway void onNotificationClick(String key, int rank, int count) = 9;
+
+    oneway void onNotificationClear(String packageName, in UserHandle user, String key, boolean isHeadsUp, int rank, int count) = 10;
 }

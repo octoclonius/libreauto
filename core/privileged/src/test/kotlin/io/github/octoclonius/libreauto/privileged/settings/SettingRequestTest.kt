@@ -1,6 +1,6 @@
 package io.github.octoclonius.libreauto.privileged.settings
 
-import io.github.octoclonius.libreauto.privileged.api.PhoneSetting
+import io.github.octoclonius.libreauto.car.api.PhoneSetting
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test

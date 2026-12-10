@@ -23,13 +23,13 @@ interface IPrivilegedService {
 
     ICarAudioSession startAudio(in AudioOutput[] outputs, in @nullable AudioInput input, IAudioActivityListener listener) = 7;
 
-    oneway void setPhoneSetting(int setting, boolean isOn) = 13;
+    oneway void setPhoneSetting(String requester, int setting, boolean isOn) = 13;
 
     void allowCallAccess() = 15;
 
-    oneway void onNotificationClick(String key, int rank, int count) = 28;
+    oneway void onNotificationClick(String requester, String key, int rank, int count) = 28;
 
-    oneway void onNotificationClear(String pkg, in UserHandle user, String key, boolean isHeadsUp, int rank, int count) = 29;
+    oneway void onNotificationClear(String requester, String pkg, in UserHandle user, String key, boolean isHeadsUp, int rank, int count) = 29;
 
     IPhoneBluetoothService getBluetoothService() = 26;
 }

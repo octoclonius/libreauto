@@ -48,6 +48,7 @@ internal class QuickSettingsHost(
             notifications,
             callCard,
             onCallCardClick,
+            session::setPhoneSetting,
             ::showPage,
         )
     }
@@ -66,6 +67,7 @@ private fun QuickSettingsContent(
     notifications: NotificationsState,
     callCard: CallCardState,
     onCallCardClick: (PhoneCall) -> Unit,
+    onToggle: (setting: Int, isOn: Boolean) -> Unit,
     onShowPage: (PendingIntent) -> Unit,
 ) {
     val settings by remember { phoneSettings.settings }.collectAsStateWithLifecycle(null)
@@ -78,7 +80,7 @@ private fun QuickSettingsContent(
         settings = settings,
         railSide = layout.railSide,
         isDriverOnRight = layout.isDriverOnRight,
-        onToggle = phoneSettings::set,
+        onToggle = onToggle,
         onShowPage = onShowPage,
         hasNotifications = list.isNotEmpty() || call != null,
     ) { contentPadding ->
