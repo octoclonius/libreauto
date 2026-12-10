@@ -1,7 +1,6 @@
 package io.github.octoclonius.libreauto.car
 
 import android.content.Context
-import android.graphics.Rect
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
@@ -9,12 +8,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.octoclonius.libreauto.car.api.ScreenRect
+import io.github.octoclonius.libreauto.car.api.height
+import io.github.octoclonius.libreauto.car.api.width
 import io.github.octoclonius.libreauto.car.calls.CallScreenHost
 import io.github.octoclonius.libreauto.car.calls.CallScreenState
 import io.github.octoclonius.libreauto.car.designsystem.component.RetainedVisibility
@@ -25,7 +28,6 @@ import io.github.octoclonius.libreauto.car.rail.RailHost
 import io.github.octoclonius.libreauto.car.rail.RailState
 import io.github.octoclonius.libreauto.projection.CarSession
 import io.github.octoclonius.libreauto.projection.display.SystemUiDisplayState
-import io.github.octoclonius.libreauto.projection.display.SystemUiLayout
 import java.io.Closeable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.combine
@@ -49,7 +51,7 @@ internal class SystemUiHost(
     private val presentation =
         CarPresentation(context) {
             val display by systemUi.state.collectAsStateWithLifecycle()
-            display?.let { Content(it.layout) }
+            display?.let { Content(remember(it) { layoutOf(it) }) }
         }
 
     fun start(scope: CoroutineScope) {
@@ -64,7 +66,7 @@ internal class SystemUiHost(
                     popUp.touchArea,
                 ) { display, closingTaskId, isQuickSettingsOpen, isCallScreenShown, popUpArea ->
                     touchableRegions(
-                        display.layout,
+                        layoutOf(display),
                         closingTaskId != null,
                         isQuickSettingsOpen,
                         isCallScreenShown,
@@ -111,12 +113,15 @@ internal class SystemUiHost(
     }
 }
 
-private fun Modifier.at(area: Rect): Modifier = offset {
+private fun layoutOf(display: SystemUiDisplayState): SystemUiLayout =
+    systemUiLayout(display.geometry).copy(apps = display.apps)
+
+private fun Modifier.at(area: ScreenRect): Modifier = offset {
     IntOffset(area.left, area.top)
 }
     .layout { measurable, _ ->
-        val placeable = measurable.measure(Constraints.fixed(area.width(), area.height()))
-        layout(area.width(), area.height()) { placeable.place(0, 0) }
+        val placeable = measurable.measure(Constraints.fixed(area.width, area.height))
+        layout(area.width, area.height) { placeable.place(0, 0) }
     }
 
 private fun Modifier.onEachDown(onDown: () -> Unit): Modifier =

@@ -1,26 +1,21 @@
 package io.github.octoclonius.libreauto.projection.display
 
-import android.graphics.Insets
-import android.graphics.Rect
 import android.view.Surface
+import io.github.octoclonius.libreauto.car.api.CarGeometry
+import io.github.octoclonius.libreauto.car.api.ScreenRect
+import io.github.octoclonius.libreauto.car.api.contains
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-
-data class SystemUiLayout(
-    val railSide: RailSide,
-    val rail: Rect,
-    val railContentInsets: Insets,
-    val apps: Rect,
-)
 
 data class SystemUiDisplayState(
     val surface: Surface,
     val width: Int,
     val height: Int,
     val densityDpi: Int,
-    val layout: SystemUiLayout,
+    val geometry: CarGeometry,
+    val apps: ScreenRect,
 )
 
 class SystemUiDisplay internal constructor() {
@@ -29,10 +24,10 @@ class SystemUiDisplay internal constructor() {
 
     val input = DisplayInput()
 
-    @Volatile private var touchableRegions: List<Rect> = emptyList()
+    @Volatile private var touchableRegions: List<ScreenRect> = emptyList()
 
-    fun setTouchableRegions(regions: List<Rect>) {
-        touchableRegions = regions.map(::Rect)
+    fun setTouchableRegions(regions: List<ScreenRect>) {
+        touchableRegions = regions
     }
 
     internal fun takesTouchAt(x: Int, y: Int): Boolean = touchableRegions.any { it.contains(x, y) }
@@ -56,13 +51,7 @@ class SystemUiDisplay internal constructor() {
             layout.display.width,
             layout.display.height,
             layout.format.density,
-            SystemUiLayout(
-                layout.railSide,
-                layout.rail.toRect(),
-                layout.railContentInsets.toInsets(),
-                layout.apps.toRect(),
-            ),
+            layout.geometry,
+            layout.apps.toScreenRect(),
         )
 }
-
-private fun Area.toRect(): Rect = Rect(left, top, right, bottom)

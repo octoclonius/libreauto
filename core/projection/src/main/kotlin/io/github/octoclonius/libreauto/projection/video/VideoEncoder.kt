@@ -104,8 +104,7 @@ internal class VideoEncoder(
                     "${format.visibleWidth}x${format.visibleHeight} inside " +
                     "margins ${format.margins} from a " +
                     "${format.displayWidth}x${format.displayHeight} area at " +
-                    "${format.density} dpi: apps in ${layout.apps} at ${layout.appsDensity} dpi, " +
-                    "rail in ${layout.rail}",
+                    "${format.density} dpi: apps in ${layout.apps} at ${layout.appsDensity} dpi",
             )
             profiler.onStart(session, layout, name, bitRate)
             compositor.attach(input)

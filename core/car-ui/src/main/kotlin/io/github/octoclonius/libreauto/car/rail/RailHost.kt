@@ -1,9 +1,9 @@
 package io.github.octoclonius.libreauto.car.rail
 
 import androidx.compose.runtime.Composable
+import io.github.octoclonius.libreauto.car.SystemUiLayout
 import io.github.octoclonius.libreauto.projection.CarSession
 import io.github.octoclonius.libreauto.projection.calls.PhoneCall
-import io.github.octoclonius.libreauto.projection.display.SystemUiLayout
 import io.github.octoclonius.libreauto.projection.tasks.CarTask
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow

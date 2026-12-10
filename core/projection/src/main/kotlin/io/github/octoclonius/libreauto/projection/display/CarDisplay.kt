@@ -1,10 +1,8 @@
 package io.github.octoclonius.libreauto.projection.display
 
 import android.app.PendingIntent
-import android.graphics.Insets
 import io.github.octoclonius.libreauto.privileged.api.ICarDisplaySession
 import io.github.octoclonius.libreauto.projection.privileged.call
-import io.github.octoclonius.libreauto.protocol.media.CarInsets
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -54,5 +52,3 @@ class CarDisplay internal constructor(internal val home: CarHome) {
         _state.value = null
     }
 }
-
-internal fun CarInsets.toInsets(): Insets = Insets.of(left, top, right, bottom)

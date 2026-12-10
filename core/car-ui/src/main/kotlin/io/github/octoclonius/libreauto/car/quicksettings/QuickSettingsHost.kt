@@ -8,6 +8,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.octoclonius.libreauto.car.SystemUiLayout
 import io.github.octoclonius.libreauto.car.calls.CallCard
 import io.github.octoclonius.libreauto.car.calls.CallCardState
 import io.github.octoclonius.libreauto.car.calls.CallUiState
@@ -18,7 +19,6 @@ import io.github.octoclonius.libreauto.car.notifications.NotificationsState
 import io.github.octoclonius.libreauto.projection.CarSession
 import io.github.octoclonius.libreauto.projection.calls.CallStatus
 import io.github.octoclonius.libreauto.projection.calls.PhoneCall
-import io.github.octoclonius.libreauto.projection.display.SystemUiLayout
 import io.github.octoclonius.libreauto.projection.settings.PhoneSettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch

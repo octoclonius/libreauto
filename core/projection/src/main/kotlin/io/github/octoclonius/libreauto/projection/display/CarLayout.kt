@@ -1,19 +1,15 @@
 package io.github.octoclonius.libreauto.projection.display
 
 import android.util.DisplayMetrics
+import io.github.octoclonius.libreauto.car.api.CarGeometry
+import io.github.octoclonius.libreauto.car.api.ScreenInsets
+import io.github.octoclonius.libreauto.car.api.ScreenRect
+import io.github.octoclonius.libreauto.car.api.height
+import io.github.octoclonius.libreauto.car.api.width
 import io.github.octoclonius.libreauto.protocol.media.CarInsets
 import io.github.octoclonius.libreauto.protocol.media.VideoFormat
-import kotlin.math.roundToInt
-
-const val RAIL_THICKNESS_DP = 80
 
 private const val TABLET_SMALLEST_WIDTH_DP = 600
-
-enum class RailSide {
-    Left,
-    Right,
-    Bottom,
-}
 
 internal data class Area(val left: Int, val top: Int, val right: Int, val bottom: Int) {
     val width: Int
@@ -23,91 +19,66 @@ internal data class Area(val left: Int, val top: Int, val right: Int, val bottom
         get() = bottom - top
 
     fun contains(x: Int, y: Int): Boolean = x in left until right && y in top until bottom
+
+    fun toScreenRect(): ScreenRect = ScreenRect(left, top, right, bottom)
 }
 
 internal data class CarLayout(
     val format: VideoFormat,
+    val geometry: CarGeometry,
     val display: Area,
-    val railSide: RailSide,
-    val rail: Area,
-    val railContentInsets: CarInsets,
     val apps: Area,
     val appsDensity: Int,
 )
 
+internal fun carGeometry(format: VideoFormat, isDriverOnRight: Boolean): CarGeometry =
+    CarGeometry(
+        format.displayWidth,
+        format.displayHeight,
+        format.density,
+        isDriverOnRight,
+        format.displayStableInsets.toScreenInsets(),
+        format.displayContentInsets.toScreenInsets(),
+        format.cutouts.map {
+            ScreenRect(
+                format.displayX(it.left),
+                format.displayY(it.top),
+                format.displayX(it.right),
+                format.displayY(it.bottom),
+            )
+        },
+    )
+
+internal fun layoutError(geometry: CarGeometry, apps: ScreenRect): String? =
+    when {
+        apps.width <= 0 || apps.height <= 0 -> "The apps area $apps is empty"
+        apps.left < 0 ||
+            apps.top < 0 ||
+            apps.right > geometry.width ||
+            apps.bottom > geometry.height ->
+            "The apps area $apps isn't inside the ${geometry.width}x${geometry.height} screen"
+        else -> null
+    }
+
 internal fun carLayout(
     format: VideoFormat,
-    isDriverOnRight: Boolean,
+    geometry: CarGeometry,
+    apps: ScreenRect,
     maxAppsDensity: Int = format.density,
 ): CarLayout {
-    val width = format.displayWidth
-    val height = format.displayHeight
-    val permanent = format.displayStableInsets.union(format.displayCutoutInsets)
-    val covered = permanent.union(format.displayContentInsets)
-    val thickness =
-        (RAIL_THICKNESS_DP.toDouble() * format.density / DisplayMetrics.DENSITY_DEFAULT)
-            .roundToInt()
-    val side =
-        railSide(
-            width - permanent.left - permanent.right,
-            height - permanent.top - permanent.bottom,
-            thickness,
-            isDriverOnRight,
-        )
-    val (rail, besideRail) =
-        when (side) {
-            RailSide.Left -> {
-                val edge = permanent.left + thickness
-                Area(0, 0, edge, height) to Area(edge, 0, width, height)
-            }
-            RailSide.Right -> {
-                val edge = width - permanent.right - thickness
-                Area(edge, 0, width, height) to Area(0, 0, edge, height)
-            }
-            RailSide.Bottom -> {
-                val edge = height - permanent.bottom - thickness
-                Area(0, edge, width, height) to Area(0, 0, width, edge)
-            }
-        }
-    val apps = besideRail.inset(covered.within(besideRail, width, height))
+    val appsArea = Area(apps.left, apps.top, apps.right, apps.bottom)
     return CarLayout(
         format,
-        Area(0, 0, width, height),
-        side,
-        rail = rail,
-        railContentInsets = covered.within(rail, width, height),
-        apps = apps,
+        geometry,
+        Area(0, 0, geometry.width, geometry.height),
+        appsArea,
         appsDensity =
             minOf(
                 maxAppsDensity,
-                minOf(apps.width, apps.height) * DisplayMetrics.DENSITY_DEFAULT /
+                minOf(appsArea.width, appsArea.height) * DisplayMetrics.DENSITY_DEFAULT /
                     TABLET_SMALLEST_WIDTH_DP,
             ),
     )
 }
 
-private fun CarInsets.union(other: CarInsets): CarInsets =
-    CarInsets(
-        top = maxOf(top, other.top),
-        bottom = maxOf(bottom, other.bottom),
-        left = maxOf(left, other.left),
-        right = maxOf(right, other.right),
-    )
-
-private fun CarInsets.within(area: Area, width: Int, height: Int): CarInsets =
-    CarInsets(
-        top = (top - area.top).coerceAtLeast(0),
-        bottom = (bottom - (height - area.bottom)).coerceAtLeast(0),
-        left = (left - area.left).coerceAtLeast(0),
-        right = (right - (width - area.right)).coerceAtLeast(0),
-    )
-
-private fun Area.inset(insets: CarInsets): Area =
-    Area(left + insets.left, top + insets.top, right - insets.right, bottom - insets.bottom)
-
-private fun railSide(width: Int, height: Int, thickness: Int, isDriverOnRight: Boolean): RailSide =
-    when {
-        width - thickness <= height -> RailSide.Bottom
-        isDriverOnRight -> RailSide.Right
-        else -> RailSide.Left
-    }
+private fun CarInsets.toScreenInsets(): ScreenInsets = ScreenInsets(left, top, right, bottom)
