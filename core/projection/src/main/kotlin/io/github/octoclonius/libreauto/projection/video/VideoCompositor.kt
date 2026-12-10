@@ -124,6 +124,14 @@ internal class VideoCompositor(
         if (!isPosted) onApplied(null)
     }
 
+    fun clearPicture(input: Surface) {
+        handler.post {
+            if (isReleased || isFailed) return@post
+            layers.first { it.surface === input }.hasPicture = false
+            onNewPicture()
+        }
+    }
+
     fun attach(output: Surface) {
         onThread {
             check(!isReleased && !isFailed) { "The compositor stopped" }

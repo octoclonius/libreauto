@@ -2,7 +2,6 @@ package io.github.octoclonius.libreauto.projection
 
 import android.content.Context
 import android.util.Log
-import io.github.octoclonius.libreauto.car.api.ICarSystemUiService
 import io.github.octoclonius.libreauto.projection.audio.AudioChannel
 import io.github.octoclonius.libreauto.projection.audio.CarAudio
 import io.github.octoclonius.libreauto.projection.audio.MicrophoneChannel
@@ -19,8 +18,8 @@ import io.github.octoclonius.libreauto.projection.input.InputChannel
 import io.github.octoclonius.libreauto.projection.media.MediaResumption
 import io.github.octoclonius.libreauto.projection.permissions.PermissionsRepository
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
+import io.github.octoclonius.libreauto.projection.roles.CarComponents
 import io.github.octoclonius.libreauto.projection.roles.CarLauncherConnection
-import io.github.octoclonius.libreauto.projection.roles.CarLauncherRepository.CarLauncher
 import io.github.octoclonius.libreauto.projection.systemui.CarSystemUiConnection
 import io.github.octoclonius.libreauto.projection.systemui.CarSystemUiSession
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
@@ -53,15 +52,14 @@ internal constructor(
     private val link: CarLink,
     private val control: ChannelSender,
     private val version: ProtocolVersion,
-    val car: CarInfo,
+    private val car: CarInfo,
     private val calls: PhoneCalls,
     private val privileged: PrivilegedServiceConnection,
     private val permissions: PermissionsRepository,
-    launcher: CarLauncher,
+    components: CarComponents,
     openTasks: OpenCarTasksRepository,
     private val mediaResumption: MediaResumption,
     private val videoProfiler: VideoProfiler,
-    systemUiService: ICarSystemUiService,
     private val dispatcher: CoroutineDispatcher,
 ) : Closeable {
 
@@ -71,19 +69,21 @@ internal constructor(
 
     private val scope = CoroutineScope(SupervisorJob() + dispatcher)
 
-    val displays = CarDisplays(CarHome(context, launcher.home))
-    val tasks = CarTasks(displays.car, scope, openTasks)
+    private val displays = CarDisplays(CarHome(context, components.launcher.home))
+    private val tasks = CarTasks(displays.car, scope, openTasks)
     private val systemUi =
         CarSystemUiConnection(
-            systemUiService,
-            CarSystemUiSession(displays, tasks, privileged, context.packageName),
+            context,
+            components.systemUi,
+            CarSystemUiSession(displays, tasks, privileged, components.systemUi),
             displays,
             tasks,
             car.statusBar,
+            ::relayoutVideo,
         )
     private val buttons = CarButtons(context, calls, systemUi::onKey)
     private val launcherConnection =
-        CarLauncherConnection(context, launcher, displays.car.carDensity)
+        CarLauncherConnection(context, components.launcher, displays.car.carDensity)
 
     private val inbox = SessionInbox(scope, ::handle)
     private val channels = LinkedHashMap<Int, CarChannel>()
@@ -96,6 +96,7 @@ internal constructor(
         launcherConnection.start(scope)
         systemUi.start(scope)
         inbox.start {
+            systemUi.awaitStarted()
             startVideo(services)
             startAudio(services)
             startBluetooth(services)
@@ -234,5 +235,9 @@ internal constructor(
     private fun open(channel: CarChannel) {
         channels[channel.channel] = channel
         channel.open()
+    }
+
+    private fun relayoutVideo() {
+        channels.values.filterIsInstance<VideoChannel>().forEach(VideoChannel::relayout)
     }
 }

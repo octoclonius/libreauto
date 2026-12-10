@@ -2,6 +2,7 @@ package io.github.octoclonius.libreauto.privileged
 
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.hardware.usb.UsbManager
 import android.os.HandlerThread
@@ -10,6 +11,7 @@ import android.os.Process
 import android.os.UserHandle
 import android.util.Log
 import android.view.Surface
+import io.github.octoclonius.libreauto.car.api.CAR_SYSTEM_UI_SERVICE_INTERFACE
 import io.github.octoclonius.libreauto.privileged.api.AudioInput
 import io.github.octoclonius.libreauto.privileged.api.AudioOutput
 import io.github.octoclonius.libreauto.privileged.api.DisplayTask
@@ -154,9 +156,17 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
         }
     }
 
-    override fun allowCallAccess() {
-        identityCall(TAG, "Allowing the app the phone's calls") {
-            callAccess.allow(appUid, appPackage)
+    override fun allowCallAccess(packageName: String): Boolean {
+        val uid = callAccessUid(packageName)
+        return reportingCall(TAG, "Allowing $packageName the phone's calls") {
+            callAccess.allow(uid, packageName)
+        }
+    }
+
+    override fun resetCallAccess(packageName: String) {
+        val uid = callAccessUid(packageName)
+        reportingCall(TAG, "Resetting $packageName's access to the phone's calls") {
+            callAccess.reset(uid, packageName)
         }
     }
 
@@ -200,6 +210,26 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
             Log.i(TAG, "Left USB accessory mode")
         }
     }
+
+    private fun callAccessUid(packageName: String): Int {
+        if (packageName == appPackage) return appUid
+        val systemUi = declaredSystemUi(packageName)
+        val error = systemUiRequestError(packageName, systemUi)
+        if (error != null) throw IllegalArgumentException(error)
+        return requireNotNull(systemUi).uid
+    }
+
+    private fun declaredSystemUi(packageName: String): DeclaredSystemUi? =
+        reportingCall(TAG, "Looking up $packageName's car system UI") {
+            shellContext.packageManager
+                .queryIntentServices(
+                    Intent(CAR_SYSTEM_UI_SERVICE_INTERFACE).setPackage(packageName),
+                    0,
+                )
+                .firstOrNull()
+                ?.serviceInfo
+                ?.let { DeclaredSystemUi(it.exported, it.permission, it.applicationInfo.uid) }
+        }
 
     private fun declared(home: ComponentName): DeclaredHome? =
         try {

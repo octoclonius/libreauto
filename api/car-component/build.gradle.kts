@@ -9,4 +9,7 @@ android {
 dependencies {
     api(project(":api:car-api"))
     api(libs.androidx.annotation)
+
+    implementation(libs.androidx.lifecycle.runtime)
+    implementation(libs.androidx.savedstate)
 }

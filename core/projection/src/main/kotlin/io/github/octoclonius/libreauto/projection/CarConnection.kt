@@ -10,8 +10,9 @@ import io.github.octoclonius.libreauto.projection.channel.CarLink
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
 import io.github.octoclonius.libreauto.projection.channel.logUnhandled
 import io.github.octoclonius.libreauto.projection.roles.CarComponentRepository
+import io.github.octoclonius.libreauto.projection.roles.CarComponents
 import io.github.octoclonius.libreauto.projection.roles.CarLauncherRepository
-import io.github.octoclonius.libreauto.projection.roles.CarLauncherRepository.CarLauncher
+import io.github.octoclonius.libreauto.projection.roles.CarSystemUiRepository
 import io.github.octoclonius.libreauto.protocol.CONTROL_CHANNEL
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
 import io.github.octoclonius.libreauto.protocol.FrameReader
@@ -43,8 +44,9 @@ internal class CarConnection(
     private val holder: CarSessionHolder,
     private val certificates: CertificateRepository,
     private val launchers: CarLauncherRepository,
+    private val systemUis: CarSystemUiRepository,
     private val newSession:
-        (CarLink, ChannelSender, ProtocolVersion, CarInfo, CarLauncher) -> CarSession,
+        (CarLink, ChannelSender, ProtocolVersion, CarInfo, CarComponents) -> CarSession,
 ) {
 
     companion object {
@@ -54,7 +56,7 @@ internal class CarConnection(
     fun run(transport: CarTransport): Boolean {
         holder.onState(CarConnectionState.Connecting)
         try {
-            val launcher = runBlocking { launcher() } ?: return false
+            val components = runBlocking { components() } ?: return false
             val credentials = runBlocking { credentials() } ?: return false
             val tls = TlsServer(credentials.certificate, credentials.key)
             val reader = FrameReader(transport.input, tls::decrypt, SystemClock::uptimeNanos)
@@ -67,7 +69,7 @@ internal class CarConnection(
                     MessageType.SERVICE_DISCOVERY_REQUEST,
                     serviceDiscoveryRequest("${Build.MANUFACTURER} ${Build.MODEL}"),
                 )
-                serve(reader, link, control, version, transport, launcher)
+                serve(reader, link, control, version, transport, components)
             }
             return false
         } catch (_: EOFException) {
@@ -100,7 +102,7 @@ internal class CarConnection(
         control: ChannelSender,
         version: ProtocolVersion,
         transport: CarTransport,
-        launcher: CarLauncher,
+        components: CarComponents,
     ) {
         var session: CarSession? = null
         val ping =
@@ -129,7 +131,7 @@ internal class CarConnection(
                 when (message.type) {
                     MessageType.SERVICE_DISCOVERY_RESPONSE ->
                         if (session == null) {
-                            session = start(link, control, version, message, launcher)
+                            session = start(link, control, version, message, components)
                         } else {
                             Log.w(TAG, "Ignored another service discovery response")
                         }
@@ -171,7 +173,7 @@ internal class CarConnection(
         control: ChannelSender,
         version: ProtocolVersion,
         message: ChannelMessage,
-        launcher: CarLauncher,
+        components: CarComponents,
     ): CarSession {
         val services = parseServiceDiscoveryResponse(message.body)
         services.services.forEach { Log.i(TAG, "Service on channel ${it.id}: $it") }
@@ -185,20 +187,26 @@ internal class CarConnection(
                 ),
             )
         Log.i(TAG, "The car is $car")
-        val session = newSession(link, control, version, car, launcher)
+        val session = newSession(link, control, version, car, components)
         holder.onSession(session)
         holder.onState(CarConnectionState.Connected(car))
         session.start(services)
         return session
     }
 
-    private suspend fun launcher(): CarLauncher? {
-        val choice = launchers.selection.first()
+    private suspend fun components(): CarComponents? {
+        val launcher = launchers.chosen("car launcher") ?: return null
+        val systemUi = systemUis.chosen("car system UI") ?: return null
+        return CarComponents(launcher, systemUi)
+    }
+
+    private suspend fun <T> CarComponentRepository<T>.chosen(role: String): T? {
+        val choice = selection.first()
         if (choice == null) {
-            Log.w(TAG, "No car launcher chosen")
+            Log.w(TAG, "No $role chosen")
             return null
         }
-        return when (val result = launchers.resolve(choice)) {
+        return when (val result = resolve(choice)) {
             is CarComponentRepository.ResolveResult.Success -> result.component
             is CarComponentRepository.ResolveResult.Error -> null
         }

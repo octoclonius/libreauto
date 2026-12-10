@@ -19,8 +19,12 @@ class CarSystemUiRepository(context: Context, externalScope: CoroutineScope) :
         externalScope,
     ) {
 
-    class CarSystemUi(val service: ComponentName, val signer: ByteArray)
+    class CarSystemUi(val service: ComponentName, val uid: Int, val signer: ByteArray)
 
     override fun component(choice: PackageChoice, service: ServiceInfo): CarSystemUi =
-        CarSystemUi(ComponentName(choice.packageName, service.name), choice.signer)
+        CarSystemUi(
+            ComponentName(choice.packageName, service.name),
+            service.applicationInfo.uid,
+            choice.signer,
+        )
 }

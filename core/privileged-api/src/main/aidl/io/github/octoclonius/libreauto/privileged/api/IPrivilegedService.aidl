@@ -25,7 +25,9 @@ interface IPrivilegedService {
 
     oneway void setPhoneSetting(String requester, int setting, boolean isOn) = 13;
 
-    void allowCallAccess() = 15;
+    boolean allowCallAccess(String packageName) = 15;
+
+    void resetCallAccess(String packageName) = 31;
 
     oneway void onNotificationClick(String requester, String key, int rank, int count) = 28;
 

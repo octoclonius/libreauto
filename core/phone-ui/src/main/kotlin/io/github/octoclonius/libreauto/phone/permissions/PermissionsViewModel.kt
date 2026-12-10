@@ -1,6 +1,5 @@
 package io.github.octoclonius.libreauto.phone.permissions
 
-import android.content.ComponentName
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -24,8 +23,6 @@ class PermissionsViewModel(private val permissions: PermissionsRepository) : Vie
     }
 
     val uiState: StateFlow<PermissionsState> = permissions.state
-
-    val notificationListener: ComponentName = permissions.notificationListener
 
     fun refresh() {
         permissions.refresh()

@@ -1,6 +1,8 @@
 package io.github.octoclonius.libreauto.projection.systemui
 
 import android.app.PendingIntent
+import android.os.Binder
+import android.os.Parcel
 import android.os.UserHandle
 import android.util.Log
 import android.view.KeyEvent
@@ -9,17 +11,27 @@ import io.github.octoclonius.libreauto.car.api.ICarSystemUiSession
 import io.github.octoclonius.libreauto.car.api.ScreenRect
 import io.github.octoclonius.libreauto.projection.display.CarDisplays
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
+import io.github.octoclonius.libreauto.projection.roles.CarSystemUiRepository.CarSystemUi
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
 
 internal class CarSystemUiSession(
     private val displays: CarDisplays,
     private val tasks: CarTasks,
     private val privileged: PrivilegedServiceConnection,
-    private val systemUiPackage: String,
+    private val systemUi: CarSystemUi,
 ) : ICarSystemUiSession.Stub() {
 
     private companion object {
         const val TAG = "CarSystemUiSession"
+    }
+
+    private val systemUiPackage = systemUi.service.packageName
+
+    override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
+        if (code != INTERFACE_TRANSACTION && Binder.getCallingUid() != systemUi.uid) {
+            throw SecurityException("Only the car system UI may call its session")
+        }
+        return super.onTransact(code, data, reply, flags)
     }
 
     override fun setTouchableRegions(regions: List<ScreenRect?>) {

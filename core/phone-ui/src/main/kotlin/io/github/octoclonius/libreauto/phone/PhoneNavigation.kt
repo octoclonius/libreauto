@@ -98,7 +98,6 @@ fun PhoneNavigation(mainViewModel: MainViewModel) {
                     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
                     PermissionsScreen(
                         uiState = uiState,
-                        notificationListener = viewModel.notificationListener,
                         onBack = onBack,
                         onRefresh = viewModel::refresh,
                     )

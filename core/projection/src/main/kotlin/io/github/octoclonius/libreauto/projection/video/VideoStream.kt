@@ -123,7 +123,9 @@ internal class VideoStream(
                 compositor = created
                 val (appsInput, systemUiInput) = created.inputs
                 systemUiSurface = systemUiInput
-                displays.systemUi.onCreated(systemUiInput, layout)
+                displays.systemUi.onCreated(systemUiInput, layout) {
+                    created.clearPicture(systemUiInput)
+                }
                 display =
                     PrivilegedDisplay(
                             appsInput,

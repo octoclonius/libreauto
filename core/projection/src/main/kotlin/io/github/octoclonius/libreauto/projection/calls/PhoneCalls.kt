@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class PhoneCalls(
+    private val appPackage: String,
     private val privileged: PrivilegedServiceConnection,
     private val externalScope: CoroutineScope,
 ) {
@@ -32,7 +33,7 @@ class PhoneCalls(
     fun start() {
         externalScope.launch(Dispatchers.IO) {
             privileged.service.collect { service ->
-                service?.call("allow the phone's calls") { it.allowCallAccess() }
+                service?.call("allow the phone's calls") { it.allowCallAccess(appPackage) }
             }
         }
     }

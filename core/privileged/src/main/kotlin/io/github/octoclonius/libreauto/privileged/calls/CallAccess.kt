@@ -30,19 +30,30 @@ internal class CallAccess(context: Context) {
             .invoke(null, OP_MANAGE_ONGOING_CALLS) as Int
     }
 
-    fun allow(appUid: Int, appPackage: String) {
-        val mode = appOps.checkOpRawNoThrow(OP_MANAGE_ONGOING_CALLS, appUid, appPackage, null)
+    fun allow(uid: Int, packageName: String): Boolean {
+        val mode = appOps.checkOpRawNoThrow(OP_MANAGE_ONGOING_CALLS, uid, packageName, null)
         if (mode != defaultMode) {
-            Log.i(TAG, "Kept $appPackage's access to the phone's calls at mode $mode")
-            return
+            Log.i(TAG, "Kept $packageName's access to the phone's calls at mode $mode")
+            return false
         }
         setMode.invoke(
             appOps,
             OP_MANAGE_ONGOING_CALLS,
-            appUid,
-            appPackage,
+            uid,
+            packageName,
             AppOpsManager.MODE_ALLOWED,
         )
-        Log.i(TAG, "Allowed $appPackage the phone's calls")
+        Log.i(TAG, "Allowed $packageName the phone's calls")
+        return true
+    }
+
+    fun reset(uid: Int, packageName: String) {
+        val mode = appOps.checkOpRawNoThrow(OP_MANAGE_ONGOING_CALLS, uid, packageName, null)
+        if (mode != AppOpsManager.MODE_ALLOWED) {
+            Log.i(TAG, "Kept $packageName's access to the phone's calls at mode $mode")
+            return
+        }
+        setMode.invoke(appOps, OP_MANAGE_ONGOING_CALLS, uid, packageName, defaultMode)
+        Log.i(TAG, "Reset $packageName's access to the phone's calls")
     }
 }

@@ -1,8 +1,6 @@
 package io.github.octoclonius.libreauto.projection.permissions
 
 import android.Manifest
-import android.app.NotificationManager
-import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import android.util.Log
@@ -16,16 +14,10 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-data class PermissionsState(
-    val isNotificationAccessAllowed: Boolean,
-    val isNearbyDevicesAllowed: Boolean,
-    val isContactsAllowed: Boolean,
-    val isPhoneAllowed: Boolean,
-)
+data class PermissionsState(val isNearbyDevicesAllowed: Boolean)
 
 class PermissionsRepository(
     context: Context,
-    val notificationListener: ComponentName,
     private val carSessionHolder: CarSessionHolder,
     private val externalScope: CoroutineScope,
 ) {
@@ -35,7 +27,6 @@ class PermissionsRepository(
     }
 
     private val context = context.applicationContext
-    private val notificationManager = context.getSystemService(NotificationManager::class.java)
 
     private val _state = MutableStateFlow(read())
     val state: StateFlow<PermissionsState> = _state.asStateFlow()
@@ -58,13 +49,7 @@ class PermissionsRepository(
     }
 
     private fun read(): PermissionsState =
-        PermissionsState(
-            isNotificationAccessAllowed =
-                notificationManager.isNotificationListenerAccessGranted(notificationListener),
-            isNearbyDevicesAllowed = isGranted(Manifest.permission.BLUETOOTH_CONNECT),
-            isContactsAllowed = isGranted(Manifest.permission.READ_CONTACTS),
-            isPhoneAllowed = isGranted(Manifest.permission.READ_PHONE_STATE),
-        )
+        PermissionsState(isNearbyDevicesAllowed = isGranted(Manifest.permission.BLUETOOTH_CONNECT))
 
     private fun isGranted(permission: String): Boolean =
         context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED

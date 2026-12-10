@@ -11,7 +11,6 @@ class ModuleRulesTest {
         assertNull(moduleRuleViolation(":core:projection", ":core:protocol"))
         assertNull(moduleRuleViolation(":core:projection", ":core:privileged-api"))
         assertNull(moduleRuleViolation(":core:privileged", ":core:hidden-api"))
-        assertNull(moduleRuleViolation(":core:car-ui", ":shared:telecom"))
         assertNull(moduleRuleViolation(":core:projection", ":shared:telecom"))
         assertNull(moduleRuleViolation(":core:projection", ":shared:datastore"))
         assertNull(moduleRuleViolation(":core:projection", ":api:car-api"))
@@ -27,12 +26,8 @@ class ModuleRulesTest {
             moduleRuleViolation(":core:protocol", ":core:projection"),
         )
         assertEquals(
-            ":core:car-ui may not depend on :core:phone-ui",
-            moduleRuleViolation(":core:car-ui", ":core:phone-ui"),
-        )
-        assertEquals(
-            ":core:car-ui may not depend on :core:projection",
-            moduleRuleViolation(":core:car-ui", ":core:projection"),
+            ":core:phone-ui may not depend on :core:privileged",
+            moduleRuleViolation(":core:phone-ui", ":core:privileged"),
         )
         assertEquals(
             ":core:projection may not depend on :core:privileged",
@@ -48,6 +43,11 @@ class ModuleRulesTest {
     fun `components reach only the api and shared modules`() {
         assertNull(moduleRuleViolation(":components:launcher", ":api:car-component"))
         assertNull(moduleRuleViolation(":components:launcher", ":shared:car-ui-lib"))
+        assertNull(moduleRuleViolation(":components:systemui", ":shared:telecom"))
+        assertEquals(
+            ":components:systemui may not depend on :core:projection",
+            moduleRuleViolation(":components:systemui", ":core:projection"),
+        )
         assertEquals(
             ":components:launcher may not depend on :core:projection",
             moduleRuleViolation(":components:launcher", ":core:projection"),
