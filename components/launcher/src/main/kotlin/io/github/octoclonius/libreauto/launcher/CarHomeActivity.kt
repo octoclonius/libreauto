@@ -1,5 +1,6 @@
 package io.github.octoclonius.libreauto.launcher
 
+import android.app.ActivityOptions
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Bundle
@@ -159,8 +160,9 @@ class CarHomeActivity : ComponentActivity() {
                 .addCategory(Intent.CATEGORY_LAUNCHER)
                 .setComponent(app.component)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+        val options = ActivityOptions.makeBasic().setLaunchDisplayId(display.displayId)
         try {
-            startActivity(intent)
+            startActivity(intent, options.toBundle())
         } catch (e: ActivityNotFoundException) {
             Log.w(TAG, "${app.component} is no longer installed", e)
         } catch (e: SecurityException) {
