@@ -16,11 +16,12 @@ fun StatusRow(
     trailingContent: @Composable (() -> Unit)? = null,
 ) {
     ListItem(
-        headlineContent = { Text(title) },
         modifier =
             if (onClick != null) modifier.clickable(enabled = enabled, onClick = onClick)
             else modifier,
-        supportingContent = { Text(status) },
         trailingContent = trailingContent,
-    )
+        supportingContent = { Text(status) },
+    ) {
+        Text(title)
+    }
 }
