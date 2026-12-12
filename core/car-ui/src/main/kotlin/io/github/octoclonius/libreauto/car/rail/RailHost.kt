@@ -1,18 +1,22 @@
 package io.github.octoclonius.libreauto.car.rail
 
 import androidx.compose.runtime.Composable
+import io.github.octoclonius.libreauto.car.CarTasksState
 import io.github.octoclonius.libreauto.car.SystemUiLayout
-import io.github.octoclonius.libreauto.projection.CarSession
+import io.github.octoclonius.libreauto.car.api.CarStatusBar
+import io.github.octoclonius.libreauto.car.api.CarTask
 import io.github.octoclonius.libreauto.projection.calls.PhoneCall
-import io.github.octoclonius.libreauto.projection.tasks.CarTask
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 internal class RailHost(
-    private val session: CarSession,
+    private val tasks: StateFlow<CarTasksState>,
+    private val statusBar: CarStatusBar,
+    private val carDensities: Flow<Int>,
     private val state: RailState,
     private val railOrder: RailOrderRepository,
     private val actions: RailActions,
@@ -24,10 +28,9 @@ internal class RailHost(
     private val order = MutableStateFlow<List<CarTask>>(emptyList())
 
     fun start(scope: CoroutineScope) {
-        val carTasks = session.tasks
-        scope.launch { carTasks.state.collect(state::onTasks) }
+        scope.launch { tasks.collect(state::onTasks) }
         scope.launch {
-            combine(carTasks.state, state.closedTaskIds, shownCount) { tasks, closed, shown ->
+            combine(tasks, state.closedTaskIds, shownCount) { tasks, closed, shown ->
                     nextRailOrder(
                         order.value,
                         railOrder.taskIds.value,
@@ -41,7 +44,17 @@ internal class RailHost(
 
     @Composable
     fun Content(layout: SystemUiLayout) {
-        RailContent(layout, session, state, actions, order, calls, isCallScreenShown) { count ->
+        RailContent(
+            layout,
+            tasks,
+            statusBar,
+            carDensities,
+            state,
+            actions,
+            order,
+            calls,
+            isCallScreenShown,
+        ) { count ->
             shownCount.value = count
         }
     }

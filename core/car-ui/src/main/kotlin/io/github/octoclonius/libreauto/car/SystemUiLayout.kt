@@ -17,13 +17,12 @@ enum class RailSide {
 }
 
 internal data class SystemUiLayout(
+    val isDriverOnRight: Boolean,
     val railSide: RailSide,
     val rail: ScreenRect,
     val railContentInsets: ScreenInsets,
     val apps: ScreenRect,
 )
-
-fun carUiAppsArea(geometry: CarGeometry): ScreenRect = systemUiLayout(geometry).apps
 
 internal fun systemUiLayout(geometry: CarGeometry): SystemUiLayout {
     val width = geometry.width
@@ -56,6 +55,7 @@ internal fun systemUiLayout(geometry: CarGeometry): SystemUiLayout {
             }
         }
     return SystemUiLayout(
+        geometry.isDriverOnRight,
         side,
         rail,
         covered.within(rail, width, height),

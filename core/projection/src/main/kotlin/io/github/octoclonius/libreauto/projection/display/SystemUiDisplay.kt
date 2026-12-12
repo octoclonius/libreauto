@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-data class SystemUiDisplayState(
+internal data class SystemUiDisplayState(
     val surface: Surface,
     val width: Int,
     val height: Int,
@@ -18,11 +18,9 @@ data class SystemUiDisplayState(
     val apps: ScreenRect,
 )
 
-class SystemUiDisplay internal constructor() {
+internal class SystemUiDisplay {
     private val _state = MutableStateFlow<SystemUiDisplayState?>(null)
     val state: StateFlow<SystemUiDisplayState?> = _state.asStateFlow()
-
-    val input = DisplayInput()
 
     @Volatile private var touchableRegions: List<ScreenRect> = emptyList()
 

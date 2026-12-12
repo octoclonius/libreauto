@@ -1,6 +1,7 @@
 package io.github.octoclonius.libreauto.car
 
-import android.view.KeyEvent
+import io.github.octoclonius.libreauto.car.api.CarTask
+import io.github.octoclonius.libreauto.car.api.ICarSystemUiSession
 import io.github.octoclonius.libreauto.car.calls.CallScreenEntry
 import io.github.octoclonius.libreauto.car.calls.CallScreenState
 import io.github.octoclonius.libreauto.car.calls.IncomingCallState
@@ -8,12 +9,13 @@ import io.github.octoclonius.libreauto.car.calls.callScreenEntry
 import io.github.octoclonius.libreauto.car.quicksettings.QuickSettingsState
 import io.github.octoclonius.libreauto.car.rail.RailActions
 import io.github.octoclonius.libreauto.car.rail.RailState
-import io.github.octoclonius.libreauto.projection.CarSession
 import io.github.octoclonius.libreauto.projection.calls.PhoneCall
-import io.github.octoclonius.libreauto.projection.tasks.CarTask
+import kotlinx.coroutines.flow.StateFlow
 
 internal class CarNavigation(
-    private val session: CarSession,
+    private val session: ICarSystemUiSession,
+    private val tasks: StateFlow<CarTasksState>,
+    private val surface: StateFlow<SystemUiSurface?>,
     private val rail: RailState,
     private val quickSettings: QuickSettingsState,
     private val callScreen: CallScreenState,
@@ -22,7 +24,7 @@ internal class CarNavigation(
 
     override fun onAppsButton() {
         quickSettings.close()
-        if (callScreen.close() || isAppInFront()) showHome() else session.displays.car.showAllApps()
+        if (callScreen.close() || isAppInFront()) showHome() else session.showAllApps()
     }
 
     fun onHomeButton() {
@@ -37,7 +39,7 @@ internal class CarNavigation(
             rail.cancelClosing() -> {}
             quickSettings.close() -> {}
             callScreen.back() -> {}
-            else -> session.displays.car.sendKey(KeyEvent.KEYCODE_BACK)
+            else -> session.sendBack()
         }
     }
 
@@ -53,7 +55,7 @@ internal class CarNavigation(
     override fun onAppClick(task: CarTask) {
         quickSettings.close()
         callScreen.close()
-        session.tasks.show(task)
+        session.showTask(task.taskId)
     }
 
     fun onCallCardClick(call: PhoneCall) {
@@ -69,18 +71,18 @@ internal class CarNavigation(
     }
 
     override fun onAppClose(task: CarTask) {
-        if (session.displays.car.state.value == null) {
+        if (surface.value == null) {
             rail.cancelClosing()
             return
         }
         rail.onClosed(task.taskId)
-        if (session.tasks.state.value.frontTaskId == task.taskId) session.displays.car.showHome()
-        session.tasks.close(task)
+        if (tasks.value.frontTaskId == task.taskId) session.showHome()
+        session.closeTask(task.taskId)
     }
 
-    private fun isAppInFront(): Boolean = session.tasks.state.value.frontTaskId != null
+    private fun isAppInFront(): Boolean = tasks.value.frontTaskId != null
 
     private fun showHome() {
-        session.displays.car.showHome()
+        session.showHome()
     }
 }

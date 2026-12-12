@@ -2,9 +2,9 @@ package io.github.octoclonius.libreauto.projection
 
 import android.content.ComponentName
 import android.content.Context
+import io.github.octoclonius.libreauto.car.api.ICarSystemUiService
 import io.github.octoclonius.libreauto.projection.calls.CallRepository
 import io.github.octoclonius.libreauto.projection.certificate.CertificateRepository
-import io.github.octoclonius.libreauto.projection.display.SystemUiLayoutProvider
 import io.github.octoclonius.libreauto.projection.media.MediaResumption
 import io.github.octoclonius.libreauto.projection.notifications.NotificationRepository
 import io.github.octoclonius.libreauto.projection.permissions.PermissionsRepository
@@ -20,7 +20,7 @@ class ProjectionContainer(
     private val context: Context,
     applicationScope: CoroutineScope,
     privilegedService: ComponentName,
-    private val systemUiLayout: SystemUiLayoutProvider,
+    private val systemUiService: () -> ICarSystemUiService?,
 ) {
 
     val privilegedServiceConnection =
@@ -70,7 +70,7 @@ class ProjectionContainer(
                 openCarTasksRepository,
                 mediaResumption,
                 videoProfiler,
-                systemUiLayout,
+                systemUiService(),
                 Dispatchers.IO.limitedParallelism(1),
             )
         }

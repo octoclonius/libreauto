@@ -1,6 +1,9 @@
 package io.github.octoclonius.libreauto.car
 
 import android.content.Context
+import android.view.MotionEvent
+import io.github.octoclonius.libreauto.car.api.CarStatusBar
+import io.github.octoclonius.libreauto.car.api.ICarSystemUiSession
 import io.github.octoclonius.libreauto.car.calls.CallCardState
 import io.github.octoclonius.libreauto.car.calls.CallScreenHost
 import io.github.octoclonius.libreauto.car.calls.CallScreenState
@@ -13,37 +16,44 @@ import io.github.octoclonius.libreauto.car.quicksettings.QuickSettingsState
 import io.github.octoclonius.libreauto.car.rail.RailHost
 import io.github.octoclonius.libreauto.car.rail.RailOrderRepository
 import io.github.octoclonius.libreauto.car.rail.RailState
-import io.github.octoclonius.libreauto.projection.CarSession
 import io.github.octoclonius.libreauto.projection.calls.CallRepository
-import io.github.octoclonius.libreauto.projection.input.NavigationButton
 import io.github.octoclonius.libreauto.projection.notifications.NotificationRepository
 import io.github.octoclonius.libreauto.projection.settings.PhoneSettingsRepository
 import java.io.Closeable
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.mapNotNull
 
-class CarUi
-internal constructor(
+internal class CarUi(
     context: Context,
-    val session: CarSession,
+    session: ICarSystemUiSession,
+    statusBar: CarStatusBar,
+    surface: StateFlow<SystemUiSurface?>,
+    screen: StateFlow<SystemUiScreen?>,
+    tasks: StateFlow<CarTasksState>,
     phoneSettings: PhoneSettingsRepository,
     railOrder: RailOrderRepository,
     notificationRepository: NotificationRepository,
     callRepository: CallRepository,
 ) : Closeable {
 
-    internal val rail = RailState()
-    internal val quickSettings = QuickSettingsState()
-    private val callUiStates = CallUiStates(context, session.displays.car)
+    private val carDensities = screen.mapNotNull { it?.geometry?.densityDpi }.distinctUntilChanged()
+    private val rail = RailState()
+    private val quickSettings = QuickSettingsState()
+    private val callUiStates = CallUiStates(context, carDensities)
     private val incomingCall = IncomingCallState(callRepository, callUiStates)
     private val callScreen = CallScreenState(callRepository, callUiStates, incomingCall.call)
-    internal val navigation = CarNavigation(session, rail, quickSettings, callScreen, incomingCall)
+    val navigation =
+        CarNavigation(session, tasks, surface, rail, quickSettings, callScreen, incomingCall)
 
     private val scope = MainScope()
     private val railHost =
         RailHost(
-            session,
+            tasks,
+            statusBar,
+            carDensities,
             rail,
             railOrder,
             navigation,
@@ -56,12 +66,14 @@ internal constructor(
             context,
             notificationRepository,
             quickSettings,
-            session.displays.car,
+            carDensities,
+            session::showActivity,
             incomingCall.isShown,
         )
     private val quickSettingsHost =
         QuickSettingsHost(
             session,
+            surface,
             quickSettings,
             phoneSettings,
             notifications,
@@ -73,6 +85,8 @@ internal constructor(
         SystemUiHost(
             context,
             session,
+            surface,
+            screen,
             railHost,
             rail,
             quickSettingsHost,
@@ -82,7 +96,7 @@ internal constructor(
             callScreen,
         )
 
-    internal fun start() {
+    fun start() {
         railHost.start(scope)
         notifications.start(scope)
         quickSettingsHost.start(scope)
@@ -90,14 +104,10 @@ internal constructor(
         callCard.start(scope)
         callScreen.start(scope)
         systemUiHost.start(scope)
-        scope.launch {
-            session.buttons.presses.collect {
-                when (it) {
-                    NavigationButton.Home -> navigation.onHomeButton()
-                    NavigationButton.Back -> navigation.onBackButton()
-                }
-            }
-        }
+    }
+
+    fun dispatchTouchEvent(event: MotionEvent) {
+        systemUiHost.dispatchTouchEvent(event)
     }
 
     override fun close() {

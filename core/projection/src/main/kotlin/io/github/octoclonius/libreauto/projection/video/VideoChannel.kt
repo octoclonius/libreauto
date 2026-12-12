@@ -1,13 +1,13 @@
 package io.github.octoclonius.libreauto.projection.video
 
 import android.util.Log
+import io.github.octoclonius.libreauto.car.api.CarGeometry
 import io.github.octoclonius.libreauto.car.api.ScreenRect
 import io.github.octoclonius.libreauto.projection.channel.CarChannel
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
 import io.github.octoclonius.libreauto.projection.channel.isChannelOpened
 import io.github.octoclonius.libreauto.projection.display.CarDisplays
 import io.github.octoclonius.libreauto.projection.display.CarLayout
-import io.github.octoclonius.libreauto.projection.display.SystemUiLayoutProvider
 import io.github.octoclonius.libreauto.projection.display.carGeometry
 import io.github.octoclonius.libreauto.projection.display.carLayout
 import io.github.octoclonius.libreauto.projection.display.layoutError
@@ -50,7 +50,7 @@ internal class VideoChannel(
     private val tasks: CarTasks,
     private val privileged: PrivilegedServiceConnection,
     private val profiler: VideoProfiler,
-    private val systemUiLayout: SystemUiLayoutProvider,
+    private val systemUiLayout: (CarGeometry) -> ScreenRect?,
 ) : CarChannel {
 
     companion object {
@@ -222,9 +222,10 @@ internal class VideoChannel(
 
     private fun layout(format: VideoFormat, maxAppsDensity: Int, previous: ScreenRect?): CarLayout {
         val geometry = carGeometry(format, isDriverOnRight)
-        val apps = systemUiLayout.appsArea(geometry)
-        val error = layoutError(geometry, apps)
-        if (error == null) return carLayout(format, geometry, apps, maxAppsDensity)
+        val apps = systemUiLayout(geometry)
+        val error =
+            if (apps == null) "No layout from the car system UI" else layoutError(geometry, apps)
+        if (apps != null && error == null) return carLayout(format, geometry, apps, maxAppsDensity)
         val fallback = previous ?: ScreenRect(0, 0, geometry.width, geometry.height)
         Log.w(TAG, "Kept the apps area $fallback: $error")
         return carLayout(format, geometry, fallback, maxAppsDensity)

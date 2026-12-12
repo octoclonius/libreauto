@@ -3,6 +3,7 @@ package io.github.octoclonius.libreauto.projection
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
+import io.github.octoclonius.libreauto.car.api.CarStatusBar
 import io.github.octoclonius.libreauto.projection.certificate.CertificateRepository
 import io.github.octoclonius.libreauto.projection.certificate.CertificateRepository.FetchResult
 import io.github.octoclonius.libreauto.projection.channel.CarLink

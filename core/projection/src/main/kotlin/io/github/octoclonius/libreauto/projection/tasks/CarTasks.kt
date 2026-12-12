@@ -1,5 +1,6 @@
 package io.github.octoclonius.libreauto.projection.tasks
 
+import io.github.octoclonius.libreauto.car.api.CarTask
 import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener
 import io.github.octoclonius.libreauto.projection.display.CarDisplay
@@ -9,17 +10,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.serialization.Serializable
 
-@Serializable data class CarTask(val taskId: Int, val packageName: String)
-
-data class CarTasksState(val tasks: List<CarTask>, val frontTaskId: Int?) {
+internal data class CarTasksState(val tasks: List<CarTask>, val frontTaskId: Int?) {
     companion object {
         val NONE = CarTasksState(emptyList(), null)
     }
 }
 
-class CarTasks
+internal class CarTasks
 internal constructor(
     private val display: CarDisplay,
     private val scope: CoroutineScope,
