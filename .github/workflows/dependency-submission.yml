@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
 
     permissions:
-      contents: write
+      contents: read
 
     cache-mode: read
 
@@ -34,5 +34,20 @@ jobs:
       - uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           cache-provider: external
+          dependency-graph: generate-and-upload
           dependency-graph-include-projects: '^:(core:app|components:launcher|components:systemui)$'
           dependency-graph-include-configurations: '^releaseRuntimeClasspath$'
+
+  submit:
+    needs: dependency-submission
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: external
+          dependency-graph: download-and-submit
