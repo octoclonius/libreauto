@@ -1,4 +1,4 @@
-package io.github.octoclonius.libreauto.projection.datastore
+package io.github.octoclonius.libreauto.datastore
 
 import android.content.Context
 import androidx.datastore.core.CorruptionException
@@ -25,7 +25,7 @@ fun <T> jsonDataStore(
         produceFile = { context.dataStoreFile("$name.json") },
     )
 
-internal class JsonSerializer<T>(
+class JsonSerializer<T>(
     private val serializer: KSerializer<T>,
     override val defaultValue: T,
 ) : Serializer<T> {

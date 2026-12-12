@@ -13,4 +13,5 @@ dependencies {
     implementation(project(":core:phone-ui"))
     implementation(project(":core:privileged"))
     implementation(project(":core:projection"))
+    implementation(libs.kotlinx.coroutines.android)
 }

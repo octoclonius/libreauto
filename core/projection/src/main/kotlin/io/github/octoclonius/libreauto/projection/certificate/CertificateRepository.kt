@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
-import io.github.octoclonius.libreauto.projection.datastore.jsonDataStore
+import io.github.octoclonius.libreauto.datastore.jsonDataStore
 import io.github.octoclonius.libreauto.projection.describe
 import java.security.MessageDigest
 import java.security.PrivateKey

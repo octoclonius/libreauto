@@ -10,6 +10,7 @@ android {
 
 dependencies {
     implementation(project(":core:projection"))
+    implementation(project(":shared:datastore"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
