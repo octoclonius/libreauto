@@ -9,6 +9,7 @@ android {
 }
 
 dependencies {
+    compileOnly(project(":core:hidden-api"))
     implementation(project(":core:phone-ui"))
     implementation(project(":core:privileged"))
     implementation(project(":core:projection"))

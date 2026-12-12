@@ -1,0 +1,1 @@
+-keepnames class * extends java.lang.Throwable

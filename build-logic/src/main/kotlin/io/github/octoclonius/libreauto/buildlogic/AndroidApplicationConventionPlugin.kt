@@ -17,10 +17,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 defaultConfig.versionName = version.name
                 buildTypes {
                     getByName("release") {
-                        optimization {
-                            enable = true
-                            packageScope.set(setOf("androidx.**", "kotlin.**", "kotlinx.**"))
-                        }
+                        optimization.enable = true
                     }
                     create(BENCHMARK) {
                         initWith(getByName("release"))
