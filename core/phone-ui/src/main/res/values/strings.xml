@@ -27,14 +27,17 @@
     <string name="certificate_valid_until">Valid until %1$s (%2$s)</string>
     <string name="certificate_invalid_since">Invalid since %1$s (%2$s)</string>
 
+    <string name="car_component_loading">Loading…</string>
+    <string name="car_component_not_selected">Tap to configure</string>
+    <string name="car_component_checking">Checking…</string>
+    <string name="car_component_not_installed">Not installed</string>
+    <string name="car_component_signed_with_another_key">Signed with another key</string>
     <string name="car_launcher_title">Car launcher</string>
-    <string name="car_launcher_loading">Loading…</string>
-    <string name="car_launcher_not_selected">Tap to configure</string>
-    <string name="car_launcher_checking">Checking…</string>
     <string name="car_launcher_warning">The car launcher shows the car\'s home screen and opens apps. Only choose one you trust.</string>
-    <string name="car_launcher_not_installed">Not installed</string>
-    <string name="car_launcher_signed_with_another_key">Signed with another key</string>
     <string name="car_launcher_invalid">Invalid launcher</string>
+    <string name="car_system_ui_title">Car system UI</string>
+    <string name="car_system_ui_warning">The car system UI handles phone settings, notifications, calls, and more. Only choose one you trust.</string>
+    <string name="car_system_ui_invalid">Invalid system UI</string>
 
     <string name="package_picker_none">None</string>
 

@@ -86,11 +86,10 @@ fun PhoneNavigation(mainViewModel: MainViewModel) {
                     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
                     CustomizationScreen(
                         uiState = uiState,
+                        carLauncher = viewModel.carLauncher,
+                        carSystemUi = viewModel.carSystemUi,
                         onBack = onBack,
                         onRefresh = viewModel::refresh,
-                        onOpenLauncherPicker = viewModel::openLauncherPicker,
-                        onChooseLauncher = viewModel::chooseLauncher,
-                        onCloseLauncherPicker = viewModel::closeLauncherPicker,
                     )
                 }
                 entry<Permissions> {

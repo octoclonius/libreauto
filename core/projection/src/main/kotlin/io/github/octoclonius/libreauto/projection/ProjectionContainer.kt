@@ -9,6 +9,7 @@ import io.github.octoclonius.libreauto.projection.media.MediaResumption
 import io.github.octoclonius.libreauto.projection.permissions.PermissionsRepository
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.projection.roles.CarLauncherRepository
+import io.github.octoclonius.libreauto.projection.roles.CarSystemUiRepository
 import io.github.octoclonius.libreauto.projection.tasks.OpenCarTasksRepository
 import io.github.octoclonius.libreauto.projection.video.videoProfiler
 import kotlinx.coroutines.CoroutineScope
@@ -30,6 +31,7 @@ class ProjectionContainer(
     val phoneCalls = PhoneCalls(privilegedServiceConnection, applicationScope)
     val certificateRepository = CertificateRepository(context, applicationScope)
     val carLauncherRepository = CarLauncherRepository(context, applicationScope)
+    val carSystemUiRepository = CarSystemUiRepository(context, applicationScope)
     private val openCarTasksRepository = OpenCarTasksRepository(context, applicationScope)
     private val mediaResumption = MediaResumption(context, applicationScope)
     private val videoProfiler = videoProfiler(context)
