@@ -12,14 +12,12 @@ internal fun IncomingCallPopUp(
     onReject: (Int) -> Unit,
     onOpen: (Int) -> Unit,
     onHide: () -> Unit,
-    onOnScreen: (Boolean) -> Unit,
     onBounds: (Rect?) -> Unit,
 ) {
     PopUp(
         incoming,
         key = { it.call.id },
         onHide = onHide,
-        onOnScreen = onOnScreen,
         onBounds = onBounds,
     ) { shown ->
         CallCard(

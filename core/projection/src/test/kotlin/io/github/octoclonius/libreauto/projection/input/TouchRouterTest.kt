@@ -14,10 +14,14 @@ class TouchRouterTest {
     private val router = TouchRouter()
 
     @Test
-    fun aDownOnTheRailGoesToTheRail() {
+    fun aDownWhereTheSystemUiTakesTouchesGoesToItInDisplayCoordinates() {
         assertEquals(
-            RoutedTouch(TouchTarget.Rail, Touch(0, 0, listOf(TouchPointer(0, 40, 100)))),
-            router.route(Touch(0, 0, listOf(TouchPointer(0, 40, 100))), layout),
+            RoutedTouch(TouchTarget.SystemUi, Touch(0, 0, listOf(TouchPointer(0, 40, 100)))),
+            router.route(
+                Touch(0, 0, listOf(TouchPointer(0, 40, 100))),
+                layout,
+                layout.rail::contains,
+            ),
         )
     }
 
@@ -28,26 +32,40 @@ class TouchRouterTest {
                 TouchTarget.Apps,
                 Touch(0, 0, listOf(TouchPointer(0, 400 - RAIL_THICKNESS_DP, 100))),
             ),
-            router.route(Touch(0, 0, listOf(TouchPointer(0, 400, 100))), layout),
+            router.route(
+                Touch(0, 0, listOf(TouchPointer(0, 400, 100))),
+                layout,
+                layout.rail::contains,
+            ),
         )
     }
 
     @Test
     fun aGestureStaysWithWhereItStarted() {
-        router.route(Touch(0, 0, listOf(TouchPointer(0, 40, 100))), layout)
+        router.route(Touch(0, 0, listOf(TouchPointer(0, 40, 100))), layout, layout.rail::contains)
         assertEquals(
-            RoutedTouch(TouchTarget.Rail, Touch(2, 0, listOf(TouchPointer(0, 400, 100)))),
-            router.route(Touch(2, 0, listOf(TouchPointer(0, 400, 100))), layout),
+            RoutedTouch(TouchTarget.SystemUi, Touch(2, 0, listOf(TouchPointer(0, 400, 100)))),
+            router.route(
+                Touch(2, 0, listOf(TouchPointer(0, 400, 100))),
+                layout,
+                layout.rail::contains,
+            ),
         )
         assertEquals(
-            TouchTarget.Rail,
-            router.route(Touch(1, 0, listOf(TouchPointer(0, 400, 100))), layout)?.target,
+            TouchTarget.SystemUi,
+            router
+                .route(
+                    Touch(1, 0, listOf(TouchPointer(0, 400, 100))),
+                    layout,
+                    layout.rail::contains,
+                )
+                ?.target,
         )
     }
 
     @Test
     fun aSecondFingerGoesWhereTheFirstWent() {
-        router.route(Touch(0, 0, listOf(TouchPointer(0, 400, 100))), layout)
+        router.route(Touch(0, 0, listOf(TouchPointer(0, 400, 100))), layout, layout.rail::contains)
         assertEquals(
             RoutedTouch(
                 TouchTarget.Apps,
@@ -63,34 +81,49 @@ class TouchRouterTest {
             router.route(
                 Touch(5, 1, listOf(TouchPointer(0, 400, 100), TouchPointer(1, 40, 100))),
                 layout,
+                layout.rail::contains,
             ),
         )
     }
 
     @Test
     fun theDownAfterAnUpChoosesAgain() {
-        router.route(Touch(0, 0, listOf(TouchPointer(0, 40, 100))), layout)
-        router.route(Touch(1, 0, listOf(TouchPointer(0, 40, 100))), layout)
+        router.route(Touch(0, 0, listOf(TouchPointer(0, 40, 100))), layout, layout.rail::contains)
+        router.route(Touch(1, 0, listOf(TouchPointer(0, 40, 100))), layout, layout.rail::contains)
         assertEquals(
             TouchTarget.Apps,
-            router.route(Touch(0, 0, listOf(TouchPointer(0, 400, 100))), layout)?.target,
+            router
+                .route(
+                    Touch(0, 0, listOf(TouchPointer(0, 400, 100))),
+                    layout,
+                    layout.rail::contains,
+                )
+                ?.target,
         )
     }
 
     @Test
     fun aDownInTheMiddleOfAGestureChoosesAgain() {
-        router.route(Touch(0, 0, listOf(TouchPointer(0, 40, 100))), layout)
+        router.route(Touch(0, 0, listOf(TouchPointer(0, 40, 100))), layout, layout.rail::contains)
         assertEquals(
             TouchTarget.Apps,
-            router.route(Touch(0, 0, listOf(TouchPointer(0, 400, 100))), layout)?.target,
+            router
+                .route(
+                    Touch(0, 0, listOf(TouchPointer(0, 400, 100))),
+                    layout,
+                    layout.rail::contains,
+                )
+                ?.target,
         )
     }
 
     @Test
     fun aMoveWithoutADownGoesWhereItIs() {
         assertEquals(
-            TouchTarget.Rail,
-            router.route(Touch(2, 0, listOf(TouchPointer(0, 40, 100))), layout)?.target,
+            TouchTarget.SystemUi,
+            router
+                .route(Touch(2, 0, listOf(TouchPointer(0, 40, 100))), layout, layout.rail::contains)
+                ?.target,
         )
     }
 
@@ -98,13 +131,13 @@ class TouchRouterTest {
     fun touchesAreScaledToTheDisplayBeforeTheyAreRouted() {
         val wide = carLayout(VideoFormat(800, 480, 30, 160, pixelAspectRatioE4 = 20000), false)
         assertEquals(
-            RoutedTouch(TouchTarget.Rail, Touch(0, 0, listOf(TouchPointer(0, 60, 100)))),
-            router.route(Touch(0, 0, listOf(TouchPointer(0, 30, 100))), wide),
+            RoutedTouch(TouchTarget.SystemUi, Touch(0, 0, listOf(TouchPointer(0, 60, 100)))),
+            router.route(Touch(0, 0, listOf(TouchPointer(0, 30, 100))), wide, wide.rail::contains),
         )
     }
 
     @Test
-    fun aGestureStartingOutsideTheRailAndTheAppsIsDropped() {
+    fun aGestureStartingOutsideTheSystemUiAndTheAppsIsDropped() {
         val inset =
             carLayout(
                 VideoFormat(
@@ -116,12 +149,28 @@ class TouchRouterTest {
                 ),
                 isDriverOnRight = false,
             )
-        assertNull(router.route(Touch(0, 0, listOf(TouchPointer(0, 400, 10))), inset))
-        assertNull(router.route(Touch(2, 0, listOf(TouchPointer(0, 400, 100))), inset))
-        assertNull(router.route(Touch(1, 0, listOf(TouchPointer(0, 400, 100))), inset))
+        assertNull(
+            router.route(Touch(0, 0, listOf(TouchPointer(0, 400, 10))), inset, inset.rail::contains)
+        )
+        assertNull(
+            router.route(
+                Touch(2, 0, listOf(TouchPointer(0, 400, 100))),
+                inset,
+                inset.rail::contains,
+            )
+        )
+        assertNull(
+            router.route(
+                Touch(1, 0, listOf(TouchPointer(0, 400, 100))),
+                inset,
+                inset.rail::contains,
+            )
+        )
         assertEquals(
             TouchTarget.Apps,
-            router.route(Touch(0, 0, listOf(TouchPointer(0, 400, 100))), inset)?.target,
+            router
+                .route(Touch(0, 0, listOf(TouchPointer(0, 400, 100))), inset, inset.rail::contains)
+                ?.target,
         )
     }
 }

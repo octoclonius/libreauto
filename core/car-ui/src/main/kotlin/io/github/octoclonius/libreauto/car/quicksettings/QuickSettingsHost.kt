@@ -1,7 +1,6 @@
 package io.github.octoclonius.libreauto.car.quicksettings
 
 import android.app.PendingIntent
-import android.content.Context
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -16,50 +15,41 @@ import io.github.octoclonius.libreauto.car.calls.DisconnectButton
 import io.github.octoclonius.libreauto.car.calls.RingingCallButtons
 import io.github.octoclonius.libreauto.car.notifications.NotificationList
 import io.github.octoclonius.libreauto.car.notifications.NotificationsState
-import io.github.octoclonius.libreauto.car.overlay.OverlayHost
 import io.github.octoclonius.libreauto.projection.CarSession
 import io.github.octoclonius.libreauto.projection.calls.CallStatus
 import io.github.octoclonius.libreauto.projection.calls.PhoneCall
+import io.github.octoclonius.libreauto.projection.display.SystemUiLayout
 import io.github.octoclonius.libreauto.projection.settings.PhoneSettingsRepository
-import java.io.Closeable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 internal class QuickSettingsHost(
-    context: Context,
     private val session: CarSession,
     private val state: QuickSettingsState,
-    phoneSettings: PhoneSettingsRepository,
-    notifications: NotificationsState,
-    callCard: CallCardState,
-    onCallCardClick: (PhoneCall) -> Unit,
-) : Closeable {
-
-    private val panel = session.displays.panel
-    private val host =
-        OverlayHost(context, panel) {
-            QuickSettingsContent(
-                session,
-                state,
-                phoneSettings,
-                notifications,
-                callCard,
-                onCallCardClick,
-                ::showPage,
-            )
-        }
+    private val phoneSettings: PhoneSettingsRepository,
+    private val notifications: NotificationsState,
+    private val callCard: CallCardState,
+    private val onCallCardClick: (PhoneCall) -> Unit,
+) {
 
     fun start(scope: CoroutineScope) {
-        host.start(scope)
-        scope.launch { panel.state.collect { if (it == null) state.close() } }
-        scope.launch { panel.input.outsideTouches.captured.collect { state.close() } }
         scope.launch {
-            state.isOpen.collect(panel.input.outsideTouches::setCapturing)
+            session.displays.systemUi.state.collect { if (it == null) state.close() }
         }
     }
 
-    override fun close() {
-        host.close()
+    @Composable
+    fun Content(layout: SystemUiLayout) {
+        QuickSettingsContent(
+            layout,
+            session,
+            state,
+            phoneSettings,
+            notifications,
+            callCard,
+            onCallCardClick,
+            ::showPage,
+        )
     }
 
     private fun showPage(page: PendingIntent) {
@@ -70,6 +60,7 @@ internal class QuickSettingsHost(
 
 @Composable
 private fun QuickSettingsContent(
+    layout: SystemUiLayout,
     session: CarSession,
     state: QuickSettingsState,
     phoneSettings: PhoneSettingsRepository,
@@ -78,7 +69,6 @@ private fun QuickSettingsContent(
     onCallCardClick: (PhoneCall) -> Unit,
     onShowPage: (PendingIntent) -> Unit,
 ) {
-    val rail by session.displays.rail.state.collectAsStateWithLifecycle()
     val settings by remember { phoneSettings.settings }.collectAsStateWithLifecycle(null)
     val isOpen by state.isOpen.collectAsStateWithLifecycle()
     val list by notifications.notifications.collectAsStateWithLifecycle()
@@ -87,10 +77,9 @@ private fun QuickSettingsContent(
     LaunchedEffect(isOpen) { if (!isOpen) listState.scrollToItem(0) }
     QuickSettingsPanel(
         settings = settings,
-        railSide = rail?.side,
+        railSide = layout.railSide,
         isDriverOnRight = session.car.isDriverOnRight,
         onToggle = phoneSettings::set,
-        onClose = { state.close() },
         onShowPage = onShowPage,
         hasNotifications = list.isNotEmpty() || call != null,
     ) { contentPadding ->

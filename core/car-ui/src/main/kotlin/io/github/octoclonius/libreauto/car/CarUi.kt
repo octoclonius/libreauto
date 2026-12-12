@@ -7,7 +7,6 @@ import io.github.octoclonius.libreauto.car.calls.CallScreenState
 import io.github.octoclonius.libreauto.car.calls.CallUiStates
 import io.github.octoclonius.libreauto.car.calls.IncomingCallState
 import io.github.octoclonius.libreauto.car.notifications.NotificationsState
-import io.github.octoclonius.libreauto.car.overlay.CarOverlays
 import io.github.octoclonius.libreauto.car.overlay.PopUpHost
 import io.github.octoclonius.libreauto.car.quicksettings.QuickSettingsHost
 import io.github.octoclonius.libreauto.car.quicksettings.QuickSettingsState
@@ -44,7 +43,6 @@ internal constructor(
     private val scope = MainScope()
     private val railHost =
         RailHost(
-            context,
             session,
             rail,
             railOrder,
@@ -63,7 +61,6 @@ internal constructor(
         )
     private val quickSettingsHost =
         QuickSettingsHost(
-            context,
             session,
             quickSettings,
             phoneSettings,
@@ -71,11 +68,19 @@ internal constructor(
             callCard,
             navigation::onCallCardClick,
         )
-    private val popUpHost =
-        PopUpHost(context, session, notifications, incomingCall, navigation::onIncomingCallClick)
-    private val callScreenHost = CallScreenHost(context, session, callScreen)
-    private val overlays =
-        CarOverlays(session.displays, quickSettings, popUpHost.isShown, callScreen)
+    private val popUpHost = PopUpHost(notifications, incomingCall, navigation::onIncomingCallClick)
+    private val systemUiHost =
+        SystemUiHost(
+            context,
+            session,
+            railHost,
+            rail,
+            quickSettingsHost,
+            quickSettings,
+            popUpHost,
+            CallScreenHost(callScreen),
+            callScreen,
+        )
 
     internal fun start() {
         railHost.start(scope)
@@ -84,9 +89,7 @@ internal constructor(
         incomingCall.start(scope)
         callCard.start(scope)
         callScreen.start(scope)
-        callScreenHost.start(scope)
-        popUpHost.start(scope)
-        overlays.start(scope)
+        systemUiHost.start(scope)
         scope.launch {
             session.buttons.presses.collect {
                 when (it) {
@@ -99,9 +102,6 @@ internal constructor(
 
     override fun close() {
         scope.cancel()
-        railHost.close()
-        quickSettingsHost.close()
-        popUpHost.close()
-        callScreenHost.close()
+        systemUiHost.close()
     }
 }

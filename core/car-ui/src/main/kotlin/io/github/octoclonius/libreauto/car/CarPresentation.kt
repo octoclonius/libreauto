@@ -27,43 +27,31 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarTheme
 import java.io.Closeable
 
-internal class CarPresentation(
-    context: Context,
-    private val name: String,
-    private val isTranslucent: Boolean,
-    private val content: @Composable () -> Unit,
-) : Closeable {
+internal class CarPresentation(context: Context, private val content: @Composable () -> Unit) :
+    Closeable {
 
     private companion object {
         const val TAG = "CarPresentation"
     }
 
     private val context = context.applicationContext
-    private var surface: Surface? = null
     private var display: VirtualDisplay? = null
     private var presentation: ContentPresentation? = null
 
     fun show(surface: Surface, width: Int, height: Int, densityDpi: Int) {
-        val current = display
-        if (current != null && surface === this.surface) {
-            current.resize(width, height, densityDpi)
-            Log.i(TAG, "Resized the $name display ${current.display.displayId} to ${width}x$height")
-            return
-        }
         close()
         val created =
             context
                 .getSystemService(DisplayManager::class.java)
-                .createVirtualDisplay("LibreAuto $name", width, height, densityDpi, surface, 0)
+                .createVirtualDisplay("LibreAuto system UI", width, height, densityDpi, surface, 0)
         if (created == null) {
-            Log.w(TAG, "No $name display")
+            Log.w(TAG, "No system UI display")
             return
         }
-        this.surface = surface
         display = created
         val id = created.display.displayId
-        Log.i(TAG, "Created the $name display $id: ${width}x$height at $densityDpi dpi")
-        val shown = ContentPresentation(context, created.display, isTranslucent, content)
+        Log.i(TAG, "Created the system UI display $id: ${width}x$height at $densityDpi dpi")
+        val shown = ContentPresentation(context, created.display, content)
         shown.show()
         presentation = shown
     }
@@ -78,17 +66,15 @@ internal class CarPresentation(
         display?.let {
             val id = it.display.displayId
             it.release()
-            Log.i(TAG, "Released the $name display $id")
+            Log.i(TAG, "Released the system UI display $id")
         }
         display = null
-        surface = null
     }
 }
 
 private class ContentPresentation(
     context: Context,
     display: Display,
-    private val isTranslucent: Boolean,
     private val content: @Composable () -> Unit,
 ) :
     Presentation(context, display, android.R.style.Theme_DeviceDefault_NoActionBar),
@@ -113,10 +99,8 @@ private class ContentPresentation(
             decorView.setViewTreeLifecycleOwner(this@ContentPresentation)
             decorView.setViewTreeSavedStateRegistryOwner(this@ContentPresentation)
             setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-            if (isTranslucent) {
-                setFormat(PixelFormat.TRANSLUCENT)
-                setBackgroundDrawable(Color.TRANSPARENT.toDrawable())
-            }
+            setFormat(PixelFormat.TRANSLUCENT)
+            setBackgroundDrawable(Color.TRANSPARENT.toDrawable())
             clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
             addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
         }

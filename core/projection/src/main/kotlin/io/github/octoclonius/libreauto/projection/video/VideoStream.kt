@@ -33,7 +33,6 @@ internal class VideoStream(
     companion object {
         private const val TAG = "VideoStream"
         private const val FIRST_SESSION = 0
-        private const val FIRST_OVERLAY_LAYER = 2
     }
 
     private val executor: ExecutorService = singleThreadExecutor("video-stream")
@@ -41,8 +40,7 @@ internal class VideoStream(
     @Volatile private var encoder: VideoEncoder? = null
     private val displaysLock = Any()
     private var compositor: VideoCompositor? = null
-    private var railSurface: Surface? = null
-    private val overlaySurfaces = mutableListOf<Surface>()
+    private var systemUiSurface: Surface? = null
     private var display: PrivilegedDisplay? = null
 
     fun start() {
@@ -84,10 +82,7 @@ internal class VideoStream(
         if (bitRate != bitRate(this.layout.format)) encoder?.setBitRate(bitRate)
         synchronized(displaysLock) {
             this.layout = layout
-            railSurface?.let { displays.rail.onLayout(it, layout) }
-            displays.overlays.zip(overlaySurfaces).forEach { (overlay, surface) ->
-                overlay.onLayout(surface, layout)
-            }
+            systemUiSurface?.let { displays.systemUi.onLayout(it, layout) }
             display?.resize(layout)
             val current = compositor
             if (current == null) {
@@ -122,26 +117,13 @@ internal class VideoStream(
         synchronized(displaysLock) {
             try {
                 val created =
-                    VideoCompositor(
-                        layout.format,
-                        areas(layout),
-                        displays.overlays.size,
-                        decoderDepth,
-                        profiler,
-                        displays::onOverlaysShown,
-                    ) {
+                    VideoCompositor(layout.format, areas(layout), decoderDepth, profiler) {
                         encoder?.close()
                     }
                 compositor = created
-                val (appsInput, railInput) = created.inputs
-                railSurface = railInput
-                displays.rail.onCreated(railInput, layout)
-                displays.overlays.forEachIndexed { index, overlay ->
-                    val surface = created.inputs[FIRST_OVERLAY_LAYER + index]
-                    overlaySurfaces += surface
-                    overlay.onCreated(surface, layout, created.overlayLayer(index))
-                }
-                displays.onOverlaysCreated(created::showOverlays)
+                val (appsInput, systemUiInput) = created.inputs
+                systemUiSurface = systemUiInput
+                displays.systemUi.onCreated(systemUiInput, layout)
                 display =
                     PrivilegedDisplay(
                             appsInput,
@@ -158,8 +140,7 @@ internal class VideoStream(
         }
     }
 
-    private fun areas(layout: CarLayout): List<Area> =
-        listOf(layout.apps, layout.rail) + displays.overlays.map { layout.apps }
+    private fun areas(layout: CarLayout): List<Area> = listOf(layout.apps, layout.display)
 
     private fun bitRate(format: VideoFormat): Int =
         EncoderSettings.bitRate(codec, format.pixelsOutsideCutouts, format.framesPerSecond)
@@ -167,17 +148,14 @@ internal class VideoStream(
     private fun release() {
         synchronized(displaysLock) {
             closeAll(TAG) {
-                step("Detaching the overlays") { displays.onOverlaysReleased() }
                 step("Releasing the car display") { display?.close() }
-                displays.overlays.zip(overlaySurfaces).asReversed().forEach { (overlay, surface) ->
-                    step("Detaching the ${overlay.name} surface") { overlay.onReleased(surface) }
+                step("Detaching the system UI surface") {
+                    systemUiSurface?.let(displays.systemUi::onReleased)
                 }
-                step("Detaching the rail surface") { railSurface?.let(displays.rail::onReleased) }
                 step("Releasing the compositor") { compositor?.close() }
             }
             display = null
-            overlaySurfaces.clear()
-            railSurface = null
+            systemUiSurface = null
             compositor = null
         }
     }

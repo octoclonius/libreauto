@@ -6,13 +6,10 @@ import android.view.MotionEvent
 import io.github.octoclonius.libreauto.protocol.input.TouchAction
 import java.util.concurrent.TimeUnit
 
-internal class WindowTouches(
-    private val window: String,
-    private val deliver: (MotionEvent) -> Boolean,
-) {
+internal class SystemUiTouches(private val deliver: (MotionEvent) -> Boolean) {
 
     companion object {
-        private const val TAG = "WindowTouches"
+        private const val TAG = "SystemUiTouches"
     }
 
     private var downTimeMillis = 0L
@@ -49,7 +46,7 @@ internal class WindowTouches(
                 InputDevice.SOURCE_TOUCHSCREEN,
                 0,
             )
-        if (!deliver(event)) Log.w(TAG, "Dropped $window touch $touch")
+        if (!deliver(event)) Log.w(TAG, "Dropped the touch $touch")
     }
 
     private fun motionAction(touch: Touch): Int {

@@ -12,13 +12,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.octoclonius.libreauto.car.carDensities
 import io.github.octoclonius.libreauto.projection.CarSession
 import io.github.octoclonius.libreauto.projection.calls.PhoneCall
-import io.github.octoclonius.libreauto.projection.display.RailDisplayState
+import io.github.octoclonius.libreauto.projection.display.SystemUiLayout
 import io.github.octoclonius.libreauto.projection.tasks.CarTask
 import kotlinx.coroutines.flow.StateFlow
 
 @Composable
 internal fun RailContent(
-    rail: RailDisplayState,
+    layout: SystemUiLayout,
     session: CarSession,
     state: RailState,
     actions: RailActions,
@@ -38,7 +38,7 @@ internal fun RailContent(
     val tasks by session.tasks.state.collectAsStateWithLifecycle()
     val phoneCalls by calls.collectAsStateWithLifecycle()
     val callScreenShown by isCallScreenShown.collectAsStateWithLifecycle()
-    val insets = rail.contentInsets
+    val insets = layout.railContentInsets
     val padding =
         with(LocalDensity.current) {
             PaddingValues.Absolute(
@@ -49,7 +49,7 @@ internal fun RailContent(
             )
         }
     Rail(
-        side = rail.side,
+        side = layout.railSide,
         isDriverOnRight = session.car.isDriverOnRight,
         carStatusBar = session.car.statusBar,
         isCallUnderWay = isCallUnderWay(phoneCalls),

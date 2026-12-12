@@ -36,7 +36,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import io.github.octoclonius.libreauto.car.R
-import io.github.octoclonius.libreauto.car.designsystem.component.dismissOnTouchDown
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarAlpha
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarShapes
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarSpacing
@@ -68,7 +67,6 @@ internal fun QuickSettingsPanel(
     railSide: RailSide?,
     isDriverOnRight: Boolean,
     onToggle: (QuickSetting, Boolean) -> Unit,
-    onClose: () -> Unit,
     onShowPage: (PendingIntent) -> Unit,
     hasNotifications: Boolean,
     notifications: @Composable (contentPadding: PaddingValues) -> Unit,
@@ -83,7 +81,6 @@ internal fun QuickSettingsPanel(
         Box(
             Modifier.fillMaxSize()
                 .background(MaterialTheme.colorScheme.scrim.copy(alpha = CarAlpha.SCRIM))
-                .dismissOnTouchDown(onClose)
         )
         val columns =
             ((maxWidth - PANEL_MARGIN * 2 - PANEL_PADDING * 2 + TILE_SPACING) /
