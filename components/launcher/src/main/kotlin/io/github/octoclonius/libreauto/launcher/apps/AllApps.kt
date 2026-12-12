@@ -60,7 +60,7 @@ private val BUBBLE_SIZE = 80.dp
 private val BUBBLE_SPACING = CarSpacing.small
 
 @Composable
-fun AppDrawer(
+fun AllApps(
     sections: List<AppSection>,
     onAppClick: (PhoneApp) -> Unit,
     onAppLongClick: (PhoneApp) -> Unit,
@@ -77,7 +77,7 @@ fun AppDrawer(
     Surface(modifier) {
         Box(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxSize()) {
-                AppGrid(
+                AllAppsGrid(
                     grid,
                     onAppClick,
                     onAppLongClick,
@@ -126,7 +126,7 @@ private class SectionedApps(val sections: List<AppSection>) {
 }
 
 @Composable
-private fun AppGrid(
+private fun AllAppsGrid(
     grid: SectionedApps,
     onAppClick: (PhoneApp) -> Unit,
     onAppLongClick: (PhoneApp) -> Unit,
@@ -136,9 +136,9 @@ private fun AppGrid(
     BoxWithConstraints(modifier) {
         val tilesWidth = maxWidth - LETTER_COLUMN_WIDTH - GRID_PADDING
         val columns =
-            ((tilesWidth + TILE_GAP) / (DRAWER_TILE.tile + TILE_GAP)).toInt().coerceAtLeast(1)
+            ((tilesWidth + TILE_GAP) / (ALL_APPS_TILE.tile + TILE_GAP)).toInt().coerceAtLeast(1)
         val extra =
-            ((tilesWidth - DRAWER_TILE.tile * columns - TILE_GAP * (columns - 1)) / 2)
+            ((tilesWidth - ALL_APPS_TILE.tile * columns - TILE_GAP * (columns - 1)) / 2)
                 .coerceAtLeast(0.dp)
         LazyVerticalGrid(
             state = state,
@@ -163,7 +163,7 @@ private fun AppGrid(
                 ) { _, app ->
                     AppTile(
                         app,
-                        DRAWER_TILE,
+                        ALL_APPS_TILE,
                         onClick = { onAppClick(app) },
                         onLongClick = { onAppLongClick(app) },
                         modifier = Modifier.wrapContentWidth(Alignment.Start),

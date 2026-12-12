@@ -23,7 +23,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.octoclonius.libreauto.car.designsystem.component.RetainedVisibility
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarTheme
 import io.github.octoclonius.libreauto.car.designsystem.theme.ProvideCarDensity
-import io.github.octoclonius.libreauto.launcher.apps.AppDrawer
+import io.github.octoclonius.libreauto.launcher.apps.AllApps
 import io.github.octoclonius.libreauto.launcher.apps.PhoneApp
 import io.github.octoclonius.libreauto.launcher.home.HomeAppsRepository
 import io.github.octoclonius.libreauto.launcher.home.HomeDrag
@@ -57,7 +57,7 @@ class CarHomeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) onHomeIntent(intent)
-        onBackPressedDispatcher.addCallback(this) { home.closeDrawer() }
+        onBackPressedDispatcher.addCallback(this) { home.closeAllApps() }
         val indicator =
             if (resources.getBoolean(R.bool.is_touch_indicator_enabled)) TouchIndicatorState()
             else null
@@ -71,17 +71,17 @@ class CarHomeActivity : ComponentActivity() {
     }
 
     override fun onStop() {
-        home.closeDrawer()
+        home.closeAllApps()
         super.onStop()
     }
 
     private fun onHomeIntent(intent: Intent) {
         when (homeIntentAction(intent.action)) {
             HomeIntentAction.SHOW_HOME -> {
-                home.closeDrawer()
+                home.closeAllApps()
                 home.showFirstPage()
             }
-            HomeIntentAction.TOGGLE_ALL_APPS -> home.toggleDrawer()
+            HomeIntentAction.TOGGLE_ALL_APPS -> home.toggleAllApps()
         }
     }
 
@@ -95,15 +95,15 @@ class CarHomeActivity : ComponentActivity() {
         val loadedApps by
             launcherContainer.phoneAppsRepository.sections.collectAsStateWithLifecycle()
         val apps = loadedApps.orEmpty()
-        val isDrawerOpen by home.isDrawerOpen.collectAsState(Dispatchers.Main.immediate)
+        val isAllAppsOpen by home.isAllAppsOpen.collectAsState(Dispatchers.Main.immediate)
         val homeComponents by homeApps.components.collectAsState(Dispatchers.Main.immediate)
         val carDensity by
             launcherContainer.carDensityRepository.carDensity.collectAsStateWithLifecycle()
         ProvideCarDensity(carDensity) {
             CarTheme {
-                val drawerGrid = rememberLazyGridState()
-                LaunchedEffect(isDrawerOpen) {
-                    if (!isDrawerOpen) drawerGrid.scrollToItem(0)
+                val allAppsGrid = rememberLazyGridState()
+                LaunchedEffect(isAllAppsOpen) {
+                    if (!isAllAppsOpen) allAppsGrid.scrollToItem(0)
                 }
                 val drag = remember { HomeDrag() }
                 val tiles = remember(apps, homeComponents) { homeTiles(apps, homeComponents) }
@@ -122,14 +122,14 @@ class CarHomeActivity : ComponentActivity() {
                         onAppClick = ::launch,
                         modifier = Modifier.fillMaxSize(),
                     )
-                    RetainedVisibility(isDrawerOpen, Modifier.fillMaxSize()) {
-                        AppDrawer(
+                    RetainedVisibility(isAllAppsOpen, Modifier.fillMaxSize()) {
+                        AllApps(
                             apps,
                             onAppClick = ::launch,
                             onAppLongClick = { drag.lift(it, null) },
                             modifier =
                                 Modifier.fillMaxSize().alpha(if (drag.isDragging) 0f else 1f),
-                            state = drawerGrid,
+                            state = allAppsGrid,
                         )
                     }
                     HomeDragGhost(drag)
@@ -145,7 +145,7 @@ class CarHomeActivity : ComponentActivity() {
         cell: Int?,
         tiles: List<HomeTile>,
     ) {
-        home.closeDrawer()
+        home.closeAllApps()
         homeApps.drop(
             app.component,
             from,
