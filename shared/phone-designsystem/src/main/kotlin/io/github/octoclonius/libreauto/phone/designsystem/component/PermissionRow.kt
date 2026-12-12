@@ -53,9 +53,7 @@ fun RuntimePermissionRow(
 @Composable
 fun PermissionRow(title: String, summary: String, isAllowed: Boolean, onClick: () -> Unit) {
     ListItem(
-        headlineContent = { Text(title) },
         modifier = Modifier.clickable(onClick = onClick),
-        supportingContent = { Text(summary) },
         trailingContent = {
             Text(
                 stringResource(
@@ -63,7 +61,10 @@ fun PermissionRow(title: String, summary: String, isAllowed: Boolean, onClick: (
                 )
             )
         },
-    )
+        supportingContent = { Text(summary) },
+    ) {
+        Text(title)
+    }
 }
 
 internal fun isDeniedWithoutDialog(

@@ -102,7 +102,6 @@ fun PackagePickerDialog(
 @Composable
 private fun PickerOption(label: String, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
     ListItem(
-        headlineContent = { Text(label) },
         modifier =
             Modifier.selectable(
                 selected = selected,
@@ -112,5 +111,7 @@ private fun PickerOption(label: String, selected: Boolean, enabled: Boolean, onC
             ),
         leadingContent = { RadioButton(selected = selected, onClick = null, enabled = enabled) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-    )
+    ) {
+        Text(label)
+    }
 }

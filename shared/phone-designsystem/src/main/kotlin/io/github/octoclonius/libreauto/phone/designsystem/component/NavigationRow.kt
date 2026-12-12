@@ -17,11 +17,12 @@ fun NavigationRow(
     supportingText: String? = null,
 ) {
     ListItem(
-        headlineContent = { Text(title) },
         modifier = modifier.clickable(onClick = onClick),
-        supportingContent = supportingText?.let { { Text(it) } },
         trailingContent = {
             Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null)
         },
-    )
+        supportingContent = supportingText?.let { { Text(it) } },
+    ) {
+        Text(title)
+    }
 }
