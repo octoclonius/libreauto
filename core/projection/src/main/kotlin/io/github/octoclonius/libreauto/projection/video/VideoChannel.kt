@@ -1,12 +1,16 @@
 package io.github.octoclonius.libreauto.projection.video
 
 import android.util.Log
+import io.github.octoclonius.libreauto.car.api.ScreenRect
 import io.github.octoclonius.libreauto.projection.channel.CarChannel
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
 import io.github.octoclonius.libreauto.projection.channel.isChannelOpened
 import io.github.octoclonius.libreauto.projection.display.CarDisplays
 import io.github.octoclonius.libreauto.projection.display.CarLayout
+import io.github.octoclonius.libreauto.projection.display.SystemUiLayoutProvider
+import io.github.octoclonius.libreauto.projection.display.carGeometry
 import io.github.octoclonius.libreauto.projection.display.carLayout
+import io.github.octoclonius.libreauto.projection.display.layoutError
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
@@ -46,6 +50,7 @@ internal class VideoChannel(
     private val tasks: CarTasks,
     private val privileged: PrivilegedServiceConnection,
     private val profiler: VideoProfiler,
+    private val systemUiLayout: SystemUiLayoutProvider,
 ) : CarChannel {
 
     companion object {
@@ -196,7 +201,7 @@ internal class VideoChannel(
             is VideoChannelState.Started -> {
                 val (format, uiConfig) = updated(current.layout.format, current.uiConfig, update)
                 val previous = current.layout
-                val layout = carLayout(format, isDriverOnRight, previous.appsDensity)
+                val layout = layout(format, previous.appsDensity, previous.apps.toScreenRect())
                 if (layout.appsDensity < previous.appsDensity) {
                     Log.i(
                         TAG,
@@ -213,6 +218,16 @@ internal class VideoChannel(
             }
             else -> current
         }
+    }
+
+    private fun layout(format: VideoFormat, maxAppsDensity: Int, previous: ScreenRect?): CarLayout {
+        val geometry = carGeometry(format, isDriverOnRight)
+        val apps = systemUiLayout.appsArea(geometry)
+        val error = layoutError(geometry, apps)
+        if (error == null) return carLayout(format, geometry, apps, maxAppsDensity)
+        val fallback = previous ?: ScreenRect(0, 0, geometry.width, geometry.height)
+        Log.w(TAG, "Kept the apps area $fallback: $error")
+        return carLayout(format, geometry, fallback, maxAppsDensity)
     }
 
     private fun updated(
@@ -303,7 +318,7 @@ internal class VideoChannel(
             TAG,
             "Starting video on channel $channel with config ${ready.configIndex} in ${ready.codec}",
         )
-        val layout = carLayout(ready.format, isDriverOnRight)
+        val layout = layout(ready.format, ready.format.density, previous = null)
         val stream =
             VideoStream(
                 layout,

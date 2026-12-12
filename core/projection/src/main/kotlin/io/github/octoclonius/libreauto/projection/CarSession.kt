@@ -13,6 +13,7 @@ import io.github.octoclonius.libreauto.projection.channel.ChannelSender
 import io.github.octoclonius.libreauto.projection.channel.logUnhandled
 import io.github.octoclonius.libreauto.projection.display.CarDisplays
 import io.github.octoclonius.libreauto.projection.display.CarHome
+import io.github.octoclonius.libreauto.projection.display.SystemUiLayoutProvider
 import io.github.octoclonius.libreauto.projection.input.CarButtons
 import io.github.octoclonius.libreauto.projection.input.InputChannel
 import io.github.octoclonius.libreauto.projection.media.MediaResumption
@@ -58,6 +59,7 @@ internal constructor(
     openTasks: OpenCarTasksRepository,
     private val mediaResumption: MediaResumption,
     private val videoProfiler: VideoProfiler,
+    private val systemUiLayout: SystemUiLayoutProvider,
     private val dispatcher: CoroutineDispatcher,
 ) : Closeable {
 
@@ -144,6 +146,7 @@ internal constructor(
                 tasks,
                 privileged,
                 videoProfiler,
+                systemUiLayout,
             )
         open(video)
         val source = inputSource(services, sink.displayId)

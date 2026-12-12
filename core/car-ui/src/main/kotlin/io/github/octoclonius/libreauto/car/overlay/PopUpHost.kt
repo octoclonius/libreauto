@@ -3,12 +3,14 @@ package io.github.octoclonius.libreauto.car.overlay
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.toAndroidRectF
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.octoclonius.libreauto.car.api.ScreenRect
 import io.github.octoclonius.libreauto.car.calls.IncomingCallPopUp
 import io.github.octoclonius.libreauto.car.calls.IncomingCallState
 import io.github.octoclonius.libreauto.car.notifications.HeadsUp
 import io.github.octoclonius.libreauto.car.notifications.NotificationsState
+import kotlin.math.ceil
+import kotlin.math.floor
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -22,7 +24,7 @@ internal class PopUpHost(
     private val headsUpBounds = MutableStateFlow<Rect?>(null)
     private val callBounds = MutableStateFlow<Rect?>(null)
 
-    val touchArea: Flow<android.graphics.Rect?> = combine(headsUpBounds, callBounds, ::touchArea)
+    val touchArea: Flow<ScreenRect?> = combine(headsUpBounds, callBounds, ::touchArea)
 
     @Composable
     fun Content() {
@@ -64,14 +66,13 @@ private fun PopUpContent(
     )
 }
 
-private fun touchArea(headsUp: Rect?, call: Rect?): android.graphics.Rect? {
+private fun touchArea(headsUp: Rect?, call: Rect?): ScreenRect? {
     val shown = listOfNotNull(headsUp, call)
     if (shown.isEmpty()) return null
-    val area = android.graphics.Rect()
-    for (bounds in shown) {
-        val rounded = android.graphics.Rect()
-        bounds.toAndroidRectF().roundOut(rounded)
-        area.union(rounded)
-    }
-    return area
+    return ScreenRect(
+        floor(shown.minOf { it.left }).toInt(),
+        floor(shown.minOf { it.top }).toInt(),
+        ceil(shown.maxOf { it.right }).toInt(),
+        ceil(shown.maxOf { it.bottom }).toInt(),
+    )
 }

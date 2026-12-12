@@ -9,6 +9,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":api:car-api"))
     implementation(project(":core:projection"))
     implementation(project(":shared:car-ui-lib"))
     implementation(project(":shared:datastore"))

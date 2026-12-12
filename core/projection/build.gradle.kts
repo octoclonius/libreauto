@@ -9,7 +9,7 @@ android {
 }
 
 dependencies {
-    implementation(project(":api:car-api"))
+    api(project(":api:car-api"))
     implementation(project(":core:privileged-api"))
     implementation(project(":core:protocol"))
     implementation(project(":shared:datastore"))

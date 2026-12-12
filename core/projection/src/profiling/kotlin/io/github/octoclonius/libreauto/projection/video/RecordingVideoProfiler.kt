@@ -55,8 +55,7 @@ internal class RecordingVideoProfiler(private val context: Context) : VideoProfi
                 "# frame=${format.frameWidth}x${format.frameHeight} fps=${format.framesPerSecond} " +
                     "density=${format.density} margins=${format.margins.left}," +
                     "${format.margins.top},${format.margins.right},${format.margins.bottom}",
-                "# apps=${frameArea(layout, layout.apps)} apps_density=${layout.appsDensity} " +
-                    "rail=${frameArea(layout, layout.rail)}",
+                "# apps=${frameArea(layout, layout.apps)} apps_density=${layout.appsDensity}",
                 "# clock monotonic_ns=$monotonicNanos boottime_ns=$boottimeNanos " +
                     "wall_ms=$wallMillis",
                 "event,pts_us,time_ns,value,flags",
