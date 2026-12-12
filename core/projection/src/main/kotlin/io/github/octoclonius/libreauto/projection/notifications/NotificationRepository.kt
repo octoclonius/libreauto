@@ -12,7 +12,6 @@ import android.service.notification.StatusBarNotification
 import android.util.Log
 import io.github.octoclonius.libreauto.projection.CarSessionHolder
 import io.github.octoclonius.libreauto.projection.permissions.PermissionsRepository
-import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -36,7 +35,6 @@ private const val EXTRA_SUBSTITUTE_APP_NAME = "android.substName"
 
 class NotificationRepository(
     context: Context,
-    private val privileged: PrivilegedServiceConnection,
     private val carSessionHolder: CarSessionHolder,
     private val permissions: PermissionsRepository,
     private val externalScope: CoroutineScope,
@@ -79,28 +77,6 @@ class NotificationRepository(
                 }
                 .distinctUntilChanged()
                 .collect { isListening -> if (isListening) requestRebind() else onListeningEnded() }
-        }
-    }
-
-    fun dismiss(key: String, isHeadsUp: Boolean) {
-        val rank = rankOf(key) ?: return
-        val notification = listed[rank].notification
-        privileged.call("dismiss the notification $key") {
-            it.onNotificationClear(
-                notification.packageName,
-                notification.user,
-                key,
-                isHeadsUp,
-                rank,
-                listed.size,
-            )
-        }
-    }
-
-    fun onClicked(key: String) {
-        val rank = rankOf(key) ?: return
-        privileged.call("report a notification click") {
-            it.onNotificationClick(key, rank, listed.size)
         }
     }
 
@@ -190,8 +166,6 @@ class NotificationRepository(
         ranking = null
         publish()
     }
-
-    private fun rankOf(key: String): Int? = listed.indexOfFirst { it.key == key }.takeIf { it >= 0 }
 
     private fun publish() {
         val current = ranking

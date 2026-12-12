@@ -76,7 +76,7 @@ internal constructor(
     private val systemUi =
         CarSystemUiConnection(
             systemUiService,
-            CarSystemUiSession(displays, tasks),
+            CarSystemUiSession(displays, tasks, privileged, context.packageName),
             displays,
             tasks,
             car.statusBar,

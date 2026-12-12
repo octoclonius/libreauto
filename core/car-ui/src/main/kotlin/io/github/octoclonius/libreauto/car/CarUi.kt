@@ -67,7 +67,7 @@ internal class CarUi(
             notificationRepository,
             quickSettings,
             carDensities,
-            session::showActivity,
+            session,
             incomingCall.isShown,
         )
     private val quickSettingsHost =

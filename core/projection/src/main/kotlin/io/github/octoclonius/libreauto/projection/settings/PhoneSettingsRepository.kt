@@ -16,9 +16,7 @@ import android.provider.Settings
 import android.telephony.SubscriptionManager
 import android.telephony.TelephonyCallback
 import android.telephony.TelephonyManager
-import io.github.octoclonius.libreauto.privileged.api.PhoneSetting
 import io.github.octoclonius.libreauto.projection.permissions.PermissionsRepository
-import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -27,15 +25,6 @@ import kotlinx.coroutines.launch
 
 private const val BLUETOOTH_ON = 1
 
-enum class QuickSetting {
-    Wifi,
-    Bluetooth,
-    MobileData,
-    AirplaneMode,
-    DoNotDisturb,
-    Location,
-}
-
 data class PhoneSettingsState(
     val isWifiOn: Boolean,
     val isBluetoothOn: Boolean,
@@ -43,14 +32,11 @@ data class PhoneSettingsState(
     val isMobileDataOn: Boolean?,
     val isAirplaneModeOn: Boolean,
     val isDoNotDisturbOn: Boolean,
+    val isDoNotDisturbToggleAllowed: Boolean,
     val isLocationOn: Boolean,
 )
 
-class PhoneSettingsRepository(
-    context: Context,
-    private val privileged: PrivilegedServiceConnection,
-    private val permissions: PermissionsRepository,
-) {
+class PhoneSettingsRepository(context: Context, private val permissions: PermissionsRepository) {
 
     private val context = context.applicationContext
 
@@ -92,6 +78,7 @@ class PhoneSettingsRepository(
                             NotificationManager.INTERRUPTION_FILTER_ALL &&
                             notifications.currentInterruptionFilter !=
                                 NotificationManager.INTERRUPTION_FILTER_UNKNOWN,
+                    isDoNotDisturbToggleAllowed = notifications.isNotificationPolicyAccessGranted,
                     isLocationOn = location.isLocationEnabled,
                 )
             )
@@ -115,6 +102,7 @@ class PhoneSettingsRepository(
                 addAction(WifiManager.WIFI_STATE_CHANGED_ACTION)
                 addAction(Intent.ACTION_AIRPLANE_MODE_CHANGED)
                 addAction(NotificationManager.ACTION_INTERRUPTION_FILTER_CHANGED)
+                addAction(NotificationManager.ACTION_NOTIFICATION_POLICY_ACCESS_GRANTED_CHANGED)
                 addAction(LocationManager.MODE_CHANGED_ACTION)
             },
             null,
@@ -136,22 +124,7 @@ class PhoneSettingsRepository(
         }
     }
         .distinctUntilChanged()
-
-    fun set(setting: QuickSetting, isOn: Boolean) {
-        privileged.call("change $setting") { it.setPhoneSetting(setting.code, isOn) }
-    }
 }
 
 fun isAirplaneModeOn(context: Context): Boolean =
     Settings.Global.getInt(context.contentResolver, Settings.Global.AIRPLANE_MODE_ON, 0) != 0
-
-private val QuickSetting.code: Int
-    get() =
-        when (this) {
-            QuickSetting.Wifi -> PhoneSetting.WIFI
-            QuickSetting.Bluetooth -> PhoneSetting.BLUETOOTH
-            QuickSetting.MobileData -> PhoneSetting.MOBILE_DATA
-            QuickSetting.AirplaneMode -> PhoneSetting.AIRPLANE_MODE
-            QuickSetting.DoNotDisturb -> PhoneSetting.DO_NOT_DISTURB
-            QuickSetting.Location -> PhoneSetting.LOCATION
-        }

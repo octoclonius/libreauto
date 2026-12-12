@@ -11,8 +11,8 @@ import android.os.UserHandle
 import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
 import android.util.Log
+import io.github.octoclonius.libreauto.car.api.PhoneSetting
 import io.github.octoclonius.libreauto.privileged.SystemServices
-import io.github.octoclonius.libreauto.privileged.api.PhoneSetting
 
 internal class PhoneSettings(private val context: Context, private val appPackage: String) {
 
@@ -20,32 +20,35 @@ internal class PhoneSettings(private val context: Context, private val appPackag
         private const val TAG = "PhoneSettings"
     }
 
-    fun set(setting: Int, isOn: Boolean) {
+    fun set(requester: String, setting: Int, isOn: Boolean) {
         val isDone =
             when (setting) {
                 PhoneSetting.WIFI ->
                     SystemServices.wifiManager().setWifiEnabled(context.packageName, isOn)
-                PhoneSetting.BLUETOOTH -> setBluetooth(isOn)
+                PhoneSetting.BLUETOOTH -> setBluetooth(requester, isOn)
                 PhoneSetting.MOBILE_DATA -> setMobileData(isOn)
                 PhoneSetting.AIRPLANE_MODE -> setAirplaneMode(isOn)
-                PhoneSetting.DO_NOT_DISTURB -> setDoNotDisturb(isOn)
+                PhoneSetting.DO_NOT_DISTURB -> setDoNotDisturb(requester, isOn)
                 PhoneSetting.LOCATION -> setLocation(isOn)
                 else -> false
             }
         if (isDone) {
-            Log.i(TAG, "Turned the setting $setting ${if (isOn) "on" else "off"}")
+            Log.i(TAG, "Turned the setting $setting ${if (isOn) "on" else "off"} for $requester")
         } else {
-            Log.w(TAG, "Couldn't turn the setting $setting ${if (isOn) "on" else "off"}")
+            Log.w(
+                TAG,
+                "Couldn't turn the setting $setting ${if (isOn) "on" else "off"} for $requester",
+            )
         }
     }
 
-    fun turnOnBluetooth(): Boolean = setBluetooth(true)
+    fun turnOnBluetooth(): Boolean = setBluetooth(appPackage, true)
 
-    private fun setBluetooth(isOn: Boolean): Boolean {
-        if (!isAppAllowedNearbyDevices()) {
+    private fun setBluetooth(requester: String, isOn: Boolean): Boolean {
+        if (!isAllowedNearbyDevices(requester)) {
             Log.w(
                 TAG,
-                "LibreAuto may not connect to nearby devices, so it may not turn Bluetooth on or off",
+                "$requester may not connect to nearby devices, so it may not turn Bluetooth on or off",
             )
             return false
         }
@@ -54,9 +57,11 @@ internal class PhoneSettings(private val context: Context, private val appPackag
         return if (isOn) bluetooth.enable(source) else bluetooth.disable(source, true)
     }
 
-    private fun isAppAllowedNearbyDevices(): Boolean =
-        context.packageManager.checkPermission(Manifest.permission.BLUETOOTH_CONNECT, appPackage) ==
-            PackageManager.PERMISSION_GRANTED
+    private fun isAllowedNearbyDevices(packageName: String): Boolean =
+        context.packageManager.checkPermission(
+            Manifest.permission.BLUETOOTH_CONNECT,
+            packageName,
+        ) == PackageManager.PERMISSION_GRANTED
 
     private fun setMobileData(isOn: Boolean): Boolean {
         val subscription = SystemServices.subscriptionService().defaultDataSubId
@@ -79,17 +84,24 @@ internal class PhoneSettings(private val context: Context, private val appPackag
         return true
     }
 
-    private fun setDoNotDisturb(isOn: Boolean): Boolean {
-        SystemServices.notificationManager()
-            .setInterruptionFilter(
-                context.packageName,
-                if (isOn) {
-                    NotificationManager.INTERRUPTION_FILTER_PRIORITY
-                } else {
-                    NotificationManager.INTERRUPTION_FILTER_ALL
-                },
-                false,
+    private fun setDoNotDisturb(requester: String, isOn: Boolean): Boolean {
+        val notifications = SystemServices.notificationManager()
+        if (!notifications.isNotificationPolicyAccessGrantedForPackage(requester)) {
+            Log.w(
+                TAG,
+                "$requester has no Do Not Disturb access, so it may not turn Do Not Disturb on or off",
             )
+            return false
+        }
+        notifications.setInterruptionFilter(
+            context.packageName,
+            if (isOn) {
+                NotificationManager.INTERRUPTION_FILTER_PRIORITY
+            } else {
+                NotificationManager.INTERRUPTION_FILTER_ALL
+            },
+            false,
+        )
         return true
     }
 
