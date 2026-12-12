@@ -29,7 +29,8 @@ internal fun PackageManager.packageOptions(
                     getApplicationLabel(info).toString(),
                     PackageChoice(info.packageName, signer),
                     isSelected =
-                        chosen?.packageName == info.packageName &&
+                        chosen != null &&
+                            chosen.packageName == info.packageName &&
                             isSignedWith(info.packageName, chosen.signer),
                 )
             }
