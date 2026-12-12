@@ -2,6 +2,7 @@ package io.github.octoclonius.libreauto.privileged
 
 import android.content.ComponentName
 import android.content.Context
+import android.content.pm.PackageManager
 import android.hardware.usb.UsbManager
 import android.os.HandlerThread
 import android.os.Parcel
@@ -25,6 +26,7 @@ import io.github.octoclonius.libreauto.privileged.calls.CallAccess
 import io.github.octoclonius.libreauto.privileged.display.AmbientDisplay
 import io.github.octoclonius.libreauto.privileged.display.CarDisplaySession
 import io.github.octoclonius.libreauto.privileged.display.CompanionAssociation
+import io.github.octoclonius.libreauto.privileged.display.DeclaredHome
 import io.github.octoclonius.libreauto.privileged.display.displayRequestError
 import io.github.octoclonius.libreauto.privileged.input.DisplayKeys
 import io.github.octoclonius.libreauto.privileged.notifications.NotificationActions
@@ -86,7 +88,14 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
         frontTaskId: Int,
         tasks: IDisplayTaskListener,
     ): ICarDisplaySession {
-        val error = displayRequestError(width, height, densityDpi, home.packageName, appPackage)
+        val error =
+            displayRequestError(
+                width,
+                height,
+                densityDpi,
+                home.flattenToShortString(),
+                declared(home),
+            )
         if (error != null) throw IllegalArgumentException(error)
         val restoreError = restoreRequestError(openTasks.map { it.taskId }, frontTaskId)
         if (restoreError != null) Log.w(TAG, "Not bringing back the car's tasks: $restoreError")
@@ -189,6 +198,15 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
             Log.i(TAG, "Left USB accessory mode")
         }
     }
+
+    private fun declared(home: ComponentName): DeclaredHome? =
+        try {
+            shellContext.packageManager.getActivityInfo(home, 0).let {
+                DeclaredHome(it.exported, it.permission)
+            }
+        } catch (_: PackageManager.NameNotFoundException) {
+            null
+        }
 
     private fun releaseCarDisplay() {
         carDisplay?.close()

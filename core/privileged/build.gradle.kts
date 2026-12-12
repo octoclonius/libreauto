@@ -8,6 +8,7 @@ android {
 
 dependencies {
     api(project(":core:privileged-api"))
+    implementation(project(":api:car-api"))
     compileOnly(project(":core:hidden-api"))
     implementation(libs.porter.protocol)
 

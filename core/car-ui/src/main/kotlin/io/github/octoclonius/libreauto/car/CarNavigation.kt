@@ -5,7 +5,6 @@ import io.github.octoclonius.libreauto.car.calls.CallScreenEntry
 import io.github.octoclonius.libreauto.car.calls.CallScreenState
 import io.github.octoclonius.libreauto.car.calls.IncomingCallState
 import io.github.octoclonius.libreauto.car.calls.callScreenEntry
-import io.github.octoclonius.libreauto.car.home.HomeState
 import io.github.octoclonius.libreauto.car.quicksettings.QuickSettingsState
 import io.github.octoclonius.libreauto.car.rail.RailActions
 import io.github.octoclonius.libreauto.car.rail.RailState
@@ -15,7 +14,6 @@ import io.github.octoclonius.libreauto.projection.tasks.CarTask
 
 internal class CarNavigation(
     private val session: CarSession,
-    private val home: HomeState,
     private val rail: RailState,
     private val quickSettings: QuickSettingsState,
     private val callScreen: CallScreenState,
@@ -24,19 +22,14 @@ internal class CarNavigation(
 
     override fun onAppsButton() {
         quickSettings.close()
-        if (callScreen.close() || isAppInFront()) showHome() else home.toggleDrawer()
+        if (callScreen.close() || isAppInFront()) showHome() else session.displays.car.showAllApps()
     }
 
     fun onHomeButton() {
         rail.cancelClosing()
         quickSettings.close()
         callScreen.close()
-        if (isAppInFront()) {
-            showHome()
-        } else {
-            home.closeDrawer()
-            home.showFirstPage()
-        }
+        showHome()
     }
 
     fun onBackButton() {
@@ -44,8 +37,7 @@ internal class CarNavigation(
             rail.cancelClosing() -> {}
             quickSettings.close() -> {}
             callScreen.back() -> {}
-            home.isDrawerOpen.value -> home.closeDrawer()
-            isAppInFront() -> session.displays.car.sendKey(KeyEvent.KEYCODE_BACK)
+            else -> session.displays.car.sendKey(KeyEvent.KEYCODE_BACK)
         }
     }
 

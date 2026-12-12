@@ -18,10 +18,6 @@ internal class HomeState {
         _firstPageRequests.tryEmit(Unit)
     }
 
-    fun onHomeHidden() {
-        _isDrawerOpen.value = false
-    }
-
     fun closeDrawer() {
         _isDrawerOpen.value = false
     }
