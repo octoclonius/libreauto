@@ -46,12 +46,12 @@ dependencyResolutionManagement {
 rootProject.name = "LibreAuto"
 
 include(
-    ":app",
-    ":phone-ui",
-    ":car-ui",
-    ":projection",
-    ":privileged",
-    ":privileged-api",
-    ":hidden-api",
-    ":protocol",
+    ":core:app",
+    ":core:phone-ui",
+    ":core:car-ui",
+    ":core:projection",
+    ":core:privileged",
+    ":core:privileged-api",
+    ":core:hidden-api",
+    ":core:protocol",
 )

@@ -20,11 +20,13 @@ class SpotlessConventionPlugin : Plugin<Project> {
                     .requiredVersion
             extensions.configure<SpotlessExtension> {
                 kotlin {
-                    target("*/src/**/*.kt")
+                    target("**/src/**/*.kt")
+                    targetExclude("**/build/**", "**/.gradle/**")
                     ktfmt(ktfmt).kotlinlangStyle()
                 }
                 kotlinGradle {
-                    target("*.gradle.kts", "*/*.gradle.kts")
+                    target("**/*.gradle.kts")
+                    targetExclude("**/build/**", "**/.gradle/**")
                     ktfmt(ktfmt).kotlinlangStyle()
                 }
             }

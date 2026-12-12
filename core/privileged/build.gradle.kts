@@ -7,8 +7,8 @@ android {
 }
 
 dependencies {
-    api(project(":privileged-api"))
-    compileOnly(project(":hidden-api"))
+    api(project(":core:privileged-api"))
+    compileOnly(project(":core:hidden-api"))
     implementation(libs.porter.protocol)
 
     testImplementation(platform(libs.junit.bom))

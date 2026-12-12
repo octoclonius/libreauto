@@ -1,7 +1,7 @@
 # This is a Gradle generated file for dependency locking.
 # Manual edits can break the build and are not advised.
 # This file is expected to be part of source control.
-# To regenerate this file, run: ./gradlew :privileged-api:dependencies --write-locks
+# To regenerate this file, run: ./gradlew :core:privileged-api:dependencies --write-locks
 com.android.tools.analytics-library:protos:32.5.3=androidLintTool
 com.android.tools.analytics-library:shared:32.5.3=androidLintTool
 com.android.tools.analytics-library:tracker:32.5.3=androidLintTool

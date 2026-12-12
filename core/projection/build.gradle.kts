@@ -9,8 +9,8 @@ android {
 }
 
 dependencies {
-    implementation(project(":privileged-api"))
-    implementation(project(":protocol"))
+    implementation(project(":core:privileged-api"))
+    implementation(project(":core:protocol"))
     api(libs.androidx.datastore)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
