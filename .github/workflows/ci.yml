@@ -60,7 +60,16 @@ jobs:
         with:
           fallback: ${{ github.event_name != 'push' }}
 
-      - run: ./gradlew build --continue --warning-mode=all
+      - run: |
+          file=build-logic/src/main/kotlin/io/github/octoclonius/libreauto/buildlogic/Android.kt
+          sdk="$(sed -n 's/^internal const val SDK = \([0-9]\+\)$/\1/p' "$file")"
+          minor="$(sed -n 's/^private const val SDK_MINOR = \([0-9]\+\)$/\1/p' "$file")"
+          export LINT_API_DATABASE="$ANDROID_HOME/platforms/android-$sdk.$minor/data/api-versions.xml"
+          if [ ! -f "$LINT_API_DATABASE" ]; then
+            echo "::error::No lint API database at $LINT_API_DATABASE"
+            exit 1
+          fi
+          ./gradlew build --continue --warning-mode=all
 
       - if: ${{ !cancelled() }}
         run: |
