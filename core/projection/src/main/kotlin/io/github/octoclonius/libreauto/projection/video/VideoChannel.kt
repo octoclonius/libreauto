@@ -220,6 +220,16 @@ internal class VideoChannel(
         }
     }
 
+    fun relayout() {
+        val current = state as? VideoChannelState.Started ?: return
+        val previous = current.layout
+        val layout = layout(previous.format, previous.appsDensity, previous.apps.toScreenRect())
+        if (layout == previous) return
+        Log.i(TAG, "Laid out the screen again for the car system UI: apps ${layout.apps}")
+        current.stream.updateLayout(layout) {}
+        state = current.copy(layout = layout)
+    }
+
     private fun layout(format: VideoFormat, maxAppsDensity: Int, previous: ScreenRect?): CarLayout {
         val geometry = carGeometry(format, isDriverOnRight)
         val apps = systemUiLayout(geometry)

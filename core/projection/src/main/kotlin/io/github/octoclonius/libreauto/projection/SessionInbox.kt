@@ -22,7 +22,7 @@ internal class SessionInbox(
     var failure: IOException? = null
         private set
 
-    fun start(first: () -> Unit) {
+    fun start(first: suspend () -> Unit) {
         job = scope.launch {
             try {
                 first()

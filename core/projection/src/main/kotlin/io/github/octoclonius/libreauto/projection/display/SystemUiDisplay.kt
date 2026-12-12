@@ -24,13 +24,20 @@ internal class SystemUiDisplay {
 
     @Volatile private var touchableRegions: List<ScreenRect> = emptyList()
 
+    @Volatile private var onClearPicture: (() -> Unit)? = null
+
     fun setTouchableRegions(regions: List<ScreenRect>) {
         touchableRegions = regions
     }
 
     internal fun takesTouchAt(x: Int, y: Int): Boolean = touchableRegions.any { it.contains(x, y) }
 
-    internal fun onCreated(surface: Surface, layout: CarLayout) {
+    fun clearPicture() {
+        onClearPicture?.invoke()
+    }
+
+    internal fun onCreated(surface: Surface, layout: CarLayout, onClearPicture: () -> Unit) {
+        this.onClearPicture = onClearPicture
         _state.value = state(surface, layout)
     }
 
@@ -40,6 +47,7 @@ internal class SystemUiDisplay {
 
     internal fun onReleased(surface: Surface) {
         touchableRegions = emptyList()
+        onClearPicture = null
         _state.update { if (it?.surface === surface) null else it }
     }
 

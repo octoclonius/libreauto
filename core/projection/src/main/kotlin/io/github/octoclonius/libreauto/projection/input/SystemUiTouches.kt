@@ -46,7 +46,9 @@ internal class SystemUiTouches(private val deliver: (MotionEvent) -> Boolean) {
                 InputDevice.SOURCE_TOUCHSCREEN,
                 0,
             )
-        if (!deliver(event)) Log.w(TAG, "Dropped the touch $touch")
+        val isDelivered = deliver(event)
+        event.recycle()
+        if (!isDelivered) Log.w(TAG, "Dropped the touch $touch")
     }
 
     private fun motionAction(touch: Touch): Int {

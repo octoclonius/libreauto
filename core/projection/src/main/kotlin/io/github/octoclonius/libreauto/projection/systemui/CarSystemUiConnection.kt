@@ -1,5 +1,7 @@
 package io.github.octoclonius.libreauto.projection.systemui
 
+import android.content.Context
+import android.os.IBinder
 import android.util.Log
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -11,82 +13,105 @@ import io.github.octoclonius.libreauto.car.api.ICarSystemUiService
 import io.github.octoclonius.libreauto.car.api.ScreenRect
 import io.github.octoclonius.libreauto.projection.call
 import io.github.octoclonius.libreauto.projection.display.CarDisplays
+import io.github.octoclonius.libreauto.projection.roles.CarComponentConnection
+import io.github.octoclonius.libreauto.projection.roles.CarSystemUiRepository.CarSystemUi
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
-import java.io.Closeable
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 internal class CarSystemUiConnection(
-    private val service: ICarSystemUiService,
+    context: Context,
+    systemUi: CarSystemUi,
     private val session: CarSystemUiSession,
     private val displays: CarDisplays,
     private val tasks: CarTasks,
     private val statusBar: CarStatusBar,
-) : Closeable {
+    private val onStarted: () -> Unit,
+) :
+    CarComponentConnection<ICarSystemUiService>(
+        context,
+        "car system UI",
+        systemUi.service,
+        systemUi.signer,
+    ) {
 
     private companion object {
         const val TAG = "CarSystemUiConnection"
-        const val PEER = "The car system UI"
+        const val START_TIMEOUT_MILLIS = 2_000L
     }
 
-    @Volatile private var started: ICarSystemUiService? = null
-
     fun start(scope: CoroutineScope) {
-        val connected = service
-        val apiVersion = connected.call(PEER, "tell its API version") { it.apiVersion } ?: return
-        connected.call(PEER, "start its session") {
-            it.startSession(CAR_API_VERSION, session, statusBar)
-        } ?: return
-        Log.i(TAG, "Started the car system UI's session, API $apiVersion")
-        started = connected
+        scope.launch(Dispatchers.Main.immediate) { bind() }
         scope.launch {
-            displays.systemUi.state
-                .distinctUntilChangedBy { it?.surface }
-                .collect { state ->
-                    if (state == null) {
-                        connected.call(PEER, "detach its surface") { it.detachSurface() }
-                    } else {
-                        connected.call(PEER, "attach its surface") {
-                            it.attachSurface(
-                                state.surface,
-                                state.width,
-                                state.height,
-                                state.densityDpi,
-                            )
+            started.collectLatest { service ->
+                if (service == null) return@collectLatest
+                displays.systemUi.state
+                    .distinctUntilChangedBy { it?.surface }
+                    .collect { state ->
+                        if (state == null) {
+                            service.call(peer, "detach its surface") { it.detachSurface() }
+                        } else {
+                            service.call(peer, "attach its surface") {
+                                it.attachSurface(
+                                    state.surface,
+                                    state.width,
+                                    state.height,
+                                    state.densityDpi,
+                                )
+                            }
                         }
                     }
-                }
+            }
         }
         scope.launch {
-            displays.systemUi.state
-                .filterNotNull()
-                .map { it.geometry to it.apps }
-                .distinctUntilChanged()
-                .collect { (geometry, apps) ->
-                    connected.call(PEER, "take the layout") { it.onLayout(geometry, apps) }
-                }
+            started.collectLatest { service ->
+                if (service == null) return@collectLatest
+                onStarted()
+                displays.systemUi.state
+                    .filterNotNull()
+                    .map { it.geometry to it.apps }
+                    .distinctUntilChanged()
+                    .collect { (geometry, apps) ->
+                        service.call(peer, "take the layout") { it.onLayout(geometry, apps) }
+                    }
+            }
         }
         scope.launch {
-            tasks.state.collect { state ->
-                connected.call(PEER, "take the car's tasks") {
-                    it.onTasks(state.tasks, state.frontTaskId ?: CarTask.NO_TASK)
+            started.collectLatest { service ->
+                if (service == null) return@collectLatest
+                tasks.state.collect { state ->
+                    service.call(peer, "take the car's tasks") {
+                        it.onTasks(state.tasks, state.frontTaskId ?: CarTask.NO_TASK)
+                    }
                 }
             }
         }
     }
 
+    suspend fun awaitStarted() {
+        val isStarted = withTimeoutOrNull(START_TIMEOUT_MILLIS) { started.first { it != null } }
+        if (isStarted == null) {
+            Log.w(TAG, "The car system UI didn't start within $START_TIMEOUT_MILLIS ms")
+        }
+    }
+
     fun layout(geometry: CarGeometry): ScreenRect? =
-        started?.call(PEER, "lay out the screen") { it.layout(geometry) }
+        started.value?.call(peer, "lay out the screen") { it.layout(geometry) }
 
     fun onTouchEvent(event: MotionEvent): Boolean =
-        started?.call(PEER, "take a touch") { it.onTouchEvent(event) } != null
+        started.value?.call(peer, "take a touch") { it.onTouchEvent(event) } != null
 
     fun onKey(keyCode: Int) {
-        val isForwarded = started?.call(PEER, "take the key $keyCode") { it.onKey(keyCode) } != null
+        val isForwarded =
+            started.value?.call(peer, "take the key $keyCode") { it.onKey(keyCode) } != null
         if (isForwarded) return
         when (keyCode) {
             KeyEvent.KEYCODE_HOME -> displays.car.showHome()
@@ -95,7 +120,25 @@ internal class CarSystemUiConnection(
     }
 
     override fun close() {
-        started?.call(PEER, "end its session") { it.endSession() }
-        started = null
+        session.close()
+        super.close()
+    }
+
+    override fun asInterface(binder: IBinder): ICarSystemUiService =
+        ICarSystemUiService.Stub.asInterface(binder)
+
+    override fun apiVersion(service: ICarSystemUiService): Int = service.apiVersion
+
+    override fun startSession(service: ICarSystemUiService) {
+        service.startSession(CAR_API_VERSION, session, statusBar)
+    }
+
+    override fun endSession(service: ICarSystemUiService) {
+        service.endSession()
+    }
+
+    override fun onStopped() {
+        displays.systemUi.setTouchableRegions(emptyList())
+        displays.systemUi.clearPicture()
     }
 }
