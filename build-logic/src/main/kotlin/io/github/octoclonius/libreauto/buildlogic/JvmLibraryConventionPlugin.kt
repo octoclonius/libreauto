@@ -16,6 +16,7 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
             }
             configureTests()
             configureDependencyLocking()
+            configureModuleRules()
         }
     }
 }
