@@ -2,11 +2,13 @@ package io.github.octoclonius.libreauto.projection.certificate
 
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Bundle
 import io.github.octoclonius.libreauto.datastore.jsonDataStore
 import io.github.octoclonius.libreauto.projection.describe
-import java.security.MessageDigest
+import io.github.octoclonius.libreauto.projection.trust.PackageChoice
+import io.github.octoclonius.libreauto.projection.trust.PackageOption
+import io.github.octoclonius.libreauto.projection.trust.isSignedWith
+import io.github.octoclonius.libreauto.projection.trust.packageOptions
 import java.security.PrivateKey
 import java.security.cert.X509Certificate
 import java.util.concurrent.ExecutionException
@@ -19,7 +21,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.nullable
 
 class CertificateRepository(
@@ -40,18 +41,6 @@ class CertificateRepository(
         private const val NAME = "certificate_provider"
     }
 
-    @Serializable
-    class Choice(val packageName: String, val signer: ByteArray) {
-        override fun equals(other: Any?): Boolean =
-            other is Choice &&
-                packageName == other.packageName &&
-                signer.contentEquals(other.signer)
-
-        override fun hashCode(): Int = 31 * packageName.hashCode() + signer.contentHashCode()
-    }
-
-    class Option(val name: String, val choice: Choice, val isSelected: Boolean)
-
     sealed interface FetchResult {
         class Success(val certificate: X509Certificate, val key: PrivateKey) : FetchResult
 
@@ -61,38 +50,27 @@ class CertificateRepository(
     private class UnavailableException(override val message: String) : Exception(message)
 
     private val packageManager = context.packageManager
-    private val dataStore = jsonDataStore(context, NAME, Choice.serializer().nullable, null)
+    private val dataStore = jsonDataStore(context, NAME, PackageChoice.serializer().nullable, null)
 
-    val selection: Flow<Choice?> = dataStore.data
+    val selection: Flow<PackageChoice?> = dataStore.data
 
-    suspend fun options(): List<Option> {
+    suspend fun options(): List<PackageOption> {
         val chosen = selection.first()
-        return withContext(Dispatchers.IO) { queryOptions(chosen) }
+        return withContext(Dispatchers.IO) {
+            packageManager.packageOptions(
+                packageManager.queryIntentContentProviders(Intent(ACTION), 0).map {
+                    it.providerInfo.applicationInfo
+                },
+                chosen,
+            )
+        }
     }
 
-    private fun queryOptions(chosen: Choice?): List<Option> =
-        packageManager
-            .queryIntentContentProviders(Intent(ACTION), 0)
-            .map { it.providerInfo.applicationInfo }
-            .distinctBy { it.packageName }
-            .mapNotNull { info ->
-                signer(info.packageName)?.let { signer ->
-                    Option(
-                        packageManager.getApplicationLabel(info).toString(),
-                        Choice(info.packageName, signer),
-                        isSelected =
-                            chosen?.packageName == info.packageName &&
-                                isSignedWith(info.packageName, chosen.signer),
-                    )
-                }
-            }
-            .sortedBy { it.name }
-
-    suspend fun select(choice: Choice?) {
+    suspend fun select(choice: PackageChoice?) {
         externalScope.launch { dataStore.updateData { choice } }.join()
     }
 
-    suspend fun fetch(choice: Choice): FetchResult =
+    suspend fun fetch(choice: PackageChoice): FetchResult =
         withContext(Dispatchers.IO) {
             try {
                 request(choice)
@@ -101,10 +79,12 @@ class CertificateRepository(
             }
         }
 
-    private fun request(choice: Choice): FetchResult {
+    private fun request(choice: PackageChoice): FetchResult {
         val packageName = choice.packageName
         val authority = authority(packageName) ?: unavailable("Doesn't provide a certificate")
-        if (!isSignedWith(packageName, choice.signer)) unavailable("Signed with another key")
+        if (!packageManager.isSignedWith(packageName, choice.signer)) {
+            unavailable("Signed with another key")
+        }
         val reply = call(authority)
         val (error, certBytes, keyBytes) =
             try {
@@ -148,24 +128,6 @@ class CertificateRepository(
             ?.providerInfo
             ?.authority
             ?.substringBefore(';')
-
-    private fun signer(packageName: String): ByteArray? {
-        val signing =
-            try {
-                packageManager
-                    .getPackageInfo(packageName, PackageManager.GET_SIGNING_CERTIFICATES)
-                    .signingInfo
-            } catch (_: PackageManager.NameNotFoundException) {
-                null
-            } ?: return null
-        if (signing.hasMultipleSigners()) return null
-        return signing.signingCertificateHistory.lastOrNull()?.let {
-            MessageDigest.getInstance("SHA-256").digest(it.toByteArray())
-        }
-    }
-
-    private fun isSignedWith(packageName: String, signer: ByteArray): Boolean =
-        packageManager.hasSigningCertificate(packageName, signer, PackageManager.CERT_INPUT_SHA256)
 
     private fun unavailable(message: String): Nothing = throw UnavailableException(message)
 }

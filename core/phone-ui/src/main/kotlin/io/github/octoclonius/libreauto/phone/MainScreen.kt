@@ -17,7 +17,7 @@ import io.github.octoclonius.libreauto.phone.certificate.CertificateProviderRow
 import io.github.octoclonius.libreauto.phone.connection.CarRow
 import io.github.octoclonius.libreauto.phone.designsystem.component.PageScaffold
 import io.github.octoclonius.libreauto.phone.privileged.PrivilegedServiceRow
-import io.github.octoclonius.libreauto.projection.certificate.CertificateRepository
+import io.github.octoclonius.libreauto.projection.trust.PackageChoice
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -25,7 +25,7 @@ fun MainScreen(
     uiState: MainUiState,
     onRefresh: () -> Unit,
     onOpenCertificatePicker: () -> Unit,
-    onChooseCertificateProvider: (CertificateRepository.Choice?) -> Unit,
+    onChooseCertificateProvider: (PackageChoice?) -> Unit,
     onCloseCertificatePicker: () -> Unit,
     onRequestPorterPermission: () -> Unit,
     onSettingsClick: () -> Unit,

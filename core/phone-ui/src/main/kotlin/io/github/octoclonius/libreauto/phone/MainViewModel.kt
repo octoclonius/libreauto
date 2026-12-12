@@ -11,13 +11,14 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.octoclonius.libreauto.phone.certificate.CertificateProviderUiState
 import io.github.octoclonius.libreauto.phone.certificate.CertificateProviderUiState.CertificateState
-import io.github.octoclonius.libreauto.phone.certificate.CertificateProviderUiState.Picker
 import io.github.octoclonius.libreauto.phone.certificate.CertificateProviderUiState.Selection
+import io.github.octoclonius.libreauto.phone.trust.loadPackagePicker
 import io.github.octoclonius.libreauto.projection.CarConnectionState
 import io.github.octoclonius.libreauto.projection.certificate.CertificateRepository
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceState
 import io.github.octoclonius.libreauto.projection.projectionContainer
+import io.github.octoclonius.libreauto.projection.trust.PackageChoice
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -93,11 +94,10 @@ class MainViewModel(
 
     fun openCertificatePicker() {
         if (_uiState.value.certificateProvider.picker != null) return
-        updateCertificateProvider { it.copy(picker = Picker.Loading) }
-        pickerLoadJob = viewModelScope.launch {
-            val options = certificates.options()
-            updateCertificateProvider { it.copy(picker = Picker.Success(options)) }
-        }
+        pickerLoadJob =
+            viewModelScope.loadPackagePicker(certificates::options) { picker ->
+                updateCertificateProvider { it.copy(picker = picker) }
+            }
     }
 
     fun closeCertificatePicker() {
@@ -105,7 +105,7 @@ class MainViewModel(
         updateCertificateProvider { it.copy(picker = null) }
     }
 
-    fun chooseCertificateProvider(choice: CertificateRepository.Choice?) {
+    fun chooseCertificateProvider(choice: PackageChoice?) {
         closeCertificatePicker()
         viewModelScope.launch {
             certificates.select(choice)

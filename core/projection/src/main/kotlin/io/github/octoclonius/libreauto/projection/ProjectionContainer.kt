@@ -9,6 +9,7 @@ import io.github.octoclonius.libreauto.projection.media.MediaResumption
 import io.github.octoclonius.libreauto.projection.notifications.NotificationRepository
 import io.github.octoclonius.libreauto.projection.permissions.PermissionsRepository
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
+import io.github.octoclonius.libreauto.projection.roles.CarLauncherRepository
 import io.github.octoclonius.libreauto.projection.settings.PhoneSettingsRepository
 import io.github.octoclonius.libreauto.projection.tasks.OpenCarTasksRepository
 import io.github.octoclonius.libreauto.projection.video.videoProfiler
@@ -42,6 +43,7 @@ class ProjectionContainer(
             applicationScope,
         )
     val certificateRepository = CertificateRepository(context, applicationScope)
+    val carLauncherRepository = CarLauncherRepository(context, applicationScope)
     val phoneSettingsRepository =
         PhoneSettingsRepository(context, privilegedServiceConnection, permissionsRepository)
     private val carHome = CarHome(context, carHome)
