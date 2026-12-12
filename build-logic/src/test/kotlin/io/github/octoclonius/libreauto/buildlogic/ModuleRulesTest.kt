@@ -12,6 +12,7 @@ class ModuleRulesTest {
         assertNull(moduleRuleViolation(":core:projection", ":core:privileged-api"))
         assertNull(moduleRuleViolation(":core:privileged", ":core:hidden-api"))
         assertNull(moduleRuleViolation(":core:projection", ":shared:telecom"))
+        assertNull(moduleRuleViolation(":core:phone-ui", ":shared:phone-ui-lib"))
         assertNull(moduleRuleViolation(":core:projection", ":shared:datastore"))
         assertNull(moduleRuleViolation(":core:projection", ":api:car-api"))
         assertNull(moduleRuleViolation(":core:privileged", ":api:car-api"))

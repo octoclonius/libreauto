@@ -68,7 +68,7 @@ class CarComponentChoice(
             val resolved =
                 when (val result = repository.resolve(choice)) {
                     is CarComponentRepository.ResolveResult.Success ->
-                        ComponentState.Success(result.name)
+                        ComponentState.Success(result.name, result.settings)
                     is CarComponentRepository.ResolveResult.Error ->
                         ComponentState.Error(result.error)
                 }

@@ -1,5 +1,6 @@
 package io.github.octoclonius.libreauto.projection.roles
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -36,7 +37,8 @@ internal constructor(
     }
 
     sealed interface ResolveResult<out T> {
-        class Success<T>(val component: T, val name: String) : ResolveResult<T>
+        class Success<T>(val component: T, val name: String, val settings: ComponentName?) :
+            ResolveResult<T>
 
         class Error(val error: CarComponentError) : ResolveResult<Nothing>
     }
@@ -81,7 +83,7 @@ internal constructor(
             try {
                 val service = service(choice)
                 val label = packageManager.getApplicationLabel(service.applicationInfo).toString()
-                ResolveResult.Success(component(choice, service), label)
+                ResolveResult.Success(component(choice, service), label, settings(choice))
             } catch (e: UnusableComponentException) {
                 Log.w(TAG, "Can't use ${choice.packageName} as the $role: ${e.message}")
                 ResolveResult.Error(e.error)
@@ -92,6 +94,16 @@ internal constructor(
 
     internal fun invalid(message: String): Nothing =
         throw UnusableComponentException(CarComponentError.INVALID, message)
+
+    private fun settings(choice: PackageChoice): ComponentName? =
+        packageManager
+            .queryIntentActivities(
+                Intent(Intent.ACTION_APPLICATION_PREFERENCES).setPackage(choice.packageName),
+                0,
+            )
+            .firstOrNull { it.activityInfo.exported && it.activityInfo.permission == null }
+            ?.activityInfo
+            ?.let { ComponentName(it.packageName, it.name) }
 
     private fun service(choice: PackageChoice): ServiceInfo {
         val packageName = choice.packageName

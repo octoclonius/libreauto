@@ -1,5 +1,6 @@
 package io.github.octoclonius.libreauto.phone.customization
 
+import android.content.ComponentName
 import io.github.octoclonius.libreauto.phone.trust.PackagePicker
 import io.github.octoclonius.libreauto.projection.roles.CarComponentError
 import io.github.octoclonius.libreauto.projection.trust.PackageChoice
@@ -19,7 +20,7 @@ data class CarComponentUiState(
     sealed interface ComponentState {
         data object Loading : ComponentState
 
-        data class Success(val name: String) : ComponentState
+        data class Success(val name: String, val settings: ComponentName?) : ComponentState
 
         data class Error(val error: CarComponentError) : ComponentState
     }

@@ -1,5 +1,13 @@
 <resources>
     <string name="app_name">LibreAuto System UI</string>
+    <string name="notification_access_title">Notifications</string>
+    <string name="notification_access_summary">Show your phone\'s notifications on the car</string>
+    <string name="nearby_devices_title">Nearby devices</string>
+    <string name="nearby_devices_summary">Turn Bluetooth on and off from the car\'s quick settings</string>
+    <string name="contacts_title">Contacts</string>
+    <string name="contacts_summary">Show callers\' names and photos on the car</string>
+    <string name="phone_title">Phone</string>
+    <string name="phone_summary">Show voicemail calls by name on the car</string>
     <string name="all_apps">All apps</string>
     <string name="home">Home</string>
     <string name="close_app">Close %1$s</string>

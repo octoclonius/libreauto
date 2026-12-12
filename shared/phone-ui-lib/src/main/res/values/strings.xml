@@ -1,0 +1,5 @@
+<resources>
+    <string name="navigate_back">Back</string>
+    <string name="permission_allowed">Allowed</string>
+    <string name="permission_not_allowed">Not allowed</string>
+</resources>

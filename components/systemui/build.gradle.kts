@@ -13,6 +13,7 @@ dependencies {
     implementation(project(":api:car-component"))
     implementation(project(":shared:car-ui-lib"))
     implementation(project(":shared:datastore"))
+    implementation(project(":shared:phone-ui-lib"))
     implementation(project(":shared:telecom"))
 
     implementation(platform(libs.androidx.compose.bom))

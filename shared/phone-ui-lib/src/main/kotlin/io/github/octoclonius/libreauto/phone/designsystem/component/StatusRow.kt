@@ -13,6 +13,7 @@ fun StatusRow(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     enabled: Boolean = true,
+    trailingContent: @Composable (() -> Unit)? = null,
 ) {
     ListItem(
         headlineContent = { Text(title) },
@@ -20,5 +21,6 @@ fun StatusRow(
             if (onClick != null) modifier.clickable(enabled = enabled, onClick = onClick)
             else modifier,
         supportingContent = { Text(status) },
+        trailingContent = trailingContent,
     )
 }
