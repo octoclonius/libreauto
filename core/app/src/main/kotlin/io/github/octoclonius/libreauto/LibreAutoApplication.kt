@@ -20,8 +20,7 @@ open class LibreAutoApplication :
         super.onCreate()
         container = AppContainer(this)
         container.projectionContainer.privilegedServiceConnection.start()
-        container.projectionContainer.callRepository.start()
+        container.projectionContainer.phoneCalls.start()
         container.projectionContainer.permissionsRepository.start()
-        container.projectionContainer.notificationRepository.start()
     }
 }

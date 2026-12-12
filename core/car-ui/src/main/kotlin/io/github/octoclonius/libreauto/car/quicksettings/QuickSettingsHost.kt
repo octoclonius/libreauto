@@ -13,14 +13,14 @@ import io.github.octoclonius.libreauto.car.SystemUiSurface
 import io.github.octoclonius.libreauto.car.api.ICarSystemUiSession
 import io.github.octoclonius.libreauto.car.calls.CallCard
 import io.github.octoclonius.libreauto.car.calls.CallCardState
+import io.github.octoclonius.libreauto.car.calls.CallStatus
 import io.github.octoclonius.libreauto.car.calls.CallUiState
 import io.github.octoclonius.libreauto.car.calls.DisconnectButton
+import io.github.octoclonius.libreauto.car.calls.PhoneCall
 import io.github.octoclonius.libreauto.car.calls.RingingCallButtons
 import io.github.octoclonius.libreauto.car.notifications.NotificationList
 import io.github.octoclonius.libreauto.car.notifications.NotificationsState
-import io.github.octoclonius.libreauto.projection.calls.CallStatus
-import io.github.octoclonius.libreauto.projection.calls.PhoneCall
-import io.github.octoclonius.libreauto.projection.settings.PhoneSettingsRepository
+import io.github.octoclonius.libreauto.car.settings.PhoneSettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch

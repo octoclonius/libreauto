@@ -1,7 +1,8 @@
-package io.github.octoclonius.libreauto.projection.notifications
+package io.github.octoclonius.libreauto.car.notifications
 
 import android.app.Notification
 import android.app.NotificationManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.os.Bundle
@@ -10,8 +11,6 @@ import android.service.notification.NotificationListenerService.Ranking
 import android.service.notification.NotificationListenerService.RankingMap
 import android.service.notification.StatusBarNotification
 import android.util.Log
-import io.github.octoclonius.libreauto.projection.CarSessionHolder
-import io.github.octoclonius.libreauto.projection.permissions.PermissionsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -21,11 +20,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 
 private const val FLAG_NO_DISMISS = 0x00002000
 private const val FLAG_USER_INITIATED_JOB = 0x00008000
@@ -33,16 +28,14 @@ private const val FLAG_SILENT = 0x00020000
 private const val EXTRA_BUILDER_APPLICATION_INFO = "android.appInfo"
 private const val EXTRA_SUBSTITUTE_APP_NAME = "android.substName"
 
-class NotificationRepository(
-    context: Context,
-    private val carSessionHolder: CarSessionHolder,
-    private val permissions: PermissionsRepository,
-    private val externalScope: CoroutineScope,
-) {
+class NotificationRepository(context: Context, externalScope: CoroutineScope) {
 
     private companion object {
         const val TAG = "NotificationRepository"
     }
+
+    private val notificationManager = context.getSystemService(NotificationManager::class.java)
+    val notificationListener = ComponentName(context, NotificationListener::class.java)
 
     private val _notifications = MutableStateFlow<List<PhoneNotification>>(emptyList())
     val notifications: StateFlow<List<PhoneNotification>> = _notifications.asStateFlow()
@@ -62,26 +55,30 @@ class NotificationRepository(
         )
     val alerts: SharedFlow<PhoneNotification> = _alerts.asSharedFlow()
 
+    private var isListening = false
     private var listener: NotificationListenerService? = null
     private val entries = HashMap<String, NotificationEntry>()
     private var ranking: RankingMap? = null
     private var listed: List<NotificationEntry> = emptyList()
 
-    fun start() {
-        externalScope.launch {
-            combine(
-                    carSessionHolder.session.map { it != null },
-                    permissions.state.map { it.isNotificationAccessAllowed },
-                ) { hasSession, isAllowed ->
-                    hasSession && isAllowed
-                }
-                .distinctUntilChanged()
-                .collect { isListening -> if (isListening) requestRebind() else onListeningEnded() }
+    fun startListening() {
+        isListening = true
+        if (!notificationManager.isNotificationListenerAccessGranted(notificationListener)) {
+            Log.i(TAG, "No notification access; the phone's notifications stay off the car")
+            return
         }
+        requestRebind()
+    }
+
+    fun stopListening() {
+        isListening = false
+        val current = listener ?: return
+        unbind(current)
+        clear()
     }
 
     internal fun onConnected(listener: NotificationListenerService) {
-        if (!hasSession()) {
+        if (!isListening) {
             Log.i(TAG, "No car session; unbinding the notification listener")
             unbind(listener)
             return
@@ -141,17 +138,9 @@ class NotificationRepository(
         publish()
     }
 
-    private fun onListeningEnded() {
-        val current = listener ?: return
-        unbind(current)
-        clear()
-    }
-
-    private fun hasSession(): Boolean = carSessionHolder.session.value != null
-
     private fun requestRebind() {
         listenerCall("rebind the notification listener") {
-            NotificationListenerService.requestRebind(permissions.notificationListener)
+            NotificationListenerService.requestRebind(notificationListener)
         }
     }
 

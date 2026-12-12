@@ -12,8 +12,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.Dp
 import io.github.octoclonius.libreauto.car.designsystem.icon.loadCarAppIcon
-import io.github.octoclonius.libreauto.projection.calls.CallingApp
-import io.github.octoclonius.libreauto.projection.calls.PhoneCall
 import java.io.IOException
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers

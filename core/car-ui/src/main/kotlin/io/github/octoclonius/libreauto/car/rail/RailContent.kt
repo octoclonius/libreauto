@@ -13,7 +13,7 @@ import io.github.octoclonius.libreauto.car.CarTasksState
 import io.github.octoclonius.libreauto.car.SystemUiLayout
 import io.github.octoclonius.libreauto.car.api.CarStatusBar
 import io.github.octoclonius.libreauto.car.api.CarTask
-import io.github.octoclonius.libreauto.projection.calls.PhoneCall
+import io.github.octoclonius.libreauto.car.calls.PhoneCall
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 

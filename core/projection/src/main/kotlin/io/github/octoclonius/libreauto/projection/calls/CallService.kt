@@ -1,7 +1,6 @@
 package io.github.octoclonius.libreauto.projection.calls
 
 import android.telecom.Call
-import android.telecom.CallEndpoint
 import android.telecom.InCallService
 import android.util.Log
 import io.github.octoclonius.libreauto.projection.projectionContainer
@@ -12,39 +11,23 @@ class CallService : InCallService() {
         const val TAG = "CallService"
     }
 
-    private val calls: CallRepository
-        get() = projectionContainer.callRepository
+    private val calls: PhoneCalls
+        get() = projectionContainer.phoneCalls
 
     private val callback =
         object : Call.Callback() {
             override fun onStateChanged(call: Call, state: Int) {
-                calls.onCallChanged(call)
-            }
-
-            override fun onDetailsChanged(call: Call, details: Call.Details) {
-                calls.onCallChanged(call)
+                calls.onCallChanged()
             }
 
             override fun onParentChanged(call: Call, parent: Call?) {
-                calls.onCallChanged(call)
-            }
-
-            override fun onChildrenChanged(call: Call, children: List<Call>) {
-                calls.onCallChanged(call)
-            }
-
-            override fun onConferenceableCallsChanged(
-                call: Call,
-                conferenceableCalls: List<Call>,
-            ) {
-                calls.onCallChanged(call)
+                calls.onCallChanged()
             }
         }
 
     override fun onCreate() {
         super.onCreate()
         Log.i(TAG, "Telecom bound the call service")
-        calls.onBound(this)
     }
 
     override fun onDestroy() {
@@ -61,17 +44,5 @@ class CallService : InCallService() {
     override fun onCallRemoved(call: Call) {
         call.unregisterCallback(callback)
         calls.onCallRemoved(call)
-    }
-
-    override fun onMuteStateChanged(isMuted: Boolean) {
-        calls.onMuteChanged(isMuted)
-    }
-
-    override fun onCallEndpointChanged(callEndpoint: CallEndpoint) {
-        calls.onEndpointChanged(callEndpoint)
-    }
-
-    override fun onAvailableCallEndpointsChanged(availableEndpoints: List<CallEndpoint>) {
-        calls.onAvailableEndpointsChanged(availableEndpoints)
     }
 }

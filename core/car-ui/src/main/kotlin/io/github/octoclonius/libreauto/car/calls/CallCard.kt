@@ -45,7 +45,6 @@ import io.github.octoclonius.libreauto.car.notifications.IconCircle
 import io.github.octoclonius.libreauto.car.notifications.NOTIFICATION_ICON_SIZE
 import io.github.octoclonius.libreauto.car.notifications.cardTextStyle
 import io.github.octoclonius.libreauto.car.notifications.cardTitleStyle
-import io.github.octoclonius.libreauto.projection.calls.Caller
 import kotlinx.coroutines.delay
 
 internal val CALLER_AVATAR_SIZE = NOTIFICATION_ICON_SIZE

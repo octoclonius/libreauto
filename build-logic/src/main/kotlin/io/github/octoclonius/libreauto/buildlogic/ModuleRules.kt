@@ -15,7 +15,7 @@ private val CORE_DEPENDENCIES =
     mapOf(
         ":core:phone-ui" to setOf(":core:projection"),
         ":core:car-ui" to
-            setOf(":api:car-api", ":core:projection", ":shared:car-ui-lib", ":shared:datastore"),
+            setOf(":api:car-api", ":shared:car-ui-lib", ":shared:datastore", ":shared:telecom"),
         ":core:projection" to
             setOf(
                 ":api:car-api",
@@ -23,6 +23,7 @@ private val CORE_DEPENDENCIES =
                 ":core:protocol",
                 ":shared:datastore",
                 ":shared:packages",
+                ":shared:telecom",
             ),
         ":core:privileged" to setOf(":api:car-api", ":core:hidden-api", ":core:privileged-api"),
     )

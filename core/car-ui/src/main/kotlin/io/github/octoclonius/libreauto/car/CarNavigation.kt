@@ -5,11 +5,11 @@ import io.github.octoclonius.libreauto.car.api.ICarSystemUiSession
 import io.github.octoclonius.libreauto.car.calls.CallScreenEntry
 import io.github.octoclonius.libreauto.car.calls.CallScreenState
 import io.github.octoclonius.libreauto.car.calls.IncomingCallState
+import io.github.octoclonius.libreauto.car.calls.PhoneCall
 import io.github.octoclonius.libreauto.car.calls.callScreenEntry
 import io.github.octoclonius.libreauto.car.quicksettings.QuickSettingsState
 import io.github.octoclonius.libreauto.car.rail.RailActions
 import io.github.octoclonius.libreauto.car.rail.RailState
-import io.github.octoclonius.libreauto.projection.calls.PhoneCall
 import kotlinx.coroutines.flow.StateFlow
 
 internal class CarNavigation(

@@ -7,7 +7,6 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.util.Log
 import io.github.octoclonius.libreauto.projection.CarSessionHolder
-import io.github.octoclonius.libreauto.projection.notifications.NotificationListener
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -26,6 +25,7 @@ data class PermissionsState(
 
 class PermissionsRepository(
     context: Context,
+    val notificationListener: ComponentName,
     private val carSessionHolder: CarSessionHolder,
     private val externalScope: CoroutineScope,
 ) {
@@ -36,7 +36,6 @@ class PermissionsRepository(
 
     private val context = context.applicationContext
     private val notificationManager = context.getSystemService(NotificationManager::class.java)
-    val notificationListener = ComponentName(context, NotificationListener::class.java)
 
     private val _state = MutableStateFlow(read())
     val state: StateFlow<PermissionsState> = _state.asStateFlow()

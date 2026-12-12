@@ -1,4 +1,4 @@
-package io.github.octoclonius.libreauto.projection.calls
+package io.github.octoclonius.libreauto.car.calls
 
 import android.net.Uri
 import android.os.UserHandle

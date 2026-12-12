@@ -11,8 +11,6 @@
 
     <uses-permission android:name="io.github.octoclonius.libreauto.permission.BIND_CAR_LAUNCHER_SERVICE" />
     <uses-permission android:name="io.github.octoclonius.libreauto.permission.START_CAR_HOME" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission
@@ -64,18 +62,6 @@
             <meta-data
                 android:name="android.telecom.INCLUDE_SELF_MANAGED_CALLS"
                 android:value="true" />
-        </service>
-
-        <service
-            android:name=".notifications.NotificationListener"
-            android:exported="true"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.service.notification.default_autobind_listenerservice"
-                android:value="false" />
         </service>
 
         <service

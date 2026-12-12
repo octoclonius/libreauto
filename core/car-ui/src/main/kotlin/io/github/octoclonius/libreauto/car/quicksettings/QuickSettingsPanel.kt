@@ -41,7 +41,7 @@ import io.github.octoclonius.libreauto.car.api.PhoneSetting
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarAlpha
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarShapes
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarSpacing
-import io.github.octoclonius.libreauto.projection.settings.PhoneSettingsState
+import io.github.octoclonius.libreauto.car.settings.PhoneSettingsState
 
 private val PANEL_MARGIN = CarSpacing.medium
 private val PANEL_PADDING = CarSpacing.large

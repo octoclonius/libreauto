@@ -14,6 +14,7 @@ dependencies {
     implementation(project(":core:protocol"))
     implementation(project(":shared:datastore"))
     implementation(project(":shared:packages"))
+    implementation(project(":shared:telecom"))
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.core)
     implementation(libs.porter.sdk)

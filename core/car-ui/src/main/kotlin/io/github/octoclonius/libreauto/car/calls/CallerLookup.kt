@@ -7,7 +7,6 @@ import android.util.Log
 import com.google.i18n.phonenumbers.NumberParseException
 import com.google.i18n.phonenumbers.PhoneNumberUtil
 import com.google.i18n.phonenumbers.geocoding.PhoneNumberOfflineGeocoder
-import io.github.octoclonius.libreauto.projection.calls.CallerNumber
 
 internal fun isUriNumber(number: String): Boolean = number.contains("@") || number.contains("%40")
 

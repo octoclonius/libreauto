@@ -60,4 +60,5 @@ include(
     ":shared:car-ui-lib",
     ":shared:datastore",
     ":shared:packages",
+    ":shared:telecom",
 )

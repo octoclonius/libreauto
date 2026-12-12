@@ -52,9 +52,6 @@ import io.github.octoclonius.libreauto.car.designsystem.theme.CALL_NOTIFICATION_
 import io.github.octoclonius.libreauto.car.designsystem.theme.CALL_NOTIFICATION_DECLINE_COLOR
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarSpacing
 import io.github.octoclonius.libreauto.car.rail.RAIL_ICON_SIZE
-import io.github.octoclonius.libreauto.projection.calls.AudioOutput
-import io.github.octoclonius.libreauto.projection.calls.AudioOutputType
-import io.github.octoclonius.libreauto.projection.calls.Caller
 
 internal val CALL_SCREEN_AVATAR_SIZE = 104.dp
 private val HELD_CALL_ROW_HEIGHT = 56.dp

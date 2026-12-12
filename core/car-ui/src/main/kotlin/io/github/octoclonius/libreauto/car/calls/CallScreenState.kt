@@ -1,9 +1,5 @@
 package io.github.octoclonius.libreauto.car.calls
 
-import io.github.octoclonius.libreauto.projection.calls.CallAudio
-import io.github.octoclonius.libreauto.projection.calls.CallRepository
-import io.github.octoclonius.libreauto.projection.calls.Caller
-import io.github.octoclonius.libreauto.projection.calls.PhoneCall
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow

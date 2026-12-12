@@ -1,21 +1,18 @@
 package io.github.octoclonius.libreauto.car
 
 import android.content.Context
+import io.github.octoclonius.libreauto.car.calls.CallRepository
+import io.github.octoclonius.libreauto.car.notifications.NotificationRepository
 import io.github.octoclonius.libreauto.car.rail.RailOrderRepository
-import io.github.octoclonius.libreauto.projection.calls.CallRepository
-import io.github.octoclonius.libreauto.projection.notifications.NotificationRepository
-import io.github.octoclonius.libreauto.projection.settings.PhoneSettingsRepository
+import io.github.octoclonius.libreauto.car.settings.PhoneSettingsRepository
 import kotlinx.coroutines.CoroutineScope
 
-class CarContainer(
-    context: Context,
-    applicationScope: CoroutineScope,
-    phoneSettingsRepository: PhoneSettingsRepository,
-    notificationRepository: NotificationRepository,
-    callRepository: CallRepository,
-) {
+class CarContainer(context: Context, applicationScope: CoroutineScope) {
 
-    val railOrderRepository = RailOrderRepository(context, applicationScope)
+    val callRepository = CallRepository(context, applicationScope)
+    val notificationRepository = NotificationRepository(context, applicationScope)
+    private val phoneSettingsRepository = PhoneSettingsRepository(context)
+    private val railOrderRepository = RailOrderRepository(context, applicationScope)
     val systemUiService =
         CarSystemUiService(
             context,

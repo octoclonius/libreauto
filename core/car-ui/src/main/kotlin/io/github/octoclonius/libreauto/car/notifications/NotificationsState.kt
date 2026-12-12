@@ -6,8 +6,6 @@ import android.view.accessibility.AccessibilityManager
 import io.github.octoclonius.libreauto.car.api.ICarSystemUiSession
 import io.github.octoclonius.libreauto.car.overlay.isTouchAccepted
 import io.github.octoclonius.libreauto.car.quicksettings.QuickSettingsState
-import io.github.octoclonius.libreauto.projection.notifications.NotificationRepository
-import io.github.octoclonius.libreauto.projection.notifications.PhoneNotification
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay

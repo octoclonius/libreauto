@@ -1,5 +1,6 @@
-package io.github.octoclonius.libreauto.projection.settings
+package io.github.octoclonius.libreauto.car.settings
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationManager
 import android.content.BroadcastReceiver
@@ -16,12 +17,10 @@ import android.provider.Settings
 import android.telephony.SubscriptionManager
 import android.telephony.TelephonyCallback
 import android.telephony.TelephonyManager
-import io.github.octoclonius.libreauto.projection.permissions.PermissionsRepository
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.launch
 
 private const val BLUETOOTH_ON = 1
 
@@ -36,7 +35,7 @@ data class PhoneSettingsState(
     val isLocationOn: Boolean,
 )
 
-class PhoneSettingsRepository(context: Context, private val permissions: PermissionsRepository) {
+class PhoneSettingsRepository(context: Context) {
 
     private val context = context.applicationContext
 
@@ -70,7 +69,9 @@ class PhoneSettingsRepository(context: Context, private val permissions: Permiss
                             Settings.Global.BLUETOOTH_ON,
                             0,
                         ) == BLUETOOTH_ON,
-                    isBluetoothToggleAllowed = permissions.state.value.isNearbyDevicesAllowed,
+                    isBluetoothToggleAllowed =
+                        context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) ==
+                            PackageManager.PERMISSION_GRANTED,
                     isMobileDataOn = @SuppressLint("MissingPermission") telephony?.isDataEnabled,
                     isAirplaneModeOn = isAirplaneModeOn(context),
                     isDoNotDisturbOn =
@@ -115,7 +116,6 @@ class PhoneSettingsRepository(context: Context, private val permissions: Permiss
             bluetoothObserver,
         )
         telephony?.registerTelephonyCallback(context.mainExecutor, telephonyCallback)
-        launch { permissions.state.collect { update() } }
         update()
         awaitClose {
             context.unregisterReceiver(receiver)

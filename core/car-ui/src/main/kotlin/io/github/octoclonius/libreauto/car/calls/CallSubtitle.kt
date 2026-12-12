@@ -1,9 +1,6 @@
 package io.github.octoclonius.libreauto.car.calls
 
 import android.text.format.DateUtils
-import io.github.octoclonius.libreauto.projection.calls.CallStatus
-import io.github.octoclonius.libreauto.projection.calls.Caller
-import io.github.octoclonius.libreauto.projection.calls.CallerNumber
 
 internal sealed interface CallSubtitle {
     data class App(val name: String) : CallSubtitle

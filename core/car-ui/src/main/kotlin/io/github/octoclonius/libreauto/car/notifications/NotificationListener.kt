@@ -1,9 +1,9 @@
-package io.github.octoclonius.libreauto.projection.notifications
+package io.github.octoclonius.libreauto.car.notifications
 
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
-import io.github.octoclonius.libreauto.projection.projectionContainer
+import io.github.octoclonius.libreauto.car.carContainer
 
 class NotificationListener : NotificationListenerService() {
 
@@ -12,7 +12,7 @@ class NotificationListener : NotificationListenerService() {
     }
 
     private val notifications: NotificationRepository
-        get() = projectionContainer.notificationRepository
+        get() = carContainer.notificationRepository
 
     override fun onListenerConnected() {
         Log.i(TAG, "Android connected the notification listener")

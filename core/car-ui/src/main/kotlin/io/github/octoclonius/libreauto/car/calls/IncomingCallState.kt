@@ -2,8 +2,6 @@ package io.github.octoclonius.libreauto.car.calls
 
 import android.os.SystemClock
 import io.github.octoclonius.libreauto.car.overlay.isTouchAccepted
-import io.github.octoclonius.libreauto.projection.calls.CallRepository
-import io.github.octoclonius.libreauto.projection.calls.PhoneCall
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

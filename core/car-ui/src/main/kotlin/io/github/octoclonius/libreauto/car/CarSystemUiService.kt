@@ -13,10 +13,10 @@ import io.github.octoclonius.libreauto.car.api.CarTask
 import io.github.octoclonius.libreauto.car.api.ICarSystemUiService
 import io.github.octoclonius.libreauto.car.api.ICarSystemUiSession
 import io.github.octoclonius.libreauto.car.api.ScreenRect
+import io.github.octoclonius.libreauto.car.calls.CallRepository
+import io.github.octoclonius.libreauto.car.notifications.NotificationRepository
 import io.github.octoclonius.libreauto.car.rail.RailOrderRepository
-import io.github.octoclonius.libreauto.projection.calls.CallRepository
-import io.github.octoclonius.libreauto.projection.notifications.NotificationRepository
-import io.github.octoclonius.libreauto.projection.settings.PhoneSettingsRepository
+import io.github.octoclonius.libreauto.car.settings.PhoneSettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 
 class CarSystemUiService(
@@ -43,6 +43,7 @@ class CarSystemUiService(
     ) {
         main.post {
             carUi?.close()
+            notifications.startListening()
             carUi =
                 CarUi(
                         context,
@@ -98,6 +99,7 @@ class CarSystemUiService(
         main.post {
             carUi?.close()
             carUi = null
+            notifications.stopListening()
             surface.value = null
             screen.value = null
             tasks.value = CarTasksState.NONE

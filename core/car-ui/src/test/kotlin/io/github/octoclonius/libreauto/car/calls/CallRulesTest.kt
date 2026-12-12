@@ -1,9 +1,7 @@
-package io.github.octoclonius.libreauto.projection.calls
+package io.github.octoclonius.libreauto.car.calls
 
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class CallRulesTest {
@@ -56,6 +54,11 @@ class CallRulesTest {
     }
 
     @Test
+    fun aCallBeingPulledToThePhoneShowsAsDialing() {
+        assertEquals(CallStatus.Dialing, callStatus(statePulling))
+    }
+
+    @Test
     fun callsTelecomDoesNotCountAreNotListed() {
         for (state in
             listOf(
@@ -72,12 +75,6 @@ class CallRulesTest {
     fun endingCallsAreListedAsEnding() {
         assertEquals(CallStatus.Disconnecting, callStatus(stateDisconnecting))
         assertEquals(CallStatus.Disconnected, callStatus(stateDisconnected))
-    }
-
-    @Test
-    fun endingCallsAreNotInACall() {
-        assertFalse(isInCall(listOf(call(CallStatus.Disconnecting), call(CallStatus.Disconnected))))
-        assertTrue(isInCall(listOf(call(CallStatus.Disconnected), call(CallStatus.Holding))))
     }
 
     @Test
@@ -102,17 +99,6 @@ class CallRulesTest {
     fun otherEndsShowLongest() {
         assertEquals(5000L, disconnectedCallDelayMillis(causeBusy))
         assertEquals(5000L, disconnectedCallDelayMillis(causeUnknown))
-    }
-
-    @Test
-    fun noCallsIsNotInACall() {
-        assertFalse(isInCall(emptyList()))
-    }
-
-    @Test
-    fun anyListedCallIsInACall() {
-        assertTrue(isInCall(listOf(call(CallStatus.Ringing))))
-        assertTrue(isInCall(listOf(call(CallStatus.Holding))))
     }
 
     @Test
@@ -226,38 +212,4 @@ class CallRulesTest {
     fun theLocalesCountryIsTheLastResort() {
         assertEquals("DE", countryIso(null, "", "DE"))
     }
-
-    @Test
-    fun theFirstRingingCallIsTheOneToAnswer() {
-        assertEquals(1, ringingCallIndex(listOf(stateActive, stateRinging, stateSimulatedRinging)))
-        assertEquals(0, ringingCallIndex(listOf(stateSimulatedRinging, stateActive)))
-    }
-
-    @Test
-    fun withoutARingingCallThereIsNothingToAnswer() {
-        assertNull(ringingCallIndex(listOf(stateActive, stateHolding, stateDialing)))
-    }
-
-    @Test
-    fun anActiveCallEndsBeforeADialingPullingOrHeldOne() {
-        assertEquals(
-            2,
-            ongoingCallIndex(listOf(stateHolding, stateDialing, stateActive, statePulling)),
-        )
-        assertEquals(1, ongoingCallIndex(listOf(stateHolding, stateDialing, statePulling)))
-        assertEquals(1, ongoingCallIndex(listOf(stateHolding, statePulling)))
-        assertEquals(0, ongoingCallIndex(listOf(stateHolding, stateDisconnecting)))
-    }
-
-    @Test
-    fun callsThatAreNotOngoingAreNotEnded() {
-        assertNull(
-            ongoingCallIndex(
-                listOf(stateRinging, stateConnecting, stateDisconnecting, stateDisconnected)
-            )
-        )
-    }
-
-    private fun call(status: CallStatus) =
-        PhoneCall(0, status, 0, Caller.Unknown, null, null, 0, null)
 }
