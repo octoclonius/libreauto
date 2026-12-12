@@ -33,7 +33,7 @@ class TlsServer(certificate: X509Certificate, key: PrivateKey) {
         pending = ByteArray(0)
         val toCar = ByteArrayOutputStream()
         while (!isEstablished) {
-            when (engine.handshakeStatus) {
+            when (checkNotNull(engine.handshakeStatus)) {
                 HandshakeStatus.NEED_UNWRAP,
                 HandshakeStatus.NEED_UNWRAP_AGAIN -> if (!unwrap(input)) break
                 HandshakeStatus.NEED_WRAP -> toCar.write(wrap())
