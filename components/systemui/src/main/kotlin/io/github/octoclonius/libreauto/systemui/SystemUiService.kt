@@ -22,7 +22,7 @@ class SystemUiService : CarSystemUiService() {
     private val tasks = MutableStateFlow(CarTasksState.NONE)
     private val carUi = MutableStateFlow<CarUi?>(null)
 
-    override fun layout(geometry: CarGeometry): ScreenRect = systemUiLayout(geometry).apps
+    override fun getAppsArea(geometry: CarGeometry): ScreenRect = systemUiLayout(geometry).apps
 
     override fun onSessionStarted(
         coreApiVersion: Int,
@@ -47,7 +47,7 @@ class SystemUiService : CarSystemUiService() {
                 .also(CarUi::start)
     }
 
-    override fun onLayout(geometry: CarGeometry, apps: ScreenRect) {
+    override fun onLayoutChanged(geometry: CarGeometry, apps: ScreenRect) {
         screen.value = SystemUiScreen(geometry, apps)
     }
 
@@ -65,7 +65,7 @@ class SystemUiService : CarSystemUiService() {
         isOnScreen.value = false
     }
 
-    override fun onTasks(tasks: List<CarTask>, frontTaskId: Int) {
+    override fun onTasksChanged(tasks: List<CarTask>, frontTaskId: Int) {
         this.tasks.value = CarTasksState(tasks, frontTaskId.takeIf { it != CarTask.NO_TASK })
     }
 

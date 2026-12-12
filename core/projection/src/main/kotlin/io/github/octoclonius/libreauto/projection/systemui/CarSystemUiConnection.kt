@@ -80,7 +80,7 @@ internal class CarSystemUiConnection(
                     .map { it.geometry to it.apps }
                     .distinctUntilChanged()
                     .collect { (geometry, apps) ->
-                        service.call(peer, "take the layout") { it.onLayout(geometry, apps) }
+                        service.call(peer, "take the layout") { it.onLayoutChanged(geometry, apps) }
                     }
             }
         }
@@ -89,7 +89,7 @@ internal class CarSystemUiConnection(
                 if (service == null) return@collectLatest
                 tasks.state.collect { state ->
                     service.call(peer, "take the car's tasks") {
-                        it.onTasks(state.tasks, state.frontTaskId ?: CarTask.NO_TASK)
+                        it.onTasksChanged(state.tasks, state.frontTaskId ?: CarTask.NO_TASK)
                     }
                 }
             }
@@ -103,8 +103,8 @@ internal class CarSystemUiConnection(
         }
     }
 
-    fun layout(geometry: CarGeometry): ScreenRect? =
-        started.value?.call(peer, "lay out the screen") { it.layout(geometry) }
+    fun getAppsArea(geometry: CarGeometry): ScreenRect? =
+        started.value?.call(peer, "tell the apps area") { it.getAppsArea(geometry) }
 
     fun onTouchEvent(event: MotionEvent): Boolean =
         started.value?.call(peer, "take a touch") { it.onTouchEvent(event) } != null

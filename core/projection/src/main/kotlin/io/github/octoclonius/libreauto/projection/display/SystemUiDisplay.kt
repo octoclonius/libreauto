@@ -30,22 +30,22 @@ internal class SystemUiDisplay {
         touchableRegions = regions
     }
 
-    internal fun takesTouchAt(x: Int, y: Int): Boolean = touchableRegions.any { it.contains(x, y) }
+    fun takesTouchAt(x: Int, y: Int): Boolean = touchableRegions.any { it.contains(x, y) }
 
     fun clearPicture() {
         onClearPicture?.invoke()
     }
 
-    internal fun onCreated(surface: Surface, layout: CarLayout, onClearPicture: () -> Unit) {
+    fun onCreated(surface: Surface, layout: CarLayout, onClearPicture: () -> Unit) {
         this.onClearPicture = onClearPicture
         _state.value = state(surface, layout)
     }
 
-    internal fun onLayout(surface: Surface, layout: CarLayout) {
+    fun onLayout(surface: Surface, layout: CarLayout) {
         _state.update { if (it?.surface === surface) state(surface, layout) else it }
     }
 
-    internal fun onReleased(surface: Surface) {
+    fun onReleased(surface: Surface) {
         touchableRegions = emptyList()
         onClearPicture = null
         _state.update { if (it?.surface === surface) null else it }

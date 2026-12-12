@@ -46,11 +46,11 @@ abstract class CarSystemUiService : Service() {
                 }
             }
 
-            override fun layout(geometry: CarGeometry): ScreenRect =
-                this@CarSystemUiService.layout(geometry)
+            override fun getAppsArea(geometry: CarGeometry): ScreenRect =
+                this@CarSystemUiService.getAppsArea(geometry)
 
-            override fun onLayout(geometry: CarGeometry, apps: ScreenRect) {
-                callbacks.post { this@CarSystemUiService.onLayout(geometry, apps) }
+            override fun onLayoutChanged(geometry: CarGeometry, apps: ScreenRect) {
+                callbacks.post { this@CarSystemUiService.onLayoutChanged(geometry, apps) }
             }
 
             override fun attachSurface(surface: Surface, width: Int, height: Int, densityDpi: Int) {
@@ -61,8 +61,8 @@ abstract class CarSystemUiService : Service() {
                 callbacks.post(::detach)
             }
 
-            override fun onTasks(tasks: List<CarTask>, frontTaskId: Int) {
-                callbacks.post { this@CarSystemUiService.onTasks(tasks, frontTaskId) }
+            override fun onTasksChanged(tasks: List<CarTask>, frontTaskId: Int) {
+                callbacks.post { this@CarSystemUiService.onTasksChanged(tasks, frontTaskId) }
             }
 
             override fun onKey(keyCode: Int) {
@@ -93,7 +93,7 @@ abstract class CarSystemUiService : Service() {
         super.onDestroy()
     }
 
-    @BinderThread abstract fun layout(geometry: CarGeometry): ScreenRect
+    @BinderThread abstract fun getAppsArea(geometry: CarGeometry): ScreenRect
 
     @MainThread
     open fun onSessionStarted(
@@ -102,13 +102,13 @@ abstract class CarSystemUiService : Service() {
         statusBar: CarStatusBar,
     ) {}
 
-    @MainThread open fun onLayout(geometry: CarGeometry, apps: ScreenRect) {}
+    @MainThread open fun onLayoutChanged(geometry: CarGeometry, apps: ScreenRect) {}
 
     @MainThread abstract fun onCreateView(context: Context): View
 
     @MainThread open fun onDestroyView() {}
 
-    @MainThread open fun onTasks(tasks: List<CarTask>, frontTaskId: Int) {}
+    @MainThread open fun onTasksChanged(tasks: List<CarTask>, frontTaskId: Int) {}
 
     @MainThread open fun onKey(keyCode: Int) {}
 

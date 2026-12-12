@@ -1,6 +1,7 @@
 plugins {
     id("libreauto.android.library")
     id("libreauto.android.aidl")
+    id("libreauto.android.stable-aidl")
 }
 
 android {

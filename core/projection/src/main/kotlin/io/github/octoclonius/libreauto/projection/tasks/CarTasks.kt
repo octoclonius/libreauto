@@ -17,8 +17,7 @@ internal data class CarTasksState(val tasks: List<CarTask>, val frontTaskId: Int
     }
 }
 
-internal class CarTasks
-internal constructor(
+internal class CarTasks(
     private val display: CarDisplay,
     private val scope: CoroutineScope,
     private val openTasks: OpenCarTasksRepository,
@@ -36,9 +35,9 @@ internal constructor(
         display.call("close the task ${task.taskId}") { it.closeTask(task.taskId) }
     }
 
-    internal suspend fun savedOpenTasks(): OpenTasks = openTasks.openTasks.first()
+    suspend fun savedOpenTasks(): OpenTasks = openTasks.openTasks.first()
 
-    internal fun listener(homePackage: String): IDisplayTaskListener {
+    fun listener(homePackage: String): IDisplayTaskListener {
         val created =
             object : IDisplayTaskListener.Stub() {
                 override fun onTasks(tasks: Array<DisplayTask>) {
@@ -58,13 +57,13 @@ internal constructor(
         return created
     }
 
-    internal fun moveToPhone() {
+    fun moveToPhone() {
         listener = null
         _state.value = CarTasksState.NONE
         display.call("move the car's tasks to the phone") { it.moveTasksToPhone() }
     }
 
-    internal fun onReleased(released: IDisplayTaskListener) {
+    fun onReleased(released: IDisplayTaskListener) {
         scope.launch {
             if (listener !== released) return@launch
             listener = null

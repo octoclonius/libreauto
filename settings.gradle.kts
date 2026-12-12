@@ -57,9 +57,9 @@ include(
     ":core:privileged-api",
     ":core:hidden-api",
     ":core:protocol",
-    ":shared:car-ui-lib",
+    ":shared:car-designsystem",
     ":shared:datastore",
     ":shared:packages",
-    ":shared:phone-ui-lib",
+    ":shared:phone-designsystem",
     ":shared:telecom",
 )

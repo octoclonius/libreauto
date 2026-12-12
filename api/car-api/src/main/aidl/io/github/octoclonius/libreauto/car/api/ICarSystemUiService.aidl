@@ -13,15 +13,15 @@ interface ICarSystemUiService {
 
     oneway void startSession(int coreApiVersion, ICarSystemUiSession session, in CarStatusBar statusBar) = 2;
 
-    ScreenRect layout(in CarGeometry geometry) = 3;
+    ScreenRect getAppsArea(in CarGeometry geometry) = 3;
 
-    oneway void onLayout(in CarGeometry geometry, in ScreenRect apps) = 4;
+    oneway void onLayoutChanged(in CarGeometry geometry, in ScreenRect apps) = 4;
 
     oneway void attachSurface(in Surface surface, int width, int height, int densityDpi) = 5;
 
     oneway void detachSurface() = 6;
 
-    oneway void onTasks(in List<CarTask> tasks, int frontTaskId) = 7;
+    oneway void onTasksChanged(in List<CarTask> tasks, int frontTaskId) = 7;
 
     oneway void onKey(int keyCode) = 8;
 

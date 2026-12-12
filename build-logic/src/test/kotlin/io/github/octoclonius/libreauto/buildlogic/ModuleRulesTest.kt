@@ -12,7 +12,7 @@ class ModuleRulesTest {
         assertNull(moduleRuleViolation(":core:projection", ":core:privileged-api"))
         assertNull(moduleRuleViolation(":core:privileged", ":core:hidden-api"))
         assertNull(moduleRuleViolation(":core:projection", ":shared:telecom"))
-        assertNull(moduleRuleViolation(":core:phone-ui", ":shared:phone-ui-lib"))
+        assertNull(moduleRuleViolation(":core:phone-ui", ":shared:phone-designsystem"))
         assertNull(moduleRuleViolation(":core:projection", ":shared:datastore"))
         assertNull(moduleRuleViolation(":core:projection", ":api:car-api"))
         assertNull(moduleRuleViolation(":core:privileged", ":api:car-api"))
@@ -43,7 +43,7 @@ class ModuleRulesTest {
     @Test
     fun `components reach only the api and shared modules`() {
         assertNull(moduleRuleViolation(":components:launcher", ":api:car-component"))
-        assertNull(moduleRuleViolation(":components:launcher", ":shared:car-ui-lib"))
+        assertNull(moduleRuleViolation(":components:launcher", ":shared:car-designsystem"))
         assertNull(moduleRuleViolation(":components:systemui", ":shared:telecom"))
         assertEquals(
             ":components:systemui may not depend on :core:projection",
@@ -61,11 +61,11 @@ class ModuleRulesTest {
 
     @Test
     fun `shared and api modules stay below everything else`() {
-        assertNull(moduleRuleViolation(":shared:car-ui-lib", ":shared:datastore"))
+        assertNull(moduleRuleViolation(":shared:car-designsystem", ":shared:datastore"))
         assertNull(moduleRuleViolation(":api:car-component", ":api:car-api"))
         assertEquals(
-            ":shared:car-ui-lib may not depend on :api:car-api",
-            moduleRuleViolation(":shared:car-ui-lib", ":api:car-api"),
+            ":shared:car-designsystem may not depend on :api:car-api",
+            moduleRuleViolation(":shared:car-designsystem", ":api:car-api"),
         )
         assertEquals(
             ":api:car-api may not depend on :shared:datastore",

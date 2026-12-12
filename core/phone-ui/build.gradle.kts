@@ -10,7 +10,7 @@ android {
 
 dependencies {
     implementation(project(":core:projection"))
-    implementation(project(":shared:phone-ui-lib"))
+    implementation(project(":shared:phone-designsystem"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.aboutlibraries.core)
