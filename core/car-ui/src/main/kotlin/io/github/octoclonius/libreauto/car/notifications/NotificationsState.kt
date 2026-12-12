@@ -3,7 +3,7 @@ package io.github.octoclonius.libreauto.car.notifications
 import android.content.Context
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityManager
-import io.github.octoclonius.libreauto.car.apps.carDensities
+import io.github.octoclonius.libreauto.car.carDensities
 import io.github.octoclonius.libreauto.car.overlay.isTouchAccepted
 import io.github.octoclonius.libreauto.car.quicksettings.QuickSettingsState
 import io.github.octoclonius.libreauto.projection.display.CarDisplay

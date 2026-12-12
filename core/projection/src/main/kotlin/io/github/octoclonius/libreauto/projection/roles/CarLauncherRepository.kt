@@ -34,7 +34,12 @@ class CarLauncherRepository(
         const val NAME = "car_launcher"
     }
 
-    class CarLauncher(val name: String, val service: ComponentName, val home: ComponentName)
+    class CarLauncher(
+        val name: String,
+        val service: ComponentName,
+        val home: ComponentName,
+        val signer: ByteArray,
+    )
 
     sealed interface ResolveResult {
         class Success(val launcher: CarLauncher) : ResolveResult
@@ -120,6 +125,7 @@ class CarLauncherRepository(
             packageManager.getApplicationLabel(application).toString(),
             ComponentName(packageName, service.name),
             ComponentName(packageName, home.name),
+            choice.signer,
         )
     }
 

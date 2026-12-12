@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".LauncherApplication"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true">
+
+        <activity
+            android:name=".CarHomeActivity"
+            android:exported="true"
+            android:permission="io.github.octoclonius.libreauto.permission.START_CAR_HOME"
+            android:theme="@style/Theme.LibreAuto.Car" />
+
+        <service
+            android:name=".LauncherService"
+            android:exported="true"
+            android:permission="io.github.octoclonius.libreauto.permission.BIND_CAR_LAUNCHER_SERVICE">
+            <intent-filter>
+                <action android:name="io.github.octoclonius.libreauto.car.api.CarLauncherService" />
+            </intent-filter>
+            <meta-data
+                android:name="io.github.octoclonius.libreauto.car.api.CAR_HOME_ACTIVITY"
+                android:value=".CarHomeActivity" />
+        </service>
+
+    </application>
+
+</manifest>

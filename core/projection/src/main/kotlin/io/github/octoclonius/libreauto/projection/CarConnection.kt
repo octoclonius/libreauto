@@ -8,6 +8,8 @@ import io.github.octoclonius.libreauto.projection.certificate.CertificateReposit
 import io.github.octoclonius.libreauto.projection.channel.CarLink
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
 import io.github.octoclonius.libreauto.projection.channel.logUnhandled
+import io.github.octoclonius.libreauto.projection.roles.CarLauncherRepository
+import io.github.octoclonius.libreauto.projection.roles.CarLauncherRepository.CarLauncher
 import io.github.octoclonius.libreauto.protocol.CONTROL_CHANNEL
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
 import io.github.octoclonius.libreauto.protocol.FrameReader
@@ -38,7 +40,9 @@ import kotlinx.coroutines.runBlocking
 internal class CarConnection(
     private val holder: CarSessionHolder,
     private val certificates: CertificateRepository,
-    private val newSession: (CarLink, ChannelSender, ProtocolVersion, CarInfo) -> CarSession,
+    private val launchers: CarLauncherRepository,
+    private val newSession:
+        (CarLink, ChannelSender, ProtocolVersion, CarInfo, CarLauncher) -> CarSession,
 ) {
 
     companion object {
@@ -48,6 +52,7 @@ internal class CarConnection(
     fun run(transport: CarTransport): Boolean {
         holder.onState(CarConnectionState.Connecting)
         try {
+            val launcher = runBlocking { launcher() } ?: return false
             val credentials = runBlocking { credentials() } ?: return false
             val tls = TlsServer(credentials.certificate, credentials.key)
             val reader = FrameReader(transport.input, tls::decrypt, SystemClock::uptimeNanos)
@@ -60,7 +65,7 @@ internal class CarConnection(
                     MessageType.SERVICE_DISCOVERY_REQUEST,
                     serviceDiscoveryRequest("${Build.MANUFACTURER} ${Build.MODEL}"),
                 )
-                serve(reader, link, control, version, transport)
+                serve(reader, link, control, version, transport, launcher)
             }
             return false
         } catch (_: EOFException) {
@@ -93,6 +98,7 @@ internal class CarConnection(
         control: ChannelSender,
         version: ProtocolVersion,
         transport: CarTransport,
+        launcher: CarLauncher,
     ) {
         var session: CarSession? = null
         val ping =
@@ -121,7 +127,7 @@ internal class CarConnection(
                 when (message.type) {
                     MessageType.SERVICE_DISCOVERY_RESPONSE ->
                         if (session == null) {
-                            session = start(link, control, version, message)
+                            session = start(link, control, version, message, launcher)
                         } else {
                             Log.w(TAG, "Ignored another service discovery response")
                         }
@@ -163,6 +169,7 @@ internal class CarConnection(
         control: ChannelSender,
         version: ProtocolVersion,
         message: ChannelMessage,
+        launcher: CarLauncher,
     ): CarSession {
         val services = parseServiceDiscoveryResponse(message.body)
         services.services.forEach { Log.i(TAG, "Service on channel ${it.id}: $it") }
@@ -176,11 +183,23 @@ internal class CarConnection(
                 ),
             )
         Log.i(TAG, "The car is $car")
-        val session = newSession(link, control, version, car)
+        val session = newSession(link, control, version, car, launcher)
         holder.onSession(session)
         holder.onState(CarConnectionState.Connected(car))
         session.start(services)
         return session
+    }
+
+    private suspend fun launcher(): CarLauncher? {
+        val choice = launchers.selection.first()
+        if (choice == null) {
+            Log.w(TAG, "No car launcher chosen")
+            return null
+        }
+        return when (val result = launchers.resolve(choice)) {
+            is CarLauncherRepository.ResolveResult.Success -> result.launcher
+            is CarLauncherRepository.ResolveResult.Error -> null
+        }
     }
 
     private suspend fun credentials(): FetchResult.Success? {

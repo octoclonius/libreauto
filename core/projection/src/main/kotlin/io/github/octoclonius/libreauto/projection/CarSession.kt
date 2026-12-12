@@ -18,6 +18,8 @@ import io.github.octoclonius.libreauto.projection.input.InputChannel
 import io.github.octoclonius.libreauto.projection.media.MediaResumption
 import io.github.octoclonius.libreauto.projection.permissions.PermissionsRepository
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
+import io.github.octoclonius.libreauto.projection.roles.CarLauncherConnection
+import io.github.octoclonius.libreauto.projection.roles.CarLauncherRepository.CarLauncher
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
 import io.github.octoclonius.libreauto.projection.tasks.OpenCarTasksRepository
 import io.github.octoclonius.libreauto.projection.video.VideoChannel
@@ -52,7 +54,7 @@ internal constructor(
     private val calls: CallRepository,
     private val privileged: PrivilegedServiceConnection,
     private val permissions: PermissionsRepository,
-    carHome: CarHome,
+    launcher: CarLauncher,
     openTasks: OpenCarTasksRepository,
     private val mediaResumption: MediaResumption,
     private val videoProfiler: VideoProfiler,
@@ -65,9 +67,11 @@ internal constructor(
 
     private val scope = CoroutineScope(SupervisorJob() + dispatcher)
 
-    val displays = CarDisplays(carHome)
+    val displays = CarDisplays(CarHome(context, launcher.home))
     val tasks = CarTasks(displays.car, scope, openTasks)
     val buttons = CarButtons(context, calls)
+    private val launcherConnection =
+        CarLauncherConnection(context, launcher, displays.car.carDensity)
 
     private val inbox = SessionInbox(scope, ::handle)
     private val channels = LinkedHashMap<Int, CarChannel>()
@@ -77,6 +81,7 @@ internal constructor(
         get() = inbox.failure
 
     internal fun start(services: ServiceDiscoveryResponse) {
+        launcherConnection.start(scope)
         inbox.start {
             startVideo(services)
             startAudio(services)
@@ -92,6 +97,7 @@ internal constructor(
         closeAll(TAG) {
             step("Stopping the messages from the car") { inbox.close() }
             step("Closing the channels") { runBlocking(dispatcher) { closeChannels() } }
+            step("Disconnecting the car launcher") { launcherConnection.close() }
             step("Canceling the session's work") { scope.cancel() }
         }
     }
