@@ -29,7 +29,7 @@ internal class CarButtons(
 
     private val audioManager = context.getSystemService(AudioManager::class.java)
 
-    fun onPress(code: Int) {
+    fun onRelease(code: Int) {
         val mediaKey = MEDIA_KEYS[code]
         if (mediaKey != null) {
             audioManager.pressMediaKey(mediaKey)
