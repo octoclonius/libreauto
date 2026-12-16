@@ -17,7 +17,9 @@ jobs:
   release-please:
     runs-on: ubuntu-latest
 
-    environment: release-please
+    environment:
+      name: release-please
+      deployment: false
 
     permissions: {}
 
