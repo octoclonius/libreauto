@@ -9,7 +9,13 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
             pluginManager.apply("com.android.library")
-            extensions.configure<LibraryExtension> { configureAndroid(this) }
+            extensions.configure<LibraryExtension> {
+                configureAndroid(this)
+                val consumerRules = layout.projectDirectory.file("consumer-rules.pro").asFile
+                if (consumerRules.exists()) {
+                    defaultConfig.consumerProguardFiles(consumerRules)
+                }
+            }
         }
     }
 }
