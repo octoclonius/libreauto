@@ -20,8 +20,7 @@ internal data class Touch(val action: Int, val actionIndex: Int, val pointers: L
 internal data class TouchPointer(val id: Int, val x: Int, val y: Int)
 
 internal fun touch(report: InputReport): Touch? {
-    val event = report.touch
-    if (report.timestamp == null || event == null) return null
+    val event = report.touch ?: return null
     val pointers =
         event.pointers.map {
             TouchPointer(it.id ?: return null, it.x ?: return null, it.y ?: return null)
