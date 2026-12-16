@@ -1,0 +1,31 @@
+name: PR Title
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - edited
+      - reopened
+      - synchronize
+
+permissions: {}
+
+cache-mode: none
+
+jobs:
+  pr-title:
+    runs-on: ubuntu-latest
+
+    permissions: {}
+
+    steps:
+      - env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|perf|revert|deps|chore|docs|style|refactor|test|build|ci)(\([a-z0-9._/-]+\))?!?: [^ ].*$'
+          if [[ ! "$TITLE" =~ $pattern ]]; then
+            echo "::error::The title must look like \"type(scope)!: description\": the type is feat, fix, perf, revert, deps, chore, docs, style, refactor, test, build, or ci; the scope (lowercase) and ! are optional; one space follows the colon"
+            exit 1
+          fi
