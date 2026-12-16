@@ -7,7 +7,7 @@ message AuthComplete {
 }
 
 message ChannelOpenRequest {
-  optional int32 priority = 1;
+  optional sint32 priority = 1;
   optional int32 channel_id = 2;
 }
 

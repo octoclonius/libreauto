@@ -11,7 +11,7 @@ message InputBindingResponse {
 }
 
 message InputReport {
-  optional int64 timestamp = 1;
+  optional uint64 timestamp = 1;
   optional TouchEvent touch = 3;
   repeated ButtonReport buttons = 4;
 }
@@ -21,7 +21,7 @@ message ButtonReport {
 }
 
 message ButtonEvent {
-  optional int32 code = 1;
+  optional uint32 code = 1;
   optional bool pressed = 2;
   optional uint32 meta_state = 3;
   optional bool long_press = 4;
@@ -29,12 +29,12 @@ message ButtonEvent {
 
 message TouchEvent {
   repeated Pointer pointers = 1;
-  optional int32 action_index = 2;
+  optional uint32 action_index = 2;
   optional int32 action = 3;
 }
 
 message Pointer {
-  optional int32 x = 1;
-  optional int32 y = 2;
-  optional int32 id = 3;
+  optional uint32 x = 1;
+  optional uint32 y = 2;
+  optional uint32 id = 3;
 }
