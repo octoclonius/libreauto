@@ -32,6 +32,5 @@ fun releasedButtons(report: InputReport): List<Int>? =
         .mapNotNull { event ->
             val code = event.code ?: return null
             val isPressed = event.pressed ?: return null
-            event.meta_state ?: return null
             code.takeUnless { isPressed }
         }

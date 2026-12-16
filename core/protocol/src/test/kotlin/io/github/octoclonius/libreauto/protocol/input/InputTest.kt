@@ -57,16 +57,14 @@ class InputTest {
     }
 
     @Test
-    fun aReportHasTheTimeAsField1AndTheTouchAsField3() {
+    fun aReportHasTheTouchAsField3() {
         val report =
             parseInputReport(
-                bytes(0x08, 0x80, 0xC1, 0xD5, 0xD6, 0xCE, 0x91, 0xDD, 0xED, 0x18) +
-                    bytes(0x1A, 0x0E) +
+                bytes(0x1A, 0x0E) +
                     bytes(0x0A, 0x08, 0x08, 0x90, 0x03, 0x10, 0xAC, 0x02, 0x18, 0x00) +
                     bytes(0x10, 0x00) +
                     bytes(0x18, 0x00)
             )
-        assertEquals(1_791_153_425_394_000_000, report.timestamp)
         val touch = report.touch
         assertEquals(
             listOf(Triple(400, 300, 0)),
@@ -100,31 +98,24 @@ class InputTest {
         val released =
             releasedButtons(
                 parseInputReport(
-                    bytes(0x22, 0x18) +
-                        bytes(0x0A, 0x06, 0x08, 0x55, 0x10, 0x01, 0x18, 0x00) +
-                        bytes(0x0A, 0x06, 0x08, 0x57, 0x10, 0x00, 0x18, 0x00) +
-                        bytes(0x0A, 0x06, 0x08, 0x58, 0x10, 0x00, 0x18, 0x00)
+                    bytes(0x22, 0x12) +
+                        bytes(0x0A, 0x04, 0x08, 0x55, 0x10, 0x01) +
+                        bytes(0x0A, 0x04, 0x08, 0x57, 0x10, 0x00) +
+                        bytes(0x0A, 0x04, 0x08, 0x58, 0x10, 0x00)
                 )
             )
         assertEquals(listOf(87, 88), released)
     }
 
     @Test
-    fun aKeyEventWithoutItsCodePressedOrMetaStateAsField3MakesTheReportIncomplete() {
-        assertNull(
-            releasedButtons(parseInputReport(bytes(0x22, 0x06, 0x0A, 0x04, 0x10, 0x00, 0x18, 0x00)))
-        )
-        assertNull(
-            releasedButtons(parseInputReport(bytes(0x22, 0x06, 0x0A, 0x04, 0x08, 0x03, 0x18, 0x00)))
-        )
-        assertNull(
-            releasedButtons(parseInputReport(bytes(0x22, 0x06, 0x0A, 0x04, 0x08, 0x03, 0x10, 0x00)))
-        )
+    fun aKeyEventWithoutItsCodeOrPressedMakesTheReportIncomplete() {
+        assertNull(releasedButtons(parseInputReport(bytes(0x22, 0x04, 0x0A, 0x02, 0x10, 0x00))))
+        assertNull(releasedButtons(parseInputReport(bytes(0x22, 0x04, 0x0A, 0x02, 0x08, 0x03))))
         assertNull(
             releasedButtons(
                 parseInputReport(
-                    bytes(0x22, 0x0C) +
-                        bytes(0x0A, 0x06, 0x08, 0x03, 0x10, 0x00, 0x18, 0x00) +
+                    bytes(0x22, 0x0A) +
+                        bytes(0x0A, 0x04, 0x08, 0x03, 0x10, 0x00) +
                         bytes(0x0A, 0x02, 0x08, 0x04)
                 )
             )

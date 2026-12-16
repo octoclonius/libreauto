@@ -56,11 +56,6 @@ class TouchTest {
     }
 
     @Test
-    fun aReportWithoutATimestampIsDropped() {
-        assertNull(touch(parseInputReport(message(3, pointer(1, 2, 0), action(0)))))
-    }
-
-    @Test
     fun aTouchWithoutPointersIsDropped() {
         assertNull(touchOf(actionIndex(0), action(0)))
         assertNull(touchOf())
@@ -153,7 +148,7 @@ class TouchTest {
     }
 
     private fun touchOf(vararg fields: ByteArray): Touch? =
-        touch(parseInputReport(varint(1, 1) + message(3, *fields)))
+        touch(parseInputReport(message(3, *fields)))
 
     private fun pointer(x: Int, y: Int, id: Int) =
         message(1, varint(1, x), varint(2, y), varint(3, id))

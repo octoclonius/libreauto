@@ -11,7 +11,6 @@ message InputBindingResponse {
 }
 
 message InputReport {
-  optional uint64 timestamp = 1;
   optional TouchEvent touch = 3;
   repeated ButtonReport buttons = 4;
 }
@@ -23,7 +22,6 @@ message ButtonReport {
 message ButtonEvent {
   optional uint32 code = 1;
   optional bool pressed = 2;
-  optional uint32 meta_state = 3;
   optional bool long_press = 4;
 }
 
