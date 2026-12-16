@@ -10,8 +10,8 @@ message MediaSetupRequest {
 
 message MediaSetupResponse {
   optional int32 status = 1;
-  optional int32 max_unacked = 2;
-  repeated int32 config_indexes = 3;
+  optional uint32 max_unacked = 2;
+  repeated uint32 config_indexes = 3;
 }
 
 message VideoFocusRequest {
@@ -26,12 +26,12 @@ message VideoFocusNotification {
 
 message MediaStart {
   optional int32 session = 1;
-  optional int32 config_index = 2;
+  optional uint32 config_index = 2;
 }
 
 message MediaAck {
   optional int32 session = 1;
-  optional int32 count = 2;
+  optional uint32 count = 2;
 }
 
 message MicrophoneRequest {

@@ -40,24 +40,24 @@ message MediaSinkService {
   optional int32 audio_type = 2;
   repeated AudioConfig audio_configs = 3;
   repeated VideoConfig video_configs = 4;
-  optional int32 display_id = 6;
+  optional uint32 display_id = 6;
   optional int32 display_type = 7;
 }
 
 message AudioConfig {
-  optional int32 sample_rate = 1;
-  optional int32 bit_depth = 2;
-  optional int32 channel_count = 3;
+  optional uint32 sample_rate = 1;
+  optional uint32 bit_depth = 2;
+  optional uint32 channel_count = 3;
 }
 
 message VideoConfig {
   optional int32 resolution = 1;
   optional int32 frame_rate = 2;
-  optional int32 width_margin = 3;
-  optional int32 height_margin = 4;
-  optional int32 density = 5;
-  optional int32 decoder_additional_depth = 6;
-  optional int32 pixel_aspect_ratio_e4 = 8;
+  optional uint32 width_margin = 3;
+  optional uint32 height_margin = 4;
+  optional uint32 density = 5;
+  optional uint32 decoder_additional_depth = 6;
+  optional uint32 pixel_aspect_ratio_e4 = 8;
   optional int32 video_codec_type = 10;
   optional UiConfig ui_config = 11;
 }
@@ -81,15 +81,15 @@ message UiRect {
 }
 
 message UiInsets {
-  optional int32 top = 1;
-  optional int32 bottom = 2;
-  optional int32 left = 3;
-  optional int32 right = 4;
+  optional uint32 top = 1;
+  optional uint32 bottom = 2;
+  optional uint32 left = 3;
+  optional uint32 right = 4;
 }
 
 message InputSourceService {
-  repeated int32 keycodes = 1;
-  optional int32 display_id = 5;
+  repeated int32 keycodes = 1 [packed = true];
+  optional uint32 display_id = 5;
 }
 
 message MediaSourceService {
