@@ -1,8 +1,9 @@
 package io.github.octoclonius.libreauto.protocol.control
 
-import io.github.octoclonius.libreauto.protocol.MessageStatus
 import java.io.IOException
+import java.net.ProtocolException
 
 @Throws(IOException::class)
 fun parseAuthComplete(body: ByteArray): Int =
-    AuthComplete.ADAPTER.decode(body).status ?: MessageStatus.SUCCESS
+    AuthComplete.ADAPTER.decode(body).status
+        ?: throw ProtocolException("Auth complete without a status")
