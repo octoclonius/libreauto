@@ -26,11 +26,12 @@ fun parseInputBindingResponse(body: ByteArray): Int? =
 @Throws(IOException::class)
 fun parseInputReport(body: ByteArray): InputReport = InputReport.ADAPTER.decode(body)
 
-class ButtonPress(val code: Int, val isPressed: Boolean)
-
-fun buttonPresses(report: InputReport): List<ButtonPress> =
+fun releasedButtons(report: InputReport): List<Int>? =
     report.buttons
         .flatMap { it.events }
         .mapNotNull { event ->
-            event.code?.let { ButtonPress(it, event.pressed == true) }
+            val code = event.code ?: return null
+            val isPressed = event.pressed ?: return null
+            event.meta_state ?: return null
+            code.takeUnless { isPressed }
         }

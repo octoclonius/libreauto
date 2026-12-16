@@ -12,10 +12,10 @@ import io.github.octoclonius.libreauto.protocol.MessageStatus
 import io.github.octoclonius.libreauto.protocol.control.MessageType
 import io.github.octoclonius.libreauto.protocol.input.InputMessageType
 import io.github.octoclonius.libreauto.protocol.input.InputReport
-import io.github.octoclonius.libreauto.protocol.input.buttonPresses
 import io.github.octoclonius.libreauto.protocol.input.inputBindingRequest
 import io.github.octoclonius.libreauto.protocol.input.parseInputBindingResponse
 import io.github.octoclonius.libreauto.protocol.input.parseInputReport
+import io.github.octoclonius.libreauto.protocol.input.releasedButtons
 
 internal class InputChannel(
     private val sender: ChannelSender,
@@ -32,7 +32,6 @@ internal class InputChannel(
 
     private var state: InputChannelState? = InputChannelState.Opening(keycodes)
     private val router = TouchRouter()
-    private val presses = ButtonPresses()
     private val systemUiTouches = SystemUiTouches(onSystemUiTouchEvent)
 
     override val channel: Int
@@ -79,12 +78,14 @@ internal class InputChannel(
             }
             InputMessageType.REPORT -> {
                 val report = parseInputReport(message.body)
-                val buttonPresses = buttonPresses(report)
-                if (report.touch == null && buttonPresses.isEmpty()) return false
-                buttonPresses
-                    .filter { presses.isNewPress(it.code, it.isPressed) }
-                    .forEach { buttons.onPress(it.code) }
-                if (report.touch != null) onTouch(report, message.receivedNanos)
+                if (report.touch == null && report.buttons.all { it.events.isEmpty() }) return false
+                val releasedButtons = releasedButtons(report)
+                if (releasedButtons == null) {
+                    Log.w(TAG, "Dropped input report $report with an incomplete key event")
+                } else {
+                    releasedButtons.forEach(buttons::onRelease)
+                    if (report.touch != null) onTouch(report, message.receivedNanos)
+                }
             }
             else -> return false
         }
