@@ -27,6 +27,11 @@ class MediaSetupTest {
     }
 
     @Test
+    fun aResponseWithoutAStatusIsRefused() {
+        assertThrows<IOException> { parseMediaSetupResponse(bytes(0x10, 0x04, 0x18, 0x00)) }
+    }
+
+    @Test
     fun aTruncatedResponseIsRefused() {
         assertThrows<IOException> { parseMediaSetupResponse(bytes(0x10, 0x80)) }
     }

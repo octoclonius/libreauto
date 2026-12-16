@@ -8,8 +8,8 @@ import org.junit.jupiter.api.assertThrows
 class AuthTest {
 
     @Test
-    fun anEmptyAuthCompleteIsASuccess() {
-        assertEquals(0, parseAuthComplete(byteArrayOf()))
+    fun anAuthCompleteWithoutAStatusIsRefused() {
+        assertThrows<IOException> { parseAuthComplete(byteArrayOf()) }
     }
 
     @Test
