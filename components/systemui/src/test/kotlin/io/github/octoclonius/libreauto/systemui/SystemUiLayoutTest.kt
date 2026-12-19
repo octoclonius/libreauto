@@ -179,4 +179,21 @@ class SystemUiLayoutTest {
             )
         assertEquals(ScreenRect(100, 0, 800, 480), layout.apps)
     }
+
+    @Test
+    fun theRailProvidesItsStripAsInsets() {
+        assertEquals(
+            ScreenInsets(30 + RAIL_THICKNESS_DP, 0, 0, 0),
+            systemUiLayout(geometry(800, 480, stableInsets = ScreenInsets(30, 0, 0, 0)))
+                .providedInsets,
+        )
+        assertEquals(
+            ScreenInsets(0, 0, RAIL_THICKNESS_DP, 0),
+            systemUiLayout(geometry(800, 480, isDriverOnRight = true)).providedInsets,
+        )
+        assertEquals(
+            ScreenInsets(0, 0, 0, RAIL_THICKNESS_DP),
+            systemUiLayout(geometry(720, 1280)).providedInsets,
+        )
+    }
 }

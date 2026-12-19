@@ -2,7 +2,9 @@ package io.github.octoclonius.libreauto.projection.video
 
 import android.util.Log
 import io.github.octoclonius.libreauto.car.api.CarGeometry
-import io.github.octoclonius.libreauto.car.api.ScreenRect
+import io.github.octoclonius.libreauto.car.api.ScreenInsets
+import io.github.octoclonius.libreauto.car.api.appsArea
+import io.github.octoclonius.libreauto.car.api.isEmpty
 import io.github.octoclonius.libreauto.projection.channel.CarChannel
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
 import io.github.octoclonius.libreauto.projection.channel.isChannelOpened
@@ -10,7 +12,6 @@ import io.github.octoclonius.libreauto.projection.display.CarDisplays
 import io.github.octoclonius.libreauto.projection.display.CarLayout
 import io.github.octoclonius.libreauto.projection.display.carGeometry
 import io.github.octoclonius.libreauto.projection.display.carLayout
-import io.github.octoclonius.libreauto.projection.display.layoutError
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
@@ -50,7 +51,7 @@ internal class VideoChannel(
     private val tasks: CarTasks,
     private val privileged: PrivilegedServiceConnection,
     private val profiler: VideoProfiler,
-    private val getAppsArea: (CarGeometry) -> ScreenRect?,
+    private val getProvidedInsets: (CarGeometry) -> ScreenInsets?,
 ) : CarChannel {
 
     companion object {
@@ -199,46 +200,69 @@ internal class VideoChannel(
                 current.copy(format = format, uiConfig = uiConfig)
             }
             is VideoChannelState.Started -> {
-                val (format, uiConfig) = updated(current.layout.format, current.uiConfig, update)
-                val previous = current.layout
-                val layout = layout(format, previous.appsDensity, previous.apps.toScreenRect())
-                if (layout.appsDensity < previous.appsDensity) {
-                    Log.i(
-                        TAG,
-                        "Lowered the apps density from ${previous.appsDensity} to " +
-                            "${layout.appsDensity} dpi to keep the tablet layout",
+                val (format, uiConfig) =
+                    current.pendingUpdates.lastOrNull()
+                        ?: (current.layout.format to current.uiConfig)
+                applyUpdates(
+                    current.copy(
+                        pendingUpdates = current.pendingUpdates + updated(format, uiConfig, update)
                     )
-                }
-                if (layout == previous) {
-                    reply(format, uiConfig)
-                } else {
-                    current.stream.updateLayout(layout) { reply(format, uiConfig) }
-                }
-                current.copy(layout = layout, uiConfig = uiConfig)
+                )
             }
             else -> current
         }
     }
 
     fun relayout() {
-        val current = state as? VideoChannelState.Started ?: return
-        val previous = current.layout
-        val layout = layout(previous.format, previous.appsDensity, previous.apps.toScreenRect())
-        if (layout == previous) return
-        Log.i(TAG, "Laid out the screen again for the car system UI: apps ${layout.apps}")
-        current.stream.updateLayout(layout) {}
-        state = current.copy(layout = layout)
+        state =
+            when (val current = state) {
+                is VideoChannelState.Ready -> if (current.isProjected) start(current) else current
+                is VideoChannelState.Started ->
+                    if (current.pendingUpdates.isEmpty()) relayout(current)
+                    else applyUpdates(current)
+                else -> current
+            }
     }
 
-    private fun layout(format: VideoFormat, maxAppsDensity: Int, previous: ScreenRect?): CarLayout {
+    private fun relayout(current: VideoChannelState.Started): VideoChannelState.Started {
+        val previous = current.layout
+        val layout = layout(previous.format, previous.appsDensity) ?: return current
+        if (layout == previous) return current
+        Log.i(TAG, "Laid out the screen again for the car system UI: apps ${layout.apps}")
+        current.stream.updateLayout(layout) {}
+        return current.copy(layout = layout)
+    }
+
+    private fun applyUpdates(current: VideoChannelState.Started): VideoChannelState.Started {
+        val updates = current.pendingUpdates
+        val (format, uiConfig) = updates.last()
+        val previous = current.layout
+        val layout = layout(format, previous.appsDensity)
+        if (layout == null) {
+            Log.i(TAG, "Holding the UI config reply on channel $channel for the car system UI")
+            return current
+        }
+        if (layout.appsDensity < previous.appsDensity) {
+            Log.i(
+                TAG,
+                "Lowered the apps density from ${previous.appsDensity} to " +
+                    "${layout.appsDensity} dpi to keep the tablet layout",
+            )
+        }
+        val replyAll = { updates.forEach { (updated, inUse) -> reply(updated, inUse) } }
+        if (layout == previous) replyAll() else current.stream.updateLayout(layout, replyAll)
+        return current.copy(layout = layout, uiConfig = uiConfig, pendingUpdates = emptyList())
+    }
+
+    private fun layout(format: VideoFormat, maxAppsDensity: Int): CarLayout? {
         val geometry = carGeometry(format, isDriverOnRight)
-        val apps = getAppsArea(geometry)
-        val error =
-            if (apps == null) "No layout from the car system UI" else layoutError(geometry, apps)
-        if (apps != null && error == null) return carLayout(format, geometry, apps, maxAppsDensity)
-        val fallback = previous ?: ScreenRect(0, 0, geometry.width, geometry.height)
-        Log.w(TAG, "Kept the apps area $fallback: $error")
-        return carLayout(format, geometry, fallback, maxAppsDensity)
+        val providedInsets = getProvidedInsets(geometry) ?: return null
+        val apps = geometry.appsArea(providedInsets)
+        if (apps.isEmpty) {
+            Log.e(TAG, "The car system UI's insets $providedInsets leave no apps area in $geometry")
+            return null
+        }
+        return carLayout(format, geometry, apps, maxAppsDensity)
     }
 
     private fun updated(
@@ -309,7 +333,8 @@ internal class VideoChannel(
         )
         return when (current) {
             is VideoChannelState.SettingUp -> current.copy(pendingFocus = notification)
-            is VideoChannelState.Ready -> if (notification.isProjected) start(current) else current
+            is VideoChannelState.Ready ->
+                if (notification.isProjected) start(current) else current.copy(isProjected = false)
             is VideoChannelState.Started -> onFocusChanged(current, notification.isProjected)
             else -> current
         }
@@ -324,12 +349,16 @@ internal class VideoChannel(
         return current.copy(isProjected = isProjected)
     }
 
-    private fun start(ready: VideoChannelState.Ready): VideoChannelState.Started {
+    private fun start(ready: VideoChannelState.Ready): VideoChannelState {
+        val layout = layout(ready.format, ready.format.density)
+        if (layout == null) {
+            Log.i(TAG, "Waiting for the car system UI to start video on channel $channel")
+            return ready.copy(isProjected = true)
+        }
         Log.i(
             TAG,
             "Starting video on channel $channel with config ${ready.configIndex} in ${ready.codec}",
         )
-        val layout = layout(ready.format, ready.format.density, previous = null)
         val stream =
             VideoStream(
                 layout,
@@ -366,6 +395,7 @@ private sealed interface VideoChannelState {
         val uiConfig: UiConfig,
         val decoderDepth: Int,
         val maxUnacked: Int,
+        val isProjected: Boolean = false,
     ) : VideoChannelState
 
     data class Started(
@@ -373,5 +403,6 @@ private sealed interface VideoChannelState {
         val uiConfig: UiConfig,
         val stream: VideoStream,
         val isProjected: Boolean,
+        val pendingUpdates: List<Pair<VideoFormat, UiConfig>> = emptyList(),
     ) : VideoChannelState
 }

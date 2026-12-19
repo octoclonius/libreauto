@@ -9,6 +9,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.octoclonius.libreauto.car.api.CarGeometry
 import io.github.octoclonius.libreauto.car.api.CarStatusBar
 import io.github.octoclonius.libreauto.car.api.CarTask
+import io.github.octoclonius.libreauto.car.api.ScreenInsets
 import io.github.octoclonius.libreauto.car.api.ScreenRect
 import io.github.octoclonius.libreauto.car.component.CarSystemUiService
 import io.github.octoclonius.libreauto.car.component.CarSystemUiSession
@@ -22,7 +23,8 @@ class SystemUiService : CarSystemUiService() {
     private val tasks = MutableStateFlow(CarTasksState.NONE)
     private val carUi = MutableStateFlow<CarUi?>(null)
 
-    override fun getAppsArea(geometry: CarGeometry): ScreenRect = systemUiLayout(geometry).apps
+    override fun getProvidedInsets(geometry: CarGeometry): ScreenInsets =
+        systemUiLayout(geometry).providedInsets
 
     override fun onSessionStarted(
         coreApiVersion: Int,

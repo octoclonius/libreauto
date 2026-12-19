@@ -17,6 +17,7 @@ import io.github.octoclonius.libreauto.car.api.CarStatusBar
 import io.github.octoclonius.libreauto.car.api.CarTask
 import io.github.octoclonius.libreauto.car.api.ICarSystemUiService
 import io.github.octoclonius.libreauto.car.api.ICarSystemUiSession
+import io.github.octoclonius.libreauto.car.api.ScreenInsets
 import io.github.octoclonius.libreauto.car.api.ScreenRect
 
 abstract class CarSystemUiService : Service() {
@@ -46,8 +47,8 @@ abstract class CarSystemUiService : Service() {
                 }
             }
 
-            override fun getAppsArea(geometry: CarGeometry): ScreenRect =
-                this@CarSystemUiService.getAppsArea(geometry)
+            override fun getProvidedInsets(geometry: CarGeometry): ScreenInsets =
+                this@CarSystemUiService.getProvidedInsets(geometry)
 
             override fun onLayoutChanged(geometry: CarGeometry, apps: ScreenRect) {
                 callbacks.post { this@CarSystemUiService.onLayoutChanged(geometry, apps) }
@@ -93,7 +94,7 @@ abstract class CarSystemUiService : Service() {
         super.onDestroy()
     }
 
-    @BinderThread abstract fun getAppsArea(geometry: CarGeometry): ScreenRect
+    @BinderThread abstract fun getProvidedInsets(geometry: CarGeometry): ScreenInsets
 
     @MainThread
     open fun onSessionStarted(

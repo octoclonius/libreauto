@@ -8,8 +8,6 @@ import io.github.octoclonius.libreauto.protocol.media.CarInsets
 import io.github.octoclonius.libreauto.protocol.media.CarRect
 import io.github.octoclonius.libreauto.protocol.media.VideoFormat
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNotNull
-import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
 class CarLayoutTest {
@@ -68,25 +66,6 @@ class CarLayoutTest {
             NO_INSETS,
             carGeometry(unusable, isDriverOnRight = false).contentInsets,
         )
-    }
-
-    @Test
-    fun anAppsAreaInsideTheScreenIsAccepted() {
-        assertNull(layoutError(geometry, ScreenRect(80, 0, 800, 480)))
-        assertNull(layoutError(geometry, ScreenRect(0, 0, 800, 480)))
-    }
-
-    @Test
-    fun anEmptyAppsAreaIsRefused() {
-        assertNotNull(layoutError(geometry, ScreenRect(80, 0, 80, 480)))
-        assertNotNull(layoutError(geometry, ScreenRect(80, 300, 800, 200)))
-    }
-
-    @Test
-    fun anAppsAreaReachingOutsideTheScreenIsRefused() {
-        assertNotNull(layoutError(geometry, ScreenRect(-1, 0, 800, 480)))
-        assertNotNull(layoutError(geometry, ScreenRect(80, 0, 801, 480)))
-        assertNotNull(layoutError(geometry, ScreenRect(80, 0, 800, 481)))
     }
 
     @Test
