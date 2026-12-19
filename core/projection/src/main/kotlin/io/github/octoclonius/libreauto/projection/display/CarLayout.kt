@@ -4,8 +4,6 @@ import android.util.DisplayMetrics
 import io.github.octoclonius.libreauto.car.api.CarGeometry
 import io.github.octoclonius.libreauto.car.api.ScreenInsets
 import io.github.octoclonius.libreauto.car.api.ScreenRect
-import io.github.octoclonius.libreauto.car.api.height
-import io.github.octoclonius.libreauto.car.api.width
 import io.github.octoclonius.libreauto.protocol.media.CarInsets
 import io.github.octoclonius.libreauto.protocol.media.VideoFormat
 
@@ -48,17 +46,6 @@ internal fun carGeometry(format: VideoFormat, isDriverOnRight: Boolean): CarGeom
             )
         },
     )
-
-internal fun layoutError(geometry: CarGeometry, apps: ScreenRect): String? =
-    when {
-        apps.width <= 0 || apps.height <= 0 -> "The apps area $apps is empty"
-        apps.left < 0 ||
-            apps.top < 0 ||
-            apps.right > geometry.width ||
-            apps.bottom > geometry.height ->
-            "The apps area $apps isn't inside the ${geometry.width}x${geometry.height} screen"
-        else -> null
-    }
 
 internal fun carLayout(
     format: VideoFormat,

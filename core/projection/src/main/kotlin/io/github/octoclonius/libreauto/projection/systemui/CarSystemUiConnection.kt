@@ -2,7 +2,6 @@ package io.github.octoclonius.libreauto.projection.systemui
 
 import android.content.Context
 import android.os.IBinder
-import android.util.Log
 import android.view.KeyEvent
 import android.view.MotionEvent
 import io.github.octoclonius.libreauto.car.api.CAR_API_VERSION
@@ -10,7 +9,7 @@ import io.github.octoclonius.libreauto.car.api.CarGeometry
 import io.github.octoclonius.libreauto.car.api.CarStatusBar
 import io.github.octoclonius.libreauto.car.api.CarTask
 import io.github.octoclonius.libreauto.car.api.ICarSystemUiService
-import io.github.octoclonius.libreauto.car.api.ScreenRect
+import io.github.octoclonius.libreauto.car.api.ScreenInsets
 import io.github.octoclonius.libreauto.projection.call
 import io.github.octoclonius.libreauto.projection.display.CarDisplays
 import io.github.octoclonius.libreauto.projection.roles.CarComponentConnection
@@ -22,10 +21,8 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 
 internal class CarSystemUiConnection(
     context: Context,
@@ -42,11 +39,6 @@ internal class CarSystemUiConnection(
         systemUi.service,
         systemUi.signer,
     ) {
-
-    private companion object {
-        const val TAG = "CarSystemUiConnection"
-        const val START_TIMEOUT_MILLIS = 2_000L
-    }
 
     fun start(scope: CoroutineScope) {
         scope.launch(Dispatchers.Main.immediate) { bind() }
@@ -96,15 +88,8 @@ internal class CarSystemUiConnection(
         }
     }
 
-    suspend fun awaitStarted() {
-        val isStarted = withTimeoutOrNull(START_TIMEOUT_MILLIS) { started.first { it != null } }
-        if (isStarted == null) {
-            Log.w(TAG, "The car system UI didn't start within $START_TIMEOUT_MILLIS ms")
-        }
-    }
-
-    fun getAppsArea(geometry: CarGeometry): ScreenRect? =
-        started.value?.call(peer, "tell the apps area") { it.getAppsArea(geometry) }
+    fun getProvidedInsets(geometry: CarGeometry): ScreenInsets? =
+        started.value?.call(peer, "tell its insets") { it.getProvidedInsets(geometry) }
 
     fun onTouchEvent(event: MotionEvent): Boolean =
         started.value?.call(peer, "take a touch") { it.onTouchEvent(event) } != null

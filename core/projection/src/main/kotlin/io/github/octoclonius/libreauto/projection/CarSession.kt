@@ -95,7 +95,6 @@ internal class CarSession(
         launcherConnection.start(scope)
         systemUi.start(scope)
         inbox.start {
-            systemUi.awaitStarted()
             startVideo(services)
             startAudio(services)
             startBluetooth(services)
@@ -158,7 +157,7 @@ internal class CarSession(
                 tasks,
                 privileged,
                 videoProfiler,
-                systemUi::getAppsArea,
+                systemUi::getProvidedInsets,
             )
         open(video)
         val source = inputSource(services, sink.displayId)
