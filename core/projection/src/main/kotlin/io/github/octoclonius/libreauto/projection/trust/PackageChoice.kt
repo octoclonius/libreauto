@@ -49,5 +49,13 @@ internal fun PackageManager.signer(packageName: String): ByteArray? {
     }
 }
 
+internal fun PackageManager.isInstalled(packageName: String): Boolean =
+    try {
+        getApplicationInfo(packageName, 0)
+        true
+    } catch (_: PackageManager.NameNotFoundException) {
+        false
+    }
+
 internal fun PackageManager.isSignedWith(packageName: String, signer: ByteArray): Boolean =
     hasSigningCertificate(packageName, signer, PackageManager.CERT_INPUT_SHA256)

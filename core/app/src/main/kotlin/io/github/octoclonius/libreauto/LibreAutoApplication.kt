@@ -16,6 +16,8 @@ open class LibreAutoApplication : Application(), ProjectionContainer.Provider {
         container = AppContainer(this)
         container.projectionContainer.privilegedServiceConnection.start()
         container.projectionContainer.phoneCalls.start()
+        container.projectionContainer.carLauncherRepository.start()
+        container.projectionContainer.carSystemUiRepository.start()
         container.projectionContainer.carSystemUiCallAccess.start()
         container.projectionContainer.permissionsRepository.start()
     }

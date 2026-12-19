@@ -10,6 +10,7 @@ import io.github.octoclonius.libreauto.projection.trust.PackageChoice
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.ListSerializer
@@ -32,10 +33,11 @@ class CarSystemUiCallAccess(
 
     fun start() {
         externalScope.launch(Dispatchers.IO) {
-            combine(privileged.service, systemUis.selection, carSessionHolder.session) {
-                    service,
-                    choice,
-                    _ ->
+            combine(
+                    privileged.service,
+                    systemUis.choice.distinctUntilChanged(),
+                    carSessionHolder.session,
+                ) { service, choice, _ ->
                     service to choice
                 }
                 .collect { (service, choice) -> if (service != null) follow(service, choice) }

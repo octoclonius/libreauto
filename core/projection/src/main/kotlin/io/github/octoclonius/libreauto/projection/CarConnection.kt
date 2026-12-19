@@ -201,9 +201,9 @@ internal class CarConnection(
     }
 
     private suspend fun <T> CarComponentRepository<T>.chosen(role: String): T? {
-        val choice = selection.first()
+        val choice = this.choice.first()
         if (choice == null) {
-            Log.w(TAG, "No $role chosen")
+            Log.w(TAG, "No $role chosen, and no single $role is signed with LibreAuto's key")
             return null
         }
         return resolveOrNull(choice)

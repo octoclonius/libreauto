@@ -58,9 +58,10 @@ fun CertificateProviderRow(
         PackagePickerDialog(
             title = stringResource(R.string.certificate_provider_title),
             picker = picker,
-            isNoneSelected = selection == Selection.None,
             onChoose = onChoose,
             onDismiss = onDismissPicker,
+            onChooseNone = { onChoose(null) },
+            isNoneSelected = selection == Selection.None,
         )
     }
 }

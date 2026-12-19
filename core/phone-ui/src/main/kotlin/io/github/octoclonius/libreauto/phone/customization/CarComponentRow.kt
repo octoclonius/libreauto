@@ -29,7 +29,7 @@ fun CarComponentRow(
     invalid: String,
     state: CarComponentUiState,
     onClick: () -> Unit,
-    onChoose: (PackageChoice?) -> Unit,
+    onChoose: (PackageChoice) -> Unit,
     onDismissPicker: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -67,7 +67,6 @@ fun CarComponentRow(
         PackagePickerDialog(
             title = title,
             picker = picker,
-            isNoneSelected = selection == Selection.None,
             onChoose = onChoose,
             onDismiss = onDismissPicker,
             warning = warning,

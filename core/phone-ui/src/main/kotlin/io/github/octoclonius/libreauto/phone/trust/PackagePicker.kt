@@ -51,16 +51,17 @@ fun CoroutineScope.loadPackagePicker(
 fun PackagePickerDialog(
     title: String,
     picker: PackagePicker,
-    isNoneSelected: Boolean,
-    onChoose: (PackageChoice?) -> Unit,
+    onChoose: (PackageChoice) -> Unit,
     onDismiss: () -> Unit,
+    onChooseNone: (() -> Unit)? = null,
+    isNoneSelected: Boolean = false,
     warning: String? = null,
 ) {
     var picked by remember { mutableStateOf(false) }
-    fun pick(choice: PackageChoice?) {
+    fun pick(choose: () -> Unit) {
         if (picked) return
         picked = true
-        onChoose(choice)
+        choose()
     }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -74,20 +75,26 @@ fun PackagePickerDialog(
                             CircularProgressIndicator()
                         }
                     is PackagePicker.Success ->
-                        Column(Modifier.selectableGroup()) {
-                            PickerOption(
-                                stringResource(R.string.package_picker_none),
-                                selected = isNoneSelected,
-                                enabled = !picked,
-                                onClick = { pick(null) },
-                            )
-                            for (option in picker.options) {
-                                PickerOption(
-                                    option.name,
-                                    selected = option.isSelected,
-                                    enabled = !picked,
-                                    onClick = { pick(option.choice) },
-                                )
+                        if (onChooseNone == null && picker.options.isEmpty()) {
+                            Text(stringResource(R.string.package_picker_empty))
+                        } else {
+                            Column(Modifier.selectableGroup()) {
+                                if (onChooseNone != null) {
+                                    PickerOption(
+                                        stringResource(R.string.package_picker_none),
+                                        selected = isNoneSelected,
+                                        enabled = !picked,
+                                        onClick = { pick(onChooseNone) },
+                                    )
+                                }
+                                for (option in picker.options) {
+                                    PickerOption(
+                                        option.name,
+                                        selected = option.isSelected,
+                                        enabled = !picked,
+                                        onClick = { pick { onChoose(option.choice) } },
+                                    )
+                                }
                             }
                         }
                 }
