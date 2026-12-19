@@ -10,14 +10,18 @@ import io.github.octoclonius.libreauto.datastore.jsonDataStore
 import io.github.octoclonius.libreauto.packages.packageChanges
 import io.github.octoclonius.libreauto.projection.trust.PackageChoice
 import io.github.octoclonius.libreauto.projection.trust.PackageOption
+import io.github.octoclonius.libreauto.projection.trust.isInstalled
 import io.github.octoclonius.libreauto.projection.trust.isSignedWith
 import io.github.octoclonius.libreauto.projection.trust.packageOptions
+import io.github.octoclonius.libreauto.projection.trust.signer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.nullable
@@ -50,25 +54,31 @@ internal constructor(
 
     protected val packageManager: PackageManager = context.packageManager
     private val dataStore = jsonDataStore(context, name, PackageChoice.serializer().nullable, null)
+    private val selection: Flow<PackageChoice?> = dataStore.data
+    private val libreAutoSigner by lazy { packageManager.signer(context.packageName) }
+    private val packagesChanged: Flow<Unit> = packageChanges(context).map {}.onStart { emit(Unit) }
 
-    val selection: Flow<PackageChoice?> = dataStore.data
+    val choice: Flow<PackageChoice?> =
+        combine(selection, packagesChanged) { selected, _ ->
+                selected?.takeIf { packageManager.isInstalled(it.packageName) } ?: defaultChoice()
+            }
+            .flowOn(Dispatchers.IO)
 
-    val selectedPackageChanges: Flow<Unit> =
-        packageChanges(context).filter { it == selection.first()?.packageName }.map {}
+    fun start() {
+        externalScope.launch { packagesChanged.collect { forgetUninstalled() } }
+    }
 
     suspend fun options(): List<PackageOption> {
-        val chosen = selection.first()
+        val chosen = choice.first()
         return withContext(Dispatchers.IO) {
             packageManager.packageOptions(
-                packageManager.queryIntentServices(Intent(serviceAction), 0).map {
-                    it.serviceInfo.applicationInfo
-                },
+                declaringServices().map { it.applicationInfo },
                 chosen,
             )
         }
     }
 
-    suspend fun select(choice: PackageChoice?) {
+    suspend fun select(choice: PackageChoice) {
         externalScope.launch { dataStore.updateData { choice } }.join()
     }
 
@@ -105,11 +115,31 @@ internal constructor(
             ?.activityInfo
             ?.let { ComponentName(it.packageName, it.name) }
 
+    private suspend fun forgetUninstalled() {
+        val selected = selection.first() ?: return
+        if (withContext(Dispatchers.IO) { packageManager.isInstalled(selected.packageName) }) return
+        Log.i(
+            TAG,
+            "Forgot the $role ${selected.packageName}: it's no longer installed or no longer a $role",
+        )
+        dataStore.updateData { saved -> saved.takeUnless { it == selected } }
+    }
+
+    private fun defaultChoice(): PackageChoice? {
+        val signer = libreAutoSigner ?: return null
+        return declaringServices()
+            .map { it.packageName }
+            .distinct()
+            .singleOrNull { packageManager.isSignedWith(it, signer) }
+            ?.let { PackageChoice(it, signer) }
+    }
+
+    private fun declaringServices(): List<ServiceInfo> =
+        packageManager.queryIntentServices(Intent(serviceAction), 0).map { it.serviceInfo }
+
     private fun service(choice: PackageChoice): ServiceInfo {
         val packageName = choice.packageName
-        try {
-            packageManager.getApplicationInfo(packageName, 0)
-        } catch (_: PackageManager.NameNotFoundException) {
+        if (!packageManager.isInstalled(packageName)) {
             throw UnusableComponentException(CarComponentError.NOT_INSTALLED, "Not installed")
         }
         if (!packageManager.isSignedWith(packageName, choice.signer)) {

@@ -40,6 +40,7 @@
     <string name="car_system_ui_invalid">Invalid system UI</string>
 
     <string name="package_picker_none">None</string>
+    <string name="package_picker_empty">No compatible app installed</string>
 
     <string name="settings_title">Settings</string>
     <string name="customization_title">Customization</string>

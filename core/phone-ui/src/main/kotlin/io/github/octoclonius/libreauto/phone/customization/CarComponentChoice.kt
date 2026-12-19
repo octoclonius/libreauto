@@ -25,11 +25,11 @@ class CarComponentChoice(
     private var pickerJob: Job? = null
 
     init {
-        scope.launch { repository.selectedPackageChanges.collect { check() } }
+        scope.launch { repository.choice.collect(::check) }
     }
 
     fun refresh() {
-        check()
+        scope.launch { check(repository.choice.first()) }
     }
 
     fun openPicker() {
@@ -45,18 +45,14 @@ class CarComponentChoice(
         _uiState.update { it.copy(picker = null) }
     }
 
-    fun choose(choice: PackageChoice?) {
+    fun choose(choice: PackageChoice) {
         closePicker()
-        scope.launch {
-            repository.select(choice)
-            check()
-        }
+        scope.launch { repository.select(choice) }
     }
 
-    private fun check() {
+    private fun check(choice: PackageChoice?) {
         checkJob?.cancel()
         checkJob = scope.launch {
-            val choice = repository.selection.first()
             if (choice == null) {
                 updateSelection(Selection.None)
                 return@launch
