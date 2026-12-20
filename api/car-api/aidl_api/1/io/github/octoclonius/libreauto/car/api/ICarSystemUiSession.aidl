@@ -28,4 +28,5 @@ interface ICarSystemUiSession {
   oneway void setPhoneSetting(io.github.octoclonius.libreauto.car.api.PhoneSetting setting, boolean isOn) = 8;
   oneway void onNotificationClick(String key, int rank, int count) = 9;
   oneway void onNotificationClear(String packageName, in android.os.UserHandle user, String key, boolean isHeadsUp, int rank, int count) = 10;
+  oneway void onNotificationDirectReplied(String key) = 11;
 }

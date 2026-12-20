@@ -62,6 +62,10 @@ class CarSystemUiSession internal constructor(private val session: ICarSystemUiS
         }
     }
 
+    fun onNotificationDirectReplied(key: String) {
+        call("take a notification direct reply") { it.onNotificationDirectReplied(key) }
+    }
+
     private fun call(action: String, block: (ICarSystemUiSession) -> Unit) {
         try {
             block(session)
