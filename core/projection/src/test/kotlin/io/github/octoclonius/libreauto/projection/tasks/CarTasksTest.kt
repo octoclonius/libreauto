@@ -8,27 +8,69 @@ import org.junit.jupiter.api.Test
 class CarTasksTest {
 
     private val home = "io.github.octoclonius.libreauto"
+    private val systemUi = "io.github.octoclonius.libreauto.systemui"
 
     @Test
     fun theHomeIsLeftOut() {
-        val state = carTasks(listOf(DisplayTask(1, "maps"), DisplayTask(2, home)), home)
+        val state = carTasks(listOf(DisplayTask(1, "maps"), DisplayTask(2, home)), home, systemUi)
+        assertEquals(listOf(CarTask(1, "maps")), state.tasks)
+    }
+
+    @Test
+    fun theSystemUiIsLeftOut() {
+        val state =
+            carTasks(listOf(DisplayTask(3, systemUi), DisplayTask(1, "maps")), home, systemUi)
         assertEquals(listOf(CarTask(1, "maps")), state.tasks)
     }
 
     @Test
     fun theTopAppIsInFront() {
-        val state = carTasks(listOf(DisplayTask(1, "maps"), DisplayTask(2, "music")), home)
+        val state =
+            carTasks(listOf(DisplayTask(1, "maps"), DisplayTask(2, "music")), home, systemUi)
+        assertEquals(1, state.frontTaskId)
+    }
+
+    @Test
+    fun theAppUnderTheSystemUiIsInFront() {
+        val state =
+            carTasks(
+                listOf(DisplayTask(3, systemUi), DisplayTask(1, "maps"), DisplayTask(2, home)),
+                home,
+                systemUi,
+            )
         assertEquals(1, state.frontTaskId)
     }
 
     @Test
     fun nothingIsInFrontWhileTheHomeIsOnTop() {
-        val state = carTasks(listOf(DisplayTask(2, home), DisplayTask(1, "maps")), home)
+        val state = carTasks(listOf(DisplayTask(2, home), DisplayTask(1, "maps")), home, systemUi)
+        assertEquals(null, state.frontTaskId)
+    }
+
+    @Test
+    fun nothingIsInFrontWhileTheHomeIsUnderTheSystemUi() {
+        val state =
+            carTasks(
+                listOf(DisplayTask(3, systemUi), DisplayTask(2, home), DisplayTask(1, "maps")),
+                home,
+                systemUi,
+            )
+        assertEquals(null, state.frontTaskId)
+    }
+
+    @Test
+    fun nothingIsInFrontWhileTheHomeIsOnTopOfALauncherThatIsAlsoTheSystemUi() {
+        val state = carTasks(listOf(DisplayTask(2, home), DisplayTask(1, "maps")), home, home)
         assertEquals(null, state.frontTaskId)
     }
 
     @Test
     fun noTasksMeansNothingInFront() {
-        assertEquals(CarTasksState.NONE, carTasks(emptyList(), home))
+        assertEquals(CarTasksState.NONE, carTasks(emptyList(), home, systemUi))
+    }
+
+    @Test
+    fun onlyTheSystemUiMeansNothingInFront() {
+        assertEquals(CarTasksState.NONE, carTasks(listOf(DisplayTask(3, systemUi)), home, systemUi))
     }
 }

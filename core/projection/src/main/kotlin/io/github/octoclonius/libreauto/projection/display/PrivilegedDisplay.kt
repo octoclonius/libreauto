@@ -92,6 +92,7 @@ internal class PrivilegedDisplay(
                     layout.apps.height,
                     layout.appsDensity,
                     home,
+                    carTasks.systemUiPackage,
                     openTasks.toTypedArray(),
                     remembered.frontTaskId ?: NO_TASK,
                     listener,

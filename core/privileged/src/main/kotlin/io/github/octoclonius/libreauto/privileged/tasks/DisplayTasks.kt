@@ -22,6 +22,7 @@ internal class DisplayTasks(
     private val context: Context,
     private val displayId: Int,
     private val homePackage: String,
+    private val systemUiPackage: String,
     private val listener: IDisplayTaskListener,
 ) : Closeable {
 
@@ -124,7 +125,7 @@ internal class DisplayTasks(
     fun moveToPhone() {
         val tasks =
             taskManager.getTasks(Int.MAX_VALUE, false, false, displayId).filter {
-                it.packageName != homePackage
+                it.packageName != homePackage && it.packageName != systemUiPackage
             }
         for (task in tasks) {
             taskManager.moveRootTaskToDisplayOnTopOrBottom(
