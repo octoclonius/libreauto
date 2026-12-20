@@ -40,6 +40,11 @@ internal class NotificationActions(private val appUserId: Int) {
         )
     }
 
+    fun directReplied(requester: String, key: String) {
+        if (!hasNotificationAccess(requester)) return
+        statusBar.onNotificationDirectReplied(key)
+    }
+
     private fun hasNotificationAccess(requester: String): Boolean {
         val isAllowed =
             notifications.getEnabledNotificationListeners(appUserId).any {

@@ -18,6 +18,8 @@ public interface IStatusBarService extends IInterface {
             boolean fromBundle)
             throws RemoteException;
 
+    void onNotificationDirectReplied(String key) throws RemoteException;
+
     abstract class Stub extends Binder implements IStatusBarService {
         public static IStatusBarService asInterface(IBinder obj) {
             throw new RuntimeException("Stub!");

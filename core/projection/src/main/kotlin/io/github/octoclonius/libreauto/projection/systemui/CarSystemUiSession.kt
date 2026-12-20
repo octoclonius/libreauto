@@ -98,6 +98,12 @@ internal class CarSystemUiSession(
         }
     }
 
+    override fun onNotificationDirectReplied(key: String) {
+        privileged.call("report a notification direct reply") {
+            it.onNotificationDirectReplied(systemUiPackage, key)
+        }
+    }
+
     private fun carTask(taskId: Int): CarTask? {
         val task = tasks.state.value.tasks.firstOrNull { it.taskId == taskId }
         if (task == null) Log.w(TAG, "Refused the task $taskId: it isn't on the car display")

@@ -33,5 +33,7 @@ interface IPrivilegedService {
 
     oneway void onNotificationClear(String requester, String pkg, in UserHandle user, String key, boolean isHeadsUp, int rank, int count) = 29;
 
+    oneway void onNotificationDirectReplied(String requester, String key) = 32;
+
     IPhoneBluetoothService getBluetoothService() = 26;
 }

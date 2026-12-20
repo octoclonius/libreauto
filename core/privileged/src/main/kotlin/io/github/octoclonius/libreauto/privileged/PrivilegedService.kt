@@ -202,6 +202,12 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
         }
     }
 
+    override fun onNotificationDirectReplied(requester: String, key: String) {
+        identityCall(TAG, "Reporting a notification direct reply") {
+            notificationActions.directReplied(requester, key)
+        }
+    }
+
     override fun getBluetoothService(): IPhoneBluetoothService = bluetoothService
 
     override fun exitAccessoryMode() {
