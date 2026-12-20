@@ -69,7 +69,8 @@ internal class CarSession(
     private val scope = CoroutineScope(SupervisorJob() + dispatcher)
 
     private val displays = CarDisplays(CarHome(context, components.launcher.home))
-    private val tasks = CarTasks(displays.car, scope, openTasks)
+    private val tasks =
+        CarTasks(displays.car, scope, openTasks, components.systemUi.service.packageName)
     private val systemUi =
         CarSystemUiConnection(
             context,

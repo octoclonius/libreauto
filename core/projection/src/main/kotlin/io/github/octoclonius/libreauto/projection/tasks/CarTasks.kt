@@ -21,6 +21,7 @@ internal class CarTasks(
     private val display: CarDisplay,
     private val scope: CoroutineScope,
     private val openTasks: OpenCarTasksRepository,
+    val systemUiPackage: String,
 ) {
     private var listener: IDisplayTaskListener? = null
 
@@ -44,7 +45,7 @@ internal class CarTasks(
                     val reporting = this
                     scope.launch {
                         if (listener !== reporting) return@launch
-                        val state = carTasks(tasks.toList(), homePackage)
+                        val state = carTasks(tasks.toList(), homePackage, systemUiPackage)
                         _state.value = state
                         openTasks.save(state)
                     }
@@ -72,10 +73,19 @@ internal class CarTasks(
     }
 }
 
-internal fun carTasks(tasks: List<DisplayTask>, homePackage: String): CarTasksState {
-    val front = tasks.firstOrNull()?.takeIf { it.packageName != homePackage }
+internal fun carTasks(
+    tasks: List<DisplayTask>,
+    homePackage: String,
+    systemUiPackage: String,
+): CarTasksState {
+    val front =
+        tasks
+            .firstOrNull { it.packageName == homePackage || it.packageName != systemUiPackage }
+            ?.takeIf { it.packageName != homePackage }
     return CarTasksState(
-        tasks.filter { it.packageName != homePackage }.map { CarTask(it.taskId, it.packageName) },
+        tasks
+            .filter { it.packageName != homePackage && it.packageName != systemUiPackage }
+            .map { CarTask(it.taskId, it.packageName) },
         front?.taskId,
     )
 }

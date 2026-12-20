@@ -47,6 +47,7 @@ private constructor(
             height: Int,
             densityDpi: Int,
             home: ComponentName,
+            systemUiPackage: String,
             openTasks: List<DisplayTask>,
             frontTaskId: Int,
             listener: IDisplayTaskListener,
@@ -70,9 +71,10 @@ private constructor(
                     "Watching the tasks on the car display",
                     onFailure = display::close,
                 ) {
-                    DisplayTasks(context, display.id, home.packageName, listener).apply {
-                        start(openTasks, frontTaskId)
-                    }
+                    DisplayTasks(context, display.id, home.packageName, systemUiPackage, listener)
+                        .apply {
+                            start(openTasks, frontTaskId)
+                        }
                 }
             val session =
                 CarDisplaySession(context, display, tasks, keys, appUid, listener.asBinder())
