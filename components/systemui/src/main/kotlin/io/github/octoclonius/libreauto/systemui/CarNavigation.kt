@@ -24,14 +24,13 @@ internal class CarNavigation(
 
     override fun onAppsButton() {
         quickSettings.close()
-        if (callScreen.close() || isAppInFront()) showHome() else session.showAllApps()
+        if (callScreen.close() || isAppInFront()) session.showHome() else session.showAllApps()
     }
 
-    fun onHomeButton() {
+    fun onCloseSystemDialogs() {
         rail.cancelClosing()
         quickSettings.close()
         callScreen.close()
-        showHome()
     }
 
     fun onBackButton() {
@@ -81,8 +80,4 @@ internal class CarNavigation(
     }
 
     private fun isAppInFront(): Boolean = tasks.value.frontTaskId != null
-
-    private fun showHome() {
-        session.showHome()
-    }
 }

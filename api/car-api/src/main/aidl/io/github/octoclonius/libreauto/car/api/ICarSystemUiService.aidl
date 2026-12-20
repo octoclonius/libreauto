@@ -10,6 +10,8 @@ import io.github.octoclonius.libreauto.car.api.ScreenInsets;
 import io.github.octoclonius.libreauto.car.api.ScreenRect;
 
 interface ICarSystemUiService {
+    const String SYSTEM_DIALOG_REASON_HOME_KEY = "homekey";
+
     int getApiVersion() = 1;
 
     oneway void startSession(int coreApiVersion, ICarSystemUiSession session, in CarStatusBar statusBar) = 2;
@@ -29,4 +31,6 @@ interface ICarSystemUiService {
     oneway void onTouchEvent(in MotionEvent event) = 9;
 
     oneway void endSession() = 10;
+
+    oneway void closeSystemDialogs(String reason) = 11;
 }

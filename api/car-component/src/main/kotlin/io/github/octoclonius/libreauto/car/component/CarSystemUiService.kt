@@ -70,6 +70,10 @@ abstract class CarSystemUiService : Service() {
                 callbacks.post { this@CarSystemUiService.onKey(keyCode) }
             }
 
+            override fun closeSystemDialogs(reason: String) {
+                callbacks.post { onCloseSystemDialogs(reason) }
+            }
+
             override fun onTouchEvent(event: MotionEvent) {
                 callbacks.post {
                     presentation?.dispatchTouchEvent(event)
@@ -112,6 +116,8 @@ abstract class CarSystemUiService : Service() {
     @MainThread open fun onTasksChanged(tasks: List<CarTask>, frontTaskId: Int) {}
 
     @MainThread open fun onKey(keyCode: Int) {}
+
+    @MainThread open fun onCloseSystemDialogs(reason: String) {}
 
     @MainThread open fun onSessionEnded() {}
 

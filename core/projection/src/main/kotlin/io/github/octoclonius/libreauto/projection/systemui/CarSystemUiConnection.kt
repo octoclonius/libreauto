@@ -2,7 +2,7 @@ package io.github.octoclonius.libreauto.projection.systemui
 
 import android.content.Context
 import android.os.IBinder
-import android.view.KeyEvent
+import android.util.Log
 import android.view.MotionEvent
 import io.github.octoclonius.libreauto.car.api.CAR_API_VERSION
 import io.github.octoclonius.libreauto.car.api.CarGeometry
@@ -39,6 +39,10 @@ internal class CarSystemUiConnection(
         systemUi.service,
         systemUi.signer,
     ) {
+
+    private companion object {
+        const val TAG = "CarSystemUiConnection"
+    }
 
     fun start(scope: CoroutineScope) {
         scope.launch(Dispatchers.Main.immediate) { bind() }
@@ -95,13 +99,16 @@ internal class CarSystemUiConnection(
         started.value?.call(peer, "take a touch") { it.onTouchEvent(event) } != null
 
     fun onKey(keyCode: Int) {
-        val isForwarded =
-            started.value?.call(peer, "take the key $keyCode") { it.onKey(keyCode) } != null
-        if (isForwarded) return
-        when (keyCode) {
-            KeyEvent.KEYCODE_HOME -> displays.car.showHome()
-            KeyEvent.KEYCODE_BACK -> displays.car.sendKey(KeyEvent.KEYCODE_BACK)
+        val service = started.value
+        if (service == null) {
+            Log.w(TAG, "Dropped the key $keyCode: no car system UI session is running")
+            return
         }
+        service.call(peer, "take the key $keyCode") { it.onKey(keyCode) }
+    }
+
+    fun closeSystemDialogs(reason: String) {
+        started.value?.call(peer, "close its system dialogs") { it.closeSystemDialogs(reason) }
     }
 
     override fun close() {

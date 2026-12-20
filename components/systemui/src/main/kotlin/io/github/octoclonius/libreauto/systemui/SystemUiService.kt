@@ -73,10 +73,11 @@ class SystemUiService : CarSystemUiService() {
 
     override fun onKey(keyCode: Int) {
         val navigation = carUi.value?.navigation ?: return
-        when (keyCode) {
-            KeyEvent.KEYCODE_HOME -> navigation.onHomeButton()
-            KeyEvent.KEYCODE_BACK -> navigation.onBackButton()
-        }
+        if (keyCode == KeyEvent.KEYCODE_BACK) navigation.onBackButton()
+    }
+
+    override fun onCloseSystemDialogs(reason: String) {
+        carUi.value?.navigation?.onCloseSystemDialogs()
     }
 
     override fun onSessionEnded() {
