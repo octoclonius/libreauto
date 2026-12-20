@@ -4,14 +4,18 @@ import android.content.Context
 import android.media.AudioManager
 import android.util.Log
 import android.view.KeyEvent
+import io.github.octoclonius.libreauto.car.api.ICarSystemUiService
 import io.github.octoclonius.libreauto.projection.calls.PhoneCalls
+import io.github.octoclonius.libreauto.projection.display.CarDisplay
 import io.github.octoclonius.libreauto.projection.media.pressMediaKey
+import io.github.octoclonius.libreauto.projection.systemui.CarSystemUiConnection
 import io.github.octoclonius.libreauto.protocol.input.CarButton
 
 internal class CarButtons(
     context: Context,
     private val calls: PhoneCalls,
-    private val onNavigationKey: (keyCode: Int) -> Unit,
+    private val carDisplay: CarDisplay,
+    private val systemUi: CarSystemUiConnection,
 ) {
 
     private companion object {
@@ -34,9 +38,10 @@ internal class CarButtons(
         if (mediaKey != null) {
             audioManager.pressMediaKey(mediaKey)
         } else if (code == CarButton.HOME) {
-            onNavigationKey(KeyEvent.KEYCODE_HOME)
+            systemUi.closeSystemDialogs(ICarSystemUiService.SYSTEM_DIALOG_REASON_HOME_KEY)
+            carDisplay.showHome()
         } else if (code == CarButton.BACK) {
-            onNavigationKey(KeyEvent.KEYCODE_BACK)
+            systemUi.onKey(KeyEvent.KEYCODE_BACK)
         } else if (code == CarButton.CALL) {
             Log.i(TAG, "The car's call button answers the ringing call, if any")
             calls.acceptRingingCall()

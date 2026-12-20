@@ -28,4 +28,6 @@ interface ICarSystemUiService {
   oneway void onKey(int keyCode) = 8;
   oneway void onTouchEvent(in android.view.MotionEvent event) = 9;
   oneway void endSession() = 10;
+  oneway void closeSystemDialogs(String reason) = 11;
+  const String SYSTEM_DIALOG_REASON_HOME_KEY = "homekey";
 }
