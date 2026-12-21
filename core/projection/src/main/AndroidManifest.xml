@@ -32,6 +32,12 @@
         <intent>
             <action android:name="io.github.octoclonius.libreauto.car.api.CarSystemUiService" />
         </intent>
+        <intent>
+            <action android:name="android.intent.action.MEDIA_BUTTON" />
+        </intent>
+        <intent>
+            <action android:name="android.media.browse.MediaBrowserService" />
+        </intent>
         <package
             android:name="moe.shizuku.privileged.api"
             tools:node="remove" />

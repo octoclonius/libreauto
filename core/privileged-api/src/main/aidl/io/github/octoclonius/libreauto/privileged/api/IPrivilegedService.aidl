@@ -10,6 +10,7 @@ import io.github.octoclonius.libreauto.privileged.api.IAudioActivityListener;
 import io.github.octoclonius.libreauto.privileged.api.ICarAudioSession;
 import io.github.octoclonius.libreauto.privileged.api.ICarDisplaySession;
 import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener;
+import io.github.octoclonius.libreauto.privileged.api.IOnMediaKeyEventSessionChangedListener;
 import io.github.octoclonius.libreauto.privileged.api.IPhoneBluetoothService;
 
 interface IPrivilegedService {
@@ -36,4 +37,8 @@ interface IPrivilegedService {
     oneway void onNotificationDirectReplied(String requester, String key) = 32;
 
     IPhoneBluetoothService getBluetoothService() = 26;
+
+    void addOnMediaKeyEventSessionChangedListener(IOnMediaKeyEventSessionChangedListener listener) = 33;
+
+    void removeOnMediaKeyEventSessionChangedListener(IOnMediaKeyEventSessionChangedListener listener) = 34;
 }
