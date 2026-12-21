@@ -42,6 +42,7 @@ internal class NowPlaying(
     private var followed: Followed? = null
     private var mediaSource = ""
     private var track: Track? = null
+    private var sentTrack: Track? = null
     private var sentArt: Bitmap? = null
     private var playbackState: PlaybackState? = null
     private var isShuffle = false
@@ -92,6 +93,7 @@ internal class NowPlaying(
         artJob?.cancel()
         artJob = null
         track = null
+        sentTrack = null
         sentArt = null
         playbackState = null
         isShuffle = false
@@ -113,19 +115,15 @@ internal class NowPlaying(
             return
         }
         val bitmap = description.iconBitmap
-        val isNewTrack = next != track
-        if (!isNewTrack && bitmap == null) return
-        if (isNewTrack) {
-            track = next
-            sentArt = null
-        }
-        val previousArt = sentArt
+        if (next == track && bitmap == null) return
+        track = next
         artJob?.cancel()
         artJob = scope.launch {
             val art = albumArt(context, bitmap, description.iconUri)
-            if (!isNewTrack && (art == null || art.sameAs(previousArt))) return@launch
-            sentArt = art
+            if (next == sentTrack && (art == null || art.sameAs(sentArt))) return@launch
             val png = art?.let { albumArtPng(it) }
+            sentTrack = next
+            sentArt = art
             sender.send(
                 MediaPlaybackStatusMessageType.METADATA,
                 mediaPlaybackMetadata(
