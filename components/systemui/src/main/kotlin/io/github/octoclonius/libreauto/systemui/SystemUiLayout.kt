@@ -6,6 +6,7 @@ import io.github.octoclonius.libreauto.car.api.ScreenInsets
 import io.github.octoclonius.libreauto.car.api.ScreenRect
 import io.github.octoclonius.libreauto.car.api.appsArea
 import io.github.octoclonius.libreauto.car.api.cutoutInsets
+import io.github.octoclonius.libreauto.car.api.inset
 import io.github.octoclonius.libreauto.car.api.safeInsets
 import io.github.octoclonius.libreauto.car.api.union
 import kotlin.math.roundToInt
@@ -22,7 +23,6 @@ internal data class SystemUiLayout(
     val isDriverOnRight: Boolean,
     val railSide: RailSide,
     val rail: ScreenRect,
-    val railContentInsets: ScreenInsets,
     val providedInsets: ScreenInsets,
     val apps: ScreenRect,
 )
@@ -41,7 +41,7 @@ internal fun systemUiLayout(geometry: CarGeometry): SystemUiLayout {
             thickness,
             geometry.isDriverOnRight,
         )
-    val (rail, providedInsets) =
+    val (strip, providedInsets) =
         when (side) {
             RailSide.Left -> {
                 val edge = permanent.left + thickness
@@ -59,20 +59,22 @@ internal fun systemUiLayout(geometry: CarGeometry): SystemUiLayout {
     return SystemUiLayout(
         geometry.isDriverOnRight,
         side,
-        rail,
-        geometry.safeInsets.within(rail, width, height),
+        strip.intersect(ScreenRect(0, 0, width, height).inset(geometry.safeInsets)),
         providedInsets,
         geometry.appsArea(providedInsets),
     )
 }
 
-private fun ScreenInsets.within(area: ScreenRect, width: Int, height: Int): ScreenInsets =
-    ScreenInsets(
-        (left - area.left).coerceAtLeast(0),
-        (top - area.top).coerceAtLeast(0),
-        (right - (width - area.right)).coerceAtLeast(0),
-        (bottom - (height - area.bottom)).coerceAtLeast(0),
+private fun ScreenRect.intersect(other: ScreenRect): ScreenRect {
+    val left = maxOf(left, other.left)
+    val top = maxOf(top, other.top)
+    return ScreenRect(
+        left,
+        top,
+        minOf(right, other.right).coerceAtLeast(left),
+        minOf(bottom, other.bottom).coerceAtLeast(top),
     )
+}
 
 private fun railSide(width: Int, height: Int, thickness: Int, isDriverOnRight: Boolean): RailSide =
     when {
