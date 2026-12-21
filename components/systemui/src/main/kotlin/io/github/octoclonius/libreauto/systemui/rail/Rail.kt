@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -112,7 +111,6 @@ fun Rail(
     isDriverOnRight: Boolean,
     carStatusBar: CarStatusBar,
     isCallUnderWay: Boolean,
-    contentPadding: PaddingValues,
     apps: List<RailApp>,
     closingTaskId: Int?,
     isAppInFront: Boolean,
@@ -162,20 +160,18 @@ fun Rail(
             isClosing && closeBounds?.contains(it) != true
         }
     ) {
-        Box(Modifier.padding(contentPadding)) {
-            if (side == RailSide.Bottom) {
-                BottomRail(
-                    status,
-                    isDriverOnRight,
-                    apps.size,
-                    onStatusClick,
-                    onShownCount,
-                    slots,
-                    button,
-                )
-            } else {
-                SideRail(status, apps.size, onStatusClick, onShownCount, slots, button)
-            }
+        if (side == RailSide.Bottom) {
+            BottomRail(
+                status,
+                isDriverOnRight,
+                apps.size,
+                onStatusClick,
+                onShownCount,
+                slots,
+                button,
+            )
+        } else {
+            SideRail(status, apps.size, onStatusClick, onShownCount, slots, button)
         }
     }
 }

@@ -1,13 +1,11 @@
 package io.github.octoclonius.libreauto.systemui.rail
 
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.octoclonius.libreauto.car.api.CarStatusBar
 import io.github.octoclonius.libreauto.car.api.CarTask
@@ -41,22 +39,11 @@ internal fun RailContent(
     val shownTasks by tasks.collectAsStateWithLifecycle()
     val phoneCalls by calls.collectAsStateWithLifecycle()
     val callScreenShown by isCallScreenShown.collectAsStateWithLifecycle()
-    val insets = layout.railContentInsets
-    val padding =
-        with(LocalDensity.current) {
-            PaddingValues.Absolute(
-                left = insets.left.toDp(),
-                top = insets.top.toDp(),
-                right = insets.right.toDp(),
-                bottom = insets.bottom.toDp(),
-            )
-        }
     Rail(
         side = layout.railSide,
         isDriverOnRight = layout.isDriverOnRight,
         carStatusBar = statusBar,
         isCallUnderWay = isCallUnderWay(phoneCalls),
-        contentPadding = padding,
         apps = apps.filter { it.task.taskId !in closedTaskIds },
         closingTaskId = closingTaskId,
         isAppInFront = shownTasks.frontTaskId != null || callScreenShown,

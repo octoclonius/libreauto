@@ -71,16 +71,36 @@ class SystemUiLayoutTest {
     }
 
     @Test
-    fun theRailReachesTheEdgeAndKeepsTheContentInsetsOnItsSide() {
+    fun theRailStaysInsideTheInsets() {
         val insets = ScreenInsets(30, 10, 40, 20)
         val layout =
             systemUiLayout(geometry(800, 480, stableInsets = insets, contentInsets = insets))
-        assertEquals(ScreenRect(0, 0, 30 + RAIL_THICKNESS_DP, 480), layout.rail)
-        assertEquals(
-            ScreenInsets(30, 10, 0, 20),
-            layout.railContentInsets,
-        )
+        assertEquals(ScreenRect(30, 10, 30 + RAIL_THICKNESS_DP, 460), layout.rail)
         assertEquals(ScreenRect(30 + RAIL_THICKNESS_DP, 10, 760, 460), layout.apps)
+    }
+
+    @Test
+    fun aRailOnTheRightStaysInsideTheInsets() {
+        val insets = ScreenInsets(30, 10, 40, 20)
+        val layout =
+            systemUiLayout(
+                geometry(
+                    800,
+                    480,
+                    isDriverOnRight = true,
+                    stableInsets = insets,
+                    contentInsets = insets,
+                )
+            )
+        assertEquals(ScreenRect(760 - RAIL_THICKNESS_DP, 10, 760, 460), layout.rail)
+    }
+
+    @Test
+    fun aRailAtTheBottomStaysInsideTheInsets() {
+        val insets = ScreenInsets(30, 10, 40, 20)
+        val layout =
+            systemUiLayout(geometry(720, 1280, stableInsets = insets, contentInsets = insets))
+        assertEquals(ScreenRect(30, 1260 - RAIL_THICKNESS_DP, 680, 1260), layout.rail)
     }
 
     @Test
@@ -97,19 +117,22 @@ class SystemUiLayoutTest {
         val insets = ScreenInsets(130, 0, 130, 0)
         val layout = systemUiLayout(geometry(800, 480, contentInsets = insets))
         assertEquals(RailSide.Left, layout.railSide)
-        assertEquals(ScreenRect(0, 0, RAIL_THICKNESS_DP, 480), layout.rail)
+        assertEquals(ScreenInsets(RAIL_THICKNESS_DP, 0, 0, 0), layout.providedInsets)
         assertEquals(ScreenRect(130, 0, 670, 480), layout.apps)
+    }
+
+    @Test
+    fun contentInsetsOverTheWholeRailLeaveItEmpty() {
+        val layout =
+            systemUiLayout(geometry(800, 480, contentInsets = ScreenInsets(130, 0, 130, 0)))
+        assertEquals(ScreenRect(130, 0, 130, 480), layout.rail)
     }
 
     @Test
     fun aCutoutOnTheLeftKeepsItsWholeColumnOutOfTheApps() {
         val layout =
             systemUiLayout(geometry(1280, 720, cutouts = listOf(ScreenRect(0, 100, 300, 200))))
-        assertEquals(ScreenRect(0, 0, 300 + RAIL_THICKNESS_DP, 720), layout.rail)
-        assertEquals(
-            ScreenInsets(300, 0, 0, 0),
-            layout.railContentInsets,
-        )
+        assertEquals(ScreenRect(300, 0, 300 + RAIL_THICKNESS_DP, 720), layout.rail)
         assertEquals(ScreenRect(300 + RAIL_THICKNESS_DP, 0, 1280, 720), layout.apps)
     }
 
@@ -149,7 +172,7 @@ class SystemUiLayoutTest {
     }
 
     @Test
-    fun theRailSitsInsideTheStableInsetsAndPadsByTheContentInsets() {
+    fun contentInsetsNarrowTheRailWithoutMovingItsEdge() {
         val layout =
             systemUiLayout(
                 geometry(
@@ -159,11 +182,7 @@ class SystemUiLayoutTest {
                     contentInsets = ScreenInsets(50, 10, 0, 0),
                 )
             )
-        assertEquals(ScreenRect(0, 0, 20 + RAIL_THICKNESS_DP, 480), layout.rail)
-        assertEquals(
-            ScreenInsets(50, 10, 0, 0),
-            layout.railContentInsets,
-        )
+        assertEquals(ScreenRect(50, 10, 20 + RAIL_THICKNESS_DP, 480), layout.rail)
         assertEquals(ScreenRect(20 + RAIL_THICKNESS_DP, 10, 800, 480), layout.apps)
     }
 
