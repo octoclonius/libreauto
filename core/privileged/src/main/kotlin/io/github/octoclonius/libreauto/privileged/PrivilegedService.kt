@@ -19,6 +19,7 @@ import io.github.octoclonius.libreauto.privileged.api.IAudioActivityListener
 import io.github.octoclonius.libreauto.privileged.api.ICarAudioSession
 import io.github.octoclonius.libreauto.privileged.api.ICarDisplaySession
 import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener
+import io.github.octoclonius.libreauto.privileged.api.IOnMediaKeyEventSessionChangedListener
 import io.github.octoclonius.libreauto.privileged.api.IPhoneBluetoothService
 import io.github.octoclonius.libreauto.privileged.api.IPrivilegedService
 import io.github.octoclonius.libreauto.privileged.audio.CarAudioSession
@@ -31,6 +32,7 @@ import io.github.octoclonius.libreauto.privileged.display.CompanionAssociation
 import io.github.octoclonius.libreauto.privileged.display.DeclaredHome
 import io.github.octoclonius.libreauto.privileged.display.displayRequestError
 import io.github.octoclonius.libreauto.privileged.input.DisplayKeys
+import io.github.octoclonius.libreauto.privileged.media.MediaKeyEventSessions
 import io.github.octoclonius.libreauto.privileged.notifications.NotificationActions
 import io.github.octoclonius.libreauto.privileged.notifications.notificationVisibilityRequestError
 import io.github.octoclonius.libreauto.privileged.settings.PhoneSettings
@@ -55,6 +57,7 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
     private val callAccess = CallAccess(shellContext)
     private val notificationActions =
         NotificationActions(UserHandle.getUserHandleForUid(appUid).userId)
+    private val mediaKeyEventSessions = MediaKeyEventSessions(shellContext)
     private val displayLock = Any()
     private val audioLock = Any()
     private var carDisplay: CarDisplaySession? = null
@@ -211,6 +214,22 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
     }
 
     override fun getBluetoothService(): IPhoneBluetoothService = bluetoothService
+
+    override fun addOnMediaKeyEventSessionChangedListener(
+        listener: IOnMediaKeyEventSessionChangedListener
+    ) {
+        reportingCall(TAG, "Watching the media key event session") {
+            mediaKeyEventSessions.add(listener)
+        }
+    }
+
+    override fun removeOnMediaKeyEventSessionChangedListener(
+        listener: IOnMediaKeyEventSessionChangedListener
+    ) {
+        identityCall(TAG, "Stopping watching the media key event session") {
+            mediaKeyEventSessions.remove(listener)
+        }
+    }
 
     override fun exitAccessoryMode() {
         identityCall(TAG, "Leaving USB accessory mode") {

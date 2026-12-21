@@ -1,0 +1,22 @@
+syntax = "proto2";
+
+package io.github.octoclonius.libreauto.protocol.playback;
+
+message MediaPlaybackStatus {
+  optional int32 state = 1;
+  optional string media_source = 2;
+  optional uint32 playback_seconds = 3;
+  optional bool shuffle = 4;
+  optional bool repeat = 5;
+  optional bool repeat_one = 6;
+}
+
+message MediaPlaybackMetadata {
+  optional string song = 1;
+  optional string artist = 2;
+  optional string album = 3;
+  optional bytes album_art = 4;
+  optional string playlist = 5;
+  optional uint32 duration_seconds = 6;
+  optional int32 rating = 7;
+}

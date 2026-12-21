@@ -17,6 +17,7 @@ import io.github.octoclonius.libreauto.projection.input.CarButtons
 import io.github.octoclonius.libreauto.projection.input.InputChannel
 import io.github.octoclonius.libreauto.projection.media.MediaResumption
 import io.github.octoclonius.libreauto.projection.permissions.PermissionsRepository
+import io.github.octoclonius.libreauto.projection.playback.MediaPlaybackStatusChannel
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.projection.roles.CarComponents
 import io.github.octoclonius.libreauto.projection.roles.CarLauncherConnection
@@ -38,6 +39,7 @@ import io.github.octoclonius.libreauto.protocol.media.AudioType
 import io.github.octoclonius.libreauto.protocol.media.audioSink
 import io.github.octoclonius.libreauto.protocol.media.audioSource
 import io.github.octoclonius.libreauto.protocol.media.videoSink
+import io.github.octoclonius.libreauto.protocol.playback.mediaPlaybackStatusChannel
 import java.io.Closeable
 import java.io.IOException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -99,6 +101,7 @@ internal class CarSession(
             startVideo(services)
             startAudio(services)
             startBluetooth(services)
+            startMediaPlaybackStatus(services)
         }
     }
 
@@ -226,6 +229,22 @@ internal class CarSession(
                 version,
                 privileged,
                 permissions,
+                scope,
+            )
+        )
+    }
+
+    private fun startMediaPlaybackStatus(services: ServiceDiscoveryResponse) {
+        val channel = mediaPlaybackStatusChannel(services)
+        if (channel == null) {
+            Log.i(TAG, "The car has no media playback status channel")
+            return
+        }
+        open(
+            MediaPlaybackStatusChannel(
+                context,
+                link.sender(channel, SendPriority.DEFAULT),
+                privileged,
                 scope,
             )
         )
