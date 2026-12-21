@@ -12,6 +12,7 @@ import io.github.octoclonius.libreauto.protocol.media.PcmConfig
 import io.github.octoclonius.libreauto.protocol.media.audioSetupRequest
 import io.github.octoclonius.libreauto.protocol.media.parseMediaAck
 import io.github.octoclonius.libreauto.protocol.media.parseMediaSetupResponse
+import io.github.octoclonius.libreauto.protocol.media.preferredAudioConfig
 import java.net.ProtocolException
 
 internal class AudioChannel(
@@ -96,10 +97,7 @@ internal class AudioChannel(
                 "The car allows $maxUnacked unacked frames on the audio channel $channel"
             )
         }
-        val config =
-            response.config_indexes.firstNotNullOfOrNull { index ->
-                configs.firstOrNull { it.index == index && isEncodable(codec, it) }
-            }
+        val config = preferredAudioConfig(configs, response.config_indexes)
         if (config == null) {
             Log.w(
                 TAG,
