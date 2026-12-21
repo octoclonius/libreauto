@@ -25,6 +25,7 @@ import java.io.Closeable
 import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InterruptedIOException
+import java.util.concurrent.TimeUnit
 
 private const val CHUNK_MILLIS = 20
 
@@ -253,8 +254,7 @@ private constructor(
     private class MixSink(private val record: AudioRecord) : Closeable {
 
         private val pipe = ParcelFileDescriptor.createPipe()
-        private val chunkBytes =
-            record.format.frameSizeInBytes * record.sampleRate * CHUNK_MILLIS / 1000
+        private val chunkBytes = chunkBytes(record.format, record.sampleRate)
         private val thread = Thread(::copy, "audio-mix-sink")
         @Volatile private var isClosed = false
 
@@ -299,8 +299,7 @@ private constructor(
 
         private val pipe = ParcelFileDescriptor.createPipe()
         private val wakeUp = ParcelFileDescriptor.createPipe()
-        private val chunkBytes =
-            track.format.frameSizeInBytes * track.sampleRate * CHUNK_MILLIS / 1000
+        private val chunkBytes = chunkBytes(track.format, track.sampleRate)
         private val thread = Thread(::copy, "audio-mix-source")
 
         val writeEnd: ParcelFileDescriptor
@@ -358,3 +357,7 @@ private constructor(
         }
     }
 }
+
+private fun chunkBytes(format: AudioFormat, sampleRate: Int): Int =
+    (format.frameSizeInBytes.toLong() * sampleRate * CHUNK_MILLIS / TimeUnit.SECONDS.toMillis(1))
+        .toInt()

@@ -48,7 +48,16 @@ class PlaybackStatusRulesTest {
 
     @Test
     fun anUnknownPositionIsZero() {
-        assertEquals(0, playbackSeconds(-1, 1_000, 1f, isPlaying = true, now = 6_000))
+        assertEquals(
+            0,
+            playbackSeconds(
+                PlaybackState.PLAYBACK_POSITION_UNKNOWN,
+                1_000,
+                1f,
+                isPlaying = true,
+                now = 6_000,
+            ),
+        )
     }
 
     @Test

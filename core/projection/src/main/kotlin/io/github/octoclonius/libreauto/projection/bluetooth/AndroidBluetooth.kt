@@ -57,17 +57,26 @@ internal class AndroidBluetooth(
             override fun onReceive(context: Context, intent: Intent) {
                 when (intent.action) {
                     BluetoothAdapter.ACTION_STATE_CHANGED -> {
-                        val state = intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, -1)
+                        val state =
+                            intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR)
                         scope.launch { onAdapterState(state) }
                     }
                     BluetoothDevice.ACTION_BOND_STATE_CHANGED ->
                         if (isCar(intent)) {
-                            val state = intent.getIntExtra(BluetoothDevice.EXTRA_BOND_STATE, -1)
+                            val state =
+                                intent.getIntExtra(
+                                    BluetoothDevice.EXTRA_BOND_STATE,
+                                    BluetoothDevice.ERROR,
+                                )
                             scope.launch { listener.onBondState(state) }
                         }
                     BluetoothHeadset.ACTION_CONNECTION_STATE_CHANGED ->
                         if (isCar(intent)) {
-                            val state = intent.getIntExtra(BluetoothProfile.EXTRA_STATE, -1)
+                            val state =
+                                intent.getIntExtra(
+                                    BluetoothProfile.EXTRA_STATE,
+                                    BluetoothAdapter.ERROR,
+                                )
                             scope.launch { listener.onHandsFreeState(state) }
                         }
                 }
@@ -81,13 +90,19 @@ internal class AndroidBluetooth(
                 when (intent.action) {
                     BluetoothDevice.ACTION_PAIRING_REQUEST -> {
                         val variant =
-                            intent.getIntExtra(BluetoothDevice.EXTRA_PAIRING_VARIANT, Int.MIN_VALUE)
-                        if (variant == Int.MIN_VALUE) {
+                            intent.getIntExtra(
+                                BluetoothDevice.EXTRA_PAIRING_VARIANT,
+                                BluetoothDevice.ERROR,
+                            )
+                        if (variant == BluetoothDevice.ERROR) {
                             Log.w(TAG, "A pairing request from the car without a variant")
                             return
                         }
                         val key =
-                            intent.getIntExtra(BluetoothDevice.EXTRA_PAIRING_KEY, Int.MIN_VALUE)
+                            intent.getIntExtra(
+                                BluetoothDevice.EXTRA_PAIRING_KEY,
+                                BluetoothDevice.ERROR,
+                            )
                         scope.launch { listener.onPairingRequest(variant, key) }
                     }
                     BluetoothDevice.ACTION_KEY_MISSING -> scope.launch { listener.onKeyMissing() }

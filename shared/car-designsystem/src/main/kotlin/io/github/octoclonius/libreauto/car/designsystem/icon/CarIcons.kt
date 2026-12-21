@@ -44,7 +44,7 @@ fun loadCarIcon(
     size: Dp,
     fallback: () -> Drawable,
 ): Drawable {
-    if (iconResource == 0) return fallback()
+    if (iconResource == Resources.ID_NULL) return fallback()
     return withAppResources(packageManager, app) { resources ->
         val legacyDensity = iconDensity(carDensity, size.value / LEGACY_ICON_SIZE_DP)
         when (val icon = resources.getDrawableForDensity(iconResource, legacyDensity, null)) {

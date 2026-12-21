@@ -2,6 +2,7 @@ package io.github.octoclonius.libreauto.projection.playback
 
 import android.media.session.PlaybackState
 import io.github.octoclonius.libreauto.protocol.playback.MediaPlaybackState
+import java.util.concurrent.TimeUnit
 
 internal data class Track(
     val song: String?,
@@ -31,7 +32,7 @@ internal fun playbackSeconds(
     isPlaying: Boolean,
     now: Long,
 ): Int {
-    if (positionMillis < 0) return 0
+    if (positionMillis == PlaybackState.PLAYBACK_POSITION_UNKNOWN) return 0
     val elapsed =
         if (isPlaying && lastPositionUpdateTime in 1..now) {
             ((now - lastPositionUpdateTime) * playbackSpeed).toLong()
@@ -42,4 +43,6 @@ internal fun playbackSeconds(
 }
 
 private fun seconds(millis: Long): Int =
-    (millis.coerceAtLeast(0) / 1000).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+    TimeUnit.MILLISECONDS.toSeconds(millis.coerceAtLeast(0))
+        .coerceAtMost(Int.MAX_VALUE.toLong())
+        .toInt()
