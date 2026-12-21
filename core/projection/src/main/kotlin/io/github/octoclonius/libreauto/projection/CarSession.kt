@@ -5,6 +5,7 @@ import android.util.Log
 import io.github.octoclonius.libreauto.projection.audio.AudioChannel
 import io.github.octoclonius.libreauto.projection.audio.CarAudio
 import io.github.octoclonius.libreauto.projection.audio.MicrophoneChannel
+import io.github.octoclonius.libreauto.projection.audio.isEncodable
 import io.github.octoclonius.libreauto.projection.bluetooth.BluetoothChannel
 import io.github.octoclonius.libreauto.projection.calls.PhoneCalls
 import io.github.octoclonius.libreauto.projection.channel.CarChannel
@@ -181,7 +182,7 @@ internal class CarSession(
     private fun startAudio(services: ServiceDiscoveryResponse) {
         val sinks =
             listOf(AudioType.MEDIA, AudioType.GUIDANCE).mapNotNull { type ->
-                audioSink(services, type)?.let { type to it }
+                audioSink(services, type, ::isEncodable)?.let { type to it }
             }
         if (sinks.isEmpty()) Log.w(TAG, "The car has no media or guidance audio channel")
         val source = audioSource(services)
