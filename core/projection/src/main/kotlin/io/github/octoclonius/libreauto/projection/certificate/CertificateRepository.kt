@@ -36,7 +36,7 @@ class CertificateRepository(
         const val KEY_KEY = "key"
         const val KEY_ERROR = "error"
 
-        private const val CALL_TIMEOUT_MS = 5_000L
+        private const val CALL_TIMEOUT_MILLIS = 5_000L
 
         private const val NAME = "certificate_provider"
     }
@@ -110,7 +110,7 @@ class CertificateRepository(
             val call = FutureTask { client.call(METHOD_GET_CERTIFICATE, null, null) }
             Thread(call, "certificate-provider").apply { isDaemon = true }.start()
             return try {
-                call.get(CALL_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+                call.get(CALL_TIMEOUT_MILLIS, TimeUnit.MILLISECONDS)
             } catch (_: TimeoutException) {
                 unavailable("Timed out")
             } catch (e: ExecutionException) {

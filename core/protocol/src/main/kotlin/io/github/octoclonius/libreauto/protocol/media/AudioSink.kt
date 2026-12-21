@@ -66,4 +66,4 @@ internal fun pcmConfig(index: Int, config: AudioConfig): PcmConfig? {
 }
 
 fun pcmFrameBytes(config: PcmConfig, frameSamples: Int): Int =
-    frameSamples * config.channelCount * BIT_DEPTH_16 / 8
+    frameSamples * config.channelCount * BIT_DEPTH_16 / Byte.SIZE_BITS

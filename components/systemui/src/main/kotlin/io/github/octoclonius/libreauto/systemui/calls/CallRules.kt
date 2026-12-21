@@ -6,9 +6,9 @@ import android.telecom.DisconnectCause
 import android.telecom.TelecomManager
 import io.github.octoclonius.libreauto.telecom.isRinging
 
-private const val DISCONNECTED_CALL_SHORT_TIMEOUT_MS = 200L
-private const val DISCONNECTED_CALL_MEDIUM_TIMEOUT_MS = 2000L
-private const val DISCONNECTED_CALL_LONG_TIMEOUT_MS = 5000L
+private const val DISCONNECTED_CALL_SHORT_TIMEOUT_MILLIS = 200L
+private const val DISCONNECTED_CALL_MEDIUM_TIMEOUT_MILLIS = 2000L
+private const val DISCONNECTED_CALL_LONG_TIMEOUT_MILLIS = 5000L
 
 internal fun callStatus(state: Int): CallStatus? =
     when {
@@ -32,13 +32,13 @@ internal fun audioOutputType(endpointType: Int): AudioOutputType? =
 
 internal fun disconnectedCallDelayMillis(cause: Int): Long =
     when (cause) {
-        DisconnectCause.LOCAL -> DISCONNECTED_CALL_SHORT_TIMEOUT_MS
+        DisconnectCause.LOCAL -> DISCONNECTED_CALL_SHORT_TIMEOUT_MILLIS
         DisconnectCause.REMOTE,
-        DisconnectCause.ERROR -> DISCONNECTED_CALL_MEDIUM_TIMEOUT_MS
+        DisconnectCause.ERROR -> DISCONNECTED_CALL_MEDIUM_TIMEOUT_MILLIS
         DisconnectCause.REJECTED,
         DisconnectCause.MISSED,
         DisconnectCause.CANCELED -> 0L
-        else -> DISCONNECTED_CALL_LONG_TIMEOUT_MS
+        else -> DISCONNECTED_CALL_LONG_TIMEOUT_MILLIS
     }
 
 internal fun callCapabilities(capabilities: Int, hasConferenceableCall: Boolean): Int =

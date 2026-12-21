@@ -13,6 +13,7 @@ import kotlinx.coroutines.withContext
 
 private const val TAG = "AlbumArt"
 private const val ART_SIZE = 256
+private const val IGNORED_PNG_QUALITY = 100
 private val LOCAL_SCHEMES =
     setOf(
         ContentResolver.SCHEME_CONTENT,
@@ -30,7 +31,7 @@ internal suspend fun albumArt(context: Context, bitmap: Bitmap?, uri: Uri?): Bit
 internal suspend fun albumArtPng(art: Bitmap): ByteArray? =
     withContext(Dispatchers.Default) {
         val png = ByteArrayOutputStream()
-        if (art.compress(Bitmap.CompressFormat.PNG, 100, png)) {
+        if (art.compress(Bitmap.CompressFormat.PNG, IGNORED_PNG_QUALITY, png)) {
             png.toByteArray()
         } else {
             Log.w(TAG, "Left out album art LibreAuto couldn't encode")

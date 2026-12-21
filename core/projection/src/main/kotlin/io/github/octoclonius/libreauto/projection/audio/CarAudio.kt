@@ -34,7 +34,7 @@ internal class CarAudio(
 
     companion object {
         private const val TAG = "CarAudio"
-        private const val BECOMING_NOISY_DELAY_MS = 1_000L
+        private const val BECOMING_NOISY_DELAY_MILLIS = 1_000L
     }
 
     private val negotiation = FocusNegotiation()
@@ -86,7 +86,7 @@ internal class CarAudio(
     suspend fun close() {
         if (isClosing) return
         callState?.cancel()
-        if (pauseMedia()) delay(BECOMING_NOISY_DELAY_MS)
+        if (pauseMedia()) delay(BECOMING_NOISY_DELAY_MILLIS)
         isClosed = true
         closeAll(TAG) {
             step("Stopping the diverted audio") { privilegedAudio?.close() }

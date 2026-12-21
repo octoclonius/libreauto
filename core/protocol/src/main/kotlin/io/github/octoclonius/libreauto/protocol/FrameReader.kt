@@ -5,6 +5,7 @@ import java.io.DataInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.net.ProtocolException
+import java.nio.ByteBuffer
 
 class FrameReader(
     input: InputStream,
@@ -101,7 +102,7 @@ class FrameReader(
         if (bytes.size < MESSAGE_TYPE_SIZE) {
             throw ProtocolException("Message on channel ${frame.channel} starts without a type")
         }
-        return (bytes[0].toInt() and 0xFF shl 8) or (bytes[1].toInt() and 0xFF)
+        return ByteBuffer.wrap(bytes).short.toUShort().toInt()
     }
 
     private fun append(message: PendingMessage, frame: Frame, bytes: ByteArray, from: Int) {

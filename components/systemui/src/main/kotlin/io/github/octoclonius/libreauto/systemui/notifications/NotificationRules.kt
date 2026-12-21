@@ -2,8 +2,9 @@ package io.github.octoclonius.libreauto.systemui.notifications
 
 import android.app.Notification
 import android.app.NotificationManager
+import android.text.format.DateUtils
 
-internal const val MAX_HUN_WHEN_AGE_MILLIS = 24 * 60 * 60 * 1000L
+internal const val MAX_HUN_WHEN_AGE_MILLIS = DateUtils.DAY_IN_MILLIS
 
 internal interface GroupedNotification {
     val groupKey: String
