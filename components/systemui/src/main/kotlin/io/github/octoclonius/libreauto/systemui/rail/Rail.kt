@@ -41,8 +41,10 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -139,6 +141,7 @@ fun Rail(
             battery = battery.takeUnless { carStatusBar.isBatteryShown },
             isCallUnderWay = isCallUnderWay,
         )
+    var railCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var closeBounds by remember { mutableStateOf<Rect?>(null) }
     val isClosing by rememberUpdatedState(closingTaskId != null)
     val slots: @Composable (Int, DpSize) -> Unit = { count, size ->
@@ -158,9 +161,13 @@ fun Rail(
         RailButton(isAppInFront, onButtonClick, it)
     }
     Surface(
-        modifier.dismissOnTouchDown(onCancelClose) {
-            isClosing && closeBounds?.contains(it) != true
-        }
+        modifier
+            .onPlaced { railCoordinates = it }
+            .dismissOnTouchDown(onCancelClose) { position ->
+                val isOnClose =
+                    railCoordinates?.let { closeBounds?.contains(it.localToRoot(position)) } == true
+                isClosing && !isOnClose
+            }
     ) {
         if (side == RailSide.Bottom) {
             BottomRail(
