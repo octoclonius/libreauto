@@ -4,7 +4,6 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -12,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.IntOffset
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.octoclonius.libreauto.car.api.ScreenRect
 import io.github.octoclonius.libreauto.car.api.height
@@ -103,13 +101,10 @@ internal class SystemUiHost(
 private fun layoutOf(screen: SystemUiScreen): SystemUiLayout =
     systemUiLayout(screen.geometry).copy(apps = screen.apps)
 
-private fun Modifier.at(area: ScreenRect): Modifier = offset {
-    IntOffset(area.left, area.top)
+private fun Modifier.at(area: ScreenRect): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(Constraints.fixed(area.width, area.height))
+    layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(area.left, area.top) }
 }
-    .layout { measurable, _ ->
-        val placeable = measurable.measure(Constraints.fixed(area.width, area.height))
-        layout(area.width, area.height) { placeable.place(0, 0) }
-    }
 
 private fun Modifier.onEachDown(onDown: () -> Unit): Modifier =
     pointerInput(onDown) {

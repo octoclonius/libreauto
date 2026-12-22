@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,6 +30,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -263,19 +265,26 @@ private fun BottomRail(
         StatusButton(
             status.isCallUnderWay,
             onStatusClick,
-            Modifier.align(if (isDriverOnRight) Alignment.CenterStart else Alignment.CenterEnd)
+            Modifier.align(
+                    if (isDriverOnRight) AbsoluteAlignment.CenterLeft
+                    else AbsoluteAlignment.CenterRight
+                )
                 .fillMaxHeight()
                 .onSizeChanged { statusWidth = with(density) { it.width.toDp() } },
         ) {
             BottomStatus(status, Modifier.padding(horizontal = RAIL_PADDING))
         }
         Row(
-            Modifier.align(Alignment.CenterStart).offset(x = left),
+            Modifier.align(AbsoluteAlignment.CenterLeft).absoluteOffset(x = left),
             horizontalArrangement = Arrangement.spacedBy(BOTTOM_SLOT_GAP),
         ) {
             slots(count, BOTTOM_SLOT)
         }
-        button(Modifier.align(if (isDriverOnRight) Alignment.CenterEnd else Alignment.CenterStart))
+        button(
+            Modifier.align(
+                if (isDriverOnRight) AbsoluteAlignment.CenterRight else AbsoluteAlignment.CenterLeft
+            )
+        )
     }
 }
 

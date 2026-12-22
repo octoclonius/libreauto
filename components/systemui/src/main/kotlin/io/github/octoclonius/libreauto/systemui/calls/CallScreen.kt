@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -31,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -41,11 +43,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.octoclonius.libreauto.car.designsystem.theme.CALL_NOTIFICATION_ANSWER_COLOR
 import io.github.octoclonius.libreauto.car.designsystem.theme.CALL_NOTIFICATION_DECLINE_COLOR
@@ -167,7 +172,7 @@ private fun HeldCallRow(heldCaller: Caller?) {
         Spacer(Modifier.width(CarSpacing.medium))
         Text(
             stringResource(R.string.call_held_caller, callerText(heldCaller)),
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleLarge.copy(textDirection = TextDirection.Content),
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -186,7 +191,10 @@ private fun CallerRow(uiState: CallUiState, modifier: Modifier) {
         Column {
             Text(
                 callerText(uiState.call.caller),
-                style = MaterialTheme.typography.headlineLarge,
+                style =
+                    MaterialTheme.typography.headlineLarge.copy(
+                        textDirection = TextDirection.Content
+                    ),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -194,7 +202,10 @@ private fun CallerRow(uiState: CallUiState, modifier: Modifier) {
             uiState.subtitle?.let { subtitle ->
                 Text(
                     subtitleText(subtitle),
-                    style = MaterialTheme.typography.titleLarge,
+                    style =
+                        MaterialTheme.typography.titleLarge.copy(
+                            textDirection = TextDirection.Content
+                        ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -223,24 +234,26 @@ private fun Keypad(keypad: CallScreenKeypad, onAction: (CallAction) -> Unit, mod
                 .width(keyWidth * KEYPAD_COLUMNS + KEY_GAP * (KEYPAD_COLUMNS - 1)),
             verticalArrangement = Arrangement.spacedBy(KEY_GAP),
         ) {
-            Text(
-                keypad.digits,
-                Modifier.fillMaxWidth(),
-                style = digitsStyle,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.StartEllipsis,
-            )
-            KEYPAD_LAYOUT.chunked(KEYPAD_COLUMNS).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(KEY_GAP)) {
-                    row.forEach { key ->
-                        KeypadKey(
-                            key,
-                            keypad.toneCallId,
-                            onAction,
-                            Modifier.width(keyWidth).height(keyHeight),
-                        )
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Text(
+                    keypad.digits,
+                    Modifier.fillMaxWidth(),
+                    style = digitsStyle,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.StartEllipsis,
+                )
+                KEYPAD_LAYOUT.chunked(KEYPAD_COLUMNS).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(KEY_GAP)) {
+                        row.forEach { key ->
+                            KeypadKey(
+                                key,
+                                keypad.toneCallId,
+                                onAction,
+                                Modifier.width(keyWidth).height(keyHeight),
+                            )
+                        }
                     }
                 }
             }
@@ -348,8 +361,8 @@ private fun AudioOutputRow(output: AudioOutput, isSelected: Boolean, onClick: ()
         Spacer(Modifier.width(CarSpacing.large))
         Text(
             audioOutputName(output),
-            Modifier.weight(1f),
-            style = MaterialTheme.typography.titleLarge,
+            Modifier.weight(1f).wrapContentWidth(Alignment.Start),
+            style = MaterialTheme.typography.titleLarge.copy(textDirection = TextDirection.Content),
             color = color,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
