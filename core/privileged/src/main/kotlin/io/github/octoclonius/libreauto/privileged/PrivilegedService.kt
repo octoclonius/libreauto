@@ -231,6 +231,11 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
         }
     }
 
+    override fun getMediaKeyEventSessionPackageName(): String =
+        reportingCall(TAG, "Reading the media key event session's package") {
+            mediaKeyEventSessions.packageName
+        }
+
     override fun exitAccessoryMode() {
         identityCall(TAG, "Leaving USB accessory mode") {
             val none = UsbManager::class.java.getField("FUNCTION_NONE").getLong(null)

@@ -22,6 +22,9 @@ internal class MediaKeyEventSessions(private val context: Context) {
     private val lock = Any()
     private val registrations = HashMap<IBinder, Registration>()
 
+    val packageName: String
+        get() = manager.mediaKeyEventSessionPackageName
+
     fun add(listener: IOnMediaKeyEventSessionChangedListener) {
         val binder = listener.asBinder()
         synchronized(lock) {

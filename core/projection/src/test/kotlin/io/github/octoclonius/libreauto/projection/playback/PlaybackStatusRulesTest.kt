@@ -76,6 +76,43 @@ class PlaybackStatusRulesTest {
     }
 
     @Test
+    fun theNextStatusComesWhenThePositionReachesAWholeSecond() {
+        assertEquals(300, millisToNextStatus(70_700, 1_000, 1f, now = 1_000))
+        assertEquals(1_000, millisToNextStatus(70_700, 1_000, 1f, now = 1_300))
+        assertEquals(996, millisToNextStatus(70_700, 1_000, 1f, now = 1_304))
+    }
+
+    @Test
+    fun lateStatusesNeverSkipASecond() {
+        var now = 1_000L
+        val seconds =
+            List(600) {
+                val current = playbackSeconds(70_700, 1_000, 1f, isPlaying = true, now)
+                now += millisToNextStatus(70_700, 1_000, 1f, now) + it % 20
+                current
+            }
+        assertEquals(List(600) { 70 + it }, seconds)
+    }
+
+    @Test
+    fun anotherSpeedKeepsOneStatusASecond() {
+        for (speed in listOf(0.5f, 1.5f, 2f)) {
+            val first = millisToNextStatus(70_700, 1_000, speed, now = 1_000)
+            assertEquals(1_000, millisToNextStatus(70_700, 1_000, speed, now = 1_000 + first))
+        }
+        assertEquals(650, millisToNextStatus(70_700, 1_000, 2f, now = 1_000))
+    }
+
+    @Test
+    fun aPositionThatDoesNotAdvanceKeepsOneStatusASecond() {
+        val future = millisToNextStatus(70_999, 9_000, 1f, now = 6_000)
+        assertEquals(1_000, millisToNextStatus(70_999, 9_000, 1f, now = 6_000 + future))
+        val noTime = millisToNextStatus(70_999, 0, 1f, now = 6_000)
+        assertEquals(1_000, millisToNextStatus(70_999, 0, 1f, now = 6_000 + noTime))
+        assertEquals(1_000, millisToNextStatus(70_999, 6_000, 0f, now = 6_000))
+    }
+
+    @Test
     fun aTrackNeedsATitleOrASubtitle() {
         assertTrue(Track("Song", null, null, 0, null).isReportable)
         assertTrue(Track(null, "Artist", null, 0, null).isReportable)

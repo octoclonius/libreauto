@@ -4,6 +4,8 @@ import android.media.session.PlaybackState
 import io.github.octoclonius.libreauto.protocol.playback.MediaPlaybackState
 import java.util.concurrent.TimeUnit
 
+private const val STATUS_INTERVAL_MILLIS = 1000L
+
 internal data class Track(
     val song: String?,
     val artist: String?,
@@ -40,6 +42,22 @@ internal fun playbackSeconds(
             0
         }
     return seconds(positionMillis + elapsed)
+}
+
+internal fun millisToNextStatus(
+    positionMillis: Long,
+    lastPositionUpdateTime: Long,
+    playbackSpeed: Float,
+    now: Long,
+): Long {
+    val millisIntoSecond =
+        if (playbackSpeed > 0) {
+            (positionMillis % STATUS_INTERVAL_MILLIS / playbackSpeed).toLong()
+        } else {
+            0
+        }
+    return STATUS_INTERVAL_MILLIS -
+        (now - lastPositionUpdateTime + millisIntoSecond).mod(STATUS_INTERVAL_MILLIS)
 }
 
 private fun seconds(millis: Long): Int =

@@ -86,7 +86,7 @@ internal class CarSession(
             car.statusBar,
             ::relayoutVideo,
         )
-    private val buttons = CarButtons(context, calls, displays.car, systemUi)
+    private val buttons = CarButtons(context, calls, displays.car, tasks, systemUi, privileged)
     private val launcherConnection =
         CarLauncherConnection(context, components.launcher, displays.car.carDensity)
 
