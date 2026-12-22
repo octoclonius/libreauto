@@ -23,7 +23,7 @@ import java.util.concurrent.FutureTask
 import java.util.concurrent.TimeUnit
 
 internal class VideoCompositor(
-    private val format: VideoFormat,
+    private var format: VideoFormat,
     private val areas: List<Area>,
     decoderDepth: Int,
     private val profiler: VideoProfiler,
@@ -108,12 +108,17 @@ internal class VideoCompositor(
             }
     }
 
-    fun setAreas(areas: List<Area>, onApplied: (lastFrameNanos: Long?) -> Unit) {
+    fun setLayout(
+        format: VideoFormat,
+        areas: List<Area>,
+        onApplied: (lastFrameNanos: Long?) -> Unit,
+    ) {
         val isPosted = handler.post {
             if (isReleased || isFailed) {
                 onApplied(null)
                 return@post
             }
+            this.format = format
             for ((layer, area) in layers.zip(areas)) {
                 layer.area = area
                 layer.texture.setDefaultBufferSize(area.width, area.height)
@@ -357,9 +362,17 @@ internal class VideoCompositor(
     }
 
     private fun drawFrame(presentationNanos: Long, presentationMicros: Long) {
+        GLES20.glDisable(GLES20.GL_SCISSOR_TEST)
         GLES20.glViewport(0, 0, format.frameWidth, format.frameHeight)
         GLES20.glClearColor(0f, 0f, 0f, 1f)
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
+        GLES20.glEnable(GLES20.GL_SCISSOR_TEST)
+        GLES20.glScissor(
+            format.margins.left,
+            format.margins.bottom,
+            format.visibleWidth,
+            format.visibleHeight,
+        )
         GLES20.glUseProgram(program)
         val position = GLES20.glGetAttribLocation(program, "aPosition")
         val textureCoordinate = GLES20.glGetAttribLocation(program, "aTextureCoordinate")

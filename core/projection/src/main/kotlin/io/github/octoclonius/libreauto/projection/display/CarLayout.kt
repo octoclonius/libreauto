@@ -24,7 +24,7 @@ internal data class Area(val left: Int, val top: Int, val right: Int, val bottom
 internal data class CarLayout(
     val format: VideoFormat,
     val geometry: CarGeometry,
-    val display: Area,
+    val systemUi: Area,
     val apps: Area,
     val appsDensity: Int,
 )
@@ -57,7 +57,7 @@ internal fun carLayout(
     return CarLayout(
         format,
         geometry,
-        Area(0, 0, geometry.width, geometry.height),
+        Area(0, 0, format.frameDisplayWidth, format.frameDisplayHeight),
         appsArea,
         appsDensity =
             minOf(
@@ -67,5 +67,8 @@ internal fun carLayout(
             ),
     )
 }
+
+internal fun maxAppsDensity(previous: CarLayout, format: VideoFormat): Int =
+    if (format.margins == previous.format.margins) previous.appsDensity else format.density
 
 private fun CarInsets.toScreenInsets(): ScreenInsets = ScreenInsets(left, top, right, bottom)

@@ -24,6 +24,7 @@ abstract class CarSystemUiService : Service() {
 
     private val callbacks = SessionCallbacks { onSessionEnded() }
     private var presentation: CarPresentation? = null
+    private var geometry: CarGeometry? = null
 
     private val binder =
         object : ICarSystemUiService.Stub() {
@@ -41,6 +42,7 @@ abstract class CarSystemUiService : Service() {
             ) {
                 callbacks.post {
                     detach()
+                    geometry = null
                     callbacks.startSession {
                         onSessionStarted(coreApiVersion, CarSystemUiSession(session), statusBar)
                     }
@@ -51,7 +53,11 @@ abstract class CarSystemUiService : Service() {
                 this@CarSystemUiService.getProvidedInsets(geometry)
 
             override fun onLayoutChanged(geometry: CarGeometry, apps: ScreenRect) {
-                callbacks.post { this@CarSystemUiService.onLayoutChanged(geometry, apps) }
+                callbacks.post {
+                    this@CarSystemUiService.geometry = geometry
+                    presentation?.setGeometry(geometry)
+                    this@CarSystemUiService.onLayoutChanged(geometry, apps)
+                }
             }
 
             override fun attachSurface(surface: Surface, width: Int, height: Int, densityDpi: Int) {
@@ -125,6 +131,7 @@ abstract class CarSystemUiService : Service() {
         detach()
         presentation =
             CarPresentation.show(this, surface, width, height, densityDpi, ::onCreateView)
+        geometry?.let { presentation?.setGeometry(it) }
     }
 
     private fun detach() {

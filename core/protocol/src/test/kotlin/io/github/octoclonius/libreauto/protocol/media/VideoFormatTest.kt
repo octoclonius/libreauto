@@ -332,6 +332,8 @@ class VideoFormatTest {
             format(varint(1, 2), varint(3, 80), varint(4, 40), varint(5, 160), varint(8, 15000))
         assertEquals(1800, format?.displayWidth)
         assertEquals(680, format?.displayHeight)
+        assertEquals(1920, format?.frameDisplayWidth)
+        assertEquals(720, format?.frameDisplayHeight)
     }
 
     @Test
@@ -339,6 +341,7 @@ class VideoFormatTest {
         val format = format(varint(1, 2), varint(5, 160), varint(8, 7500))
         assertEquals(1280, format?.displayWidth)
         assertEquals(960, format?.displayHeight)
+        assertEquals(960, format?.frameDisplayHeight)
     }
 
     @Test
@@ -485,7 +488,7 @@ class VideoFormatTest {
     }
 
     @Test
-    fun aNewUiConfigReplacesTheInsetsAndCutoutsButKeepsTheMargins() {
+    fun aNewUiConfigReplacesTheMarginsInsetsAndCutouts() {
         val format =
             VideoFormat(
                 1280,
@@ -499,14 +502,46 @@ class VideoFormatTest {
         val updated =
             format.withUiConfig(
                 UiConfig(
-                    margins = UiInsets(top = 0, bottom = 0, left = 0, right = 0),
+                    margins = UiInsets(top = 0, bottom = 0, left = 0, right = 538),
                     content_insets = UiInsets(top = 30, bottom = 0, left = 0, right = 0),
                 )
             )
-        assertEquals(format.margins, updated.margins)
+        assertEquals(CarInsets(top = 0, bottom = 0, left = 0, right = 538), updated.margins)
+        assertEquals(742, updated.visibleWidth)
+        assertEquals(1280, updated.frameDisplayWidth)
         assertEquals(CarInsets(top = 30, bottom = 0, left = 0, right = 0), updated.contentInsets)
         assertEquals(CarInsets(top = 30, bottom = 0, left = 0, right = 0), updated.stableInsets)
         assertEquals(emptyList<CarRect>(), updated.cutouts)
+    }
+
+    @Test
+    fun aNewUiConfigWithoutMarginsHasNone() {
+        val format = VideoFormat(1280, 720, 30, 160, CarInsets(0, 0, 40, 40))
+        assertEquals(CarInsets.NONE, format.withUiConfig(UiConfig()).margins)
+    }
+
+    @Test
+    fun newMarginsThatLeaveNoVisibleAreaAreIgnored() {
+        val format = VideoFormat(1280, 720, 30, 160, CarInsets(0, 0, 40, 40))
+        for (margins in
+            listOf(
+                UiInsets(left = 640, right = 640),
+                UiInsets(top = 720),
+                UiInsets(right = -1),
+            )) {
+            assertEquals(format.margins, format.withUiConfig(UiConfig(margins = margins)).margins)
+        }
+    }
+
+    @Test
+    fun widthAndHeightMarginsSurviveAnUpdateOfOnlyInsets() {
+        val config = VideoConfig(resolution = 3, density = 320, width_margin = 208)
+        val update = UiConfig(content_insets = UiInsets(top = 10))
+        val merged = updatedUiConfig(uiConfig(config), update, ProtocolVersion(1, 5))
+        assertEquals(
+            CarInsets(top = 0, bottom = 0, left = 104, right = 104),
+            videoFormat(config).withUiConfig(merged).margins,
+        )
     }
 
     @Test

@@ -10,11 +10,13 @@ import android.hardware.display.VirtualDisplay
 import android.os.Bundle
 import android.util.Log
 import android.view.Display
+import android.view.Gravity
 import android.view.MotionEvent
 import android.view.Surface
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.FrameLayout
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -23,6 +25,7 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import io.github.octoclonius.libreauto.car.api.CarGeometry
 import java.io.Closeable
 
 internal class CarPresentation
@@ -59,6 +62,10 @@ private constructor(
         }
     }
 
+    fun setGeometry(geometry: CarGeometry) {
+        presentation.setGeometry(geometry)
+    }
+
     fun dispatchTouchEvent(event: MotionEvent) {
         presentation.dispatchTouchEvent(event)
     }
@@ -82,6 +89,7 @@ private class ContentPresentation(
 
     private val registry = LifecycleRegistry(this)
     private val savedState = SavedStateRegistryController.create(this)
+    private lateinit var content: View
 
     override val lifecycle: Lifecycle
         get() = registry
@@ -93,7 +101,8 @@ private class ContentPresentation(
         super.onCreate(savedInstanceState)
         savedState.performRestore(null)
         registry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
-        setContentView(onCreateView(context))
+        content = onCreateView(context)
+        setContentView(FrameLayout(context).apply { addView(content) })
         window?.run {
             decorView.setViewTreeLifecycleOwner(this@ContentPresentation)
             decorView.setViewTreeSavedStateRegistryOwner(this@ContentPresentation)
@@ -103,6 +112,11 @@ private class ContentPresentation(
             clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
             addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
         }
+    }
+
+    fun setGeometry(geometry: CarGeometry) {
+        content.layoutParams =
+            FrameLayout.LayoutParams(geometry.width, geometry.height, Gravity.TOP or Gravity.LEFT)
     }
 
     override fun onStart() {
