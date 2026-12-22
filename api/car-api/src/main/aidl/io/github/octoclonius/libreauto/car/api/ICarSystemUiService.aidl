@@ -32,5 +32,7 @@ interface ICarSystemUiService {
 
     oneway void endSession() = 10;
 
-    oneway void closeSystemDialogs(String reason) = 11;
+    oneway void closeSystemDialogs(@nullable String reason) = 11;
+
+    oneway void showInCallScreen() = 12;
 }

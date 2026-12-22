@@ -2,7 +2,10 @@ package io.github.octoclonius.libreauto.projection.input
 
 import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.media.AudioManager
+import android.telecom.TelecomManager
 import android.util.Log
 import android.view.KeyEvent
 import io.github.octoclonius.libreauto.car.api.ICarSystemUiService
@@ -40,24 +43,29 @@ internal class CarButtons(
     }
 
     private val audioManager = context.getSystemService(AudioManager::class.java)
+    private val telecomManager = context.getSystemService(TelecomManager::class.java)
+    private val packageManager = context.packageManager
 
     fun onRelease(code: Int) {
-        val mediaKey = MEDIA_KEYS[code]
-        if (mediaKey != null) {
-            audioManager.pressMediaKey(mediaKey)
-        } else if (code == CarButton.MEDIA || code == CarButton.MUSIC) {
-            showMediaApp()
-        } else if (code == CarButton.HOME) {
-            systemUi.closeSystemDialogs(ICarSystemUiService.SYSTEM_DIALOG_REASON_HOME_KEY)
-            carDisplay.showHome()
-        } else if (code == CarButton.BACK) {
-            systemUi.onKey(KeyEvent.KEYCODE_BACK)
-        } else if (code == CarButton.CALL) {
-            Log.i(TAG, "The car's call button answers the ringing call, if any")
-            calls.acceptRingingCall()
-        } else if (code == CarButton.END_CALL) {
-            Log.i(TAG, "The car's end call button rejects or ends a call, if any")
-            calls.endCall()
+        when (code) {
+            in MEDIA_KEYS -> audioManager.pressMediaKey(MEDIA_KEYS.getValue(code))
+            CarButton.MEDIA,
+            CarButton.MUSIC -> showMediaApp()
+            CarButton.NAVIGATION -> showMapsApp()
+            CarButton.TEL -> showPhone()
+            CarButton.HOME -> {
+                systemUi.closeSystemDialogs(ICarSystemUiService.SYSTEM_DIALOG_REASON_HOME_KEY)
+                carDisplay.showHome()
+            }
+            CarButton.BACK -> systemUi.onKey(KeyEvent.KEYCODE_BACK)
+            CarButton.CALL -> {
+                Log.i(TAG, "The car's call button answers the ringing call, if any")
+                calls.acceptRingingCall()
+            }
+            CarButton.END_CALL -> {
+                Log.i(TAG, "The car's end call button rejects or ends a call, if any")
+                calls.endCall()
+            }
         }
     }
 
@@ -70,21 +78,52 @@ internal class CarButtons(
             Log.i(TAG, "The car's media button shows nothing: no app receives media keys")
             return
         }
+        showApp("media", packageName, packageManager.getLaunchIntentForPackage(packageName))
+    }
+
+    private fun showMapsApp() {
+        val maps =
+            Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MAPS)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val resolved = packageManager.resolveActivity(maps, PackageManager.MATCH_DEFAULT_ONLY)
+        if (resolved == null) {
+            Log.i(TAG, "The car's navigation button shows nothing: the phone has no maps app")
+            return
+        }
+        showApp("navigation", resolved.activityInfo.packageName, maps)
+    }
+
+    private fun showPhone() {
+        if (calls.isInCall.value) {
+            Log.i(TAG, "The car's phone button asks for the in-call screen")
+            systemUi.showInCallScreen()
+            return
+        }
+        val packageName = telecomManager.defaultDialerPackage
+        if (packageName == null) {
+            Log.i(TAG, "The car's phone button shows nothing: the phone has no default phone app")
+            return
+        }
+        showApp("phone", packageName, packageManager.getLaunchIntentForPackage(packageName))
+    }
+
+    private fun showApp(button: String, packageName: String, launch: Intent?) {
         val task = tasks.state.value.tasks.firstOrNull { it.packageName == packageName }
         if (task != null) {
-            Log.i(TAG, "The car's media button shows $packageName's task ${task.taskId}")
+            Log.i(TAG, "The car's $button button shows $packageName's task ${task.taskId}")
+            systemUi.closeSystemDialogs(reason = null)
             tasks.show(task)
             return
         }
-        val launch = context.packageManager.getLaunchIntentForPackage(packageName)
         if (launch == null) {
             Log.w(
                 TAG,
-                "The car's media button can't open $packageName: it has no launcher activity",
+                "The car's $button button can't open $packageName: it has no launcher activity",
             )
             return
         }
-        Log.i(TAG, "The car's media button opens $packageName")
+        Log.i(TAG, "The car's $button button opens $packageName")
+        systemUi.closeSystemDialogs(reason = null)
         carDisplay.showActivity(
             PendingIntent.getActivity(context, 0, launch, PendingIntent.FLAG_IMMUTABLE)
         )

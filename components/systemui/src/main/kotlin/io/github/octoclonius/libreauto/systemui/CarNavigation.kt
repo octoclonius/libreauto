@@ -1,5 +1,6 @@
 package io.github.octoclonius.libreauto.systemui
 
+import android.util.Log
 import io.github.octoclonius.libreauto.car.api.CarTask
 import io.github.octoclonius.libreauto.car.component.CarSystemUiSession
 import io.github.octoclonius.libreauto.systemui.calls.CallScreenEntry
@@ -7,6 +8,7 @@ import io.github.octoclonius.libreauto.systemui.calls.CallScreenState
 import io.github.octoclonius.libreauto.systemui.calls.IncomingCallState
 import io.github.octoclonius.libreauto.systemui.calls.PhoneCall
 import io.github.octoclonius.libreauto.systemui.calls.callScreenEntry
+import io.github.octoclonius.libreauto.systemui.calls.callToShow
 import io.github.octoclonius.libreauto.systemui.quicksettings.QuickSettingsState
 import io.github.octoclonius.libreauto.systemui.rail.RailActions
 import io.github.octoclonius.libreauto.systemui.rail.RailState
@@ -18,9 +20,14 @@ internal class CarNavigation(
     private val isOnScreen: StateFlow<Boolean>,
     private val rail: RailState,
     private val quickSettings: QuickSettingsState,
+    private val calls: StateFlow<List<PhoneCall>>,
     private val callScreen: CallScreenState,
     private val incomingCall: IncomingCallState,
 ) : RailActions {
+
+    private companion object {
+        const val TAG = "CarNavigation"
+    }
 
     override fun onAppsButton() {
         quickSettings.close()
@@ -31,6 +38,18 @@ internal class CarNavigation(
         rail.cancelClosing()
         quickSettings.close()
         callScreen.close()
+    }
+
+    fun onShowInCallScreen() {
+        val call = callToShow(calls.value)
+        if (call == null) {
+            Log.i(TAG, "No call to show on the in-call screen")
+            return
+        }
+        rail.cancelClosing()
+        incomingCall.hide()
+        quickSettings.close()
+        callScreen.open(callScreenEntry(call))
     }
 
     fun onBackButton() {

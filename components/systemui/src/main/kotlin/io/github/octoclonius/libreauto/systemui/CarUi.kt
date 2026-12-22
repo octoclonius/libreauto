@@ -46,7 +46,16 @@ internal class CarUi(
     private val incomingCall = IncomingCallState(callRepository, callUiStates)
     private val callScreen = CallScreenState(callRepository, callUiStates, incomingCall.call)
     val navigation =
-        CarNavigation(session, tasks, isOnScreen, rail, quickSettings, callScreen, incomingCall)
+        CarNavigation(
+            session,
+            tasks,
+            isOnScreen,
+            rail,
+            quickSettings,
+            callRepository.calls,
+            callScreen,
+            incomingCall,
+        )
 
     private val scope = MainScope()
     private val railHost =

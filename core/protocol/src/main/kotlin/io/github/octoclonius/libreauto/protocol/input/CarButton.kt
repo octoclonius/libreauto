@@ -15,4 +15,6 @@ object CarButton {
     const val PAUSE = 127
     const val MUSIC = 209
     const val MEDIA = 65537
+    const val NAVIGATION = 65538
+    const val TEL = 65540
 }
