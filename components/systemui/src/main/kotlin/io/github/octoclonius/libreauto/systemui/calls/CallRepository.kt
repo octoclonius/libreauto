@@ -16,6 +16,7 @@ import android.telecom.VideoProfile
 import android.telephony.PhoneNumberUtils
 import android.telephony.TelephonyManager
 import android.util.Log
+import io.github.octoclonius.libreauto.telecom.DoNotDisturbCalls
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -38,6 +39,7 @@ class CallRepository(context: Context, private val externalScope: CoroutineScope
     private val context = context.applicationContext
     private val telecom = context.getSystemService(TelecomManager::class.java)
     private val telephony = context.getSystemService(TelephonyManager::class.java)
+    private val doNotDisturb = DoNotDisturbCalls(context, TAG)
 
     private val _calls = MutableStateFlow<List<PhoneCall>>(emptyList())
     val calls: StateFlow<List<PhoneCall>> = _calls.asStateFlow()
@@ -148,6 +150,7 @@ class CallRepository(context: Context, private val externalScope: CoroutineScope
 
     internal fun onCallAdded(call: Call) {
         ids[call] = nextId++
+        doNotDisturb.onCallAdded(call)
         recordEnd(call)
         publish()
     }
@@ -210,6 +213,7 @@ class CallRepository(context: Context, private val externalScope: CoroutineScope
 
     private fun recordEnd(call: Call) {
         if (call.parent != null || call.details.state != Call.STATE_DISCONNECTED) return
+        if (isHiddenByDoNotDisturb(call)) return
         val id = ids[call] ?: return
         if (!disconnected.add(call)) return
         val delayMillis = disconnectedCallDelayMillis(call.details.disconnectCause.code)
@@ -223,14 +227,20 @@ class CallRepository(context: Context, private val externalScope: CoroutineScope
     }
 
     private fun publish() {
+        doNotDisturb.retainAll(ids.keys)
         val live = ids.mapNotNull { (call, id) ->
-            if (call.parent == null && call !in disconnected) phoneCall(call, id) else null
+            val isShown =
+                call.parent == null && call !in disconnected && !isHiddenByDoNotDisturb(call)
+            if (isShown) phoneCall(call, id) else null
         }
         val next = (live + endedCalls.values).sortedBy { it.id }
         if (next == _calls.value) return
         Log.i(TAG, "Calls: ${next.map { "${it.id} ${it.status}" }}")
         _calls.value = next
     }
+
+    private fun isHiddenByDoNotDisturb(call: Call): Boolean =
+        doNotDisturb.isHidden(call, ids.keys, "call ${ids[call]}")
 
     private fun phoneCall(call: Call, id: Int): PhoneCall? {
         val details = call.details

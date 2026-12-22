@@ -45,5 +45,10 @@ fun isPhoneSignalOnCar(response: ServiceDiscoveryResponse): Boolean =
 
 fun isBatteryOnCar(response: ServiceDiscoveryResponse): Boolean = isOnCar(response, NATIVE_BATTERY)
 
+internal fun serviceChannel(
+    response: ServiceDiscoveryResponse,
+    isService: (Service) -> Boolean,
+): Int? = response.services.firstOrNull(isService)?.id
+
 private fun isOnCar(response: ServiceDiscoveryResponse, flag: Int): Boolean =
     (response.native_status_flags ?: 0) and flag != 0

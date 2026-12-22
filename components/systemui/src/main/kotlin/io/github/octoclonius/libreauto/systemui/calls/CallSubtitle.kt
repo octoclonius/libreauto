@@ -1,7 +1,5 @@
 package io.github.octoclonius.libreauto.systemui.calls
 
-import android.text.format.DateUtils
-
 internal sealed interface CallSubtitle {
     data class App(val name: String) : CallSubtitle
 
@@ -38,9 +36,6 @@ internal fun callSubtitle(
         CallStatus.Disconnecting -> CallSubtitle.HangingUp
         CallStatus.Disconnected -> CallSubtitle.Ended(disconnectLabel)
     }
-
-internal fun elapsedSeconds(connectTimeMillis: Long, nowMillis: Long): Long =
-    maxOf(0L, (nowMillis - connectTimeMillis) / DateUtils.SECOND_IN_MILLIS)
 
 private fun callerSubtitle(
     caller: Caller,

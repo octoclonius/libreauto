@@ -45,6 +45,7 @@ import io.github.octoclonius.libreauto.systemui.notifications.IconCircle
 import io.github.octoclonius.libreauto.systemui.notifications.NOTIFICATION_ICON_SIZE
 import io.github.octoclonius.libreauto.systemui.notifications.cardTextStyle
 import io.github.octoclonius.libreauto.systemui.notifications.cardTitleStyle
+import io.github.octoclonius.libreauto.telecom.callDurationSeconds
 import kotlinx.coroutines.delay
 
 internal val CALLER_AVATAR_SIZE = NOTIFICATION_ICON_SIZE
@@ -235,7 +236,7 @@ private fun ongoingText(connectTimeMillis: Long): String {
                 )
             }
         }
-    val elapsed = DateUtils.formatElapsedTime(elapsedSeconds(connectTimeMillis, nowMillis))
+    val elapsed = DateUtils.formatElapsedTime(callDurationSeconds(connectTimeMillis, nowMillis))
     return stringResource(R.string.call_status_ongoing, elapsed)
 }
 

@@ -35,6 +35,20 @@ fun PermissionsScreen(
                 isAllowed = uiState.isNearbyDevicesAllowed,
                 onResult = onRefresh,
             )
+            RuntimePermissionRow(
+                permission = Manifest.permission.READ_CONTACTS,
+                title = stringResource(R.string.contacts_title),
+                summary = stringResource(R.string.contacts_summary),
+                isAllowed = uiState.isContactsAllowed,
+                onResult = onRefresh,
+            )
+            RuntimePermissionRow(
+                permission = Manifest.permission.READ_PHONE_STATE,
+                title = stringResource(R.string.phone_title),
+                summary = stringResource(R.string.phone_summary),
+                isAllowed = uiState.isPhoneAllowed,
+                onResult = onRefresh,
+            )
         }
     }
 }
