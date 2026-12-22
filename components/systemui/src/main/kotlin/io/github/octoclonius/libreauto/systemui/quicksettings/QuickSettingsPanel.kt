@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -73,9 +74,10 @@ internal fun QuickSettingsPanel(
 ) {
     val alignment =
         when (railSide) {
-            RailSide.Right -> Alignment.TopEnd
-            RailSide.Bottom -> if (isDriverOnRight) Alignment.TopStart else Alignment.TopEnd
-            else -> Alignment.TopStart
+            RailSide.Right -> AbsoluteAlignment.TopRight
+            RailSide.Bottom ->
+                if (isDriverOnRight) AbsoluteAlignment.TopLeft else AbsoluteAlignment.TopRight
+            else -> AbsoluteAlignment.TopLeft
         }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         Box(

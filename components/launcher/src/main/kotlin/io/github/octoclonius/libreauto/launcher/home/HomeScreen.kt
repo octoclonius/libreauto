@@ -9,11 +9,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,11 +44,13 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.octoclonius.libreauto.car.designsystem.component.AppIcon
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarAlpha
@@ -124,10 +127,11 @@ fun HomeScreen(
         val pager = rememberPagerState { pageCount }
         var bounds by remember { mutableStateOf(Rect.Zero) }
         val edge = with(LocalDensity.current) { EDGE_WIDTH.toPx() }
+        val layoutDirection = LocalLayoutDirection.current
         LaunchedEffect(pager) { firstPageRequests.collect { pager.scrollToPage(0) } }
-        LaunchedEffect(drag.isDragging, pageCount) {
+        LaunchedEffect(drag.isDragging, pageCount, layoutDirection) {
             if (!drag.isDragging) return@LaunchedEffect
-            snapshotFlow { edgeDirection(drag.position, bounds, edge) }
+            snapshotFlow { edgeDirection(drag.position, bounds, edge, layoutDirection) }
                 .collectLatest { direction ->
                     while (direction != 0) {
                         delay(EDGE_FLIP_MILLIS)
@@ -177,24 +181,35 @@ fun HomeDragGhost(drag: HomeDrag) {
     val iconSize = if (center != null) REMOVE_CIRCLE * REMOVED_ICON_FRACTION else HOME_TILE.icon
     val at = center ?: drag.position
     val half = with(LocalDensity.current) { iconSize.roundToPx() / 2 }
-    AppIcon(
-        app.icon,
-        iconSize,
-        Modifier.offset { IntOffset(at.x.roundToInt() - half, at.y.roundToInt() - half) }
-            .scale(if (center != null) 1f else GHOST_SCALE),
-    )
+    Box(Modifier.fillMaxSize(), contentAlignment = AbsoluteAlignment.TopLeft) {
+        AppIcon(
+            app.icon,
+            iconSize,
+            Modifier.absoluteOffset {
+                    IntOffset(at.x.roundToInt() - half, at.y.roundToInt() - half)
+                }
+                .scale(if (center != null) 1f else GHOST_SCALE),
+        )
+    }
 }
 
 private fun preview(rest: List<HomeTile>, hole: Int?): List<HomeTile?> =
     if (hole == null) rest else rest.toMutableList<HomeTile?>().apply { add(hole, null) }
 
-private fun edgeDirection(position: Offset, bounds: Rect, edge: Float): Int =
-    when {
+internal fun edgeDirection(
+    position: Offset,
+    bounds: Rect,
+    edge: Float,
+    layoutDirection: LayoutDirection,
+): Int {
+    val rightStep = if (layoutDirection == LayoutDirection.Ltr) 1 else -1
+    return when {
         !bounds.contains(position) -> 0
-        position.x < bounds.left + edge -> -1
-        position.x > bounds.right - edge -> 1
+        position.x < bounds.left + edge -> -rightStep
+        position.x > bounds.right - edge -> rightStep
         else -> 0
     }
+}
 
 @Composable
 private fun HomePage(

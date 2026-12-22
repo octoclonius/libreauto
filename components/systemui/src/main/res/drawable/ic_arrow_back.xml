@@ -2,7 +2,8 @@
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="960"
-    android:viewportHeight="960">
+    android:viewportHeight="960"
+    android:autoMirrored="true">
   <path
       android:fillColor="@android:color/white"
       android:pathData="M313 520l224 224 -57 56 -320 -320 320 -320 57 56 -224 224h487v80H313Z"/>

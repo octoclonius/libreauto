@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
@@ -58,7 +59,7 @@ fun AppTile(
         Spacer(Modifier.height(size.labelSpacing))
         Text(
             app.label,
-            style = labelStyle.copy(fontSize = size.label),
+            style = labelStyle.copy(fontSize = size.label, textDirection = TextDirection.Content),
             minLines = labelLines,
             maxLines = labelLines,
             overflow = TextOverflow.Ellipsis,

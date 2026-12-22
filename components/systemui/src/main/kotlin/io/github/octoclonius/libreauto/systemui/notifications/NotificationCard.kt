@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -52,12 +53,17 @@ internal val cardTitleStyle: TextStyle
         MaterialTheme.typography.titleLarge.copy(
             fontSize = TITLE_SIZE,
             fontWeight = FontWeight.Medium,
+            textDirection = TextDirection.Content,
         )
 
 internal val cardTextStyle: TextStyle
     @Composable
     get() =
-        MaterialTheme.typography.bodyLarge.copy(fontSize = TEXT_SIZE, lineHeight = TEXT_LINE_HEIGHT)
+        MaterialTheme.typography.bodyLarge.copy(
+            fontSize = TEXT_SIZE,
+            lineHeight = TEXT_LINE_HEIGHT,
+            textDirection = TextDirection.Content,
+        )
 
 @Composable
 internal fun NotificationCard(
