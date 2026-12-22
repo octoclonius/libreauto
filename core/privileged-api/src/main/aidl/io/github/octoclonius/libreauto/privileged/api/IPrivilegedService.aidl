@@ -41,4 +41,6 @@ interface IPrivilegedService {
     void addOnMediaKeyEventSessionChangedListener(IOnMediaKeyEventSessionChangedListener listener) = 33;
 
     void removeOnMediaKeyEventSessionChangedListener(IOnMediaKeyEventSessionChangedListener listener) = 34;
+
+    String getMediaKeyEventSessionPackageName() = 35;
 }

@@ -30,7 +30,6 @@ internal class NowPlaying(
 
     private companion object {
         const val TAG = "NowPlaying"
-        const val STATUS_INTERVAL_MILLIS = 1000L
         const val SHUFFLE_MODE = "shuffle_mode"
     }
 
@@ -41,11 +40,11 @@ internal class NowPlaying(
     private var sessionToken: MediaSession.Token? = null
     private var followed: Followed? = null
     private var mediaSource = ""
+    private var isRemote = false
     private var track: Track? = null
     private var sentTrack: Track? = null
     private var sentArt: Bitmap? = null
-    private var playbackState: PlaybackState? = null
-    private var isShuffle = false
+    private var reportedState: Int? = null
     private var statusJob: Job? = null
     private var artJob: Job? = null
 
@@ -59,10 +58,10 @@ internal class NowPlaying(
         if (sessionToken == null) {
             if (packageName.isEmpty()) {
                 Log.i(TAG, "No app receives media keys")
-                if (isReported) sendStatus(MediaPlaybackState.STOPPED, 0)
+                if (isReported) sendStopped()
             } else {
                 Log.i(TAG, "$packageName receives media keys without a media session")
-                sendStatus(MediaPlaybackState.STOPPED, 0)
+                sendStopped()
             }
             return
         }
@@ -70,14 +69,9 @@ internal class NowPlaying(
         val next = Followed(controller)
         controller.registerCallback(next, mainHandler)
         followed = next
+        isRemote = isRemote(controller.playbackInfo)
         Log.i(TAG, "Reporting what $packageName plays")
-        onMetadataChanged(controller.metadata)
-        val state = controller.playbackState
-        if (state == null) {
-            sendStatus(MediaPlaybackState.STOPPED, 0)
-        } else {
-            onPlaybackStateChanged(state)
-        }
+        report(controller)
     }
 
     override fun close() {
@@ -88,6 +82,21 @@ internal class NowPlaying(
     private fun stopFollowing() {
         followed?.let { it.controller.unregisterCallback(it) }
         followed = null
+        isRemote = false
+        stopReporting()
+    }
+
+    private fun report(controller: MediaController) {
+        if (isRemote) {
+            Log.i(TAG, "$packageName plays on another device; the car gets nothing meanwhile")
+            return
+        }
+        onMetadataChanged(controller.metadata)
+        val state = controller.playbackState
+        if (state == null) sendStopped() else onPlaybackStateChanged(state)
+    }
+
+    private fun stopReporting() {
         statusJob?.cancel()
         statusJob = null
         artJob?.cancel()
@@ -95,12 +104,11 @@ internal class NowPlaying(
         track = null
         sentTrack = null
         sentArt = null
-        playbackState = null
-        isShuffle = false
+        reportedState = null
     }
 
     private fun onMetadataChanged(metadata: MediaMetadata?) {
-        if (metadata == null) return
+        if (metadata == null || isRemote) return
         val description = metadata.description
         val next =
             Track(
@@ -143,52 +151,68 @@ internal class NowPlaying(
     }
 
     private fun onPlaybackStateChanged(state: PlaybackState?) {
-        if (state == null) return
-        if (state.state != playbackState?.state) {
+        if (state == null || isRemote) return
+        val carState = mediaPlaybackState(state.state)
+        if (state.state != reportedState) {
             Log.i(
                 TAG,
-                "Reporting $packageName's playback state ${state.state} as the car's " +
-                    "${mediaPlaybackState(state.state)}",
+                "Reporting $packageName's playback state ${state.state} as the car's $carState",
             )
         }
-        playbackState = state
-        isShuffle = isShuffle(state)
-        sendPlaybackStatus()
+        reportedState = state.state
+        val isShuffle = isShuffle(state)
+        val isPlaying = state.state == PlaybackState.STATE_PLAYING
         statusJob?.cancel()
-        statusJob =
-            if (state.state == PlaybackState.STATE_PLAYING) {
-                scope.launch {
-                    while (true) {
-                        delay(STATUS_INTERVAL_MILLIS)
-                        sendPlaybackStatus()
-                    }
-                }
-            } else {
-                null
-            }
+        statusJob = scope.launch {
+            do {
+                val now = SystemClock.elapsedRealtime()
+                val seconds =
+                    playbackSeconds(
+                        state.position,
+                        state.lastPositionUpdateTime,
+                        state.playbackSpeed,
+                        isPlaying,
+                        now,
+                    )
+                sendStatus(carState, seconds, isShuffle)
+                delay(
+                    millisToNextStatus(
+                        state.position,
+                        state.lastPositionUpdateTime,
+                        state.playbackSpeed,
+                        now,
+                    )
+                )
+            } while (isPlaying)
+        }
     }
 
-    private fun sendPlaybackStatus() {
-        val state = playbackState ?: return
-        sendStatus(
-            mediaPlaybackState(state.state),
-            playbackSeconds(
-                state.position,
-                state.lastPositionUpdateTime,
-                state.playbackSpeed,
-                state.state == PlaybackState.STATE_PLAYING,
-                SystemClock.elapsedRealtime(),
-            ),
-        )
+    private fun sendStopped() {
+        sendStatus(MediaPlaybackState.STOPPED, playbackSeconds = 0, isShuffle = false)
     }
 
-    private fun sendStatus(state: Int, playbackSeconds: Int) {
+    private fun sendStatus(state: Int, playbackSeconds: Int, isShuffle: Boolean) {
         isReported = true
         sender.send(
             MediaPlaybackStatusMessageType.STATUS,
             mediaPlaybackStatus(state, mediaSource, playbackSeconds, isShuffle),
         )
     }
+
+    private fun onPlaybackInfoChanged(
+        controller: MediaController,
+        info: MediaController.PlaybackInfo,
+    ) {
+        val isRemote = isRemote(info)
+        if (isRemote == this.isRemote) return
+        this.isRemote = isRemote
+        stopReporting()
+        if (!isRemote) Log.i(TAG, "$packageName plays on the phone again")
+        report(controller)
+    }
+
+    private fun isRemote(info: MediaController.PlaybackInfo?): Boolean =
+        info?.playbackType == MediaController.PlaybackInfo.PLAYBACK_TYPE_REMOTE
 
     private fun isShuffle(state: PlaybackState): Boolean =
         try {
@@ -214,15 +238,19 @@ internal class NowPlaying(
     private inner class Followed(val controller: MediaController) : MediaController.Callback() {
 
         override fun onMetadataChanged(metadata: MediaMetadata?) {
-            scope.launch {
-                if (followed === this@Followed) this@NowPlaying.onMetadataChanged(metadata)
-            }
+            onFollowedSession { this@NowPlaying.onMetadataChanged(metadata) }
         }
 
         override fun onPlaybackStateChanged(state: PlaybackState?) {
-            scope.launch {
-                if (followed === this@Followed) this@NowPlaying.onPlaybackStateChanged(state)
-            }
+            onFollowedSession { this@NowPlaying.onPlaybackStateChanged(state) }
+        }
+
+        override fun onAudioInfoChanged(info: MediaController.PlaybackInfo) {
+            onFollowedSession { onPlaybackInfoChanged(controller, info) }
+        }
+
+        private fun onFollowedSession(action: () -> Unit) {
+            scope.launch { if (followed === this@Followed) action() }
         }
     }
 }

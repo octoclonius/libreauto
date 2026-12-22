@@ -12,3 +12,6 @@ internal fun fitWithin(size: ImageSize, limit: Int): ImageSize {
         (size.height * scale).roundToInt().coerceIn(1, limit),
     )
 }
+
+internal fun shrinkWithin(size: ImageSize, limit: Int): ImageSize =
+    if (size.width <= limit && size.height <= limit) size else fitWithin(size, limit)
