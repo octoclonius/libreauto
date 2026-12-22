@@ -107,8 +107,17 @@ internal class CarSystemUiConnection(
         service.call(peer, "take the key $keyCode") { it.onKey(keyCode) }
     }
 
-    fun closeSystemDialogs(reason: String) {
+    fun closeSystemDialogs(reason: String?) {
         started.value?.call(peer, "close its system dialogs") { it.closeSystemDialogs(reason) }
+    }
+
+    fun showInCallScreen() {
+        val service = started.value
+        if (service == null) {
+            Log.w(TAG, "Didn't show the in-call screen: no car system UI session is running")
+            return
+        }
+        service.call(peer, "show the in-call screen") { it.showInCallScreen() }
     }
 
     override fun close() {
