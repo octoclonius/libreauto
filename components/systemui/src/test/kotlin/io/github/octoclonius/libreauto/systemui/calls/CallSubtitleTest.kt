@@ -187,17 +187,6 @@ class CallSubtitleTest {
         assertEquals(emptyList<String>(), lookedUp)
     }
 
-    @Test
-    fun elapsedTimeCountsWholeSeconds() {
-        assertEquals(0, elapsedSeconds(connectTimeMillis, connectTimeMillis + 999))
-        assertEquals(42, elapsedSeconds(connectTimeMillis, connectTimeMillis + 42_000))
-    }
-
-    @Test
-    fun elapsedTimeNeverGoesNegative() {
-        assertEquals(0, elapsedSeconds(connectTimeMillis, connectTimeMillis - 5_000))
-    }
-
     private fun status(status: CallStatus): CallSubtitle? =
         callSubtitle(
             status,

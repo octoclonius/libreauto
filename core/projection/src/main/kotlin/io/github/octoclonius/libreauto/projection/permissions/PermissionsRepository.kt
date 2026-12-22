@@ -2,7 +2,6 @@ package io.github.octoclonius.libreauto.projection.permissions
 
 import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
 import android.util.Log
 import io.github.octoclonius.libreauto.projection.CarSessionHolder
 import kotlinx.coroutines.CoroutineScope
@@ -14,7 +13,11 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-data class PermissionsState(val isNearbyDevicesAllowed: Boolean)
+data class PermissionsState(
+    val isNearbyDevicesAllowed: Boolean,
+    val isContactsAllowed: Boolean,
+    val isPhoneAllowed: Boolean,
+)
 
 class PermissionsRepository(
     context: Context,
@@ -49,8 +52,9 @@ class PermissionsRepository(
     }
 
     private fun read(): PermissionsState =
-        PermissionsState(isNearbyDevicesAllowed = isGranted(Manifest.permission.BLUETOOTH_CONNECT))
-
-    private fun isGranted(permission: String): Boolean =
-        context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+        PermissionsState(
+            isNearbyDevicesAllowed = context.isGranted(Manifest.permission.BLUETOOTH_CONNECT),
+            isContactsAllowed = context.isGranted(Manifest.permission.READ_CONTACTS),
+            isPhoneAllowed = context.isGranted(Manifest.permission.READ_PHONE_STATE),
+        )
 }

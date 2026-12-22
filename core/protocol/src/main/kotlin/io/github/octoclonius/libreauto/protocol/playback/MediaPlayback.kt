@@ -1,6 +1,7 @@
 package io.github.octoclonius.libreauto.protocol.playback
 
 import io.github.octoclonius.libreauto.protocol.control.ServiceDiscoveryResponse
+import io.github.octoclonius.libreauto.protocol.control.serviceChannel
 import okio.ByteString.Companion.toByteString
 
 object MediaPlaybackState {
@@ -10,9 +11,7 @@ object MediaPlaybackState {
 }
 
 fun mediaPlaybackStatusChannel(response: ServiceDiscoveryResponse): Int? =
-    response.services.firstNotNullOfOrNull { service ->
-        service.id.takeIf { service.media_playback_status_service != null }
-    }
+    serviceChannel(response) { it.media_playback_status_service != null }
 
 fun mediaPlaybackStatus(
     state: Int,

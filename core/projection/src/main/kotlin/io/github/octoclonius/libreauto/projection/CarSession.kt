@@ -18,6 +18,7 @@ import io.github.octoclonius.libreauto.projection.input.CarButtons
 import io.github.octoclonius.libreauto.projection.input.InputChannel
 import io.github.octoclonius.libreauto.projection.media.MediaResumption
 import io.github.octoclonius.libreauto.projection.permissions.PermissionsRepository
+import io.github.octoclonius.libreauto.projection.phone.PhoneStatusChannel
 import io.github.octoclonius.libreauto.projection.playback.MediaPlaybackStatusChannel
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.projection.roles.CarComponents
@@ -40,6 +41,7 @@ import io.github.octoclonius.libreauto.protocol.media.AudioType
 import io.github.octoclonius.libreauto.protocol.media.audioSink
 import io.github.octoclonius.libreauto.protocol.media.audioSource
 import io.github.octoclonius.libreauto.protocol.media.videoSink
+import io.github.octoclonius.libreauto.protocol.phone.phoneStatusChannel
 import io.github.octoclonius.libreauto.protocol.playback.mediaPlaybackStatusChannel
 import java.io.Closeable
 import java.io.IOException
@@ -103,6 +105,7 @@ internal class CarSession(
             startAudio(services)
             startBluetooth(services)
             startMediaPlaybackStatus(services)
+            startPhoneStatus(services)
         }
     }
 
@@ -246,6 +249,23 @@ internal class CarSession(
                 context,
                 link.sender(channel, SendPriority.DEFAULT),
                 privileged,
+                scope,
+            )
+        )
+    }
+
+    private fun startPhoneStatus(services: ServiceDiscoveryResponse) {
+        val channel = phoneStatusChannel(services)
+        if (channel == null) {
+            Log.i(TAG, "The car has no phone status channel")
+            return
+        }
+        open(
+            PhoneStatusChannel(
+                context,
+                link.sender(channel, SendPriority.DEFAULT),
+                calls,
+                permissions,
                 scope,
             )
         )

@@ -25,7 +25,7 @@ class ProjectionContainer(
         PrivilegedServiceConnection(context, privilegedService, applicationScope)
     val carSessionHolder = CarSessionHolder()
     val permissionsRepository = PermissionsRepository(context, carSessionHolder, applicationScope)
-    val phoneCalls = PhoneCalls(context.packageName, privilegedServiceConnection, applicationScope)
+    val phoneCalls = PhoneCalls(context, privilegedServiceConnection, applicationScope)
     val certificateRepository = CertificateRepository(context, applicationScope)
     val carLauncherRepository = CarLauncherRepository(context, applicationScope)
     val carSystemUiRepository = CarSystemUiRepository(context, applicationScope)
