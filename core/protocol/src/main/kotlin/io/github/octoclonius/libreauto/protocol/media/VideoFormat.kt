@@ -61,22 +61,16 @@ data class VideoFormat(
                 .toInt()
 
     val displayWidth: Int
-        get() =
-            if (pixelAspectRatioE4 > SQUARE_PIXEL_ASPECT_RATIO_E4) {
-                (visibleWidth.toDouble() * pixelAspectRatioE4 / SQUARE_PIXEL_ASPECT_RATIO_E4)
-                    .roundToInt()
-            } else {
-                visibleWidth
-            }
+        get() = widthOnDisplay(visibleWidth)
 
     val displayHeight: Int
-        get() =
-            if (pixelAspectRatioE4 < SQUARE_PIXEL_ASPECT_RATIO_E4) {
-                (visibleHeight.toDouble() * SQUARE_PIXEL_ASPECT_RATIO_E4 / pixelAspectRatioE4)
-                    .roundToInt()
-            } else {
-                visibleHeight
-            }
+        get() = heightOnDisplay(visibleHeight)
+
+    val frameDisplayWidth: Int
+        get() = widthOnDisplay(frameWidth)
+
+    val frameDisplayHeight: Int
+        get() = heightOnDisplay(frameHeight)
 
     val areContentInsetsUsable: Boolean
         get() = contentInsets.leavesArea(visibleWidth, visibleHeight)
@@ -100,6 +94,20 @@ data class VideoFormat(
             } else {
                 CarInsets(top = 0, bottom = 0, left = 0, right = width)
             }
+        }
+
+    private fun widthOnDisplay(width: Int): Int =
+        if (pixelAspectRatioE4 > SQUARE_PIXEL_ASPECT_RATIO_E4) {
+            (width.toDouble() * pixelAspectRatioE4 / SQUARE_PIXEL_ASPECT_RATIO_E4).roundToInt()
+        } else {
+            width
+        }
+
+    private fun heightOnDisplay(height: Int): Int =
+        if (pixelAspectRatioE4 < SQUARE_PIXEL_ASPECT_RATIO_E4) {
+            (height.toDouble() * SQUARE_PIXEL_ASPECT_RATIO_E4 / pixelAspectRatioE4).roundToInt()
+        } else {
+            height
         }
 
     private fun displayInsets(insets: CarInsets): CarInsets =
@@ -216,18 +224,25 @@ fun videoFormat(config: VideoConfig): VideoFormat {
             margins,
             pixelAspectRatioE4 = pixelAspectRatioE4,
         )
-        .withUiConfig(config.ui_config ?: UiConfig())
+        .withUiConfig(uiConfig(config))
 }
 
+fun uiConfig(config: VideoConfig): UiConfig =
+    config.ui_config ?: UiConfig(margins = uiInsets(margins(config)))
+
 fun VideoFormat.withUiConfig(ui: UiConfig): VideoFormat {
+    val newMargins = margins(ui)
     val content = ui.content_insets?.let(::insets)
     val stable = ui.stable_insets?.let(::insets)
     return copy(
+        margins = if (newMargins.leavesArea(frameWidth, frameHeight)) newMargins else margins,
         contentInsets = content ?: stable ?: CarInsets.NONE,
         stableInsets = stable ?: content ?: CarInsets.NONE,
         cutouts = ui.cutouts.mapNotNull { it.bounds?.let(::rect) },
     )
 }
+
+fun margins(ui: UiConfig): CarInsets = ui.margins?.let(::insets) ?: CarInsets.NONE
 
 fun decoderDepth(config: VideoConfig, car: ProtocolVersion): Int =
     if (car.major >= FIRST_MAJOR_WITHOUT_DECODER_DEPTH) {
@@ -254,7 +269,7 @@ private fun framesPerSecond(config: VideoConfig): Int =
 
 private fun margins(config: VideoConfig): CarInsets {
     val ui = config.ui_config
-    if (ui != null) return ui.margins?.let(::insets) ?: CarInsets.NONE
+    if (ui != null) return margins(ui)
     val width = config.width_margin ?: 0
     val height = config.height_margin ?: 0
     return CarInsets(

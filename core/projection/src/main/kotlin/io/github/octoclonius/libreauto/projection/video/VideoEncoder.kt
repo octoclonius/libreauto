@@ -18,7 +18,7 @@ import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
 internal class VideoEncoder(
-    private val layout: CarLayout,
+    private val layout: () -> CarLayout,
     private val codec: VideoCodec,
     private val maxUnacked: Int,
     val session: Int,
@@ -37,6 +37,13 @@ internal class VideoEncoder(
     private val sentActions = FrameSentActions()
     @Volatile private var isClosed = false
     @Volatile private var mediaCodec: MediaCodec? = null
+    @Volatile
+    private var bitRate =
+        EncoderSettings.bitRate(
+            codec,
+            layout().format.pixelsOutsideCutouts,
+            layout().format.framesPerSecond,
+        )
 
     fun acknowledge(count: Int) {
         lock.withLock {
@@ -59,6 +66,7 @@ internal class VideoEncoder(
     }
 
     fun setBitRate(bitRate: Int) {
+        this.bitRate = bitRate
         val current = mediaCodec ?: return
         try {
             current.setParameters(
@@ -71,11 +79,11 @@ internal class VideoEncoder(
     }
 
     fun run(compositor: VideoCompositor) {
-        val format = layout.format
-        val width = format.frameWidth
-        val height = format.frameHeight
-        val framesPerSecond = format.framesPerSecond
-        val bitRate = EncoderSettings.bitRate(codec, format.pixelsOutsideCutouts, framesPerSecond)
+        val configured = layout().format
+        val width = configured.frameWidth
+        val height = configured.frameHeight
+        val framesPerSecond = configured.framesPerSecond
+        val bitRate = this.bitRate
         val encoderFormat =
             EncoderSettings.format(VideoMode(codec, width, height, framesPerSecond), bitRate)
         val name = findEncoder(encoderFormat)?.name
@@ -96,7 +104,8 @@ internal class VideoEncoder(
             val input = encoder.createInputSurface()
             surface = input
             encoder.start()
-            mediaCodec = encoder
+            val layout = layout()
+            val format = layout.format
             Log.i(
                 TAG,
                 "Encoding session $session in $codec: ${width}x$height at $framesPerSecond fps and " +
@@ -107,6 +116,8 @@ internal class VideoEncoder(
                     "${format.density} dpi: apps in ${layout.apps} at ${layout.appsDensity} dpi",
             )
             profiler.onStart(session, layout, name, bitRate)
+            mediaCodec = encoder
+            if (this.bitRate != bitRate) setBitRate(this.bitRate)
             compositor.attach(input)
             drain(encoder, compositor)
         } catch (e: IllegalStateException) {

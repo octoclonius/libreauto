@@ -12,6 +12,7 @@ import io.github.octoclonius.libreauto.projection.display.CarDisplays
 import io.github.octoclonius.libreauto.projection.display.CarLayout
 import io.github.octoclonius.libreauto.projection.display.carGeometry
 import io.github.octoclonius.libreauto.projection.display.carLayout
+import io.github.octoclonius.libreauto.projection.display.maxAppsDensity
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
@@ -26,6 +27,7 @@ import io.github.octoclonius.libreauto.protocol.media.VideoFocusNotification
 import io.github.octoclonius.libreauto.protocol.media.VideoFormat
 import io.github.octoclonius.libreauto.protocol.media.decoderDepth
 import io.github.octoclonius.libreauto.protocol.media.isProjected
+import io.github.octoclonius.libreauto.protocol.media.margins
 import io.github.octoclonius.libreauto.protocol.media.parseMediaAck
 import io.github.octoclonius.libreauto.protocol.media.parseMediaSetupResponse
 import io.github.octoclonius.libreauto.protocol.media.parseUiConfigUpdate
@@ -33,6 +35,7 @@ import io.github.octoclonius.libreauto.protocol.media.parseVideoFocusNotificatio
 import io.github.octoclonius.libreauto.protocol.media.preferredConfigIndex
 import io.github.octoclonius.libreauto.protocol.media.preferredVideoCodec
 import io.github.octoclonius.libreauto.protocol.media.projectedVideoFocusRequest
+import io.github.octoclonius.libreauto.protocol.media.uiConfig
 import io.github.octoclonius.libreauto.protocol.media.uiConfigInUse
 import io.github.octoclonius.libreauto.protocol.media.uiConfigUpdateReply
 import io.github.octoclonius.libreauto.protocol.media.updatedUiConfig
@@ -163,12 +166,12 @@ internal class VideoChannel(
         var format = videoFormat(config)
         displays.car.onCarDensity(format.density)
         logUnused(format, "video config $configIndex")
-        var uiConfig = config.ui_config ?: UiConfig()
+        var uiConfig = uiConfig(config)
         for (update in current.pendingUiConfigs) {
             val (updatedFormat, updatedUiConfig) = updated(format, uiConfig, update)
             format = updatedFormat
             uiConfig = updatedUiConfig
-            reply(format, uiConfig)
+            reply(uiConfig)
         }
         val ready =
             VideoChannelState.Ready(
@@ -196,7 +199,7 @@ internal class VideoChannel(
                 current.copy(pendingUiConfigs = current.pendingUiConfigs + update)
             is VideoChannelState.Ready -> {
                 val (format, uiConfig) = updated(current.format, current.uiConfig, update)
-                reply(format, uiConfig)
+                reply(uiConfig)
                 current.copy(format = format, uiConfig = uiConfig)
             }
             is VideoChannelState.Started -> {
@@ -237,7 +240,7 @@ internal class VideoChannel(
         val updates = current.pendingUpdates
         val (format, uiConfig) = updates.last()
         val previous = current.layout
-        val layout = layout(format, previous.appsDensity)
+        val layout = layout(format, maxAppsDensity(previous, format))
         if (layout == null) {
             Log.i(TAG, "Holding the UI config reply on channel $channel for the car system UI")
             return current
@@ -249,7 +252,7 @@ internal class VideoChannel(
                     "${layout.appsDensity} dpi to keep the tablet layout",
             )
         }
-        val replyAll = { updates.forEach { (updated, inUse) -> reply(updated, inUse) } }
+        val replyAll = { updates.forEach { (_, uiConfig) -> reply(uiConfig) } }
         if (layout == previous) replyAll() else current.stream.updateLayout(layout, replyAll)
         return current.copy(layout = layout, uiConfig = uiConfig, pendingUpdates = emptyList())
     }
@@ -272,21 +275,20 @@ internal class VideoChannel(
     ): Pair<VideoFormat, UiConfig> {
         val next = updatedUiConfig(uiConfig, update, car)
         val nextFormat = format.withUiConfig(next)
-        if (update.margins != null && uiConfigInUse(nextFormat, next).margins != next.margins) {
+        if (nextFormat.margins != margins(next)) {
             Log.w(
                 TAG,
                 "Kept the margins ${format.margins}: the car's new margins ${next.margins} " +
-                    "would need another video config",
+                    "leave no visible area",
             )
         }
         logUnused(nextFormat, "the UI config update")
-        return nextFormat to next
+        return nextFormat to uiConfigInUse(nextFormat, next)
     }
 
-    private fun reply(format: VideoFormat, uiConfig: UiConfig) {
-        val inUse = uiConfigInUse(format, uiConfig)
-        if (sender.send(MediaMessageType.UPDATE_UI_CONFIG_REPLY, uiConfigUpdateReply(inUse))) {
-            Log.i(TAG, "Replied to the UI config update on channel $channel with $inUse")
+    private fun reply(uiConfig: UiConfig) {
+        if (sender.send(MediaMessageType.UPDATE_UI_CONFIG_REPLY, uiConfigUpdateReply(uiConfig))) {
+            Log.i(TAG, "Replied to the UI config update on channel $channel with $uiConfig")
         }
     }
 

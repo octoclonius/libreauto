@@ -53,6 +53,27 @@ class CarLayoutTest {
     }
 
     @Test
+    fun marginsShrinkTheScreenButNotTheSystemUisDisplay() {
+        val tahoe =
+            VideoFormat(
+                1920,
+                1080,
+                60,
+                158,
+                margins = CarInsets(top = 0, bottom = 442, left = 0, right = 538),
+            )
+        val layout =
+            carLayout(
+                tahoe,
+                carGeometry(tahoe, isDriverOnRight = false),
+                ScreenRect(99, 19, 1184, 617),
+            )
+        assertEquals(1382, layout.geometry.width)
+        assertEquals(638, layout.geometry.height)
+        assertEquals(Area(0, 0, 1920, 1080), layout.systemUi)
+    }
+
+    @Test
     fun insetsLeavingNoContentAreaAreLeftOut() {
         val unusable =
             VideoFormat(
@@ -71,8 +92,22 @@ class CarLayoutTest {
     @Test
     fun theLayoutPlacesTheAppsWhereTheSystemUiSaid() {
         val layout = carLayout(format, geometry, ScreenRect(80, 0, 800, 480))
-        assertEquals(Area(0, 0, 800, 480), layout.display)
+        assertEquals(Area(0, 0, 800, 480), layout.systemUi)
         assertEquals(Area(80, 0, 800, 480), layout.apps)
+    }
+
+    @Test
+    fun newInsetsKeepTheLoweredAppsDensity() {
+        val lowered = carLayout(format, geometry, ScreenRect(80, 100, 800, 480))
+        val newInsets = format.copy(contentInsets = CarInsets(top = 0, bottom = 20, 0, 0))
+        assertEquals(101, maxAppsDensity(lowered, newInsets))
+    }
+
+    @Test
+    fun newMarginsStartFromTheCarsDensityAgain() {
+        val lowered = carLayout(format, geometry, ScreenRect(80, 100, 800, 480))
+        val newMargins = format.copy(margins = CarInsets(top = 0, bottom = 0, left = 0, right = 40))
+        assertEquals(160, maxAppsDensity(lowered, newMargins))
     }
 
     @Test

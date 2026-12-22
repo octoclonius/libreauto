@@ -49,7 +49,7 @@ internal class VideoStream(
     }
 
     fun resume() {
-        val started = VideoEncoder(layout, codec, maxUnacked, session, send, profiler)
+        val started = VideoEncoder({ layout }, codec, maxUnacked, session, send, profiler)
         encoder = started
         executor.execute {
             val current = compositor
@@ -88,7 +88,7 @@ internal class VideoStream(
             if (current == null) {
                 onApplied()
             } else {
-                current.setAreas(areas(layout)) { lastFrameNanos ->
+                current.setLayout(layout.format, areas(layout)) { lastFrameNanos ->
                     val drawing = encoder
                     if (lastFrameNanos == null || drawing == null) {
                         onApplied()
@@ -142,7 +142,7 @@ internal class VideoStream(
         }
     }
 
-    private fun areas(layout: CarLayout): List<Area> = listOf(layout.apps, layout.display)
+    private fun areas(layout: CarLayout): List<Area> = listOf(layout.apps, layout.systemUi)
 
     private fun bitRate(format: VideoFormat): Int =
         EncoderSettings.bitRate(codec, format.pixelsOutsideCutouts, format.framesPerSecond)

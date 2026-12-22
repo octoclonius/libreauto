@@ -54,8 +54,8 @@ internal class SystemUiDisplay {
     private fun state(surface: Surface, layout: CarLayout) =
         SystemUiDisplayState(
             surface,
-            layout.display.width,
-            layout.display.height,
+            layout.systemUi.width,
+            layout.systemUi.height,
             layout.format.density,
             layout.geometry,
             layout.apps.toScreenRect(),

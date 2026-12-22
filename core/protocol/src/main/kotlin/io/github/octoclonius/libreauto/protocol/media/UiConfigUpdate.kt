@@ -45,5 +45,5 @@ private fun merged(current: UiInsets?, update: UiInsets?): UiInsets? {
     )
 }
 
-private fun uiInsets(insets: CarInsets): UiInsets =
+internal fun uiInsets(insets: CarInsets): UiInsets =
     UiInsets(top = insets.top, bottom = insets.bottom, left = insets.left, right = insets.right)

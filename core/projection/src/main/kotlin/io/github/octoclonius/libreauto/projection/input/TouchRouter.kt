@@ -26,7 +26,7 @@ internal class TouchRouter {
         }
         isInGesture = touch.action != TouchAction.UP
         val routed = target ?: return null
-        val area = if (routed == TouchTarget.SystemUi) layout.display else layout.apps
+        val area = if (routed == TouchTarget.SystemUi) layout.systemUi else layout.apps
         return RoutedTouch(routed, onDisplay.relativeTo(area))
     }
 
