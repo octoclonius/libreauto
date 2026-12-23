@@ -36,7 +36,6 @@ import io.github.octoclonius.libreauto.privileged.media.MediaKeyEventSessions
 import io.github.octoclonius.libreauto.privileged.notifications.NotificationActions
 import io.github.octoclonius.libreauto.privileged.notifications.notificationVisibilityRequestError
 import io.github.octoclonius.libreauto.privileged.settings.PhoneSettings
-import io.github.octoclonius.libreauto.privileged.settings.settingRequestError
 import kotlin.system.exitProcess
 
 class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
@@ -145,7 +144,7 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
     }
 
     override fun setPhoneSetting(requester: String, setting: Int, isOn: Boolean) {
-        checkedCall(TAG, "Changing the setting $setting", settingRequestError(setting)) {
+        identityCall(TAG, "Changing the setting $setting") {
             settings.set(requester, setting, isOn)
         }
     }

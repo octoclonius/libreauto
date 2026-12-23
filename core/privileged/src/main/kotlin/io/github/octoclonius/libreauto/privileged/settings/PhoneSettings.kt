@@ -85,8 +85,13 @@ internal class PhoneSettings(private val context: Context, private val appPackag
     }
 
     private fun setDoNotDisturb(requester: String, isOn: Boolean): Boolean {
-        val notifications = SystemServices.notificationManager()
-        if (!notifications.isNotificationPolicyAccessGrantedForPackage(requester)) {
+        val notifications = context.getSystemService(NotificationManager::class.java)
+        val isAllowed =
+            NotificationManager::class
+                .java
+                .getMethod("isNotificationPolicyAccessGrantedForPackage", String::class.java)
+                .invoke(notifications, requester) as Boolean
+        if (!isAllowed) {
             Log.w(
                 TAG,
                 "$requester has no Do Not Disturb access, so it may not turn Do Not Disturb on or off",
@@ -94,13 +99,11 @@ internal class PhoneSettings(private val context: Context, private val appPackag
             return false
         }
         notifications.setInterruptionFilter(
-            context.packageName,
             if (isOn) {
                 NotificationManager.INTERRUPTION_FILTER_PRIORITY
             } else {
                 NotificationManager.INTERRUPTION_FILTER_ALL
-            },
-            false,
+            }
         )
         return true
     }
