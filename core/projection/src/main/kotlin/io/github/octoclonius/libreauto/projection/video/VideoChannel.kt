@@ -1,20 +1,16 @@
 package io.github.octoclonius.libreauto.projection.video
 
 import android.util.Log
-import io.github.octoclonius.libreauto.car.api.CarGeometry
-import io.github.octoclonius.libreauto.car.api.ScreenInsets
 import io.github.octoclonius.libreauto.car.api.appsArea
 import io.github.octoclonius.libreauto.car.api.isEmpty
 import io.github.octoclonius.libreauto.projection.channel.CarChannel
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
 import io.github.octoclonius.libreauto.projection.channel.isChannelOpened
-import io.github.octoclonius.libreauto.projection.display.CarDisplays
 import io.github.octoclonius.libreauto.projection.display.CarLayout
+import io.github.octoclonius.libreauto.projection.display.CarScreen
 import io.github.octoclonius.libreauto.projection.display.carGeometry
 import io.github.octoclonius.libreauto.projection.display.carLayout
 import io.github.octoclonius.libreauto.projection.display.maxAppsDensity
-import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
-import io.github.octoclonius.libreauto.projection.tasks.CarTasks
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
 import io.github.octoclonius.libreauto.protocol.control.MessageType
 import io.github.octoclonius.libreauto.protocol.control.ProtocolVersion
@@ -50,11 +46,8 @@ internal class VideoChannel(
     configs: List<VideoConfig>,
     private val car: ProtocolVersion,
     private val isDriverOnRight: Boolean,
-    private val displays: CarDisplays,
-    private val tasks: CarTasks,
-    private val privileged: PrivilegedServiceConnection,
+    private val screen: CarScreen,
     private val profiler: VideoProfiler,
-    private val getProvidedInsets: (CarGeometry) -> ScreenInsets?,
 ) : CarChannel {
 
     companion object {
@@ -102,12 +95,14 @@ internal class VideoChannel(
             }
             else -> return false
         }
+        screen.onVideoFocus((state as? VideoChannelState.Started)?.isProjected == true)
         return true
     }
 
     override fun close() {
         (state as? VideoChannelState.Started)?.stream?.close()
-        displays.car.onCarDensity(null)
+        screen.onVideoFocus(isProjected = false)
+        screen.onCarDensity(null)
     }
 
     private fun setUp(configs: List<VideoConfig>): VideoChannelState.SettingUp {
@@ -164,7 +159,7 @@ internal class VideoChannel(
             "Video config $configIndex has density ${config.density}, decoder depth $decoderDepth",
         )
         var format = videoFormat(config)
-        displays.car.onCarDensity(format.density)
+        screen.onCarDensity(format.density)
         logUnused(format, "video config $configIndex")
         var uiConfig = uiConfig(config)
         for (update in current.pendingUiConfigs) {
@@ -183,6 +178,7 @@ internal class VideoChannel(
                 maxUnacked,
             )
         if (current.pendingFocus?.isProjected == true) return start(ready)
+        if (!screen.requestsVideoFocus) return ready
         sender.send(MediaMessageType.VIDEO_FOCUS_REQUEST, projectedVideoFocusRequest())
         Log.i(TAG, "Requested projected video focus on channel $channel")
         return ready
@@ -259,13 +255,13 @@ internal class VideoChannel(
 
     private fun layout(format: VideoFormat, maxAppsDensity: Int): CarLayout? {
         val geometry = carGeometry(format, isDriverOnRight)
-        val providedInsets = getProvidedInsets(geometry) ?: return null
+        val providedInsets = screen.getProvidedInsets(geometry) ?: return null
         val apps = geometry.appsArea(providedInsets)
         if (apps.isEmpty) {
-            Log.e(TAG, "The car system UI's insets $providedInsets leave no apps area in $geometry")
+            Log.e(TAG, "The provided insets $providedInsets leave no apps area in $geometry")
             return null
         }
-        return carLayout(format, geometry, apps, maxAppsDensity)
+        return carLayout(format, geometry, apps, maxAppsDensity, screen.forcesTabletLayout)
     }
 
     private fun updated(
@@ -363,15 +359,14 @@ internal class VideoChannel(
         )
         val stream =
             VideoStream(
+                channel,
                 layout,
                 ready.configIndex,
                 ready.codec,
                 ready.decoderDepth,
                 ready.maxUnacked,
                 sender::send,
-                displays,
-                tasks,
-                privileged,
+                screen,
                 profiler,
             )
         stream.start()

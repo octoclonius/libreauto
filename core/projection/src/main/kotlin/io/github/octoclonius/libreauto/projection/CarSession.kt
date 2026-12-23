@@ -14,6 +14,9 @@ import io.github.octoclonius.libreauto.projection.channel.ChannelSender
 import io.github.octoclonius.libreauto.projection.channel.logUnhandled
 import io.github.octoclonius.libreauto.projection.display.CarDisplays
 import io.github.octoclonius.libreauto.projection.display.CarHome
+import io.github.octoclonius.libreauto.projection.display.CarScreen
+import io.github.octoclonius.libreauto.projection.display.ClusterScreen
+import io.github.octoclonius.libreauto.projection.display.MainScreen
 import io.github.octoclonius.libreauto.projection.input.CarButtons
 import io.github.octoclonius.libreauto.projection.input.InputChannel
 import io.github.octoclonius.libreauto.projection.media.MediaResumption
@@ -27,19 +30,24 @@ import io.github.octoclonius.libreauto.projection.systemui.CarSystemUiConnection
 import io.github.octoclonius.libreauto.projection.systemui.CarSystemUiSession
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
 import io.github.octoclonius.libreauto.projection.tasks.OpenCarTasksRepository
+import io.github.octoclonius.libreauto.projection.video.EncoderSettings
+import io.github.octoclonius.libreauto.projection.video.NoVideoProfiler
 import io.github.octoclonius.libreauto.projection.video.VideoChannel
 import io.github.octoclonius.libreauto.projection.video.VideoProfiler
 import io.github.octoclonius.libreauto.protocol.CONTROL_CHANNEL
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
 import io.github.octoclonius.libreauto.protocol.SendPriority
 import io.github.octoclonius.libreauto.protocol.bluetooth.carBluetooth
+import io.github.octoclonius.libreauto.protocol.control.DisplayType
 import io.github.octoclonius.libreauto.protocol.control.MessageType
 import io.github.octoclonius.libreauto.protocol.control.ProtocolVersion
 import io.github.octoclonius.libreauto.protocol.control.ServiceDiscoveryResponse
 import io.github.octoclonius.libreauto.protocol.input.inputSource
 import io.github.octoclonius.libreauto.protocol.media.AudioType
+import io.github.octoclonius.libreauto.protocol.media.VideoSink
 import io.github.octoclonius.libreauto.protocol.media.audioSink
 import io.github.octoclonius.libreauto.protocol.media.audioSource
+import io.github.octoclonius.libreauto.protocol.media.preferredVideoCodec
 import io.github.octoclonius.libreauto.protocol.media.videoSink
 import io.github.octoclonius.libreauto.protocol.phone.phoneStatusChannel
 import io.github.octoclonius.libreauto.protocol.playback.mediaPlaybackStatusChannel
@@ -75,7 +83,13 @@ internal class CarSession(
 
     private val displays = CarDisplays(CarHome(context, components.launcher.home))
     private val tasks =
-        CarTasks(displays.car, scope, openTasks, components.systemUi.service.packageName)
+        CarTasks(
+            displays.car,
+            displays.cluster,
+            scope,
+            openTasks,
+            components.systemUi.service.packageName,
+        )
     private val systemUi =
         CarSystemUiConnection(
             context,
@@ -102,6 +116,7 @@ internal class CarSession(
         systemUi.start(scope)
         inbox.start {
             startVideo(services)
+            startCluster(services)
             startAudio(services)
             startBluetooth(services)
             startMediaPlaybackStatus(services)
@@ -150,23 +165,13 @@ internal class CarSession(
     }
 
     private fun startVideo(services: ServiceDiscoveryResponse) {
-        val sink = videoSink(services)
+        val sink = videoSink(services, DisplayType.MAIN)
         if (sink == null) {
             Log.w(TAG, "The car has no video channel for its main display")
             return
         }
-        val video =
-            VideoChannel(
-                link.sender(sink.channel, SendPriority.VIDEO),
-                sink.configs,
-                version,
-                car.isDriverOnRight,
-                displays,
-                tasks,
-                privileged,
-                videoProfiler,
-                systemUi::getProvidedInsets,
-            )
+        val screen = MainScreen(displays, tasks, privileged, systemUi::getProvidedInsets)
+        val video = videoChannel(sink, screen, videoProfiler)
         open(video)
         val source = inputSource(services, sink.displayId)
         if (source == null) {
@@ -184,6 +189,33 @@ internal class CarSession(
             )
         )
     }
+
+    private fun startCluster(services: ServiceDiscoveryResponse) {
+        val sink = videoSink(services, DisplayType.CLUSTER)
+        if (sink == null) {
+            Log.i(TAG, "The car has no video channel for its cluster")
+            return
+        }
+        if (preferredVideoCodec(sink.configs, EncoderSettings::encoderKind) == null) {
+            Log.w(TAG, "The phone can't encode any of the cluster's video configs ${sink.configs}")
+            return
+        }
+        open(videoChannel(sink, ClusterScreen(displays, tasks, scope), NoVideoProfiler))
+    }
+
+    private fun videoChannel(
+        sink: VideoSink,
+        screen: CarScreen,
+        profiler: VideoProfiler,
+    ): VideoChannel =
+        VideoChannel(
+            link.sender(sink.channel, SendPriority.VIDEO),
+            sink.configs,
+            version,
+            car.isDriverOnRight,
+            screen,
+            profiler,
+        )
 
     private fun startAudio(services: ServiceDiscoveryResponse) {
         val sinks =

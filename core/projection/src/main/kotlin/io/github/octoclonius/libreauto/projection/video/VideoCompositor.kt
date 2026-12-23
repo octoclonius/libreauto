@@ -9,7 +9,6 @@ import android.opengl.GLES11Ext
 import android.opengl.GLES20
 import android.os.Handler
 import android.os.HandlerThread
-import android.util.Log
 import android.view.Choreographer
 import android.view.Surface
 import io.github.octoclonius.libreauto.projection.display.Area
@@ -27,12 +26,10 @@ internal class VideoCompositor(
     private val areas: List<Area>,
     decoderDepth: Int,
     private val profiler: VideoProfiler,
-    private val onFailed: () -> Unit,
+    private val onFailed: (RuntimeException) -> Unit,
 ) : Closeable {
 
     companion object {
-        private const val TAG = "VideoCompositor"
-
         private const val VERTEX_SHADER =
             """
             attribute vec4 aPosition;
@@ -70,6 +67,7 @@ internal class VideoCompositor(
     ) {
         val matrix = FloatArray(16)
         var hasPicture = false
+        var isShown = true
     }
 
     private val thread = HandlerThread("video-compositor").apply { start() }
@@ -133,6 +131,16 @@ internal class VideoCompositor(
         handler.post {
             if (isReleased || isFailed) return@post
             layers.first { it.surface === input }.hasPicture = false
+            onNewPicture()
+        }
+    }
+
+    fun setShown(input: Surface, isShown: Boolean) {
+        handler.post {
+            if (isReleased || isFailed) return@post
+            val layer = layers.first { it.surface === input }
+            layer.isShown = isShown
+            if (!isShown) layer.hasPicture = false
             onNewPicture()
         }
     }
@@ -355,9 +363,8 @@ internal class VideoCompositor(
         try {
             block()
         } catch (e: RuntimeException) {
-            Log.w(TAG, "Drawing the car display failed", e)
             isFailed = true
-            onFailed()
+            onFailed(e)
         }
     }
 
@@ -384,7 +391,7 @@ internal class VideoCompositor(
         GLES20.glEnable(GLES20.GL_BLEND)
         GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA)
         for (layer in layers) {
-            if (!layer.hasPicture) continue
+            if (!layer.isShown || !layer.hasPicture) continue
             setViewport(layer.area)
             GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, layer.textureId)
             GLES20.glUniformMatrix4fv(matrix, 1, false, layer.matrix, 0)

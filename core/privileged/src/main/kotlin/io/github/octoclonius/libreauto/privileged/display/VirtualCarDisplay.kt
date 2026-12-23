@@ -6,9 +6,7 @@ import android.companion.virtual.VirtualDeviceManager
 import android.companion.virtual.VirtualDeviceParams
 import android.content.ComponentName
 import android.content.Context
-import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
-import android.hardware.display.VirtualDisplayConfig
 import android.util.Log
 import android.view.Surface
 import io.github.octoclonius.libreauto.privileged.SystemServices
@@ -17,7 +15,6 @@ import io.github.octoclonius.libreauto.privileged.identityCall
 import io.github.octoclonius.libreauto.privileged.input.TouchPointer
 import io.github.octoclonius.libreauto.privileged.input.VirtualCarTouchscreen
 import java.io.Closeable
-import java.util.concurrent.Executor
 
 internal class VirtualCarDisplay
 private constructor(
@@ -53,7 +50,15 @@ private constructor(
                 }
             val display =
                 try {
-                    createDisplay(device, surface, width, height, densityDpi)
+                    createVirtualDisplay(
+                        device,
+                        NAME,
+                        surface,
+                        width,
+                        height,
+                        densityDpi,
+                        isInteractive = true,
+                    )
                 } catch (e: Throwable) {
                     device.close()
                     association.release(associationId)
@@ -107,40 +112,6 @@ private constructor(
                 .invoke(SystemServices.virtualDeviceManager(context), associationId, params)
                 as AutoCloseable
         }
-
-        private fun createDisplay(
-            device: AutoCloseable,
-            surface: Surface,
-            width: Int,
-            height: Int,
-            densityDpi: Int,
-        ): VirtualDisplay {
-            val trusted =
-                DisplayManager::class.java.getField("VIRTUAL_DISPLAY_FLAG_TRUSTED").getInt(null)
-            val builder =
-                VirtualDisplayConfig.Builder(NAME, width, height, densityDpi)
-                    .setFlags(
-                        DisplayManager.VIRTUAL_DISPLAY_FLAG_PUBLIC or
-                            DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY or
-                            trusted
-                    )
-                    .setSurface(surface)
-            builder.javaClass
-                .getMethod("setHomeSupported", Boolean::class.javaPrimitiveType)
-                .invoke(builder, true)
-            builder.javaClass
-                .getMethod("setIgnoreActivitySizeRestrictions", Boolean::class.javaPrimitiveType)
-                .invoke(builder, true)
-            return device.javaClass
-                .getMethod(
-                    "createVirtualDisplay",
-                    VirtualDisplayConfig::class.java,
-                    Executor::class.java,
-                    VirtualDisplay.Callback::class.java,
-                )
-                .invoke(device, builder.build(), null, null) as VirtualDisplay?
-                ?: error("The virtual device created no display")
-        }
     }
 
     val id: Int = display.display.displayId
@@ -162,6 +133,14 @@ private constructor(
         touchscreen = VirtualCarTouchscreen.create(device, id, width, height)
         Log.i(TAG, "Resized the display $id to ${width}x$height at $densityDpi dpi")
     }
+
+    fun createClusterDisplay(
+        surface: Surface,
+        width: Int,
+        height: Int,
+        densityDpi: Int,
+    ): VirtualClusterDisplay =
+        VirtualClusterDisplay.create(device, surface, width, height, densityDpi)
 
     fun onTouch(eventTimeNanos: Long, action: Int, actionIndex: Int, pointers: List<TouchPointer>) {
         val current = touchscreen

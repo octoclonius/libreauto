@@ -35,4 +35,6 @@ interface ICarSystemUiService {
     oneway void closeSystemDialogs(@nullable String reason) = 11;
 
     oneway void showInCallScreen() = 12;
+
+    oneway void onClusterVideoFocusChanged(boolean isProjected) = 13;
 }

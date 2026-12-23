@@ -17,3 +17,5 @@ internal interface VideoProfiler {
 
     fun onStop(session: Int) {}
 }
+
+internal object NoVideoProfiler : VideoProfiler

@@ -12,6 +12,7 @@ import android.view.Display
 import io.github.octoclonius.libreauto.privileged.SystemServices
 import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener
+import io.github.octoclonius.libreauto.privileged.api.frontOnCar
 import io.github.octoclonius.libreauto.privileged.closeAll
 import io.github.octoclonius.libreauto.privileged.containedCall
 import io.github.octoclonius.libreauto.privileged.display.unanimatedLaunchOptions
@@ -28,6 +29,7 @@ internal class DisplayTasks(
 
     companion object {
         private const val TAG = "DisplayTasks"
+        private val DISPLAY_ID = TaskInfo::class.java.getField("displayId")
     }
 
     private val taskManager = SystemServices.activityTaskManager()
@@ -36,6 +38,8 @@ internal class DisplayTasks(
     private val handler = Handler(thread.looper)
     private var reported: List<DisplayTask>? = null
     private var pendingRestore: PendingRestore? = null
+    private var pendingClusterTaskId: Int? = null
+    @Volatile private var clusterId: Int? = null
     @Volatile private var isClosed = false
 
     @Volatile
@@ -77,17 +81,39 @@ internal class DisplayTasks(
         handler.post(::report)
     }
 
+    fun onClusterCreated(id: Int) {
+        clusterId = id
+        refresh()
+    }
+
+    fun onClusterReleased() {
+        clusterId = null
+        refresh()
+    }
+
     fun show(taskId: Int) {
-        val options = unanimatedLaunchOptions(context, displayId).toBundle()
-        taskManager.startActivityFromRecents(taskId, options)
+        show(taskId, displayId)
         taskManager.moveTaskToFront(
             null,
             context.packageName,
             taskId,
             ActivityManager.MOVE_TASK_WITH_HOME,
-            options,
+            unanimatedLaunchOptions(context, displayId).toBundle(),
         )
-        Log.i(TAG, "Showed the task $taskId on the display $displayId")
+    }
+
+    fun showOnCluster(taskId: Int) {
+        val cluster = checkNotNull(clusterId) { "There's no cluster display" }
+        for (replaced in replacedOnCluster(rootTasks(), taskId)) show(replaced)
+        show(taskId, cluster)
+    }
+
+    private fun show(taskId: Int, onDisplayId: Int) {
+        taskManager.startActivityFromRecents(
+            taskId,
+            unanimatedLaunchOptions(context, onDisplayId).toBundle(),
+        )
+        Log.i(TAG, "Showed the task $taskId on the display $onDisplayId")
     }
 
     fun close(taskId: Int) {
@@ -101,6 +127,8 @@ internal class DisplayTasks(
     private fun restore(requested: List<DisplayTask>, frontTaskId: Int) {
         val packages = recentTaskPackages()
         val restorable = restorableTaskIds(requested, packages)
+        pendingClusterTaskId =
+            requested.firstOrNull { it.isOnCluster && it.taskId in restorable }?.taskId
         for (task in requested) {
             if (task.taskId in restorable) continue
             val reason =
@@ -128,10 +156,11 @@ internal class DisplayTasks(
     }
 
     fun moveToPhone() {
+        val displays = listOfNotNull(displayId, clusterId)
         val tasks =
-            taskManager.getTasks(Int.MAX_VALUE, false, false, displayId).filter {
-                it.packageName != homePackage && it.packageName != systemUiPackage
-            }
+            displays
+                .flatMap { taskManager.getTasks(Int.MAX_VALUE, false, false, it) }
+                .filter { it.packageName != homePackage && it.packageName != systemUiPackage }
         for (task in tasks) {
             taskManager.moveRootTaskToDisplayOnTopOrBottom(
                 task.taskId,
@@ -139,7 +168,7 @@ internal class DisplayTasks(
                 false,
             )
         }
-        Log.i(TAG, "Moved ${tasks.size} tasks from the display $displayId behind the phone's")
+        Log.i(TAG, "Moved ${tasks.size} tasks from the displays $displays behind the phone's")
     }
 
     override fun close() {
@@ -162,6 +191,9 @@ internal class DisplayTasks(
             .mapNotNull { task -> task.packageName?.let { task.taskId to it } }
             .toMap()
 
+    private fun isInFront(tasks: List<DisplayTask>, taskId: Int): Boolean =
+        tasks.frontOnCar(homePackage, systemUiPackage)?.taskId == taskId
+
     private fun refresh() {
         if (!isClosed) handler.post(::report)
     }
@@ -178,6 +210,17 @@ internal class DisplayTasks(
             report()
             return
         }
+        val clusterTaskId = pendingClusterTaskId
+        if (clusterTaskId != null && clusterId != null) {
+            pendingClusterTaskId = null
+            if (!isInFront(tasks, clusterTaskId)) {
+                containedCall(TAG, "Bringing back the task $clusterTaskId to the cluster") {
+                    showOnCluster(clusterTaskId)
+                }
+                report()
+                return
+            }
+        }
         taskIds = tasks.mapTo(HashSet()) { it.taskId }
         if (tasks == reported) return
         reported = tasks
@@ -187,12 +230,20 @@ internal class DisplayTasks(
     }
 
     private fun listTasks(): List<DisplayTask>? =
-        containedCall(TAG, "Listing the tasks on the display $displayId") {
-            taskManager
-                .getAllRootTaskInfosOnDisplay(displayId)
-                .filter { it.isRunning }
-                .mapNotNull { task -> task.packageName?.let { DisplayTask(task.taskId, it) } }
-        }
+        containedCall(TAG, "Listing the tasks on the display $displayId", ::rootTasks)
+
+    private fun rootTasks(): List<DisplayTask> {
+        val cluster = clusterId
+        return taskManager.allRootTaskInfos
+            .filter { it.isRunning }
+            .mapNotNull { task ->
+                val taskDisplayId = DISPLAY_ID.getInt(task)
+                if (taskDisplayId != displayId && taskDisplayId != cluster) return@mapNotNull null
+                task.packageName?.let {
+                    DisplayTask(task.taskId, it, isOnCluster = taskDisplayId == cluster)
+                }
+            }
+    }
 }
 
 private class PendingRestore(val tasks: List<DisplayTask>, val frontTaskId: Int)

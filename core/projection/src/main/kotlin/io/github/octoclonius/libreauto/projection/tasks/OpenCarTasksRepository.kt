@@ -10,7 +10,12 @@ import kotlinx.serialization.Serializable
 
 @Serializable internal data class SavedTask(val taskId: Int, val packageName: String)
 
-@Serializable internal data class OpenTasks(val tasks: List<SavedTask>, val frontTaskId: Int?)
+@Serializable
+internal data class OpenTasks(
+    val tasks: List<SavedTask>,
+    val frontTaskId: Int?,
+    val clusterTaskId: Int? = null,
+)
 
 internal class OpenCarTasksRepository(
     context: Context,
@@ -26,14 +31,20 @@ internal class OpenCarTasksRepository(
 
     val openTasks: Flow<OpenTasks> = dataStore.data.map { it.sanitized() }
 
-    fun save(state: CarTasksState) {
-        val tasks =
-            OpenTasks(state.tasks.map { SavedTask(it.taskId, it.packageName) }, state.frontTaskId)
+    fun save(tasks: OpenTasks) {
         externalScope.launch { dataStore.updateData { tasks } }
     }
 }
 
+internal fun openTasks(state: CarTasksState, pendingClusterTaskId: Int?): OpenTasks =
+    OpenTasks(
+        state.tasks.map { SavedTask(it.taskId, it.packageName) },
+        state.frontTaskId,
+        state.tasks.firstOrNull { it.isOnCluster }?.taskId ?: pendingClusterTaskId,
+    )
+
 internal fun OpenTasks.sanitized(): OpenTasks {
     val distinct = tasks.distinctBy { it.taskId }
-    return OpenTasks(distinct, frontTaskId?.takeIf { front -> distinct.any { it.taskId == front } })
+    fun saved(id: Int?): Int? = id?.takeIf { distinct.any { task -> task.taskId == it } }
+    return OpenTasks(distinct, saved(frontTaskId), saved(clusterTaskId))
 }

@@ -37,7 +37,7 @@ internal fun nextRailOrder(
 }
 
 internal fun railOrder(order: List<CarTask>, state: CarTasksState, shown: Int): List<CarTask> {
-    val stillOpen = order.filter { it in state.tasks }
+    val stillOpen = order.mapNotNull { old -> state.tasks.find { it.taskId == old.taskId } }
     val opened = state.tasks.filter { it !in stillOpen }
     val next = opened + stillOpen
     val front = next.indexOfFirst { it.taskId == state.frontTaskId }

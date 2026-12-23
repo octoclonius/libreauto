@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 internal class CarNavigation(
     private val session: CarSystemUiSession,
     private val tasks: StateFlow<CarTasksState>,
+    private val isClusterProjected: StateFlow<Boolean>,
     private val isOnScreen: StateFlow<Boolean>,
     private val rail: RailState,
     private val quickSettings: QuickSettingsState,
@@ -72,8 +73,12 @@ internal class CarNavigation(
 
     override fun onAppClick(task: CarTask) {
         quickSettings.close()
-        callScreen.close()
-        session.showTask(task.taskId)
+        val isAppCovered = callScreen.close()
+        if (movesToCluster(task.taskId, tasks.value, isAppCovered, isClusterProjected.value)) {
+            session.showTaskOnCluster(task.taskId)
+        } else {
+            session.showTask(task.taskId)
+        }
     }
 
     fun onCallCardClick(call: PhoneCall) {

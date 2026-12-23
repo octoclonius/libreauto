@@ -21,8 +21,7 @@ public interface IActivityTaskManager extends IInterface {
     void moveRootTaskToDisplayOnTopOrBottom(int taskId, int displayId, boolean onTop)
             throws RemoteException;
 
-    List<ActivityTaskManager.RootTaskInfo> getAllRootTaskInfosOnDisplay(int displayId)
-            throws RemoteException;
+    List<ActivityTaskManager.RootTaskInfo> getAllRootTaskInfos() throws RemoteException;
 
     void registerTaskStackListener(ITaskStackListener listener) throws RemoteException;
 

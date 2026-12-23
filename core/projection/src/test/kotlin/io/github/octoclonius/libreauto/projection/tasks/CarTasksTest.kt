@@ -13,14 +13,14 @@ class CarTasksTest {
     @Test
     fun theHomeIsLeftOut() {
         val state = carTasks(listOf(DisplayTask(1, "maps"), DisplayTask(2, home)), home, systemUi)
-        assertEquals(listOf(CarTask(1, "maps")), state.tasks)
+        assertEquals(listOf(CarTask(1, "maps", false)), state.tasks)
     }
 
     @Test
     fun theSystemUiIsLeftOut() {
         val state =
             carTasks(listOf(DisplayTask(3, systemUi), DisplayTask(1, "maps")), home, systemUi)
-        assertEquals(listOf(CarTask(1, "maps")), state.tasks)
+        assertEquals(listOf(CarTask(1, "maps", false)), state.tasks)
     }
 
     @Test
@@ -72,5 +72,44 @@ class CarTasksTest {
     @Test
     fun onlyTheSystemUiMeansNothingInFront() {
         assertEquals(CarTasksState.NONE, carTasks(listOf(DisplayTask(3, systemUi)), home, systemUi))
+    }
+
+    @Test
+    fun anAppOnTheClusterIsListedButNeverInFront() {
+        val state =
+            carTasks(
+                listOf(DisplayTask(1, "maps", isOnCluster = true), DisplayTask(4, "music")),
+                home,
+                systemUi,
+            )
+        assertEquals(listOf(CarTask(1, "maps", true), CarTask(4, "music", false)), state.tasks)
+        assertEquals(4, state.frontTaskId)
+    }
+
+    @Test
+    fun nothingIsInFrontWhileTheOnlyAppIsOnTheCluster() {
+        val state =
+            carTasks(
+                listOf(DisplayTask(1, "maps", isOnCluster = true), DisplayTask(2, home)),
+                home,
+                systemUi,
+            )
+        assertEquals(null, state.frontTaskId)
+    }
+
+    @Test
+    fun theAppUnderTheSystemUiIsInFrontAlsoWithAnAppOnTheCluster() {
+        val state =
+            carTasks(
+                listOf(
+                    DisplayTask(1, "maps", isOnCluster = true),
+                    DisplayTask(3, systemUi),
+                    DisplayTask(4, "music"),
+                    DisplayTask(2, home),
+                ),
+                home,
+                systemUi,
+            )
+        assertEquals(4, state.frontTaskId)
     }
 }

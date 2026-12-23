@@ -90,6 +90,16 @@ internal class CarSystemUiConnection(
                 }
             }
         }
+        scope.launch {
+            started.collectLatest { service ->
+                if (service == null) return@collectLatest
+                displays.cluster.isProjected.collect { isProjected ->
+                    service.call(peer, "take the cluster's video focus") {
+                        it.onClusterVideoFocusChanged(isProjected)
+                    }
+                }
+            }
+        }
     }
 
     fun getProvidedInsets(geometry: CarGeometry): ScreenInsets? =

@@ -7,11 +7,11 @@ import org.junit.jupiter.api.Test
 
 class RailOrderTest {
 
-    private val maps = CarTask(1, "maps")
-    private val music = CarTask(2, "music")
-    private val podcasts = CarTask(3, "podcasts")
-    private val messages = CarTask(4, "messages")
-    private val video = CarTask(5, "video")
+    private val maps = CarTask(1, "maps", false)
+    private val music = CarTask(2, "music", false)
+    private val podcasts = CarTask(3, "podcasts", false)
+    private val messages = CarTask(4, "messages", false)
+    private val video = CarTask(5, "video", false)
 
     @Test
     fun aNewAppGoesOnTop() {
@@ -91,5 +91,17 @@ class RailOrderTest {
                 MAX_RAIL_APPS,
             )
         assertEquals(listOf(music, maps), order)
+    }
+
+    @Test
+    fun anAppKeepsItsPlaceWhenItMovesToTheCluster() {
+        val mapsOnCluster = CarTask(1, "maps", true)
+        val order =
+            railOrder(
+                listOf(music, maps),
+                CarTasksState(listOf(mapsOnCluster, music), null),
+                MAX_RAIL_APPS,
+            )
+        assertEquals(listOf(music, mapsOnCluster), order)
     }
 }

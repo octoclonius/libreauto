@@ -88,6 +88,7 @@ private constructor(
     private val lock = Any()
     private var isClosed = false
     private var isWatchingApp = false
+    private var cluster: VirtualClusterDisplay? = null
     private val appDeath = IBinder.DeathRecipient {
         Log.w(TAG, "The app died; releasing the car display $id")
         close()
@@ -111,6 +112,39 @@ private constructor(
                 display.resize(width, height, densityDpi)
             }
         }
+    }
+
+    override fun createClusterDisplay(
+        surface: Surface,
+        width: Int,
+        height: Int,
+        densityDpi: Int,
+    ) {
+        synchronized(lock) {
+            if (isClosed) throw IllegalStateException("The car display $id is released")
+            val error = resizeRequestError(width, height, densityDpi)
+            if (error != null) throw IllegalArgumentException(error)
+            reportingCall(TAG, "Creating the cluster display") {
+                val created = display.createClusterDisplay(surface, width, height, densityDpi)
+                cluster = created
+                tasks.onClusterCreated(created.id)
+            }
+        }
+    }
+
+    override fun resizeClusterDisplay(width: Int, height: Int, densityDpi: Int) {
+        synchronized(lock) {
+            val error = resizeRequestError(width, height, densityDpi)
+            if (error != null) throw IllegalArgumentException(error)
+            reportingCall(TAG, "Resizing the cluster display") {
+                checkNotNull(cluster) { "There's no cluster display" }
+                    .resize(width, height, densityDpi)
+            }
+        }
+    }
+
+    override fun releaseClusterDisplay() {
+        call("Releasing the cluster display", { null }, ::releaseCluster)
     }
 
     override fun sendTouch(
@@ -154,6 +188,15 @@ private constructor(
         }
     }
 
+    override fun showTaskOnCluster(taskId: Int) {
+        call(
+            "Showing the task $taskId on the cluster",
+            { taskRequestError(taskId, tasks.taskIds) },
+        ) {
+            tasks.showOnCluster(taskId)
+        }
+    }
+
     override fun closeTask(taskId: Int) {
         call(
             "Closing the task $taskId on the car display $id",
@@ -182,10 +225,18 @@ private constructor(
                     }
                     step("Moving the car display's tasks to the phone") { tasks.moveToPhone() }
                     step("Stopping watching the tasks on the car display") { tasks.close() }
+                    step("Releasing the cluster display") { releaseCluster() }
                     step("Releasing the car display $id") { display.close() }
                 }
             }
         }
+    }
+
+    private fun releaseCluster() {
+        val released = cluster ?: return
+        cluster = null
+        tasks.onClusterReleased()
+        released.close()
     }
 
     private fun watchApp() {

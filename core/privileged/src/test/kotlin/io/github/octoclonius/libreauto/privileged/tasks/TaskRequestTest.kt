@@ -77,4 +77,27 @@ class TaskRequestTest {
             restorableTaskIds(listOf(DisplayTask(41, "org.example.maps")), emptyMap()),
         )
     }
+
+    @Test
+    fun anAppMovedToTheClusterReplacesTheOneThere() {
+        val tasks = listOf(DisplayTask(41, "maps", isOnCluster = true), DisplayTask(42, "music"))
+        assertEquals(listOf(41), replacedOnCluster(tasks, 42))
+    }
+
+    @Test
+    fun theClustersTopTaskIsReplacedLastToEndUpInFront() {
+        val tasks =
+            listOf(
+                DisplayTask(41, "browser", isOnCluster = true),
+                DisplayTask(42, "maps", isOnCluster = true),
+                DisplayTask(43, "music"),
+            )
+        assertEquals(listOf(42, 41), replacedOnCluster(tasks, 43))
+    }
+
+    @Test
+    fun anAppAlreadyOnTheClusterReplacesNothing() {
+        val tasks = listOf(DisplayTask(41, "maps", isOnCluster = true))
+        assertEquals(emptyList<Int>(), replacedOnCluster(tasks, 41))
+    }
 }
