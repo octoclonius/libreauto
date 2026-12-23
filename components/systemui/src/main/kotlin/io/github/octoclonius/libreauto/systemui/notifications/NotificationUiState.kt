@@ -3,13 +3,23 @@ package io.github.octoclonius.libreauto.systemui.notifications
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.LauncherApps
+import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.Icon
 import android.os.Process
 import android.os.UserHandle
 import android.os.UserManager
+import android.util.Log
 import io.github.octoclonius.libreauto.car.designsystem.icon.loadCarAppIcon
 import io.github.octoclonius.libreauto.car.designsystem.icon.withAppResources
+
+private const val TAG = "NotificationApps"
+
+private val ICON_APP_FLAGS =
+    PackageManager.ApplicationInfoFlags.of(
+        (PackageManager.MATCH_UNINSTALLED_PACKAGES or PackageManager.GET_SHARED_LIBRARY_FILES)
+            .toLong()
+    )
 
 internal sealed interface NotificationIcon {
     class App(val drawable: Drawable) : NotificationIcon
@@ -87,17 +97,30 @@ internal class NotificationApps(private val context: Context) {
 
     private fun loadSmallIcon(notification: PhoneNotification, carDensity: Int): Drawable? {
         val icon = notification.smallIcon ?: return null
-        val app = notification.app
         val drawable =
-            if (
-                app != null && icon.type == Icon.TYPE_RESOURCE && icon.resPackage == app.packageName
-            ) {
-                withAppResources(packageManager, app) {
-                    it.getDrawableForDensity(icon.resId, carDensity, null)
+            if (icon.type == Icon.TYPE_RESOURCE) {
+                iconApp(notification, icon.resPackage.ifEmpty { notification.packageName })?.let {
+                    withAppResources(packageManager, it) { resources ->
+                        resources.getDrawableForDensity(icon.resId, carDensity, context.theme)
+                    }
                 }
             } else {
                 icon.loadDrawable(context)
             }
         return drawable?.mutate()
     }
+
+    private fun iconApp(notification: PhoneNotification, packageName: String): ApplicationInfo? =
+        notification.app?.takeIf { it.packageName == packageName }
+            ?: try {
+                packageManager.getApplicationInfo(packageName, ICON_APP_FLAGS)
+            } catch (e: PackageManager.NameNotFoundException) {
+                Log.w(
+                    TAG,
+                    "${notification.packageName}'s notification icon is in $packageName, which " +
+                        "isn't installed",
+                    e,
+                )
+                null
+            }
 }
