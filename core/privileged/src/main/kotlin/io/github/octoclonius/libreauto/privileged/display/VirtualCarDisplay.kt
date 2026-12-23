@@ -1,7 +1,5 @@
 package io.github.octoclonius.libreauto.privileged.display
 
-import android.app.ActivityOptions
-import android.app.PendingIntent
 import android.companion.virtual.VirtualDeviceManager
 import android.companion.virtual.VirtualDeviceParams
 import android.content.ComponentName
@@ -115,16 +113,6 @@ private constructor(
     }
 
     val id: Int = display.display.displayId
-
-    fun showActivity(context: Context, activity: PendingIntent) {
-        val options =
-            unanimatedLaunchOptions(context, id)
-                .setPendingIntentBackgroundActivityStartMode(
-                    ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS
-                )
-        activity.send(context, 0, null, null, null, null, options.toBundle())
-        Log.i(TAG, "Started an activity on the display $id")
-    }
 
     fun resize(width: Int, height: Int, densityDpi: Int) {
         touchscreen?.close()

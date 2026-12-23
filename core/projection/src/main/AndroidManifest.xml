@@ -72,6 +72,14 @@
                 android:resource="@xml/accessory_filter" />
         </activity>
 
+        <activity
+            android:name=".display.ClusterBlankActivity"
+            android:autoRemoveFromRecents="true"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Black.NoTitleBar" />
+
         <service
             android:name=".calls.CallService"
             android:exported="true"

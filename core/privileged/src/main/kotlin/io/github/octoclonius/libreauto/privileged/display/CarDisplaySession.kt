@@ -112,11 +112,12 @@ private constructor(
         width: Int,
         height: Int,
         densityDpi: Int,
+        blankActivity: PendingIntent,
     ) {
         whileOpen("Creating the cluster display") {
             val created = display.createClusterDisplay(surface, width, height, densityDpi)
             cluster = created
-            tasks.onClusterCreated(created.id)
+            tasks.onClusterCreated(created.id, blankActivity)
         }
     }
 
@@ -155,7 +156,8 @@ private constructor(
             "Starting an activity on the car display $id",
             { activityRequestError(activity.isActivity) },
         ) {
-            display.showActivity(context, activity)
+            showOnDisplay(context, activity, id)
+            Log.i(TAG, "Started an activity on the display $id")
         }
     }
 

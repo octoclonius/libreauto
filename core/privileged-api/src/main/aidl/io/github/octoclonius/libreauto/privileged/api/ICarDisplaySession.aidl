@@ -22,7 +22,7 @@ interface ICarDisplaySession {
 
     void moveTasksToPhone() = 10;
 
-    void createClusterDisplay(in Surface surface, int width, int height, int densityDpi) = 11;
+    void createClusterDisplay(in Surface surface, int width, int height, int densityDpi, in PendingIntent blankActivity) = 11;
 
     void resizeClusterDisplay(int width, int height, int densityDpi) = 12;
 
