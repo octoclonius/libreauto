@@ -33,6 +33,7 @@ internal class CarUi(
     isOnScreen: StateFlow<Boolean>,
     screen: StateFlow<SystemUiScreen?>,
     tasks: StateFlow<CarTasksState>,
+    isClusterProjected: StateFlow<Boolean>,
     phoneSettings: PhoneSettingsRepository,
     railOrder: RailOrderRepository,
     notificationRepository: NotificationRepository,
@@ -49,6 +50,7 @@ internal class CarUi(
         CarNavigation(
             session,
             tasks,
+            isClusterProjected,
             isOnScreen,
             rail,
             quickSettings,

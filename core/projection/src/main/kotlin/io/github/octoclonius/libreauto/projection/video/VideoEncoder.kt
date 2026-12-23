@@ -18,6 +18,7 @@ import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
 internal class VideoEncoder(
+    private val channel: Int,
     private val layout: () -> CarLayout,
     private val codec: VideoCodec,
     private val maxUnacked: Int,
@@ -72,9 +73,12 @@ internal class VideoEncoder(
             current.setParameters(
                 Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_VIDEO_BITRATE, bitRate) }
             )
-            Log.i(TAG, "Changed the bit rate of session $session to $bitRate bit/s")
+            Log.i(
+                TAG,
+                "Changed the bit rate of session $session on channel $channel to $bitRate bit/s",
+            )
         } catch (e: IllegalStateException) {
-            Log.w(TAG, "Changing the bit rate of session $session failed", e)
+            Log.w(TAG, "Changing the bit rate of session $session on channel $channel failed", e)
         }
     }
 
@@ -88,14 +92,17 @@ internal class VideoEncoder(
             EncoderSettings.format(VideoMode(codec, width, height, framesPerSecond), bitRate)
         val name = findEncoder(encoderFormat)?.name
         if (name == null) {
-            Log.w(TAG, "No $codec encoder for ${width}x$height at $framesPerSecond fps")
+            Log.w(
+                TAG,
+                "No $codec encoder on channel $channel for ${width}x$height at $framesPerSecond fps",
+            )
             return
         }
         val encoder =
             try {
                 MediaCodec.createByCodecName(name)
             } catch (e: IOException) {
-                Log.w(TAG, "Can't create the $codec encoder $name", e)
+                Log.w(TAG, "Can't create the $codec encoder $name on channel $channel", e)
                 return
             }
         var surface: Surface? = null
@@ -108,7 +115,7 @@ internal class VideoEncoder(
             val format = layout.format
             Log.i(
                 TAG,
-                "Encoding session $session in $codec: ${width}x$height at $framesPerSecond fps and " +
+                "Encoding session $session on channel $channel in $codec: ${width}x$height at $framesPerSecond fps and " +
                     "$bitRate bit/s with $name, showing " +
                     "${format.visibleWidth}x${format.visibleHeight} inside " +
                     "margins ${format.margins} from a " +
@@ -121,9 +128,9 @@ internal class VideoEncoder(
             compositor.attach(input)
             drain(encoder, compositor)
         } catch (e: IllegalStateException) {
-            Log.w(TAG, "The $codec encoder or the compositor failed", e)
+            Log.w(TAG, "The $codec encoder or the compositor of channel $channel failed", e)
         } catch (e: IllegalArgumentException) {
-            Log.w(TAG, "The $codec encoder refused the format", e)
+            Log.w(TAG, "The $codec encoder of channel $channel refused the format", e)
         } finally {
             close()
             profiler.onStop(session)
@@ -131,11 +138,15 @@ internal class VideoEncoder(
             try {
                 compositor.detach()
             } catch (e: IllegalStateException) {
-                Log.w(TAG, "Detaching the compositor from session $session failed", e)
+                Log.w(
+                    TAG,
+                    "Detaching the compositor from session $session on channel $channel failed",
+                    e,
+                )
             }
             encoder.release()
             surface?.release()
-            Log.i(TAG, "Released the encoder of session $session")
+            Log.i(TAG, "Released the encoder of session $session on channel $channel")
         }
     }
 

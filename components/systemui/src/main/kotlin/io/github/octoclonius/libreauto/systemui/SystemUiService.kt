@@ -21,6 +21,7 @@ class SystemUiService : CarSystemUiService() {
     private val isOnScreen = MutableStateFlow(false)
     private val screen = MutableStateFlow<SystemUiScreen?>(null)
     private val tasks = MutableStateFlow(CarTasksState.NONE)
+    private val isClusterProjected = MutableStateFlow(false)
     private val carUi = MutableStateFlow<CarUi?>(null)
 
     override fun getProvidedInsets(geometry: CarGeometry): ScreenInsets =
@@ -41,6 +42,7 @@ class SystemUiService : CarSystemUiService() {
                     isOnScreen,
                     screen,
                     tasks,
+                    isClusterProjected,
                     container.phoneSettingsRepository,
                     container.railOrderRepository,
                     container.notificationRepository,
@@ -84,6 +86,10 @@ class SystemUiService : CarSystemUiService() {
         carUi.value?.navigation?.onShowInCallScreen()
     }
 
+    override fun onClusterVideoFocusChanged(isProjected: Boolean) {
+        isClusterProjected.value = isProjected
+    }
+
     override fun onSessionEnded() {
         val ended = carUi.value ?: return
         carUi.value = null
@@ -91,5 +97,6 @@ class SystemUiService : CarSystemUiService() {
         systemUiContainer.notificationRepository.stopListening()
         screen.value = null
         tasks.value = CarTasksState.NONE
+        isClusterProjected.value = false
     }
 }

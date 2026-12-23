@@ -21,5 +21,6 @@ package io.github.octoclonius.libreauto.car.api;
 parcelable CarTask {
   int taskId;
   String packageName;
+  boolean isOnCluster;
   const int NO_TASK = (-1) /* -1 */;
 }

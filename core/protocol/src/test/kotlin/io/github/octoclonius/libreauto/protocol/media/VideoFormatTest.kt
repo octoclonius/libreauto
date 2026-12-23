@@ -867,7 +867,8 @@ class VideoFormatTest {
         videoSink(
                 parseServiceDiscoveryResponse(
                     message(1, varint(1, 3), message(3, message(4, *fields)))
-                )
+                ),
+                displayType = 0,
             )
             ?.configs
             ?.single()

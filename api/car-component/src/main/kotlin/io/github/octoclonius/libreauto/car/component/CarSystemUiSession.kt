@@ -33,6 +33,10 @@ class CarSystemUiSession internal constructor(private val session: ICarSystemUiS
         call("show the task $taskId") { it.showTask(taskId) }
     }
 
+    fun showTaskOnCluster(taskId: Int) {
+        call("show the task $taskId on the cluster") { it.showTaskOnCluster(taskId) }
+    }
+
     fun closeTask(taskId: Int) {
         call("close the task $taskId") { it.closeTask(taskId) }
     }

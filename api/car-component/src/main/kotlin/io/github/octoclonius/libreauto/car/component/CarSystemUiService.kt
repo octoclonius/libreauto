@@ -84,6 +84,12 @@ abstract class CarSystemUiService : Service() {
                 callbacks.post { onShowInCallScreen() }
             }
 
+            override fun onClusterVideoFocusChanged(isProjected: Boolean) {
+                callbacks.post {
+                    this@CarSystemUiService.onClusterVideoFocusChanged(isProjected)
+                }
+            }
+
             override fun onTouchEvent(event: MotionEvent) {
                 callbacks.post {
                     presentation?.dispatchTouchEvent(event)
@@ -130,6 +136,8 @@ abstract class CarSystemUiService : Service() {
     @MainThread open fun onCloseSystemDialogs(reason: String?) {}
 
     @MainThread open fun onShowInCallScreen() {}
+
+    @MainThread open fun onClusterVideoFocusChanged(isProjected: Boolean) {}
 
     @MainThread open fun onSessionEnded() {}
 

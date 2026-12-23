@@ -52,6 +52,7 @@ internal fun carLayout(
     geometry: CarGeometry,
     apps: ScreenRect,
     maxAppsDensity: Int = format.density,
+    forcesTabletLayout: Boolean = true,
 ): CarLayout {
     val appsArea = Area(apps.left, apps.top, apps.right, apps.bottom)
     return CarLayout(
@@ -60,13 +61,13 @@ internal fun carLayout(
         Area(0, 0, format.frameDisplayWidth, format.frameDisplayHeight),
         appsArea,
         appsDensity =
-            minOf(
-                maxAppsDensity,
-                minOf(appsArea.width, appsArea.height) * DisplayMetrics.DENSITY_DEFAULT /
-                    TABLET_SMALLEST_WIDTH_DP,
-            ),
+            if (forcesTabletLayout) minOf(maxAppsDensity, maxTabletDensity(appsArea))
+            else maxAppsDensity,
     )
 }
+
+private fun maxTabletDensity(area: Area): Int =
+    minOf(area.width, area.height) * DisplayMetrics.DENSITY_DEFAULT / TABLET_SMALLEST_WIDTH_DP
 
 internal fun maxAppsDensity(previous: CarLayout, format: VideoFormat): Int =
     if (format.margins == previous.format.margins) previous.appsDensity else format.density

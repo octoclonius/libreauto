@@ -16,3 +16,6 @@ internal fun restoreRequestError(taskIds: List<Int>, frontTaskId: Int): String? 
 
 internal fun restorableTaskIds(requested: List<DisplayTask>, packages: Map<Int, String>): Set<Int> =
     requested.filter { packages[it.taskId] == it.packageName }.mapTo(LinkedHashSet()) { it.taskId }
+
+internal fun replacedOnCluster(tasks: List<DisplayTask>, taskId: Int): List<Int> =
+    tasks.filter { it.isOnCluster && it.taskId != taskId }.map { it.taskId }.asReversed()

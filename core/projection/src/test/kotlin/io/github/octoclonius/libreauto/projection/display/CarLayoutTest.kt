@@ -4,6 +4,7 @@ import io.github.octoclonius.libreauto.car.api.CarGeometry
 import io.github.octoclonius.libreauto.car.api.NO_INSETS
 import io.github.octoclonius.libreauto.car.api.ScreenInsets
 import io.github.octoclonius.libreauto.car.api.ScreenRect
+import io.github.octoclonius.libreauto.car.api.appsArea
 import io.github.octoclonius.libreauto.protocol.media.CarInsets
 import io.github.octoclonius.libreauto.protocol.media.CarRect
 import io.github.octoclonius.libreauto.protocol.media.VideoFormat
@@ -154,5 +155,30 @@ class CarLayoutTest {
     fun theAppsDensityDropsBelowItsCeilingToKeepTheTabletLayout() {
         val layout = carLayout(format, geometry, ScreenRect(80, 40, 800, 480), maxAppsDensity = 128)
         assertEquals(440 * 160 / 600, layout.appsDensity)
+    }
+
+    @Test
+    fun aScreenThatDoesNotForceTabletLayoutsKeepsTheCarsDensity() {
+        val insets = CarInsets(top = 100, bottom = 76, left = 524, right = 530)
+        val cluster =
+            VideoFormat(
+                1920,
+                1080,
+                60,
+                201,
+                margins = CarInsets(top = 0, bottom = 400, left = 0, right = 114),
+                contentInsets = insets,
+                stableInsets = insets,
+            )
+        val clusterGeometry = carGeometry(cluster, isDriverOnRight = false)
+        val layout =
+            carLayout(
+                cluster,
+                clusterGeometry,
+                clusterGeometry.appsArea(NO_INSETS),
+                forcesTabletLayout = false,
+            )
+        assertEquals(Area(524, 100, 1276, 604), layout.apps)
+        assertEquals(201, layout.appsDensity)
     }
 }

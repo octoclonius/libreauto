@@ -5,4 +5,11 @@ import kotlinx.parcelize.Parcelize
 
 const val NO_TASK = -1
 
-@Parcelize data class DisplayTask(val taskId: Int, val packageName: String) : Parcelable
+@Parcelize
+data class DisplayTask(val taskId: Int, val packageName: String, val isOnCluster: Boolean = false) :
+    Parcelable
+
+fun List<DisplayTask>.frontOnCar(homePackage: String, systemUiPackage: String): DisplayTask? =
+    firstOrNull {
+        !it.isOnCluster && (it.packageName == homePackage || it.packageName != systemUiPackage)
+    }

@@ -7,4 +7,5 @@ parcelable CarTask {
 
     int taskId;
     String packageName;
+    boolean isOnCluster;
 }

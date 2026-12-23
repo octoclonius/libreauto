@@ -29,4 +29,5 @@ interface ICarSystemUiSession {
   oneway void onNotificationClick(String key, int rank, int count) = 9;
   oneway void onNotificationClear(String packageName, in android.os.UserHandle user, String key, boolean isHeadsUp, int rank, int count) = 10;
   oneway void onNotificationDirectReplied(String key) = 11;
+  oneway void showTaskOnCluster(int taskId) = 12;
 }

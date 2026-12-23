@@ -65,6 +65,10 @@ internal class CarSystemUiSession(
         carTask(taskId)?.let(tasks::show)
     }
 
+    override fun showTaskOnCluster(taskId: Int) {
+        carTask(taskId)?.let(tasks::showOnCluster)
+    }
+
     override fun closeTask(taskId: Int) {
         carTask(taskId)?.let(tasks::close)
     }

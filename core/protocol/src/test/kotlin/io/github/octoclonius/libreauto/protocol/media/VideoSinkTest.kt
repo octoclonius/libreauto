@@ -9,6 +9,9 @@ import org.junit.jupiter.api.Test
 
 class VideoSinkTest {
 
+    private val mainDisplay = 0
+    private val clusterDisplay = 1
+
     @Test
     fun theVideoChannelIsTheMediaSinkWithVideoConfigs() {
         assertEquals(2, pick(sink(1, varint(1, 1), message(3)), sink(2, message(4))))
@@ -53,7 +56,8 @@ class VideoSinkTest {
             videoSink(
                 parseServiceDiscoveryResponse(
                     message(1, sink(3, message(4, varint(1, 1)), message(4, varint(1, 2))))
-                )
+                ),
+                mainDisplay,
             )
         assertEquals(listOf(1, 2), sink?.configs?.map { it.resolution })
     }
@@ -64,9 +68,25 @@ class VideoSinkTest {
         assertEquals(0, sinkOf(sink(1, message(4)))?.displayId)
     }
 
-    private fun sinkOf(vararg services: ByteArray) =
+    @Test
+    fun theClustersVideoSinkIsTheOneOfDisplayType1() {
+        val main = sink(1, message(4), varint(7, 0))
+        val auxiliary = sink(2, message(4), varint(7, 2))
+        val cluster = sink(3, message(4), varint(6, 1), varint(7, 1))
+        val picked = sinkOf(main, auxiliary, cluster, displayType = clusterDisplay)
+        assertEquals(3, picked?.channel)
+        assertEquals(1, picked?.displayId)
+    }
+
+    @Test
+    fun aCarWithoutAClusterHasNoClusterSink() {
+        assertNull(sinkOf(sink(1, message(4)), displayType = clusterDisplay))
+    }
+
+    private fun sinkOf(vararg services: ByteArray, displayType: Int = mainDisplay) =
         videoSink(
-            parseServiceDiscoveryResponse(services.map { message(1, it) }.reduce(ByteArray::plus))
+            parseServiceDiscoveryResponse(services.map { message(1, it) }.reduce(ByteArray::plus)),
+            displayType,
         )
 
     private fun pick(vararg services: ByteArray) = sinkOf(*services)?.channel
