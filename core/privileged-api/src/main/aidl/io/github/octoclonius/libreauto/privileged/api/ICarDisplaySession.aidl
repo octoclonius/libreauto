@@ -29,4 +29,6 @@ interface ICarDisplaySession {
     void releaseClusterDisplay() = 13;
 
     oneway void showTaskOnCluster(int taskId) = 14;
+
+    void focus() = 15;
 }

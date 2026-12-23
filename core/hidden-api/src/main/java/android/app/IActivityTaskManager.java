@@ -23,6 +23,8 @@ public interface IActivityTaskManager extends IInterface {
 
     List<ActivityTaskManager.RootTaskInfo> getAllRootTaskInfos() throws RemoteException;
 
+    void focusTopTask(int displayId) throws RemoteException;
+
     void registerTaskStackListener(ITaskStackListener listener) throws RemoteException;
 
     void unregisterTaskStackListener(ITaskStackListener listener) throws RemoteException;

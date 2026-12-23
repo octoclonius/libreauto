@@ -77,6 +77,10 @@ internal class CarSystemUiSession(
         displays.car.showActivity(activity)
     }
 
+    override fun focusCarDisplay() {
+        displays.car.focus()
+    }
+
     override fun setPhoneSetting(setting: Int, isOn: Boolean) {
         privileged.call("change the setting $setting") {
             it.setPhoneSetting(systemUiPackage, setting, isOn)
