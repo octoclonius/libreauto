@@ -78,9 +78,14 @@ internal class DisplayTasks(
     }
 
     fun show(taskId: Int) {
-        taskManager.startActivityFromRecents(
+        val options = unanimatedLaunchOptions(context, displayId).toBundle()
+        taskManager.startActivityFromRecents(taskId, options)
+        taskManager.moveTaskToFront(
+            null,
+            context.packageName,
             taskId,
-            unanimatedLaunchOptions(context, displayId).toBundle(),
+            ActivityManager.MOVE_TASK_WITH_HOME,
+            options,
         )
         Log.i(TAG, "Showed the task $taskId on the display $displayId")
     }
