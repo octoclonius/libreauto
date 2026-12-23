@@ -5,6 +5,7 @@ import android.app.TaskInfo
 import android.app.TaskStackListener
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.os.Handler
 import android.os.HandlerThread
 import android.util.Log
@@ -240,13 +241,21 @@ internal class DisplayTasks(
                 val taskDisplayId = DISPLAY_ID.getInt(task)
                 if (taskDisplayId != displayId && taskDisplayId != cluster) return@mapNotNull null
                 task.packageName?.let {
-                    DisplayTask(task.taskId, it, isOnCluster = taskDisplayId == cluster)
+                    DisplayTask(
+                        task.taskId,
+                        it,
+                        isOnCluster = taskDisplayId == cluster,
+                        isExcludedFromRecents = task.isExcludedFromRecents,
+                    )
                 }
             }
     }
 }
 
 private class PendingRestore(val tasks: List<DisplayTask>, val frontTaskId: Int)
+
+private val TaskInfo.isExcludedFromRecents: Boolean
+    get() = baseIntent.flags and Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS != 0
 
 private val TaskInfo.packageName: String?
     get() = baseActivity?.packageName ?: baseIntent.component?.packageName

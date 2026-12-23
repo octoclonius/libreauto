@@ -94,7 +94,11 @@ internal fun carTasks(
         tasks.frontOnCar(homePackage, systemUiPackage)?.takeIf { it.packageName != homePackage }
     return CarTasksState(
         tasks
-            .filter { it.packageName != homePackage && it.packageName != systemUiPackage }
+            .filter {
+                it.packageName != homePackage &&
+                    it.packageName != systemUiPackage &&
+                    !it.isExcludedFromRecents
+            }
             .map { CarTask(it.taskId, it.packageName, it.isOnCluster) },
         front?.taskId,
     )
