@@ -5,7 +5,6 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
-import android.view.MotionEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
 import androidx.activity.compose.setContent
@@ -37,8 +36,6 @@ import io.github.octoclonius.libreauto.launcher.home.dropIndex
 import io.github.octoclonius.libreauto.launcher.home.homeDrag
 import io.github.octoclonius.libreauto.launcher.home.homeIntentAction
 import io.github.octoclonius.libreauto.launcher.home.homeTiles
-import io.github.octoclonius.libreauto.launcher.touch.TouchIndicator
-import io.github.octoclonius.libreauto.launcher.touch.TouchIndicatorState
 import kotlinx.coroutines.Dispatchers
 
 class CarHomeActivity : ComponentActivity() {
@@ -46,8 +43,6 @@ class CarHomeActivity : ComponentActivity() {
     companion object {
         private const val TAG = "CarHomeActivity"
     }
-
-    private var touchIndicator: TouchIndicatorState? = null
 
     private val homeApps: HomeAppsRepository
         get() = launcherContainer.homeAppsRepository
@@ -59,11 +54,7 @@ class CarHomeActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) onHomeIntent(intent)
         onBackPressedDispatcher.addCallback(this) { home.closeAllApps() }
-        val indicator =
-            if (resources.getBoolean(R.bool.is_touch_indicator_enabled)) TouchIndicatorState()
-            else null
-        touchIndicator = indicator
-        setContent { CarHome(indicator) }
+        setContent { CarHome() }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -86,13 +77,8 @@ class CarHomeActivity : ComponentActivity() {
         }
     }
 
-    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-        touchIndicator?.onTouch(event)
-        return super.dispatchTouchEvent(event)
-    }
-
     @Composable
-    private fun CarHome(indicator: TouchIndicatorState?) {
+    private fun CarHome() {
         val loadedApps by
             launcherContainer.phoneAppsRepository.sections.collectAsStateWithLifecycle()
         val apps = loadedApps.orEmpty()
@@ -135,7 +121,6 @@ class CarHomeActivity : ComponentActivity() {
                     }
                     HomeDragGhost(drag)
                 }
-                indicator?.let { TouchIndicator(it) }
             }
         }
     }
