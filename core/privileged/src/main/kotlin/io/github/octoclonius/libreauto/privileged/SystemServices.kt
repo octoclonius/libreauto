@@ -11,6 +11,8 @@ import android.content.Context
 import android.net.wifi.IWifiManager
 import android.os.IBinder
 import android.os.ServiceManager
+import android.telephony.TelephonyManager
+import android.view.IWindowManager
 import com.android.internal.statusbar.IStatusBarService
 import com.android.internal.telephony.ISub
 import com.android.internal.telephony.ITelephony
@@ -35,6 +37,12 @@ internal object SystemServices {
             IVirtualDeviceManager.Stub.asInterface(service(Context.VIRTUAL_DEVICE_SERVICE)),
             context,
         )
+
+    fun telephonyManager(context: Context): TelephonyManager =
+        TelephonyManager::class.java.getConstructor(Context::class.java).newInstance(context)
+
+    fun windowManager(): IWindowManager =
+        IWindowManager.Stub.asInterface(service(Context.WINDOW_SERVICE))
 
     fun activityTaskManager(): IActivityTaskManager =
         IActivityTaskManager.Stub.asInterface(

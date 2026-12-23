@@ -14,6 +14,7 @@ import io.github.octoclonius.libreauto.privileged.SystemServices
 import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener
 import io.github.octoclonius.libreauto.privileged.api.frontOnCar
+import io.github.octoclonius.libreauto.privileged.calls.FullScreenCalls
 import io.github.octoclonius.libreauto.privileged.closeAll
 import io.github.octoclonius.libreauto.privileged.containedCall
 import io.github.octoclonius.libreauto.privileged.display.unanimatedLaunchOptions
@@ -37,6 +38,7 @@ internal class DisplayTasks(
     private val activityManager = context.getSystemService(ActivityManager::class.java)
     private val thread = HandlerThread("display-tasks").apply { start() }
     private val handler = Handler(thread.looper)
+    private val fullScreenCalls = FullScreenCalls(context, ::focusPhone)
     private var reported: List<DisplayTask>? = null
     private var pendingRestore: PendingRestore? = null
     private var pendingClusterTaskId: Int? = null
@@ -79,6 +81,7 @@ internal class DisplayTasks(
             handler.post { pendingRestore = PendingRestore(openTasks, frontTaskId) }
         }
         taskManager.registerTaskStackListener(stackListener)
+        containedCall(TAG, "Watching for ringing calls") { fullScreenCalls.start(handler::post) }
         handler.post(::report)
     }
 
@@ -178,6 +181,7 @@ internal class DisplayTasks(
             step("Unregistering the task stack listener") {
                 taskManager.unregisterTaskStackListener(stackListener)
             }
+            step("Unregistering the call state listener") { fullScreenCalls.close() }
             step("Stopping the task thread") {
                 thread.quitSafely()
                 thread.join()
@@ -199,6 +203,15 @@ internal class DisplayTasks(
         taskManager.getTasks(Int.MAX_VALUE, false, false, Display.DEFAULT_DISPLAY).any {
             it.taskId == taskId
         }
+
+    private fun focusPhone() {
+        val top =
+            taskManager.allRootTaskInfos.first {
+                it.isRunning && DISPLAY_ID.getInt(it) == Display.DEFAULT_DISPLAY
+            }
+        taskManager.setFocusedTask(top.taskId)
+        Log.i(TAG, "Focused the phone's task ${top.taskId} for a ringing call")
+    }
 
     private fun refresh() {
         if (!isClosed) handler.post(::report)
