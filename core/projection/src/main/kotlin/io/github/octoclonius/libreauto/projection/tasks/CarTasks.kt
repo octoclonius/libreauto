@@ -5,7 +5,7 @@ import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener
 import io.github.octoclonius.libreauto.privileged.api.frontOnCar
 import io.github.octoclonius.libreauto.projection.display.CarDisplay
-import io.github.octoclonius.libreauto.projection.display.ClusterDisplay
+import io.github.octoclonius.libreauto.projection.display.ClusterVideoFocus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -21,7 +21,7 @@ internal data class CarTasksState(val tasks: List<CarTask>, val frontTaskId: Int
 
 internal class CarTasks(
     private val display: CarDisplay,
-    private val cluster: ClusterDisplay,
+    private val clusterVideoFocus: ClusterVideoFocus,
     private val scope: CoroutineScope,
     private val openTasks: OpenCarTasksRepository,
     val systemUiPackage: String,
@@ -57,7 +57,7 @@ internal class CarTasks(
                         if (listener !== reporting) return@launch
                         val state = carTasks(tasks.toList(), homePackage, systemUiPackage)
                         _state.value = state
-                        if (cluster.isProjected.value) pendingClusterTaskId = null
+                        if (clusterVideoFocus.isProjected.value) pendingClusterTaskId = null
                         openTasks.save(openTasks(state, pendingClusterTaskId))
                     }
                 }

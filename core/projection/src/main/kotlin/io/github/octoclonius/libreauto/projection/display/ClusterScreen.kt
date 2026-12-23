@@ -29,7 +29,7 @@ internal class ClusterScreen(
     override fun areas(layout: CarLayout): List<Area> = listOf(layout.apps)
 
     override fun onVideoFocus(isProjected: Boolean) {
-        displays.cluster.onVideoFocus(isProjected)
+        displays.clusterVideoFocus.onVideoFocus(isProjected)
     }
 
     override fun attach(compositor: VideoCompositor, layout: CarLayout) {

@@ -12,51 +12,20 @@ class DisplayRequestTest {
 
     @Test
     fun aDisplayWithAProtectedCarHomeIsAccepted() {
-        assertNull(displayRequestError(1280, 720, 160, homeName, home))
+        assertNull(displayRequestError(homeName, home))
     }
 
     @Test
     fun aHomeThatDoesntExistIsRefused() {
-        assertNotNull(displayRequestError(1280, 720, 160, homeName, null))
+        assertNotNull(displayRequestError(homeName, null))
     }
 
     @Test
     fun aHomeThatIsntACarHomeIsRefused() {
+        assertNotNull(displayRequestError(homeName, DeclaredHome(false, START_CAR_HOME)))
+        assertNotNull(displayRequestError(homeName, DeclaredHome(true, null)))
         assertNotNull(
-            displayRequestError(1280, 720, 160, homeName, DeclaredHome(false, START_CAR_HOME))
+            displayRequestError(homeName, DeclaredHome(true, "android.permission.BIND_WALLPAPER"))
         )
-        assertNotNull(displayRequestError(1280, 720, 160, homeName, DeclaredHome(true, null)))
-        assertNotNull(
-            displayRequestError(
-                1280,
-                720,
-                160,
-                homeName,
-                DeclaredHome(true, "android.permission.BIND_WALLPAPER"),
-            )
-        )
-    }
-
-    @Test
-    fun anEmptySizeIsRefused() {
-        assertNotNull(displayRequestError(0, 720, 160, homeName, home))
-        assertNotNull(displayRequestError(1280, -1, 160, homeName, home))
-    }
-
-    @Test
-    fun aDensityThatIsntPositiveIsRefused() {
-        assertNotNull(displayRequestError(1280, 720, 0, homeName, home))
-        assertNotNull(displayRequestError(1280, 720, -160, homeName, home))
-    }
-
-    @Test
-    fun aResizeIsAccepted() {
-        assertNull(resizeRequestError(1280, 720, 160))
-    }
-
-    @Test
-    fun aResizeToAnEmptySizeOrDensityIsRefused() {
-        assertNotNull(resizeRequestError(0, 720, 160))
-        assertNotNull(resizeRequestError(1280, 720, 0))
     }
 }

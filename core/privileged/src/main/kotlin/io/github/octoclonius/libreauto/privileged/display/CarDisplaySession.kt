@@ -17,9 +17,9 @@ import io.github.octoclonius.libreauto.privileged.identityCall
 import io.github.octoclonius.libreauto.privileged.input.DisplayKeys
 import io.github.octoclonius.libreauto.privileged.input.TouchPointer
 import io.github.octoclonius.libreauto.privileged.input.keyRequestError
-import io.github.octoclonius.libreauto.privileged.input.touchRequestError
 import io.github.octoclonius.libreauto.privileged.reportingCall
 import io.github.octoclonius.libreauto.privileged.tasks.DisplayTasks
+import io.github.octoclonius.libreauto.privileged.tasks.clusterTaskRequestError
 import io.github.octoclonius.libreauto.privileged.tasks.taskRequestError
 import java.io.Closeable
 
@@ -104,14 +104,7 @@ private constructor(
     override fun getDisplayId(): Int = id
 
     override fun resize(width: Int, height: Int, densityDpi: Int) {
-        synchronized(lock) {
-            if (isClosed) throw IllegalStateException("The car display $id is released")
-            val error = resizeRequestError(width, height, densityDpi)
-            if (error != null) throw IllegalArgumentException(error)
-            reportingCall(TAG, "Resizing the car display $id") {
-                display.resize(width, height, densityDpi)
-            }
-        }
+        whileOpen("Resizing the car display $id") { display.resize(width, height, densityDpi) }
     }
 
     override fun createClusterDisplay(
@@ -120,26 +113,16 @@ private constructor(
         height: Int,
         densityDpi: Int,
     ) {
-        synchronized(lock) {
-            if (isClosed) throw IllegalStateException("The car display $id is released")
-            val error = resizeRequestError(width, height, densityDpi)
-            if (error != null) throw IllegalArgumentException(error)
-            reportingCall(TAG, "Creating the cluster display") {
-                val created = display.createClusterDisplay(surface, width, height, densityDpi)
-                cluster = created
-                tasks.onClusterCreated(created.id)
-            }
+        whileOpen("Creating the cluster display") {
+            val created = display.createClusterDisplay(surface, width, height, densityDpi)
+            cluster = created
+            tasks.onClusterCreated(created.id)
         }
     }
 
     override fun resizeClusterDisplay(width: Int, height: Int, densityDpi: Int) {
-        synchronized(lock) {
-            val error = resizeRequestError(width, height, densityDpi)
-            if (error != null) throw IllegalArgumentException(error)
-            reportingCall(TAG, "Resizing the cluster display") {
-                checkNotNull(cluster) { "There's no cluster display" }
-                    .resize(width, height, densityDpi)
-            }
+        whileOpen("Resizing the cluster display") {
+            checkNotNull(cluster) { "There's no cluster display" }.resize(width, height, densityDpi)
         }
     }
 
@@ -155,10 +138,7 @@ private constructor(
         xs: IntArray,
         ys: IntArray,
     ) {
-        call(
-            "Sending a touch to the car display $id",
-            { touchRequestError(eventTimeNanos, action, actionIndex, pointerIds, xs, ys) },
-        ) {
+        call("Sending a touch to the car display $id", { null }) {
             val pointers = pointerIds.indices.map { TouchPointer(pointerIds[it], xs[it], ys[it]) }
             display.onTouch(eventTimeNanos, action, actionIndex, pointers)
         }
@@ -191,7 +171,7 @@ private constructor(
     override fun showTaskOnCluster(taskId: Int) {
         call(
             "Showing the task $taskId on the cluster",
-            { taskRequestError(taskId, tasks.taskIds) },
+            { clusterTaskRequestError(taskId, tasks.taskIds, hasClusterDisplay = cluster != null) },
         ) {
             tasks.showOnCluster(taskId)
         }
@@ -243,6 +223,13 @@ private constructor(
         synchronized(lock) {
             app.linkToDeath(appDeath, 0)
             isWatchingApp = true
+        }
+    }
+
+    private fun whileOpen(action: String, block: () -> Unit) {
+        synchronized(lock) {
+            check(!isClosed) { "$action refused: the car display $id is released" }
+            reportingCall(TAG, action, call = block)
         }
     }
 

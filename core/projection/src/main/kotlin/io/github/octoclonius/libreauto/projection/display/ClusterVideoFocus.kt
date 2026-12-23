@@ -4,7 +4,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-internal class ClusterDisplay {
+internal class ClusterVideoFocus {
     private val _isProjected = MutableStateFlow(false)
     val isProjected: StateFlow<Boolean> = _isProjected.asStateFlow()
 
