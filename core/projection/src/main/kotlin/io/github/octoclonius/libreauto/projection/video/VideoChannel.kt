@@ -55,6 +55,11 @@ internal class VideoChannel(
     }
 
     private var state: VideoChannelState? = VideoChannelState.Opening(configs)
+        set(value) {
+            val wasProjecting = isProjecting(field)
+            field = value
+            if (isProjecting(value) != wasProjecting) screen.onVideoFocus(isProjecting(value))
+        }
 
     override val channel: Int
         get() = sender.channel
@@ -95,13 +100,12 @@ internal class VideoChannel(
             }
             else -> return false
         }
-        screen.onVideoFocus((state as? VideoChannelState.Started)?.isProjected == true)
         return true
     }
 
     override fun close() {
         (state as? VideoChannelState.Started)?.stream?.close()
-        screen.onVideoFocus(isProjected = false)
+        state = null
         screen.onCarDensity(null)
     }
 
@@ -373,6 +377,9 @@ internal class VideoChannel(
         return VideoChannelState.Started(layout, ready.uiConfig, stream, isProjected = true)
     }
 }
+
+private fun isProjecting(state: VideoChannelState?): Boolean =
+    state is VideoChannelState.Started && state.isProjected
 
 private sealed interface VideoChannelState {
 

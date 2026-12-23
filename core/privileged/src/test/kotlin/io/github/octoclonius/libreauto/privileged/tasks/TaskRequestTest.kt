@@ -1,7 +1,6 @@
 package io.github.octoclonius.libreauto.privileged.tasks
 
 import io.github.octoclonius.libreauto.privileged.api.DisplayTask
-import io.github.octoclonius.libreauto.privileged.api.NO_TASK
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
@@ -20,28 +19,18 @@ class TaskRequestTest {
     }
 
     @Test
-    fun tasksToBringBackAreAccepted() {
-        assertNull(restoreRequestError(listOf(41, 42), 41))
+    fun aTaskOnTheCarDisplayMayMoveToTheCluster() {
+        assertNull(clusterTaskRequestError(42, setOf(41, 42), hasClusterDisplay = true))
     }
 
     @Test
-    fun tasksWithoutAFrontTaskAreAccepted() {
-        assertNull(restoreRequestError(listOf(41, 42), NO_TASK))
+    fun noTaskMovesToTheClusterWithoutAClusterDisplay() {
+        assertNotNull(clusterTaskRequestError(42, setOf(41, 42), hasClusterDisplay = false))
     }
 
     @Test
-    fun noTasksAreAccepted() {
-        assertNull(restoreRequestError(emptyList(), NO_TASK))
-    }
-
-    @Test
-    fun repeatedTasksAreRefused() {
-        assertNotNull(restoreRequestError(listOf(41, 41), NO_TASK))
-    }
-
-    @Test
-    fun aFrontTaskOutsideTheTasksIsRefused() {
-        assertNotNull(restoreRequestError(listOf(41, 42), 43))
+    fun aTaskThatIsNotOnTheCarDisplayDoesNotMoveToTheCluster() {
+        assertNotNull(clusterTaskRequestError(43, setOf(41, 42), hasClusterDisplay = true))
     }
 
     @Test

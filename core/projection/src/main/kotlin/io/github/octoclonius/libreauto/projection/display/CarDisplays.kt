@@ -4,5 +4,5 @@ internal class CarDisplays(home: CarHome) {
 
     val car = CarDisplay(home)
     val systemUi = SystemUiDisplay()
-    val cluster = ClusterDisplay()
+    val clusterVideoFocus = ClusterVideoFocus()
 }
