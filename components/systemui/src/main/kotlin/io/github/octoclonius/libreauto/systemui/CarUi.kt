@@ -51,7 +51,6 @@ internal class CarUi(
             session,
             tasks,
             isClusterProjected,
-            isOnScreen,
             rail,
             quickSettings,
             callRepository.calls,
@@ -76,10 +75,10 @@ internal class CarUi(
         NotificationsState(
             context,
             notificationRepository,
-            quickSettings,
             carDensities,
             session,
             incomingCall.isShown,
+            navigation::onShowActivity,
         )
     private val quickSettingsHost =
         QuickSettingsHost(
@@ -90,6 +89,7 @@ internal class CarUi(
             notifications,
             callCard,
             navigation::onCallCardClick,
+            navigation::onShowActivity,
         )
     private val popUpHost = PopUpHost(notifications, incomingCall, navigation::onIncomingCallClick)
     private val systemUiHost =

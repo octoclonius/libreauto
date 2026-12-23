@@ -1,5 +1,6 @@
 package io.github.octoclonius.libreauto.systemui
 
+import android.app.PendingIntent
 import android.util.Log
 import io.github.octoclonius.libreauto.car.api.CarTask
 import io.github.octoclonius.libreauto.car.component.CarSystemUiSession
@@ -18,7 +19,6 @@ internal class CarNavigation(
     private val session: CarSystemUiSession,
     private val tasks: StateFlow<CarTasksState>,
     private val isClusterProjected: StateFlow<Boolean>,
-    private val isOnScreen: StateFlow<Boolean>,
     private val rail: RailState,
     private val quickSettings: QuickSettingsState,
     private val calls: StateFlow<List<PhoneCall>>,
@@ -81,6 +81,11 @@ internal class CarNavigation(
         }
     }
 
+    fun onShowActivity(activity: PendingIntent) {
+        onCloseSystemDialogs()
+        session.showActivity(activity)
+    }
+
     fun onCallCardClick(call: PhoneCall) {
         quickSettings.close()
         callScreen.open(callScreenEntry(call))
@@ -94,10 +99,6 @@ internal class CarNavigation(
     }
 
     override fun onAppClose(task: CarTask) {
-        if (!isOnScreen.value) {
-            rail.cancelClosing()
-            return
-        }
         rail.onClosed(task.taskId)
         if (tasks.value.frontTaskId == task.taskId) session.showHome()
         session.closeTask(task.taskId)

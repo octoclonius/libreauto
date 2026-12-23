@@ -32,6 +32,7 @@ internal class QuickSettingsHost(
     private val notifications: NotificationsState,
     private val callCard: CallCardState,
     private val onCallCardClick: (PhoneCall) -> Unit,
+    private val onShowPage: (PendingIntent) -> Unit,
 ) {
 
     fun start(scope: CoroutineScope) {
@@ -48,13 +49,8 @@ internal class QuickSettingsHost(
             callCard,
             onCallCardClick,
             session::setPhoneSetting,
-            ::showPage,
+            onShowPage,
         )
-    }
-
-    private fun showPage(page: PendingIntent) {
-        state.close()
-        session.showActivity(page)
     }
 }
 
