@@ -124,6 +124,7 @@ internal class CarButtons(
         }
         Log.i(TAG, "The car's $button button opens $packageName")
         systemUi.closeSystemDialogs(reason = null)
+        launch.addFlags(Intent.FLAG_ACTIVITY_TASK_ON_HOME)
         carDisplay.showActivity(
             PendingIntent.getActivity(context, 0, launch, PendingIntent.FLAG_IMMUTABLE)
         )

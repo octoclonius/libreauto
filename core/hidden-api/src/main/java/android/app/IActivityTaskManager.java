@@ -10,6 +10,9 @@ import java.util.List;
 public interface IActivityTaskManager extends IInterface {
     int startActivityFromRecents(int taskId, Bundle options) throws RemoteException;
 
+    void moveTaskToFront(IApplicationThread app, String callingPackage, int task, int flags,
+            Bundle options) throws RemoteException;
+
     boolean removeTask(int taskId) throws RemoteException;
 
     List<ActivityManager.RunningTaskInfo> getTasks(int maxNum, boolean filterOnlyVisibleRecents,
