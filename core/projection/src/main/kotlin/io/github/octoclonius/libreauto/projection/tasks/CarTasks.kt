@@ -3,9 +3,9 @@ package io.github.octoclonius.libreauto.projection.tasks
 import io.github.octoclonius.libreauto.car.api.CarTask
 import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener
+import io.github.octoclonius.libreauto.privileged.api.NO_TASK
 import io.github.octoclonius.libreauto.privileged.api.frontOnCar
 import io.github.octoclonius.libreauto.projection.display.CarDisplay
-import io.github.octoclonius.libreauto.projection.display.ClusterVideoFocus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -21,13 +21,11 @@ internal data class CarTasksState(val tasks: List<CarTask>, val frontTaskId: Int
 
 internal class CarTasks(
     private val display: CarDisplay,
-    private val clusterVideoFocus: ClusterVideoFocus,
     private val scope: CoroutineScope,
     private val openTasks: OpenCarTasksRepository,
     val systemUiPackage: String,
 ) {
     private var listener: IDisplayTaskListener? = null
-    private var pendingClusterTaskId: Int? = null
 
     private val _state = MutableStateFlow(CarTasksState.NONE)
     val state: StateFlow<CarTasksState> = _state.asStateFlow()
@@ -48,23 +46,23 @@ internal class CarTasks(
 
     suspend fun savedOpenTasks(): OpenTasks = openTasks.openTasks.first()
 
-    fun listener(homePackage: String, remembered: OpenTasks): IDisplayTaskListener {
+    fun listener(homePackage: String): IDisplayTaskListener {
         val created =
             object : IDisplayTaskListener.Stub() {
-                override fun onTasks(tasks: Array<DisplayTask>) {
+                override fun onTasks(tasks: Array<DisplayTask>, pendingClusterTaskId: Int) {
                     val reporting = this
                     scope.launch {
                         if (listener !== reporting) return@launch
                         val state = carTasks(tasks.toList(), homePackage, systemUiPackage)
                         _state.value = state
-                        if (clusterVideoFocus.isProjected.value) pendingClusterTaskId = null
-                        openTasks.save(openTasks(state, pendingClusterTaskId))
+                        openTasks.save(
+                            openTasks(state, pendingClusterTaskId.takeIf { it != NO_TASK })
+                        )
                     }
                 }
             }
         scope.launch {
             listener = created
-            pendingClusterTaskId = remembered.clusterTaskId
             _state.value = CarTasksState.NONE
         }
         return created

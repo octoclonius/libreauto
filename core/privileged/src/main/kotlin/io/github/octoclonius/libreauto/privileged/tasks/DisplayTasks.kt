@@ -13,6 +13,7 @@ import android.view.Display
 import io.github.octoclonius.libreauto.privileged.SystemServices
 import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener
+import io.github.octoclonius.libreauto.privileged.api.NO_TASK
 import io.github.octoclonius.libreauto.privileged.api.frontOnCar
 import io.github.octoclonius.libreauto.privileged.closeAll
 import io.github.octoclonius.libreauto.privileged.containedCall
@@ -37,7 +38,7 @@ internal class DisplayTasks(
     private val activityManager = context.getSystemService(ActivityManager::class.java)
     private val thread = HandlerThread("display-tasks").apply { start() }
     private val handler = Handler(thread.looper)
-    private var reported: List<DisplayTask>? = null
+    private var reported: Report? = null
     private var pendingRestore: PendingRestore? = null
     private var pendingClusterTaskId: Int? = null
     @Volatile private var clusterId: Int? = null
@@ -196,6 +197,13 @@ internal class DisplayTasks(
     private fun isInFront(tasks: List<DisplayTask>, taskId: Int): Boolean =
         tasks.frontOnCar(homePackage, systemUiPackage)?.taskId == taskId
 
+    private fun isOnPhone(taskId: Int): Boolean =
+        containedCall(TAG, "Listing the phone's tasks") {
+            taskManager.getTasks(Int.MAX_VALUE, false, false, Display.DEFAULT_DISPLAY).any {
+                it.taskId == taskId
+            }
+        } == true
+
     private fun refresh() {
         if (!isClosed) handler.post(::report)
     }
@@ -213,9 +221,11 @@ internal class DisplayTasks(
             return
         }
         val clusterTaskId = pendingClusterTaskId
-        if (clusterTaskId != null && clusterId != null) {
-            pendingClusterTaskId = null
-            if (!isInFront(tasks, clusterTaskId)) {
+        if (clusterTaskId != null) {
+            if (isInFront(tasks, clusterTaskId) || isOnPhone(clusterTaskId)) {
+                pendingClusterTaskId = null
+            } else if (clusterId != null) {
+                pendingClusterTaskId = null
                 containedCall(TAG, "Bringing back the task $clusterTaskId to the cluster") {
                     showOnCluster(clusterTaskId)
                 }
@@ -224,10 +234,11 @@ internal class DisplayTasks(
             }
         }
         taskIds = tasks.mapTo(HashSet()) { it.taskId }
-        if (tasks == reported) return
-        reported = tasks
+        val report = Report(tasks, pendingClusterTaskId)
+        if (report == reported) return
+        reported = report
         listenerCall(TAG, "the tasks on the display $displayId") {
-            listener.onTasks(tasks.toTypedArray())
+            listener.onTasks(tasks.toTypedArray(), report.pendingClusterTaskId ?: NO_TASK)
         }
     }
 
@@ -252,6 +263,8 @@ internal class DisplayTasks(
             }
     }
 }
+
+private data class Report(val tasks: List<DisplayTask>, val pendingClusterTaskId: Int?)
 
 private class PendingRestore(val tasks: List<DisplayTask>, val frontTaskId: Int)
 

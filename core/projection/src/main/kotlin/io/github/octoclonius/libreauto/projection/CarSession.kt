@@ -85,7 +85,6 @@ internal class CarSession(
     private val tasks =
         CarTasks(
             displays.car,
-            displays.clusterVideoFocus,
             scope,
             openTasks,
             components.systemUi.service.packageName,
