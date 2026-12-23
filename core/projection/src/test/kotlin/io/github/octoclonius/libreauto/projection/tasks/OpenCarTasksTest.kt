@@ -70,6 +70,26 @@ class OpenCarTasksTest {
     }
 
     @Test
+    fun theClustersAppIsPendingUntilTheCarShowsTheCluster() {
+        val behindTheHome = CarTasksState(listOf(CarTask(42, maps.packageName, false)), null)
+        assertEquals(42, stillPending(42, behindTheHome, isClusterProjected = false))
+        assertEquals(null, stillPending(42, behindTheHome, isClusterProjected = true))
+    }
+
+    @Test
+    fun theClustersAppIsNoLongerPendingOnceItsInFront() {
+        val inFront = CarTasksState(listOf(CarTask(42, maps.packageName, false)), 42)
+        assertEquals(null, stillPending(42, inFront, isClusterProjected = false))
+    }
+
+    @Test
+    fun anotherAppInFrontLeavesTheClustersAppPending() {
+        val tasks =
+            listOf(CarTask(42, maps.packageName, false), CarTask(7, music.packageName, false))
+        assertEquals(42, stillPending(42, CarTasksState(tasks, 7), isClusterProjected = false))
+    }
+
+    @Test
     fun anotherAppOnTheClusterReplacesTheRememberedOne() {
         val state =
             CarTasksState(

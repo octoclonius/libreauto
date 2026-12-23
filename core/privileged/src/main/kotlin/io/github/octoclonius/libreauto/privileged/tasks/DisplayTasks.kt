@@ -195,6 +195,11 @@ internal class DisplayTasks(
     private fun isInFront(tasks: List<DisplayTask>, taskId: Int): Boolean =
         tasks.frontOnCar(homePackage, systemUiPackage)?.taskId == taskId
 
+    private fun isOnPhone(taskId: Int): Boolean =
+        taskManager.getTasks(Int.MAX_VALUE, false, false, Display.DEFAULT_DISPLAY).any {
+            it.taskId == taskId
+        }
+
     private fun refresh() {
         if (!isClosed) handler.post(::report)
     }
@@ -212,15 +217,19 @@ internal class DisplayTasks(
             return
         }
         val clusterTaskId = pendingClusterTaskId
-        if (clusterTaskId != null && clusterId != null) {
+        if (clusterTaskId != null && isInFront(tasks, clusterTaskId)) {
             pendingClusterTaskId = null
-            if (!isInFront(tasks, clusterTaskId)) {
-                containedCall(TAG, "Bringing back the task $clusterTaskId to the cluster") {
+        } else if (clusterTaskId != null && clusterId != null) {
+            pendingClusterTaskId = null
+            containedCall(TAG, "Bringing back the task $clusterTaskId to the cluster") {
+                if (isOnPhone(clusterTaskId)) {
+                    Log.i(TAG, "Kept the cluster's task $clusterTaskId on the phone")
+                } else {
                     showOnCluster(clusterTaskId)
                 }
-                report()
-                return
             }
+            report()
+            return
         }
         taskIds = tasks.mapTo(HashSet()) { it.taskId }
         if (tasks == reported) return

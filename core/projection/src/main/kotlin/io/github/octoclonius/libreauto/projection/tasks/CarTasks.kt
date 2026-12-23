@@ -57,7 +57,12 @@ internal class CarTasks(
                         if (listener !== reporting) return@launch
                         val state = carTasks(tasks.toList(), homePackage, systemUiPackage)
                         _state.value = state
-                        if (clusterVideoFocus.isProjected.value) pendingClusterTaskId = null
+                        pendingClusterTaskId =
+                            stillPending(
+                                pendingClusterTaskId,
+                                state,
+                                clusterVideoFocus.isProjected.value,
+                            )
                         openTasks.save(openTasks(state, pendingClusterTaskId))
                     }
                 }

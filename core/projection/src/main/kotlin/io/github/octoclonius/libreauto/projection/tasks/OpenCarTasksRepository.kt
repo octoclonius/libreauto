@@ -43,6 +43,12 @@ internal fun openTasks(state: CarTasksState, pendingClusterTaskId: Int?): OpenTa
         state.tasks.firstOrNull { it.isOnCluster }?.taskId ?: pendingClusterTaskId,
     )
 
+internal fun stillPending(
+    clusterTaskId: Int?,
+    state: CarTasksState,
+    isClusterProjected: Boolean,
+): Int? = clusterTaskId?.takeUnless { isClusterProjected || it == state.frontTaskId }
+
 internal fun OpenTasks.sanitized(): OpenTasks {
     val distinct = tasks.distinctBy { it.taskId }
     fun saved(id: Int?): Int? = id?.takeIf { distinct.any { task -> task.taskId == it } }
