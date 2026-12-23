@@ -1,5 +1,6 @@
 package io.github.octoclonius.libreauto.systemui
 
+import android.app.PendingIntent
 import android.util.Log
 import io.github.octoclonius.libreauto.car.api.CarTask
 import io.github.octoclonius.libreauto.car.component.CarSystemUiSession
@@ -79,6 +80,12 @@ internal class CarNavigation(
         } else {
             session.showTask(task.taskId)
         }
+    }
+
+    fun onShowActivity(activity: PendingIntent) {
+        quickSettings.close()
+        callScreen.close()
+        session.showActivity(activity)
     }
 
     fun onCallCardClick(call: PhoneCall) {

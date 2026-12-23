@@ -1,11 +1,11 @@
 package io.github.octoclonius.libreauto.systemui.notifications
 
+import android.app.PendingIntent
 import android.content.Context
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityManager
 import io.github.octoclonius.libreauto.car.component.CarSystemUiSession
 import io.github.octoclonius.libreauto.systemui.overlay.isTouchAccepted
-import io.github.octoclonius.libreauto.systemui.quicksettings.QuickSettingsState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -26,10 +26,10 @@ private class HeadsUpAlert(val key: String, val shownAt: Long)
 internal class NotificationsState(
     context: Context,
     private val repository: NotificationRepository,
-    private val quickSettings: QuickSettingsState,
     private val carDensities: Flow<Int>,
     private val session: CarSystemUiSession,
     private val isCallShown: StateFlow<Boolean>,
+    private val onShowActivity: (PendingIntent) -> Unit,
 ) {
     private val apps = NotificationApps(context)
     private val accessibility = context.getSystemService(AccessibilityManager::class.java)
@@ -99,9 +99,8 @@ internal class NotificationsState(
     fun open(item: NotificationUiState) {
         val notification = item.notification
         val activity = notification.contentIntent?.takeIf { it.isActivity } ?: return
-        quickSettings.close()
         hideHeadsUp()
-        session.showActivity(activity)
+        onShowActivity(activity)
         withRank(notification.key) { rank, count ->
             session.onNotificationClick(notification.key, rank, count)
         }
