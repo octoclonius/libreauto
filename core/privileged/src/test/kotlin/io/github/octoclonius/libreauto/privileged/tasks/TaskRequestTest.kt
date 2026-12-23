@@ -74,6 +74,17 @@ class TaskRequestTest {
     }
 
     @Test
+    fun aTaskExcludedFromRecentsIsNotReplacedOnTheCluster() {
+        val tasks =
+            listOf(
+                DisplayTask(41, "android", isOnCluster = true, isExcludedFromRecents = true),
+                DisplayTask(42, "maps", isOnCluster = true),
+                DisplayTask(43, "music"),
+            )
+        assertEquals(listOf(42), replacedOnCluster(tasks, 43))
+    }
+
+    @Test
     fun theClustersTopTaskIsReplacedLastToEndUpInFront() {
         val tasks =
             listOf(
