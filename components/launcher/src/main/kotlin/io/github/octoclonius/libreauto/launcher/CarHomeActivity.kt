@@ -141,10 +141,12 @@ class CarHomeActivity : ComponentActivity() {
 
     private fun launch(app: PhoneApp) {
         val intent =
-            Intent(Intent.ACTION_MAIN)
-                .addCategory(Intent.CATEGORY_LAUNCHER)
-                .setComponent(app.component)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+            Intent.makeMainActivity(app.component)
+                .addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or
+                        Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED or
+                        Intent.FLAG_ACTIVITY_NO_ANIMATION
+                )
         val options = ActivityOptions.makeBasic().setLaunchDisplayId(display.displayId)
         try {
             startActivity(intent, options.toBundle())
