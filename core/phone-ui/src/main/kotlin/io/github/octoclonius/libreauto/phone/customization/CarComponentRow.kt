@@ -13,10 +13,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import io.github.octoclonius.libreauto.phone.R
-import io.github.octoclonius.libreauto.phone.customization.CarComponentUiState.ComponentState
-import io.github.octoclonius.libreauto.phone.customization.CarComponentUiState.Selection
 import io.github.octoclonius.libreauto.phone.designsystem.component.StatusRow
 import io.github.octoclonius.libreauto.phone.trust.PackagePickerDialog
+import io.github.octoclonius.libreauto.phone.trust.PackageSelection
+import io.github.octoclonius.libreauto.phone.trust.PackageSelectorUiState
 import io.github.octoclonius.libreauto.projection.roles.CarComponentError
 import io.github.octoclonius.libreauto.projection.trust.PackageChoice
 
@@ -27,7 +27,7 @@ fun CarComponentRow(
     title: String,
     warning: String,
     invalid: String,
-    state: CarComponentUiState,
+    state: PackageSelectorUiState<CarComponentState>,
     onClick: () -> Unit,
     onChoose: (PackageChoice) -> Unit,
     onDismissPicker: () -> Unit,
@@ -38,13 +38,13 @@ fun CarComponentRow(
         title = title,
         status =
             when (selection) {
-                Selection.Loading -> stringResource(R.string.car_component_loading)
-                Selection.None -> stringResource(R.string.car_component_not_selected)
-                is Selection.Selected ->
-                    when (val component = selection.component) {
-                        ComponentState.Loading -> stringResource(R.string.car_component_checking)
-                        is ComponentState.Success -> component.name
-                        is ComponentState.Error ->
+                PackageSelection.Loading -> stringResource(R.string.car_component_loading)
+                PackageSelection.None -> stringResource(R.string.car_component_not_selected)
+                is PackageSelection.Selected ->
+                    when (val component = selection.state) {
+                        CarComponentState.Loading -> stringResource(R.string.car_component_checking)
+                        is CarComponentState.Success -> component.name
+                        is CarComponentState.Error ->
                             when (component.error) {
                                 CarComponentError.NOT_INSTALLED ->
                                     stringResource(R.string.car_component_not_installed)
@@ -56,9 +56,9 @@ fun CarComponentRow(
             },
         onClick = onClick,
         modifier = modifier,
-        enabled = selection != Selection.Loading && state.picker == null,
+        enabled = selection != PackageSelection.Loading && state.picker == null,
         trailingContent =
-            ((selection as? Selection.Selected)?.component as? ComponentState.Success)
+            ((selection as? PackageSelection.Selected)?.state as? CarComponentState.Success)
                 ?.settings
                 ?.let { settings -> { SettingsButton(settings) } },
     )

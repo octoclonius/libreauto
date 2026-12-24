@@ -11,12 +11,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.octoclonius.libreauto.phone.R
 import io.github.octoclonius.libreauto.phone.designsystem.component.PageScaffold
+import io.github.octoclonius.libreauto.phone.trust.PackageSelector
 
 @Composable
 fun CustomizationScreen(
     uiState: CustomizationUiState,
-    carLauncher: CarComponentChoice,
-    carSystemUi: CarComponentChoice,
+    carLauncher: PackageSelector<CarComponentState>,
+    carSystemUi: PackageSelector<CarComponentState>,
     onBack: () -> Unit,
     onRefresh: () -> Unit,
 ) {

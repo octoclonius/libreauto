@@ -9,28 +9,25 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import io.github.octoclonius.libreauto.phone.certificate.CertificateProviderUiState
-import io.github.octoclonius.libreauto.phone.certificate.CertificateProviderUiState.CertificateState
-import io.github.octoclonius.libreauto.phone.certificate.CertificateProviderUiState.Selection
-import io.github.octoclonius.libreauto.phone.trust.loadPackagePicker
+import io.github.octoclonius.libreauto.phone.certificate.CertificateState
+import io.github.octoclonius.libreauto.phone.trust.PackageSelector
+import io.github.octoclonius.libreauto.phone.trust.PackageSelectorUiState
 import io.github.octoclonius.libreauto.projection.CarConnectionState
 import io.github.octoclonius.libreauto.projection.certificate.CertificateRepository
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceState
 import io.github.octoclonius.libreauto.projection.projectionContainer
 import io.github.octoclonius.libreauto.projection.trust.PackageChoice
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 
 data class MainUiState(
     val car: CarConnectionState = CarConnectionState.Disconnected,
     val privilegedService: PrivilegedServiceState = PrivilegedServiceState.Stopped,
-    val certificateProvider: CertificateProviderUiState = CertificateProviderUiState(),
+    val certificateProvider: PackageSelectorUiState<CertificateState> = PackageSelectorUiState(),
     val isRefreshing: Boolean = false,
 )
 
@@ -53,11 +50,29 @@ class MainViewModel(
         }
     }
 
-    private val _uiState = MutableStateFlow(MainUiState())
-    val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
+    private val certificateProvider =
+        PackageSelector(
+            viewModelScope,
+            certificates.selection,
+            certificates::options,
+            {
+                certificates.select(it)
+                checkCertificate()
+            },
+            CertificateState.Loading,
+            ::certificateState,
+        )
+    private val isRefreshing = MutableStateFlow(false)
 
-    private var certificateCheckJob: Job? = null
-    private var pickerLoadJob: Job? = null
+    val uiState: StateFlow<MainUiState> =
+        combine(
+                carConnectionState,
+                privilegedService.state,
+                certificateProvider.uiState,
+                isRefreshing,
+                ::MainUiState,
+            )
+            .stateIn(viewModelScope, SharingStarted.Eagerly, MainUiState())
 
     private val foreground =
         object : DefaultLifecycleObserver {
@@ -68,14 +83,6 @@ class MainViewModel(
 
     init {
         ProcessLifecycleOwner.get().lifecycle.addObserver(foreground)
-        viewModelScope.launch {
-            carConnectionState.collect { car -> _uiState.update { it.copy(car = car) } }
-        }
-        viewModelScope.launch {
-            privilegedService.state.collect { service ->
-                _uiState.update { it.copy(privilegedService = service) }
-            }
-        }
     }
 
     override fun onCleared() {
@@ -83,7 +90,7 @@ class MainViewModel(
     }
 
     fun refresh() {
-        _uiState.update { it.copy(isRefreshing = true) }
+        isRefreshing.value = true
         privilegedService.retry()
         checkCertificate()
     }
@@ -93,61 +100,28 @@ class MainViewModel(
     }
 
     fun openCertificatePicker() {
-        if (_uiState.value.certificateProvider.picker != null) return
-        pickerLoadJob =
-            viewModelScope.loadPackagePicker(certificates::options) { picker ->
-                updateCertificateProvider { it.copy(picker = picker) }
-            }
+        certificateProvider.openPicker()
     }
 
     fun closeCertificatePicker() {
-        pickerLoadJob?.cancel()
-        updateCertificateProvider { it.copy(picker = null) }
+        certificateProvider.closePicker()
     }
 
     fun chooseCertificateProvider(choice: PackageChoice?) {
-        closeCertificatePicker()
-        viewModelScope.launch {
-            certificates.select(choice)
-            checkCertificate()
-        }
+        certificateProvider.choose(choice)
     }
 
     private fun checkCertificate() {
-        certificateCheckJob?.cancel()
-        certificateCheckJob = viewModelScope.launch {
-            val choice = certificates.selection.first()
-            if (choice == null) {
-                updateSelection(Selection.None)
-            } else {
-                val shown = _uiState.value.certificateProvider.selection
-                val certificate =
-                    (shown as? Selection.Selected)?.takeIf { it.choice == choice }?.certificate
-                updateSelection(Selection.Selected(choice, certificate ?: CertificateState.Loading))
-                val result = certificates.fetch(choice)
-                val fetched =
-                    when (result) {
-                        is CertificateRepository.FetchResult.Success ->
-                            CertificateState.Success(
-                                result.certificate.notBefore.toInstant(),
-                                result.certificate.notAfter.toInstant(),
-                            )
-                        is CertificateRepository.FetchResult.Error ->
-                            CertificateState.Error(result.message)
-                    }
-                updateSelection(Selection.Selected(choice, fetched))
-            }
-            _uiState.update { it.copy(isRefreshing = false) }
+        certificateProvider.refresh { isRefreshing.value = false }
+    }
+
+    private suspend fun certificateState(choice: PackageChoice): CertificateState =
+        when (val result = certificates.fetch(choice)) {
+            is CertificateRepository.FetchResult.Success ->
+                CertificateState.Success(
+                    result.certificate.notBefore.toInstant(),
+                    result.certificate.notAfter.toInstant(),
+                )
+            is CertificateRepository.FetchResult.Error -> CertificateState.Error(result.message)
         }
-    }
-
-    private fun updateSelection(selection: Selection) {
-        updateCertificateProvider { it.copy(selection = selection) }
-    }
-
-    private fun updateCertificateProvider(
-        transform: (CertificateProviderUiState) -> CertificateProviderUiState
-    ) {
-        _uiState.update { it.copy(certificateProvider = transform(it.certificateProvider)) }
-    }
 }
