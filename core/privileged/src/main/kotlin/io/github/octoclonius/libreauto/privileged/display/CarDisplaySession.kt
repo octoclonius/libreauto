@@ -154,7 +154,7 @@ private constructor(
             { activityRequestError(activity.isActivity) },
         ) {
             showOnDisplay(context, activity, id)
-            Log.i(TAG, "Started an activity on the display $id")
+            Log.i(TAG, "Asked Android to start an activity on the display $id")
         }
     }
 
@@ -182,7 +182,7 @@ private constructor(
 
     override fun closeTask(taskId: Int) {
         call(
-            "Closing the task $taskId on the car display $id",
+            "Closing the task $taskId",
             { taskRequestError(taskId, tasks.taskIds) },
         ) {
             tasks.close(taskId)

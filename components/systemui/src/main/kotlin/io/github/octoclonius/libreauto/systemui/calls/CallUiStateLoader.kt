@@ -92,10 +92,10 @@ internal class CallUiStateLoader(context: Context, private val carDensities: Flo
                 }
                 .asImageBitmap()
         } catch (e: IOException) {
-            Log.i(TAG, "No contact photo for the caller", e)
+            Log.i(TAG, "Couldn't read the caller's contact photo", e)
             null
         } catch (e: SecurityException) {
-            Log.i(TAG, "LibreAuto may not read the caller's contact photo", e)
+            Log.i(TAG, "The car system UI may not read the caller's contact photo", e)
             null
         }
     }

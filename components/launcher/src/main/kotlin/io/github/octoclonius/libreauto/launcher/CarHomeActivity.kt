@@ -151,9 +151,9 @@ class CarHomeActivity : ComponentActivity() {
         try {
             startActivity(intent, options.toBundle())
         } catch (e: ActivityNotFoundException) {
-            Log.w(TAG, "${app.component} is no longer installed", e)
+            Log.w(TAG, "${app.component} is no longer installed or enabled", e)
         } catch (e: SecurityException) {
-            Log.w(TAG, "${app.component} refused to launch", e)
+            Log.w(TAG, "Android refused to launch ${app.component}", e)
         }
     }
 }

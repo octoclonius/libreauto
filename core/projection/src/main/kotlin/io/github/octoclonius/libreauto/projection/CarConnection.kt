@@ -71,14 +71,14 @@ internal class CarConnection(
                 serve(reader, link, control, version, transport, components)
             }
             return false
-        } catch (_: EOFException) {
-            Log.i(TAG, "The car closed the connection")
+        } catch (e: EOFException) {
+            Log.i(TAG, "The connection or a message from the car ended early", e)
             return true
         } catch (e: ProtocolException) {
             Log.w(TAG, "The car broke the protocol", e)
             return false
         } catch (e: SSLException) {
-            Log.w(TAG, "The TLS handshake with the car failed", e)
+            Log.w(TAG, "The TLS connection to the car failed", e)
             return false
         } catch (e: IOException) {
             Log.w(TAG, "Connection to the car failed", e)

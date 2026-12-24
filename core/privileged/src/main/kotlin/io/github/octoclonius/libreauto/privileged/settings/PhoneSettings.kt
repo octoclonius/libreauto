@@ -33,7 +33,10 @@ internal class PhoneSettings(private val context: Context, private val appPackag
                 else -> false
             }
         if (isDone) {
-            Log.i(TAG, "Turned the setting $setting ${if (isOn) "on" else "off"} for $requester")
+            Log.i(
+                TAG,
+                "Asked Android to turn the setting $setting ${if (isOn) "on" else "off"} for $requester",
+            )
         } else {
             Log.w(
                 TAG,

@@ -114,7 +114,7 @@ internal class CarSystemUiSession(
 
     private fun carTask(taskId: Int): CarTask? {
         val task = tasks.state.value.tasks.firstOrNull { it.taskId == taskId }
-        if (task == null) Log.w(TAG, "Refused the task $taskId: it isn't on the car display")
+        if (task == null) Log.w(TAG, "Refused the task $taskId: it isn't on the car")
         return task
     }
 }

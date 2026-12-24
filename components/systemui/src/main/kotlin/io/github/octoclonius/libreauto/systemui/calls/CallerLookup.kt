@@ -38,7 +38,7 @@ internal class CallerLookup(context: Context) {
                     Phone.getTypeLabel(resources, cursor.getInt(0), cursor.getString(1)).toString()
                 }
         } catch (e: SecurityException) {
-            Log.i(TAG, "LibreAuto may not read the caller's number label", e)
+            Log.i(TAG, "The car system UI may not read the caller's number label", e)
             null
         }
     }
@@ -48,7 +48,7 @@ internal class CallerLookup(context: Context) {
             try {
                 phoneNumbers.parse(number.number, number.countryIso)
             } catch (e: NumberParseException) {
-                Log.i(TAG, "The caller's number has no location: ${e.errorType}")
+                Log.i(TAG, "Couldn't parse the caller's number for its location: ${e.errorType}")
                 return null
             }
         return geocoder.getDescriptionForNumber(parsed, resources.configuration.locales[0])

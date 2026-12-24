@@ -93,7 +93,7 @@ internal class CarNavigation(
         try {
             intent.send()
         } catch (e: PendingIntent.CanceledException) {
-            Log.w(TAG, "The app canceled the notification's action", e)
+            Log.w(TAG, "The notification's intent can't be sent anymore", e)
         }
     }
 

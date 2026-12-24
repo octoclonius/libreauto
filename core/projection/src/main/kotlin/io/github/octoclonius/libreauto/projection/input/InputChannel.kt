@@ -87,8 +87,8 @@ internal class InputChannel(
         val touch = touch(report)
         val layout = layout()
         when {
-            touch == null -> Log.w(TAG, "Dropped touch report $report")
-            layout == null -> Log.w(TAG, "Dropped touch $touch before the video started")
+            touch == null -> Log.w(TAG, "Dropped the invalid touch report $report")
+            layout == null -> Log.w(TAG, "Dropped the touch $touch: no video is running")
             else ->
                 router.route(touch, layout, displays.systemUi::takesTouchAt)?.let {
                     send(receivedNanos, it)

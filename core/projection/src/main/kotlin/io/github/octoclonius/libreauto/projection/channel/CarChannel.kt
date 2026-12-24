@@ -37,5 +37,5 @@ internal abstract class CarChannel(protected val sender: ChannelSender, private 
 }
 
 internal fun logUnhandled(tag: String, message: ChannelMessage) {
-    Log.i(tag, "Message 0x%04x on channel %d".format(message.type, message.channel))
+    Log.i(tag, "Ignored message 0x%04x on channel %d".format(message.type, message.channel))
 }

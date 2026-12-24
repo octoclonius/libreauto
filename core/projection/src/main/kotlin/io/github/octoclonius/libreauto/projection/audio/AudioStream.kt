@@ -19,6 +19,7 @@ import kotlin.concurrent.thread
 import kotlin.concurrent.withLock
 
 internal class AudioStream(
+    private val channel: Int,
     private val codec: AudioCodec,
     private val config: PcmConfig,
     private val frameSamples: Int,
@@ -130,9 +131,9 @@ internal class AudioStream(
                 onFrame(frame, System.nanoTime(), encoder)
             }
         } catch (e: IOException) {
-            if (!isClosed) Log.w(TAG, "Reading the diverted audio failed", e)
+            if (!isClosed) Log.w(TAG, "Reading the diverted audio of channel $channel failed", e)
         } catch (e: IllegalStateException) {
-            Log.w(TAG, "Encoding the diverted audio failed", e)
+            Log.w(TAG, "Encoding the diverted audio of channel $channel failed", e)
         } finally {
             encoder?.close()
         }
@@ -208,14 +209,14 @@ internal class AudioStream(
         unacked = 0
         carQueueEndNanos = 0L
         send(MediaMessageType.START, mediaStart(session, config.index))
-        Log.i(TAG, "Started the stream, session $session")
+        Log.i(TAG, "Started audio session $session on channel $channel")
     }
 
     private fun stopLocked() {
         isStarted = false
         unacked = 0
         send(MediaMessageType.STOP, ByteArray(0))
-        Log.i(TAG, "Stopped the stream, session $session")
+        Log.i(TAG, "Stopped audio session $session on channel $channel")
     }
 
     private fun sendLocked(timeUs: Long, data: ByteArray, durationNanos: Long) {

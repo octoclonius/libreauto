@@ -59,7 +59,10 @@ internal abstract class CarComponentConnection<S : IInterface>(
             }
 
             override fun onBindingDied(name: ComponentName) {
-                Log.w(TAG, "The $role ${name.flattenToShortString()} died; binding again")
+                Log.w(
+                    TAG,
+                    "The binding to the $role ${name.flattenToShortString()} died; binding again",
+                )
                 unbind()
                 bind()
             }

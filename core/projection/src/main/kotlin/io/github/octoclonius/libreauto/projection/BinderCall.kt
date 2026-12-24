@@ -13,6 +13,6 @@ internal fun <B : IInterface, T> B.call(peer: String, action: String, block: (B)
         Log.w(TAG, "$peer didn't $action", e)
         null
     } catch (e: RuntimeException) {
-        Log.w(TAG, "$peer refused to $action", e)
+        Log.w(TAG, "$peer couldn't $action", e)
         null
     }

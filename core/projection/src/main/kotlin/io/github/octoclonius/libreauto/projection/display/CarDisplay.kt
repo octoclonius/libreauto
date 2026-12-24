@@ -35,7 +35,7 @@ internal class CarDisplay(val home: CarHome) {
     }
 
     fun sendKey(keyCode: Int) {
-        call("take key $keyCode") { it.sendKey(keyCode) }
+        call("take the key $keyCode") { it.sendKey(keyCode) }
     }
 
     fun <T> call(action: String, block: (ICarDisplaySession) -> T): T? =

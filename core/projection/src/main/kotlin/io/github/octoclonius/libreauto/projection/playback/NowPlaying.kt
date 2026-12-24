@@ -70,7 +70,7 @@ internal class NowPlaying(
         controller.registerCallback(next, mainHandler)
         followed = next
         isRemote = isRemote(controller.playbackInfo)
-        Log.i(TAG, "Reporting what $packageName plays")
+        Log.i(TAG, "Following $packageName's media session")
         report(controller)
     }
 

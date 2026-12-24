@@ -3,7 +3,7 @@ package io.github.octoclonius.libreauto.privileged.tasks
 import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 
 internal fun taskRequestError(taskId: Int, carTaskIds: Set<Int>): String? =
-    if (taskId !in carTaskIds) "The task $taskId isn't on the car display" else null
+    if (taskId !in carTaskIds) "The task $taskId isn't on the car" else null
 
 internal fun clusterTaskRequestError(
     taskId: Int,

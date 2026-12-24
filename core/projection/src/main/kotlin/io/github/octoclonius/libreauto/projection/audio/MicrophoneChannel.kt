@@ -94,12 +94,12 @@ internal class MicrophoneChannel(
         val response = parseMicrophoneResponse(message.body)
         session = response.session ?: 0
         if (response.status == MessageStatus.SUCCESS) {
-            Log.i(TAG, "The car answered the microphone request, session ${response.session}")
+            Log.i(TAG, "The car accepted the microphone request, session ${response.session}")
         } else if (isOpen) {
             Log.w(
                 TAG,
                 "The car refused to open its microphone: status ${response.status}; " +
-                    "recordings get silence",
+                    "recordings keep the phone's microphone",
             )
         } else {
             Log.i(TAG, "The car answered closing its microphone with status ${response.status}")

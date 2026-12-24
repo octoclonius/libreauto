@@ -111,7 +111,10 @@ class SessionService : Service() {
         projectionContainer.privilegedServiceConnection.call("leave accessory mode") {
             it.exitAccessoryMode()
         } ?: return
-        Log.i(TAG, "Leaving accessory mode so the car can connect again")
+        Log.i(
+            TAG,
+            "Asked the privileged service to leave accessory mode so the car can connect again",
+        )
     }
 
     private fun open(accessory: UsbAccessory): CarTransport? {

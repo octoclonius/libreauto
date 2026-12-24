@@ -121,8 +121,8 @@ private constructor(
             if (input != null) {
                 Log.i(
                     TAG,
-                    "Recordings of sources ${MICROPHONE_SOURCES.sorted()} get the car's " +
-                        "microphone at ${input.sampleRate} Hz, ${input.channelCount} channels",
+                    "Ready to inject the car's microphone into recordings of sources " +
+                        "${MICROPHONE_SOURCES.sorted()} at ${input.sampleRate} Hz, ${input.channelCount} channels",
                 )
             }
             return CarAudioPolicy(audioManager, policy, sinks, source)
@@ -251,7 +251,7 @@ private constructor(
             step("Stopping the microphone source") { source?.close() }
             step("Unregistering the audio policy") { unregister(audioManager, policy) }
         }
-        Log.i(TAG, "Stopped diverting audio to the car")
+        Log.i(TAG, "Stopped the car audio")
     }
 
     private class MixSink(private val record: AudioRecord) : Closeable {

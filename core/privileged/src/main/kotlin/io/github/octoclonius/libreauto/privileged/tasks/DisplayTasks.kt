@@ -147,14 +147,14 @@ internal class DisplayTasks(
             taskId,
             unanimatedLaunchOptions(context, onDisplayId).toBundle(),
         )
-        Log.i(TAG, "Showed the task $taskId on the display $onDisplayId")
+        Log.i(TAG, "Asked Android to show the task $taskId on the display $onDisplayId")
     }
 
     fun close(taskId: Int) {
         if (taskManager.removeTask(taskId)) {
-            Log.i(TAG, "Closed the task $taskId on the display $displayId")
+            Log.i(TAG, "Closed the task $taskId")
         } else {
-            Log.w(TAG, "The task $taskId on the display $displayId was already gone")
+            Log.w(TAG, "The task $taskId was already gone")
         }
     }
 

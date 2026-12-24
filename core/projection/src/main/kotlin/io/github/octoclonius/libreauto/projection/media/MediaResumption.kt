@@ -40,6 +40,6 @@ internal class MediaResumption(context: Context, private val externalScope: Coro
 
     fun forget() {
         externalScope.launch { dataStore.updateData { false } }
-        Log.i(TAG, "Nothing plays on the car; nothing to resume next time")
+        Log.i(TAG, "No media plays on the car; nothing to resume next time")
     }
 }
