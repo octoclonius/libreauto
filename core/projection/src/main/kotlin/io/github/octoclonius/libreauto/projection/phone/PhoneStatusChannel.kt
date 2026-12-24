@@ -7,8 +7,6 @@ import io.github.octoclonius.libreauto.projection.calls.PhoneCallsSnapshot
 import io.github.octoclonius.libreauto.projection.channel.CarChannel
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
 import io.github.octoclonius.libreauto.projection.permissions.PermissionsRepository
-import io.github.octoclonius.libreauto.protocol.ChannelMessage
-import io.github.octoclonius.libreauto.protocol.control.ControlMessageType
 import io.github.octoclonius.libreauto.protocol.phone.PhoneStatusMessageType
 import io.github.octoclonius.libreauto.protocol.phone.phoneStatus
 import io.github.octoclonius.libreauto.protocol.phone.phoneStatusCall
@@ -37,15 +35,11 @@ internal class PhoneStatusChannel(
     private val callerPhotos = CallerPhotos(context, scope, calls::reportAgain)
     private var reportJob: Job? = null
 
-    override fun onMessage(message: ChannelMessage): Boolean {
-        if (message.type != ControlMessageType.CHANNEL_OPEN_RESPONSE) return false
-        if (isOpenedBy(message) && reportJob == null) {
-            reportJob = scope.launch {
-                launch { followContacts() }
-                calls.statusChanges.onSubscription { emit(calls.snapshot()) }.collect(::send)
-            }
+    override fun onOpened() {
+        reportJob = scope.launch {
+            launch { followContacts() }
+            calls.statusChanges.onSubscription { emit(calls.snapshot()) }.collect(::send)
         }
-        return true
     }
 
     override fun close() {

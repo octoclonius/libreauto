@@ -45,6 +45,7 @@ import io.github.octoclonius.libreauto.protocol.control.ProtocolVersion
 import io.github.octoclonius.libreauto.protocol.control.ServiceDiscoveryResponse
 import io.github.octoclonius.libreauto.protocol.input.inputSource
 import io.github.octoclonius.libreauto.protocol.media.AudioType
+import io.github.octoclonius.libreauto.protocol.media.VideoCodec
 import io.github.octoclonius.libreauto.protocol.media.VideoSink
 import io.github.octoclonius.libreauto.protocol.media.audioSink
 import io.github.octoclonius.libreauto.protocol.media.audioSource
@@ -169,8 +170,14 @@ internal class CarSession(
             Log.w(TAG, "The car has no video channel for its main display")
             return
         }
+        val codec =
+            preferredVideoCodec(sink.configs, EncoderSettings::encoderKind)
+                ?: throw IOException(
+                    "The phone can't encode any of the video configs ${sink.configs} the car " +
+                        "offered on channel ${sink.channel}"
+                )
         val screen = MainScreen(displays, tasks, privileged, systemUi::getProvidedInsets)
-        val video = videoChannel(sink, screen, videoProfiler)
+        val video = videoChannel(sink, codec, screen, videoProfiler)
         open(video)
         val source = inputSource(services, sink.displayId)
         if (source == null) {
@@ -206,23 +213,26 @@ internal class CarSession(
             Log.i(TAG, "The car has no video channel for its cluster")
             return
         }
-        if (preferredVideoCodec(sink.configs, EncoderSettings::encoderKind) == null) {
+        val codec = preferredVideoCodec(sink.configs, EncoderSettings::encoderKind)
+        if (codec == null) {
             Log.w(TAG, "The phone can't encode any of the cluster's video configs ${sink.configs}")
             return
         }
         val screen =
             ClusterScreen(displays, tasks, scope, ClusterBlankActivity.pendingIntent(context))
-        open(videoChannel(sink, screen, NoVideoProfiler))
+        open(videoChannel(sink, codec, screen, NoVideoProfiler))
     }
 
     private fun videoChannel(
         sink: VideoSink,
+        codec: VideoCodec,
         screen: CarScreen,
         profiler: VideoProfiler,
     ): VideoChannel =
         VideoChannel(
             link.sender(sink.channel, SendPriority.Video),
             sink.configs,
+            codec,
             version,
             car.isDriverOnRight,
             screen,
