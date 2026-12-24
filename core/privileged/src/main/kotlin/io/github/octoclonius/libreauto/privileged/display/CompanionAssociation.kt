@@ -4,8 +4,8 @@ import android.companion.AssociationRequest
 import android.companion.CompanionDeviceManager
 import android.content.Context
 import android.os.Process
-import android.os.SystemClock
 import android.util.Log
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 internal class CompanionAssociation(private val context: Context) {
@@ -13,9 +13,7 @@ internal class CompanionAssociation(private val context: Context) {
     companion object {
         private const val TAG = "CompanionAssociation"
         private const val PROFILE = AssociationRequest.DEVICE_PROFILE_APP_STREAMING
-        private const val COMMAND_TIMEOUT_SECONDS = 5L
-        private const val STORE_TIMEOUT_MILLIS = 5_000L
-        private const val POLL_INTERVAL_MILLIS = 100L
+        private const val ROLE_GRANT_TIMEOUT_SECONDS = 15L
         private const val ADDRESS_OPTION = "--mac-address"
         private const val SELF_MANAGED = "true"
     }
@@ -27,16 +25,23 @@ internal class CompanionAssociation(private val context: Context) {
             Log.i(TAG, "Reusing the companion association $it")
             return it
         }
-        associate()
-        val deadlineMillis = SystemClock.uptimeMillis() + STORE_TIMEOUT_MILLIS
-        while (SystemClock.uptimeMillis() < deadlineMillis) {
-            ours()?.let {
-                Log.i(TAG, "Created the companion association $it")
-                return it
-            }
-            SystemClock.sleep(POLL_INTERVAL_MILLIS)
+        val created = CountDownLatch(1)
+        val listener = CompanionDeviceManager.OnAssociationsChangedListener {
+            if (ours() != null) created.countDown()
         }
-        error("No companion association after $STORE_TIMEOUT_MILLIS ms")
+        manager.addOnAssociationsChangedListener(Runnable::run, listener)
+        try {
+            associate()
+            created.await(ROLE_GRANT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        } finally {
+            manager.removeOnAssociationsChangedListener(listener)
+        }
+        val id =
+            checkNotNull(ours()) {
+                "No companion association after $ROLE_GRANT_TIMEOUT_SECONDS s"
+            }
+        Log.i(TAG, "Created the companion association $id")
+        return id
     }
 
     fun release(id: Int) {
@@ -84,12 +89,8 @@ internal class CompanionAssociation(private val context: Context) {
                 *arguments,
             )
         val process = ProcessBuilder(command).redirectErrorStream(true).start()
-        if (!process.waitFor(COMMAND_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
-            process.destroyForcibly()
-            error("${command.joinToString(" ")} didn't finish in ${COMMAND_TIMEOUT_SECONDS}s")
-        }
         val output = process.inputStream.bufferedReader().use { it.readText() }.trim()
-        return CommandResult(command.joinToString(" "), process.exitValue(), output)
+        return CommandResult(command.joinToString(" "), process.waitFor(), output)
     }
 
     private class CommandResult(val command: String, val exitValue: Int, val output: String) {
