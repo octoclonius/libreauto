@@ -101,14 +101,14 @@ internal class CarAudio(
 
     fun onChannelSettled() {
         if (privilegedAudio != null || !channels.all(AudioChannel::isSettled)) return
-        if (microphone?.isSettled == false) return
+        if (microphone?.isOpening == true) return
         streaming = channels.filter { it.ready != null }
         if (streaming.isEmpty()) {
             Log.w(TAG, "No audio channel of the car is usable; audio stays on the phone")
         }
         val input =
             microphone
-                ?.takeIf { it.isUsable }
+                ?.takeIf { it.isOpen }
                 ?.let { AudioInput(it.config.sampleRate, it.config.channelCount) }
         if (input == null) Log.i(TAG, "Recordings keep the phone's microphone")
         if (streaming.isEmpty() && input == null) return

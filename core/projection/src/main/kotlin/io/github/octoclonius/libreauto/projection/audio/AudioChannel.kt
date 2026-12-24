@@ -4,7 +4,6 @@ import android.util.Log
 import io.github.octoclonius.libreauto.projection.channel.CarChannel
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
-import io.github.octoclonius.libreauto.protocol.control.ControlMessageType
 import io.github.octoclonius.libreauto.protocol.media.AudioCodec
 import io.github.octoclonius.libreauto.protocol.media.MediaMessageType
 import io.github.octoclonius.libreauto.protocol.media.MediaSetupStatus
@@ -29,7 +28,7 @@ internal class AudioChannel(
         private const val TAG = "AudioChannel"
     }
 
-    private var state: AudioChannelState? = AudioChannelState.Opening
+    private var state: AudioChannelState? = AudioChannelState.SettingUp
 
     val usages: IntArray = checkNotNull(divertedUsages(audioType)) { "No usages for $audioType" }
 
@@ -42,21 +41,18 @@ internal class AudioChannel(
     val isSettled: Boolean
         get() = state == null || state is AudioChannelState.Ready
 
-    override fun onMessage(message: ChannelMessage): Boolean {
+    override fun onOpened() {
+        sender.send(MediaMessageType.SETUP_REQUEST, audioSetupRequest(codec))
+        Log.i(TAG, "Requested the setup of audio type $audioType on channel $channel in $codec")
+    }
+
+    override fun onRefused() {
+        settleUnusable()
+    }
+
+    override fun handle(message: ChannelMessage): Boolean {
         val current = state
         when {
-            current == AudioChannelState.Opening &&
-                message.type == ControlMessageType.CHANNEL_OPEN_RESPONSE ->
-                if (isOpenedBy(message)) {
-                    sender.send(MediaMessageType.SETUP_REQUEST, audioSetupRequest(codec))
-                    Log.i(
-                        TAG,
-                        "Requested the setup of audio type $audioType on channel $channel in $codec",
-                    )
-                    state = AudioChannelState.SettingUp
-                } else {
-                    settleUnusable()
-                }
             current == AudioChannelState.SettingUp &&
                 message.type == MediaMessageType.SETUP_RESPONSE -> onSetupResponse(message)
             current is AudioChannelState.Ready && message.type == MediaMessageType.ACK -> {
@@ -121,8 +117,6 @@ internal class AudioChannel(
 }
 
 internal sealed interface AudioChannelState {
-
-    data object Opening : AudioChannelState
 
     data object SettingUp : AudioChannelState
 

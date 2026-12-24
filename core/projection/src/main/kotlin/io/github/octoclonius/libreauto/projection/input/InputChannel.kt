@@ -8,7 +8,6 @@ import io.github.octoclonius.libreauto.projection.display.CarDisplays
 import io.github.octoclonius.libreauto.projection.display.CarLayout
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
 import io.github.octoclonius.libreauto.protocol.MessageStatus
-import io.github.octoclonius.libreauto.protocol.control.ControlMessageType
 import io.github.octoclonius.libreauto.protocol.input.InputMessageType
 import io.github.octoclonius.libreauto.protocol.input.InputReport
 import io.github.octoclonius.libreauto.protocol.input.inputBindingRequest
@@ -18,7 +17,7 @@ import io.github.octoclonius.libreauto.protocol.input.releasedButtons
 
 internal class InputChannel(
     sender: ChannelSender,
-    keycodes: List<Int>,
+    private val keycodes: List<Int>,
     private val layout: () -> CarLayout?,
     private val buttons: CarButtons,
     private val displays: CarDisplays,
@@ -29,35 +28,15 @@ internal class InputChannel(
         private const val TAG = "InputChannel"
     }
 
-    private var state: InputChannelState? = InputChannelState.Opening(keycodes)
     private val router = TouchRouter()
     private val systemUiTouches = SystemUiTouches(onSystemUiTouchEvent)
 
-    override fun onMessage(message: ChannelMessage): Boolean =
-        when (val current = state) {
-            is InputChannelState.Opening ->
-                message.type == ControlMessageType.CHANNEL_OPEN_RESPONSE &&
-                    onOpenResponse(current, message)
-            InputChannelState.Open -> onOpenMessage(message)
-            null -> false
-        }
-
-    private fun onOpenResponse(
-        current: InputChannelState.Opening,
-        message: ChannelMessage,
-    ): Boolean {
-        state =
-            if (isOpenedBy(message)) {
-                Log.i(TAG, "Binding the keys ${current.keycodes}")
-                sender.send(InputMessageType.BINDING_REQUEST, inputBindingRequest(current.keycodes))
-                InputChannelState.Open
-            } else {
-                null
-            }
-        return true
+    override fun onOpened() {
+        Log.i(TAG, "Binding the keys $keycodes")
+        sender.send(InputMessageType.BINDING_REQUEST, inputBindingRequest(keycodes))
     }
 
-    private fun onOpenMessage(message: ChannelMessage): Boolean {
+    override fun handle(message: ChannelMessage): Boolean {
         when (message.type) {
             InputMessageType.BINDING_RESPONSE -> {
                 val status = parseInputBindingResponse(message.body)
@@ -113,11 +92,4 @@ internal class InputChannel(
             )
         }
     }
-}
-
-private sealed interface InputChannelState {
-
-    data class Opening(val keycodes: List<Int>) : InputChannelState
-
-    data object Open : InputChannelState
 }

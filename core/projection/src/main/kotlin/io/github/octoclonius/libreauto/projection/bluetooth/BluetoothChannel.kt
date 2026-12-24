@@ -15,7 +15,6 @@ import io.github.octoclonius.libreauto.protocol.bluetooth.isAuthenticationResult
 import io.github.octoclonius.libreauto.protocol.bluetooth.pairingRequest
 import io.github.octoclonius.libreauto.protocol.bluetooth.parseAuthenticationData
 import io.github.octoclonius.libreauto.protocol.bluetooth.parsePairingResponse
-import io.github.octoclonius.libreauto.protocol.control.ControlMessageType
 import io.github.octoclonius.libreauto.protocol.control.ProtocolVersion
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -39,9 +38,23 @@ internal class BluetoothChannel(
     private var handsFreeJob: Job? = null
     private var handsFree: CarHandsFree? = null
 
-    override fun onMessage(message: ChannelMessage): Boolean {
+    override fun onOpened() {
+        val address = car.carAddress.uppercase()
+        if (!BluetoothAdapter.checkBluetoothAddress(address)) {
+            Log.w(TAG, "The car's Bluetooth address \"${car.carAddress}\" isn't one")
+            return
+        }
+        handsFreeJob = scope.launch {
+            if (!permissions.state.value.isNearbyDevicesAllowed) {
+                Log.i(TAG, "Hands-free waits until LibreAuto may connect to nearby devices")
+            }
+            permissions.state.first { it.isNearbyDevicesAllowed }
+            startHandsFree(address)
+        }
+    }
+
+    override fun handle(message: ChannelMessage): Boolean {
         when (message.type) {
-            ControlMessageType.CHANNEL_OPEN_RESPONSE -> onOpenResponse(message)
             BluetoothMessageType.PAIRING_RESPONSE ->
                 handsFree?.onPairingResponse(parsePairingResponse(message.body))
             BluetoothMessageType.AUTHENTICATION_DATA ->
@@ -56,22 +69,6 @@ internal class BluetoothChannel(
         handsFreeJob = null
         handsFree?.close()
         handsFree = null
-    }
-
-    private fun onOpenResponse(message: ChannelMessage) {
-        if (!isOpenedBy(message) || handsFreeJob != null) return
-        val address = car.carAddress.uppercase()
-        if (!BluetoothAdapter.checkBluetoothAddress(address)) {
-            Log.w(TAG, "The car's Bluetooth address \"${car.carAddress}\" isn't one")
-            return
-        }
-        handsFreeJob = scope.launch {
-            if (!permissions.state.value.isNearbyDevicesAllowed) {
-                Log.i(TAG, "Hands-free waits until LibreAuto may connect to nearby devices")
-            }
-            permissions.state.first { it.isNearbyDevicesAllowed }
-            startHandsFree(address)
-        }
     }
 
     private fun startHandsFree(address: String) {

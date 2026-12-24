@@ -9,7 +9,6 @@ import io.github.octoclonius.libreauto.projection.channel.CarChannel
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
 import io.github.octoclonius.libreauto.protocol.MessageStatus
-import io.github.octoclonius.libreauto.protocol.control.ControlMessageType
 import io.github.octoclonius.libreauto.protocol.media.MediaMessageType
 import io.github.octoclonius.libreauto.protocol.media.PcmConfig
 import io.github.octoclonius.libreauto.protocol.media.mediaAck
@@ -29,21 +28,21 @@ internal class MicrophoneChannel(
         private const val PIPE_ATOMIC_BYTES = 4096
     }
 
-    private var isOpening = true
-    private var isOpen = false
+    private var isMicrophoneOpen = false
     private var session = 0
     private var droppedBytes = 0L
     private var output: ParcelFileDescriptor? = null
 
-    val isSettled: Boolean
-        get() = !isOpening
+    override fun onOpened() {
+        onSettled()
+    }
 
-    var isUsable = false
-        private set
+    override fun onRefused() {
+        onSettled()
+    }
 
-    override fun onMessage(message: ChannelMessage): Boolean {
+    override fun handle(message: ChannelMessage): Boolean {
         when (message.type) {
-            ControlMessageType.CHANNEL_OPEN_RESPONSE -> onOpenResponse(message)
             MediaMessageType.MICROPHONE_RESPONSE -> onMicrophoneResponse(message)
             MediaMessageType.DATA -> onData(message)
             else -> return false
@@ -59,8 +58,8 @@ internal class MicrophoneChannel(
     }
 
     fun setRecording(isRecording: Boolean) {
-        if (!isUsable || isOpen == isRecording) return
-        isOpen = isRecording
+        if (!isOpen || isMicrophoneOpen == isRecording) return
+        isMicrophoneOpen = isRecording
         val dropped = droppedBytes
         droppedBytes = 0
         sender.send(
@@ -75,19 +74,10 @@ internal class MicrophoneChannel(
     }
 
     override fun close() {
-        isUsable = false
-        isOpen = false
+        isMicrophoneOpen = false
         val closed = output
         output = null
         closed?.close()
-    }
-
-    private fun onOpenResponse(message: ChannelMessage) {
-        val isOpened = isOpenedBy(message)
-        if (!isOpening) return
-        isOpening = false
-        isUsable = isOpened
-        onSettled()
     }
 
     private fun onMicrophoneResponse(message: ChannelMessage) {
@@ -95,7 +85,7 @@ internal class MicrophoneChannel(
         session = response.session ?: 0
         if (response.status == MessageStatus.SUCCESS) {
             Log.i(TAG, "The car accepted the microphone request, session ${response.session}")
-        } else if (isOpen) {
+        } else if (isMicrophoneOpen) {
             Log.w(
                 TAG,
                 "The car refused to open its microphone: status ${response.status}; " +
@@ -108,7 +98,7 @@ internal class MicrophoneChannel(
 
     private fun onData(message: ChannelMessage) {
         val pcm = mediaDataPayload(message.body)
-        val out = output.takeIf { isOpen }
+        val out = output.takeIf { isMicrophoneOpen }
         sender.send(MediaMessageType.ACK, mediaAck(session, 1))
         if (out != null) write(out, pcm)
     }

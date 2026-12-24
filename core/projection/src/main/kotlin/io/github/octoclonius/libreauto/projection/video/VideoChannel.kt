@@ -13,7 +13,6 @@ import io.github.octoclonius.libreauto.projection.display.carGeometry
 import io.github.octoclonius.libreauto.projection.display.carLayout
 import io.github.octoclonius.libreauto.projection.display.maxAppsDensity
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
-import io.github.octoclonius.libreauto.protocol.control.ControlMessageType
 import io.github.octoclonius.libreauto.protocol.control.ProtocolVersion
 import io.github.octoclonius.libreauto.protocol.control.UiConfig
 import io.github.octoclonius.libreauto.protocol.control.VideoConfig
@@ -29,7 +28,6 @@ import io.github.octoclonius.libreauto.protocol.media.parseMediaSetupResponse
 import io.github.octoclonius.libreauto.protocol.media.parseUiConfigUpdate
 import io.github.octoclonius.libreauto.protocol.media.parseVideoFocusNotification
 import io.github.octoclonius.libreauto.protocol.media.preferredConfigIndex
-import io.github.octoclonius.libreauto.protocol.media.preferredVideoCodec
 import io.github.octoclonius.libreauto.protocol.media.projectedVideoFocusRequest
 import io.github.octoclonius.libreauto.protocol.media.uiConfig
 import io.github.octoclonius.libreauto.protocol.media.uiConfigInUse
@@ -44,7 +42,8 @@ import kotlinx.coroutines.flow.first
 
 internal class VideoChannel(
     sender: ChannelSender,
-    configs: List<VideoConfig>,
+    private val configs: List<VideoConfig>,
+    private val codec: VideoCodec,
     private val car: ProtocolVersion,
     private val isDriverOnRight: Boolean,
     private val screen: CarScreen,
@@ -57,7 +56,7 @@ internal class VideoChannel(
 
     private val focusChanges = MutableSharedFlow<Boolean>(extraBufferCapacity = 1)
 
-    private var state: VideoChannelState? = VideoChannelState.Opening(configs)
+    private var state: VideoChannelState? = VideoChannelState.SettingUp()
         set(value) {
             val wasProjecting = isProjecting(field)
             field = value
@@ -70,27 +69,24 @@ internal class VideoChannel(
     val isProjected: Boolean
         get() = state?.isProjected == true
 
-    override fun onMessage(message: ChannelMessage): Boolean {
-        val current = state
+    override fun onOpened() {
+        sender.send(MediaMessageType.SETUP_REQUEST, videoSetupRequest(codec))
+        Log.i(TAG, "Requested the video setup on channel $channel in $codec")
+    }
+
+    override fun onRefused() {
+        state = null
+    }
+
+    override fun handle(message: ChannelMessage): Boolean {
+        val current = state ?: return false
         when {
-            current is VideoChannelState.Opening &&
-                message.type == ControlMessageType.CHANNEL_OPEN_RESPONSE ->
-                state =
-                    if (isOpenedBy(message)) {
-                        setUp(current.configs)
-                    } else {
-                        null
-                    }
             current is VideoChannelState.SettingUp &&
                 message.type == MediaMessageType.SETUP_RESPONSE ->
                 state = onSetupResponse(current, message)
-            current != null &&
-                current !is VideoChannelState.Opening &&
-                message.type == MediaMessageType.VIDEO_FOCUS_NOTIFICATION ->
+            message.type == MediaMessageType.VIDEO_FOCUS_NOTIFICATION ->
                 state = onFocus(current, message)
-            current != null &&
-                current !is VideoChannelState.Opening &&
-                message.type == MediaMessageType.UPDATE_UI_CONFIG_REQUEST ->
+            message.type == MediaMessageType.UPDATE_UI_CONFIG_REQUEST ->
                 state = onUiConfigUpdate(current, message)
             current is VideoChannelState.Started && message.type == MediaMessageType.ACK -> {
                 val ack = parseMediaAck(message.body)
@@ -105,18 +101,6 @@ internal class VideoChannel(
         (state as? VideoChannelState.Started)?.stream?.close()
         state = null
         screen.onCarDensity(null)
-    }
-
-    private fun setUp(configs: List<VideoConfig>): VideoChannelState.SettingUp {
-        val codec =
-            preferredVideoCodec(configs, EncoderSettings::encoderKind)
-                ?: throw IOException(
-                    "The phone can't encode any of the video configs $configs " +
-                        "the car offered on channel $channel"
-                )
-        sender.send(MediaMessageType.SETUP_REQUEST, videoSetupRequest(codec))
-        Log.i(TAG, "Requested the video setup on channel $channel in $codec")
-        return VideoChannelState.SettingUp(configs, codec)
     }
 
     private fun onSetupResponse(
@@ -134,17 +118,17 @@ internal class VideoChannel(
         val maxUnacked = maxUnacked(response)
         val configIndex =
             preferredConfigIndex(
-                current.configs,
+                configs,
                 response.config_indexes,
-                current.codec,
+                codec,
                 EncoderSettings::encoderKind,
             )
                 ?: throw IOException(
                     "The phone can't encode any of the video configs " +
                         "${response.config_indexes} the car accepted on channel $channel " +
-                        "with ${current.codec}"
+                        "with $codec"
                 )
-        val config = current.configs[configIndex]
+        val config = configs[configIndex]
         val decoderDepth = decoderDepth(config, car)
         Log.i(
             TAG,
@@ -163,7 +147,6 @@ internal class VideoChannel(
         val ready =
             VideoChannelState.Ready(
                 configIndex,
-                current.codec,
                 format,
                 uiConfig,
                 decoderDepth,
@@ -204,16 +187,13 @@ internal class VideoChannel(
                     )
                 )
             }
-            else -> current
         }
     }
 
     suspend fun requestFocus(): Boolean {
         val current = state ?: return false
         if (current.isProjected) return true
-        if (current is VideoChannelState.Ready || current is VideoChannelState.Started) {
-            requestProjectedFocus()
-        }
+        if (current !is VideoChannelState.SettingUp) requestProjectedFocus()
         return focusChanges.first()
     }
 
@@ -343,7 +323,6 @@ internal class VideoChannel(
             is VideoChannelState.Ready ->
                 if (notification.isProjected) start(current) else current.copy(isProjected = false)
             is VideoChannelState.Started -> onFocusChanged(current, notification.isProjected)
-            else -> current
         }
     }
 
@@ -364,14 +343,14 @@ internal class VideoChannel(
         }
         Log.i(
             TAG,
-            "Starting video on channel $channel with config ${ready.configIndex} in ${ready.codec}",
+            "Starting video on channel $channel with config ${ready.configIndex} in $codec",
         )
         val stream =
             VideoStream(
                 channel,
                 layout,
                 ready.configIndex,
-                ready.codec,
+                codec,
                 ready.decoderDepth,
                 ready.maxUnacked,
                 sender::send,
@@ -390,20 +369,13 @@ private sealed interface VideoChannelState {
 
     val isProjected: Boolean
 
-    data class Opening(val configs: List<VideoConfig>) : VideoChannelState {
-        override val isProjected = false
-    }
-
     data class SettingUp(
-        val configs: List<VideoConfig>,
-        val codec: VideoCodec,
         override val isProjected: Boolean = false,
         val pendingUiConfigs: List<UiConfig> = emptyList(),
     ) : VideoChannelState
 
     data class Ready(
         val configIndex: Int,
-        val codec: VideoCodec,
         val format: VideoFormat,
         val uiConfig: UiConfig,
         val decoderDepth: Int,
