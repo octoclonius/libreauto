@@ -111,8 +111,8 @@ internal class CarSystemUiConnection(
         service.call(peer, "take the key $keyCode") { it.onKey(keyCode) }
     }
 
-    fun closeSystemDialogs(reason: String?) {
-        started.value?.call(peer, "close its system dialogs") { it.closeSystemDialogs(reason) }
+    fun closeSystemDialogs() {
+        started.value?.call(peer, "close its system dialogs") { it.closeSystemDialogs() }
     }
 
     fun showInCallScreen() {
@@ -131,8 +131,6 @@ internal class CarSystemUiConnection(
 
     override fun asInterface(binder: IBinder): ICarSystemUiService =
         ICarSystemUiService.Stub.asInterface(binder)
-
-    override fun apiVersion(service: ICarSystemUiService): Int = service.apiVersion
 
     override fun startSession(service: ICarSystemUiService) {
         service.startSession(CAR_API_VERSION, session, statusBar)

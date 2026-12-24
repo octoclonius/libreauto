@@ -43,13 +43,8 @@ internal abstract class CarComponentConnection<S : IInterface>(
                     return
                 }
                 val connected = asInterface(binder)
-                val apiVersion =
-                    connected.call(peer, "tell its API version") { apiVersion(it) } ?: return
                 connected.call(peer, "start its session") { startSession(it) } ?: return
-                Log.i(
-                    TAG,
-                    "Started the $role ${name.flattenToShortString()}'s session, API $apiVersion",
-                )
+                Log.i(TAG, "Connected the $role ${name.flattenToShortString()}")
                 _started.value = connected
             }
 
@@ -74,11 +69,9 @@ internal abstract class CarComponentConnection<S : IInterface>(
 
     protected abstract fun asInterface(binder: IBinder): S
 
-    protected abstract fun apiVersion(service: S): Int
+    protected open fun startSession(service: S) {}
 
-    protected abstract fun startSession(service: S)
-
-    protected abstract fun endSession(service: S)
+    protected open fun endSession(service: S) {}
 
     protected open fun onStopped() {}
 

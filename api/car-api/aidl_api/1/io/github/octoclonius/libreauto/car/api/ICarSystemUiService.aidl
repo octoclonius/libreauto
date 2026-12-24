@@ -18,7 +18,6 @@
 
 package io.github.octoclonius.libreauto.car.api;
 interface ICarSystemUiService {
-  int getApiVersion() = 1;
   oneway void startSession(int coreApiVersion, io.github.octoclonius.libreauto.car.api.ICarSystemUiSession session, in io.github.octoclonius.libreauto.car.api.CarStatusBar statusBar) = 2;
   io.github.octoclonius.libreauto.car.api.ScreenInsets getProvidedInsets(in io.github.octoclonius.libreauto.car.api.CarGeometry geometry) = 3;
   oneway void onLayoutChanged(in io.github.octoclonius.libreauto.car.api.CarGeometry geometry, in io.github.octoclonius.libreauto.car.api.ScreenRect apps) = 4;
@@ -28,8 +27,7 @@ interface ICarSystemUiService {
   oneway void onKey(int keyCode) = 8;
   oneway void onTouchEvent(in android.view.MotionEvent event) = 9;
   oneway void endSession() = 10;
-  oneway void closeSystemDialogs(@nullable String reason) = 11;
+  oneway void closeSystemDialogs() = 11;
   oneway void showInCallScreen() = 12;
   oneway void onClusterVideoFocusChanged(boolean isProjected) = 13;
-  const String SYSTEM_DIALOG_REASON_HOME_KEY = "homekey";
 }

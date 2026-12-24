@@ -11,7 +11,6 @@ import android.view.View
 import androidx.annotation.BinderThread
 import androidx.annotation.CallSuper
 import androidx.annotation.MainThread
-import io.github.octoclonius.libreauto.car.api.CAR_API_VERSION
 import io.github.octoclonius.libreauto.car.api.CarGeometry
 import io.github.octoclonius.libreauto.car.api.CarStatusBar
 import io.github.octoclonius.libreauto.car.api.CarTask
@@ -32,8 +31,6 @@ abstract class CarSystemUiService : Service() {
                 checkLibreAutoCaller(code, "car system UI")
                 return super.onTransact(code, data, reply, flags)
             }
-
-            override fun getApiVersion(): Int = CAR_API_VERSION
 
             override fun startSession(
                 coreApiVersion: Int,
@@ -76,8 +73,8 @@ abstract class CarSystemUiService : Service() {
                 callbacks.post { this@CarSystemUiService.onKey(keyCode) }
             }
 
-            override fun closeSystemDialogs(reason: String?) {
-                callbacks.post { onCloseSystemDialogs(reason) }
+            override fun closeSystemDialogs() {
+                callbacks.post(::onCloseSystemDialogs)
             }
 
             override fun showInCallScreen() {
@@ -133,7 +130,7 @@ abstract class CarSystemUiService : Service() {
 
     @MainThread open fun onKey(keyCode: Int) {}
 
-    @MainThread open fun onCloseSystemDialogs(reason: String?) {}
+    @MainThread open fun onCloseSystemDialogs() {}
 
     @MainThread open fun onShowInCallScreen() {}
 

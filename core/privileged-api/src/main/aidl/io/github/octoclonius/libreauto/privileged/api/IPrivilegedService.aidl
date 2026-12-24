@@ -31,9 +31,9 @@ interface IPrivilegedService {
 
     void resetCallAccess(String packageName) = 7;
 
-    oneway void onNotificationClick(String requester, String key, int rank, int count) = 8;
+    oneway void onNotificationClick(String requester, String key) = 8;
 
-    oneway void onNotificationClear(String requester, String packageName, in UserHandle user, String key, boolean isHeadsUp, int rank, int count) = 9;
+    oneway void onNotificationClear(String requester, String packageName, in UserHandle user, String key, boolean isHeadsUp) = 9;
 
     oneway void onNotificationDirectReplied(String requester, String key) = 10;
 

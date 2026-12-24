@@ -22,9 +22,9 @@ interface ICarSystemUiSession {
 
     oneway void setPhoneSetting(PhoneSetting setting, boolean isOn) = 8;
 
-    oneway void onNotificationClick(String key, int rank, int count) = 9;
+    oneway void onNotificationClick(String key) = 9;
 
-    oneway void onNotificationClear(String packageName, in UserHandle user, String key, boolean isHeadsUp, int rank, int count) = 10;
+    oneway void onNotificationClear(String packageName, in UserHandle user, String key, boolean isHeadsUp) = 10;
 
     oneway void onNotificationDirectReplied(String key) = 11;
 

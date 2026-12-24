@@ -13,6 +13,8 @@ internal class NotificationActions(context: Context, private val appUserId: Int)
 
     companion object {
         private const val TAG = "NotificationActions"
+        private const val UNKNOWN_RANK = -1
+        private const val UNKNOWN_COUNT = -1
         private val getEnabledNotificationListeners by lazy {
             NotificationManager::class
                 .java
@@ -26,9 +28,9 @@ internal class NotificationActions(context: Context, private val appUserId: Int)
     }
     private val notifications = context.getSystemService(NotificationManager::class.java)
 
-    fun click(requester: String, key: String, rank: Int, count: Int) {
+    fun click(requester: String, key: String) {
         if (!hasNotificationAccess(requester)) return
-        statusBar.onNotificationClick(key, NotificationVisibility.obtain(key, rank, count, true))
+        statusBar.onNotificationClick(key, visibility(key))
     }
 
     fun clear(
@@ -37,8 +39,6 @@ internal class NotificationActions(context: Context, private val appUserId: Int)
         userId: Int,
         key: String,
         isHeadsUp: Boolean,
-        rank: Int,
-        count: Int,
     ) {
         if (!hasNotificationAccess(requester)) return
         statusBar.onNotificationClear(
@@ -47,7 +47,7 @@ internal class NotificationActions(context: Context, private val appUserId: Int)
             key,
             if (isHeadsUp) NotificationStats.DISMISSAL_PEEK else NotificationStats.DISMISSAL_SHADE,
             NotificationStats.DISMISS_SENTIMENT_NEUTRAL,
-            NotificationVisibility.obtain(key, rank, count, true),
+            visibility(key),
             false,
         )
     }
@@ -56,6 +56,9 @@ internal class NotificationActions(context: Context, private val appUserId: Int)
         if (!hasNotificationAccess(requester)) return
         statusBar.onNotificationDirectReplied(key)
     }
+
+    private fun visibility(key: String): NotificationVisibility =
+        NotificationVisibility.obtain(key, UNKNOWN_RANK, UNKNOWN_COUNT, true)
 
     private fun hasNotificationAccess(requester: String): Boolean {
         val listeners = getEnabledNotificationListeners.invoke(notifications, appUserId) as List<*>

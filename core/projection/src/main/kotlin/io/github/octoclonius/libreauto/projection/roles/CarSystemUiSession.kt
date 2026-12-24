@@ -87,9 +87,9 @@ internal class CarSystemUiSession(
         }
     }
 
-    override fun onNotificationClick(key: String, rank: Int, count: Int) {
+    override fun onNotificationClick(key: String) {
         privileged.call("report a notification click") {
-            it.onNotificationClick(systemUiPackage, key, rank, count)
+            it.onNotificationClick(systemUiPackage, key)
         }
     }
 
@@ -98,11 +98,9 @@ internal class CarSystemUiSession(
         user: UserHandle,
         key: String,
         isHeadsUp: Boolean,
-        rank: Int,
-        count: Int,
     ) {
         privileged.call("dismiss the notification $key") {
-            it.onNotificationClear(systemUiPackage, packageName, user, key, isHeadsUp, rank, count)
+            it.onNotificationClear(systemUiPackage, packageName, user, key, isHeadsUp)
         }
     }
 

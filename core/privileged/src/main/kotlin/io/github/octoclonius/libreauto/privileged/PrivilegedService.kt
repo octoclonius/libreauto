@@ -35,7 +35,6 @@ import io.github.octoclonius.libreauto.privileged.display.displayRequestError
 import io.github.octoclonius.libreauto.privileged.input.DisplayKeys
 import io.github.octoclonius.libreauto.privileged.media.MediaKeyEventSessions
 import io.github.octoclonius.libreauto.privileged.notifications.NotificationActions
-import io.github.octoclonius.libreauto.privileged.notifications.notificationVisibilityRequestError
 import io.github.octoclonius.libreauto.privileged.settings.PhoneSettings
 import kotlin.system.exitProcess
 
@@ -164,13 +163,9 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
         }
     }
 
-    override fun onNotificationClick(requester: String, key: String, rank: Int, count: Int) {
-        checkedCall(
-            TAG,
-            "Reporting a notification click",
-            notificationVisibilityRequestError(rank, count),
-        ) {
-            notificationActions.click(requester, key, rank, count)
+    override fun onNotificationClick(requester: String, key: String) {
+        identityCall(TAG, "Reporting a notification click") {
+            notificationActions.click(requester, key)
         }
     }
 
@@ -180,23 +175,9 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
         user: UserHandle,
         key: String,
         isHeadsUp: Boolean,
-        rank: Int,
-        count: Int,
     ) {
-        checkedCall(
-            TAG,
-            "Reporting a notification dismissal",
-            notificationVisibilityRequestError(rank, count),
-        ) {
-            notificationActions.clear(
-                requester,
-                packageName,
-                user.userId,
-                key,
-                isHeadsUp,
-                rank,
-                count,
-            )
+        identityCall(TAG, "Reporting a notification dismissal") {
+            notificationActions.clear(requester, packageName, user.userId, key, isHeadsUp)
         }
     }
 
