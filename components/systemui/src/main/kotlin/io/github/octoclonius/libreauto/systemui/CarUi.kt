@@ -78,7 +78,7 @@ internal class CarUi(
             carDensities,
             session,
             incomingCall.isShown,
-            navigation::onShowActivity,
+            navigation::onPendingIntent,
         )
     private val quickSettingsHost =
         QuickSettingsHost(
@@ -89,7 +89,7 @@ internal class CarUi(
             notifications,
             callCard,
             navigation::onCallCardClick,
-            navigation::onShowActivity,
+            navigation::onPendingIntent,
         )
     private val popUpHost = PopUpHost(notifications, incomingCall, navigation::onIncomingCallClick)
     private val systemUiHost =

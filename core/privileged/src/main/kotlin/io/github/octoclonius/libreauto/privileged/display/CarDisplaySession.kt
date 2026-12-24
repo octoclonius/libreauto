@@ -159,6 +159,10 @@ private constructor(
         }
     }
 
+    override fun focus() {
+        call("Focusing the car display $id", { null }, tasks::focus)
+    }
+
     override fun showTask(taskId: Int) {
         call(
             "Showing the task $taskId on the car display $id",

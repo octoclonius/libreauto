@@ -30,6 +30,10 @@ internal class CarDisplay(val home: CarHome) {
         call("show an activity") { it.showActivity(activity) }
     }
 
+    fun focus() {
+        call("focus the car display") { it.focus() }
+    }
+
     fun sendKey(keyCode: Int) {
         call("take key $keyCode") { it.sendKey(keyCode) }
     }

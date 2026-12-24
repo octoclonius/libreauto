@@ -45,6 +45,10 @@ class CarSystemUiSession internal constructor(private val session: ICarSystemUiS
         call("show an activity") { it.showActivity(activity) }
     }
 
+    fun focusCarDisplay() {
+        call("focus the car display") { it.focusCarDisplay() }
+    }
+
     fun setPhoneSetting(setting: Int, isOn: Boolean) {
         call("set the phone setting $setting") { it.setPhoneSetting(setting, isOn) }
     }

@@ -29,7 +29,7 @@ internal class NotificationsState(
     private val carDensities: Flow<Int>,
     private val session: CarSystemUiSession,
     private val isCallShown: StateFlow<Boolean>,
-    private val onShowActivity: (PendingIntent) -> Unit,
+    private val onContentIntent: (PendingIntent) -> Unit,
 ) {
     private val apps = NotificationApps(context)
     private val accessibility = context.getSystemService(AccessibilityManager::class.java)
@@ -98,9 +98,9 @@ internal class NotificationsState(
 
     fun open(item: NotificationUiState) {
         val notification = item.notification
-        val activity = notification.contentIntent?.takeIf { it.isActivity } ?: return
+        val contentIntent = notification.contentIntent ?: return
         hideHeadsUp()
-        onShowActivity(activity)
+        onContentIntent(contentIntent)
         withRank(notification.key) { rank, count ->
             session.onNotificationClick(notification.key, rank, count)
         }

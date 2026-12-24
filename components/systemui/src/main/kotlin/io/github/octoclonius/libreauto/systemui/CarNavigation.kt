@@ -81,9 +81,18 @@ internal class CarNavigation(
         }
     }
 
-    fun onShowActivity(activity: PendingIntent) {
+    fun onPendingIntent(intent: PendingIntent) {
         onCloseSystemDialogs()
-        session.showActivity(activity)
+        if (intent.isActivity) {
+            session.showActivity(intent)
+            return
+        }
+        session.focusCarDisplay()
+        try {
+            intent.send()
+        } catch (e: PendingIntent.CanceledException) {
+            Log.w(TAG, "The app canceled the notification's action", e)
+        }
     }
 
     fun onCallCardClick(call: PhoneCall) {

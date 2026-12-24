@@ -104,6 +104,11 @@ internal class DisplayTasks(
         )
     }
 
+    fun focus() {
+        taskManager.focusTopTask(displayId)
+        Log.i(TAG, "Focused the display $displayId")
+    }
+
     fun showOnCluster(taskId: Int) {
         val cluster = checkNotNull(clusterId) { "There's no cluster display" }
         for (replaced in replacedOnCluster(rootTasks(), taskId)) show(replaced)

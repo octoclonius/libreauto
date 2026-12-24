@@ -29,4 +29,6 @@ interface ICarSystemUiSession {
     oneway void onNotificationDirectReplied(String key) = 11;
 
     oneway void showTaskOnCluster(int taskId) = 12;
+
+    void focusCarDisplay() = 13;
 }
