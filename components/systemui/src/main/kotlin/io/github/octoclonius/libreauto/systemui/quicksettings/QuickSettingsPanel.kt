@@ -65,7 +65,7 @@ private class SettingTile(
 @Composable
 internal fun QuickSettingsPanel(
     settings: PhoneSettingsState?,
-    railSide: RailSide?,
+    railSide: RailSide,
     isDriverOnRight: Boolean,
     onToggle: (setting: Int, isOn: Boolean) -> Unit,
     onShowPage: (PendingIntent) -> Unit,
@@ -77,7 +77,7 @@ internal fun QuickSettingsPanel(
             RailSide.Right -> AbsoluteAlignment.TopRight
             RailSide.Bottom ->
                 if (isDriverOnRight) AbsoluteAlignment.TopLeft else AbsoluteAlignment.TopRight
-            else -> AbsoluteAlignment.TopLeft
+            RailSide.Left -> AbsoluteAlignment.TopLeft
         }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         Box(

@@ -21,7 +21,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 
 class HomeAppsRepository(
-    context: Context,
+    private val context: Context,
     phoneApps: PhoneAppsRepository,
     private val externalScope: CoroutineScope,
 ) {
@@ -30,8 +30,6 @@ class HomeAppsRepository(
         const val TAG = "HomeAppsRepository"
         const val NAME = "car_home"
     }
-
-    private val context = context.applicationContext
 
     private val dataStore =
         jsonDataStore(context, NAME, ListSerializer(SavedComponent.serializer()), emptyList())

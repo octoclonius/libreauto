@@ -35,9 +35,7 @@ data class PhoneSettingsState(
     val isLocationOn: Boolean,
 )
 
-class PhoneSettingsRepository(context: Context) {
-
-    private val context = context.applicationContext
+class PhoneSettingsRepository(private val context: Context) {
 
     val settings: Flow<PhoneSettingsState> = callbackFlow {
         val handler = Handler(Looper.getMainLooper())

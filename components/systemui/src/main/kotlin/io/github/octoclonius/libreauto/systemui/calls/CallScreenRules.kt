@@ -37,7 +37,6 @@ internal enum class CallScreenSurface {
 }
 
 internal data class CallScreenSurfaces(
-    val ongoingCallId: Int? = null,
     val ringingCallId: Int? = null,
     val shown: CallScreenSurface? = null,
 )
@@ -188,7 +187,7 @@ internal fun callScreenSurfaces(
             CallScreenEntry.InCall -> CallScreenSurface.Ongoing
             is CallScreenEntry.Ringing -> CallScreenSurface.Ringing
         }
-    return CallScreenSurfaces(callScreenCalls(calls)?.primary?.id, ringingCallId, shown)
+    return CallScreenSurfaces(ringingCallId, shown)
 }
 
 internal fun callScreenView(
