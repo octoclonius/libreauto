@@ -13,7 +13,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-internal data class CarTasksState(val tasks: List<CarTask>, val frontTaskId: Int?) {
+internal data class CarTasksState(
+    val tasks: List<CarTask>,
+    val frontTaskId: Int?,
+    val isHomeStarted: Boolean = false,
+) {
     companion object {
         val NONE = CarTasksState(emptyList(), null)
     }
@@ -99,5 +103,6 @@ internal fun carTasks(
             }
             .map { CarTask(it.taskId, it.packageName, it.isOnCluster) },
         front?.taskId,
+        isHomeStarted = tasks.any { it.packageName == homePackage },
     )
 }

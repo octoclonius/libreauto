@@ -100,7 +100,6 @@ internal class CarSession(
             car.statusBar,
             ::relayoutVideo,
         )
-    private val buttons = CarButtons(context, calls, displays.car, tasks, systemUi, privileged)
     private val launcherConnection =
         CarLauncherConnection(context, components.launcher, displays.car.carDensity)
 
@@ -178,6 +177,17 @@ internal class CarSession(
             Log.w(TAG, "The car has no input channel for display ${sink.displayId}")
             return
         }
+        val buttons =
+            CarButtons(
+                context,
+                calls,
+                displays.car,
+                tasks,
+                systemUi,
+                privileged,
+                scope,
+                video,
+            )
         open(
             InputChannel(
                 link.sender(source.channel, SendPriority.DEFAULT),

@@ -8,6 +8,7 @@ import android.media.AudioManager
 import android.telecom.TelecomManager
 import android.util.Log
 import android.view.KeyEvent
+import io.github.octoclonius.libreauto.car.api.CarTask
 import io.github.octoclonius.libreauto.car.api.ICarSystemUiService
 import io.github.octoclonius.libreauto.projection.calls.PhoneCalls
 import io.github.octoclonius.libreauto.projection.display.CarDisplay
@@ -15,7 +16,12 @@ import io.github.octoclonius.libreauto.projection.media.pressMediaKey
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.projection.systemui.CarSystemUiConnection
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
+import io.github.octoclonius.libreauto.projection.video.VideoChannel
 import io.github.octoclonius.libreauto.protocol.input.CarButton
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 internal class CarButtons(
     private val context: Context,
@@ -24,6 +30,8 @@ internal class CarButtons(
     private val tasks: CarTasks,
     private val systemUi: CarSystemUiConnection,
     private val privileged: PrivilegedServiceConnection,
+    private val scope: CoroutineScope,
+    private val video: VideoChannel,
 ) {
 
     private companion object {
@@ -45,6 +53,7 @@ internal class CarButtons(
     private val audioManager = context.getSystemService(AudioManager::class.java)
     private val telecomManager = context.getSystemService(TelecomManager::class.java)
     private val packageManager = context.packageManager
+    private var showJob: Job? = null
 
     fun onRelease(code: Int) {
         when (code) {
@@ -53,11 +62,17 @@ internal class CarButtons(
             CarButton.MUSIC -> showMediaApp()
             CarButton.NAVIGATION -> showMapsApp()
             CarButton.TEL -> showPhone()
-            CarButton.HOME -> {
-                systemUi.closeSystemDialogs(ICarSystemUiService.SYSTEM_DIALOG_REASON_HOME_KEY)
-                carDisplay.showHome()
-            }
-            CarButton.BACK -> systemUi.onKey(KeyEvent.KEYCODE_BACK)
+            CarButton.HOME ->
+                show {
+                    systemUi.closeSystemDialogs(ICarSystemUiService.SYSTEM_DIALOG_REASON_HOME_KEY)
+                    carDisplay.showHome()
+                }
+            CarButton.BACK ->
+                if (video.isProjected) {
+                    systemUi.onKey(KeyEvent.KEYCODE_BACK)
+                } else {
+                    Log.i(TAG, "Dropped the car's BACK: the car shows its own screen")
+                }
             CarButton.CALL -> {
                 Log.i(TAG, "The car's call button answers the ringing call, if any")
                 calls.acceptRingingCall()
@@ -96,7 +111,7 @@ internal class CarButtons(
     private fun showPhone() {
         if (calls.isInCall.value) {
             Log.i(TAG, "The car's phone button asks for the in-call screen")
-            systemUi.showInCallScreen()
+            show { systemUi.showInCallScreen() }
             return
         }
         val packageName = telecomManager.defaultDialerPackage
@@ -108,27 +123,44 @@ internal class CarButtons(
     }
 
     private fun showApp(button: String, packageName: String, launch: Intent?) {
-        val task = tasks.state.value.tasks.firstOrNull { it.packageName == packageName }
-        if (task != null) {
-            Log.i(TAG, "The car's $button button shows $packageName's task ${task.taskId}")
-            systemUi.closeSystemDialogs(reason = null)
-            tasks.show(task)
-            return
-        }
-        if (launch == null) {
+        if (launch == null && taskOf(packageName) == null) {
             Log.w(
                 TAG,
                 "The car's $button button can't open $packageName: it has no launcher activity",
             )
             return
         }
-        Log.i(TAG, "The car's $button button opens $packageName")
-        systemUi.closeSystemDialogs(reason = null)
-        launch.addFlags(
-            Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED or Intent.FLAG_ACTIVITY_TASK_ON_HOME
-        )
-        carDisplay.showActivity(
-            PendingIntent.getActivity(context, 0, launch, PendingIntent.FLAG_IMMUTABLE)
-        )
+        show {
+            systemUi.closeSystemDialogs(reason = null)
+            val task = taskOf(packageName)
+            if (task != null) {
+                Log.i(TAG, "The car's $button button shows $packageName's task ${task.taskId}")
+                tasks.show(task)
+            } else if (launch != null) {
+                Log.i(TAG, "The car's $button button opens $packageName")
+                launch.addFlags(
+                    Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED or Intent.FLAG_ACTIVITY_TASK_ON_HOME
+                )
+                carDisplay.showActivity(
+                    PendingIntent.getActivity(context, 0, launch, PendingIntent.FLAG_IMMUTABLE)
+                )
+            }
+        }
+    }
+
+    private fun taskOf(packageName: String): CarTask? =
+        tasks.state.value.tasks.firstOrNull { it.packageName == packageName }
+
+    private fun show(action: () -> Unit) {
+        val isStarting = carDisplay.state.value == null
+        showJob?.cancel()
+        showJob = scope.launch {
+            if (!video.requestFocus()) {
+                Log.i(TAG, "Dropped the car's button: the car kept its own screen")
+                return@launch
+            }
+            if (isStarting) tasks.state.first { it.isHomeStarted }
+            action()
+        }
     }
 }
