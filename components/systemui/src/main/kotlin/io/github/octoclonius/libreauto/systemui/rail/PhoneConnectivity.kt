@@ -1,9 +1,7 @@
 package io.github.octoclonius.libreauto.systemui.rail
 
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.Network
@@ -18,10 +16,12 @@ import android.telephony.ServiceState
 import android.telephony.SignalStrength
 import android.telephony.TelephonyCallback
 import android.telephony.TelephonyManager
+import io.github.octoclonius.libreauto.systemui.broadcastTriggers
 import io.github.octoclonius.libreauto.systemui.quicksettings.isAirplaneModeOn
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.launch
 
 data class Connectivity(val wifiLevel: Int?, val cellular: Cellular?)
 
@@ -91,10 +91,6 @@ fun phoneConnectivity(context: Context): Flow<Connectivity> = callbackFlow {
                 update()
             }
         }
-    val airplaneModeReceiver =
-        object : BroadcastReceiver() {
-            override fun onReceive(context: Context, intent: Intent) = update()
-        }
 
     connectivity.registerNetworkCallback(
         NetworkRequest.Builder()
@@ -105,17 +101,11 @@ fun phoneConnectivity(context: Context): Flow<Connectivity> = callbackFlow {
         handler,
     )
     telephony?.registerTelephonyCallback(context.mainExecutor, telephonyCallback)
-    context.registerReceiver(
-        airplaneModeReceiver,
-        IntentFilter(Intent.ACTION_AIRPLANE_MODE_CHANGED),
-        null,
-        handler,
-        Context.RECEIVER_NOT_EXPORTED,
-    )
-    update()
+    launch {
+        broadcastTriggers(context, Intent.ACTION_AIRPLANE_MODE_CHANGED).collect { update() }
+    }
     awaitClose {
         connectivity.unregisterNetworkCallback(wifiCallback)
         telephony?.unregisterTelephonyCallback(telephonyCallback)
-        context.unregisterReceiver(airplaneModeReceiver)
     }
 }
