@@ -1,5 +1,6 @@
 package io.github.octoclonius.libreauto.projection.audio
 
+import io.github.octoclonius.libreauto.protocol.bytes
 import io.github.octoclonius.libreauto.protocol.media.PcmConfig
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -43,6 +44,4 @@ class AacEncoderTest {
     fun aSampleRateWithoutAnAdtsIndexIsNotAdtsEncodable() {
         assertFalse(AacEncoder.isAdtsEncodable(PcmConfig(0, 47999, 2)))
     }
-
-    private fun bytes(vararg values: Int) = ByteArray(values.size) { values[it].toByte() }
 }

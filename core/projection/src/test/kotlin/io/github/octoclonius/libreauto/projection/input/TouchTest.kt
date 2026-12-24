@@ -3,6 +3,8 @@ package io.github.octoclonius.libreauto.projection.input
 import io.github.octoclonius.libreauto.protocol.input.parseInputReport
 import io.github.octoclonius.libreauto.protocol.media.CarInsets
 import io.github.octoclonius.libreauto.protocol.media.VideoFormat
+import io.github.octoclonius.libreauto.protocol.message
+import io.github.octoclonius.libreauto.protocol.varint
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -157,29 +159,6 @@ class TouchTest {
 
     private fun action(value: Int) = varint(3, value)
 
-    private fun varint(number: Int, value: Int): ByteArray = varint(number, value.toLong())
-
     private fun uint32(number: Int, value: Int): ByteArray =
         varint(number, value.toLong() and 0xFFFFFFFFL)
-
-    private fun varint(number: Int, value: Long): ByteArray = tag(number, 0) + rawVarint(value)
-
-    private fun message(number: Int, vararg fields: ByteArray): ByteArray {
-        val body = fields.fold(ByteArray(0), ByteArray::plus)
-        return tag(number, 2) + rawVarint(body.size.toLong()) + body
-    }
-
-    private fun tag(number: Int, wireType: Int): ByteArray =
-        rawVarint(number.toLong() shl 3 or wireType.toLong())
-
-    private fun rawVarint(value: Long): ByteArray {
-        val bytes = mutableListOf<Byte>()
-        var rest = value
-        while (rest and 0x7FL.inv() != 0L) {
-            bytes += (rest and 0x7F or 0x80).toByte()
-            rest = rest ushr 7
-        }
-        bytes += rest.toByte()
-        return bytes.toByteArray()
-    }
 }
