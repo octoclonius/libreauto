@@ -7,7 +7,6 @@ import android.system.OsConstants
 import android.util.Log
 import io.github.octoclonius.libreauto.projection.channel.CarChannel
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
-import io.github.octoclonius.libreauto.projection.channel.isChannelOpened
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
 import io.github.octoclonius.libreauto.protocol.MessageStatus
 import io.github.octoclonius.libreauto.protocol.control.MessageType
@@ -19,10 +18,10 @@ import io.github.octoclonius.libreauto.protocol.media.microphoneRequest
 import io.github.octoclonius.libreauto.protocol.media.parseMicrophoneResponse
 
 internal class MicrophoneChannel(
-    private val sender: ChannelSender,
+    sender: ChannelSender,
     val config: PcmConfig,
     private val onSettled: () -> Unit,
-) : CarChannel {
+) : CarChannel(sender, "microphone") {
 
     companion object {
         private const val TAG = "MicrophoneChannel"
@@ -36,19 +35,11 @@ internal class MicrophoneChannel(
     private var droppedBytes = 0L
     private var output: ParcelFileDescriptor? = null
 
-    override val channel: Int
-        get() = sender.channel
-
     val isSettled: Boolean
         get() = !isOpening
 
     var isUsable = false
         private set
-
-    override fun open() {
-        Log.i(TAG, "Opening the microphone channel $channel")
-        sender.sendOpenRequest()
-    }
 
     override fun onMessage(message: ChannelMessage): Boolean {
         when (message.type) {
@@ -92,7 +83,7 @@ internal class MicrophoneChannel(
     }
 
     private fun onOpenResponse(message: ChannelMessage) {
-        val isOpened = isChannelOpened(TAG, message, "microphone")
+        val isOpened = isOpenedBy(message)
         if (!isOpening) return
         isOpening = false
         isUsable = isOpened

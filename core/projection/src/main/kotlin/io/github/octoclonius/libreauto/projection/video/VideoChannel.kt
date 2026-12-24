@@ -7,7 +7,6 @@ import io.github.octoclonius.libreauto.car.api.cutoutInsets
 import io.github.octoclonius.libreauto.car.api.isEmpty
 import io.github.octoclonius.libreauto.projection.channel.CarChannel
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
-import io.github.octoclonius.libreauto.projection.channel.isChannelOpened
 import io.github.octoclonius.libreauto.projection.display.CarLayout
 import io.github.octoclonius.libreauto.projection.display.CarScreen
 import io.github.octoclonius.libreauto.projection.display.carGeometry
@@ -24,6 +23,7 @@ import io.github.octoclonius.libreauto.protocol.media.VideoFormat
 import io.github.octoclonius.libreauto.protocol.media.decoderDepth
 import io.github.octoclonius.libreauto.protocol.media.isProjected
 import io.github.octoclonius.libreauto.protocol.media.margins
+import io.github.octoclonius.libreauto.protocol.media.maxUnacked
 import io.github.octoclonius.libreauto.protocol.media.parseMediaAck
 import io.github.octoclonius.libreauto.protocol.media.parseMediaSetupResponse
 import io.github.octoclonius.libreauto.protocol.media.parseUiConfigUpdate
@@ -39,18 +39,17 @@ import io.github.octoclonius.libreauto.protocol.media.videoFormat
 import io.github.octoclonius.libreauto.protocol.media.videoSetupRequest
 import io.github.octoclonius.libreauto.protocol.media.withUiConfig
 import java.io.IOException
-import java.net.ProtocolException
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 
 internal class VideoChannel(
-    private val sender: ChannelSender,
+    sender: ChannelSender,
     configs: List<VideoConfig>,
     private val car: ProtocolVersion,
     private val isDriverOnRight: Boolean,
     private val screen: CarScreen,
     private val profiler: VideoProfiler,
-) : CarChannel {
+) : CarChannel(sender, "video") {
 
     companion object {
         private const val TAG = "VideoChannel"
@@ -65,19 +64,11 @@ internal class VideoChannel(
             if (isProjecting(value) != wasProjecting) screen.onVideoFocus(isProjecting(value))
         }
 
-    override val channel: Int
-        get() = sender.channel
-
     val layout: CarLayout?
         get() = (state as? VideoChannelState.Started)?.layout
 
     val isProjected: Boolean
         get() = state?.isProjected == true
-
-    override fun open() {
-        Log.i(TAG, "Opening the video channel $channel")
-        sender.sendOpenRequest()
-    }
 
     override fun onMessage(message: ChannelMessage): Boolean {
         val current = state
@@ -85,7 +76,7 @@ internal class VideoChannel(
             current is VideoChannelState.Opening &&
                 message.type == MessageType.CHANNEL_OPEN_RESPONSE ->
                 state =
-                    if (isChannelOpened(TAG, message, "video")) {
+                    if (isOpenedBy(message)) {
                         setUp(current.configs)
                     } else {
                         null
@@ -140,12 +131,7 @@ internal class VideoChannel(
                 "up to ${response.max_unacked} unacked frames, " +
                 "configs ${response.config_indexes}",
         )
-        val maxUnacked = response.max_unacked
-        if (maxUnacked == null || maxUnacked <= 0) {
-            throw ProtocolException(
-                "The car allows $maxUnacked unacked frames on the video channel $channel"
-            )
-        }
+        val maxUnacked = maxUnacked(response)
         val configIndex =
             preferredConfigIndex(
                 current.configs,

@@ -9,7 +9,6 @@ import io.github.octoclonius.libreauto.projection.roles.CarLauncherRepository.Ca
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
@@ -29,8 +28,7 @@ internal class CarLauncherConnection(
     fun start(scope: CoroutineScope) {
         scope.launch(Dispatchers.Main.immediate) {
             bind()
-            started.collectLatest { service ->
-                if (service == null) return@collectLatest
+            whileStarted { service ->
                 carDensity.filterNotNull().distinctUntilChanged().collect { densityDpi ->
                     service.call(peer, "take the car density") {
                         it.onCarDensityChanged(densityDpi)

@@ -15,6 +15,7 @@ import java.io.Closeable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 
 internal abstract class CarComponentConnection<S : IInterface>(
     private val context: Context,
@@ -77,6 +78,10 @@ internal abstract class CarComponentConnection<S : IInterface>(
     protected abstract fun endSession(service: S)
 
     protected open fun onStopped() {}
+
+    protected suspend fun whileStarted(block: suspend (service: S) -> Unit) {
+        started.collectLatest { if (it != null) block(it) }
+    }
 
     protected fun bind() {
         isBound =

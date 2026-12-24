@@ -4,7 +4,6 @@ import android.util.Log
 import android.view.MotionEvent
 import io.github.octoclonius.libreauto.projection.channel.CarChannel
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
-import io.github.octoclonius.libreauto.projection.channel.isChannelOpened
 import io.github.octoclonius.libreauto.projection.display.CarDisplays
 import io.github.octoclonius.libreauto.projection.display.CarLayout
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
@@ -18,13 +17,13 @@ import io.github.octoclonius.libreauto.protocol.input.parseInputReport
 import io.github.octoclonius.libreauto.protocol.input.releasedButtons
 
 internal class InputChannel(
-    private val sender: ChannelSender,
+    sender: ChannelSender,
     keycodes: List<Int>,
     private val layout: () -> CarLayout?,
     private val buttons: CarButtons,
     private val displays: CarDisplays,
     onSystemUiTouchEvent: (MotionEvent) -> Boolean,
-) : CarChannel {
+) : CarChannel(sender, "input") {
 
     companion object {
         private const val TAG = "InputChannel"
@@ -33,14 +32,6 @@ internal class InputChannel(
     private var state: InputChannelState? = InputChannelState.Opening(keycodes)
     private val router = TouchRouter()
     private val systemUiTouches = SystemUiTouches(onSystemUiTouchEvent)
-
-    override val channel: Int
-        get() = sender.channel
-
-    override fun open() {
-        Log.i(TAG, "Opening the input channel $channel")
-        sender.sendOpenRequest()
-    }
 
     override fun onMessage(message: ChannelMessage): Boolean =
         when (val current = state) {
@@ -56,7 +47,7 @@ internal class InputChannel(
         message: ChannelMessage,
     ): Boolean {
         state =
-            if (isChannelOpened(TAG, message, "input")) {
+            if (isOpenedBy(message)) {
                 Log.i(TAG, "Binding the keys ${current.keycodes}")
                 sender.send(InputMessageType.BINDING_REQUEST, inputBindingRequest(current.keycodes))
                 InputChannelState.Open
