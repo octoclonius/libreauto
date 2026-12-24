@@ -3,10 +3,11 @@ package io.github.octoclonius.libreauto.privileged.notifications
 import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
+import android.os.ServiceManager
 import android.service.notification.NotificationStats
 import android.util.Log
+import com.android.internal.statusbar.IStatusBarService
 import com.android.internal.statusbar.NotificationVisibility
-import io.github.octoclonius.libreauto.privileged.SystemServices
 
 internal class NotificationActions(context: Context, private val appUserId: Int) {
 
@@ -19,7 +20,10 @@ internal class NotificationActions(context: Context, private val appUserId: Int)
         }
     }
 
-    private val statusBar by lazy { SystemServices.statusBarService() }
+    private val statusBar by lazy {
+        val name = Context::class.java.getField("STATUS_BAR_SERVICE").get(null) as String
+        IStatusBarService.Stub.asInterface(ServiceManager.getService(name))
+    }
     private val notifications = context.getSystemService(NotificationManager::class.java)
 
     fun click(requester: String, key: String, rank: Int, count: Int) {
