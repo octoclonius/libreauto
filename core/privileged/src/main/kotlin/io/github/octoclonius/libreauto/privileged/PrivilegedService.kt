@@ -89,7 +89,7 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
         densityDpi: Int,
         home: ComponentName,
         systemUiPackage: String,
-        openTasks: Array<DisplayTask>,
+        savedTasks: Array<DisplayTask>,
         frontTaskId: Int,
         tasks: IDisplayTaskListener,
     ): ICarDisplaySession {
@@ -110,7 +110,7 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
                     densityDpi,
                     home,
                     systemUiPackage,
-                    openTasks.toList(),
+                    savedTasks.toList(),
                     frontTaskId,
                     tasks,
                 )

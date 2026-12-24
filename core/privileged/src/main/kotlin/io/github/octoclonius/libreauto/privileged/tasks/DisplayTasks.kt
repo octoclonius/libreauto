@@ -82,9 +82,9 @@ internal class DisplayTasks(
             }
         }
 
-    fun start(openTasks: List<DisplayTask>, frontTaskId: Int) {
-        if (openTasks.isNotEmpty()) {
-            handler.post { pendingRestore = PendingRestore(openTasks, frontTaskId) }
+    fun start(savedTasks: List<DisplayTask>, frontTaskId: Int) {
+        if (savedTasks.isNotEmpty()) {
+            handler.post { pendingRestore = PendingRestore(savedTasks, frontTaskId) }
         }
         taskManager.registerTaskStackListener(stackListener)
         handler.post(::report)

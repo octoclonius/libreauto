@@ -13,7 +13,7 @@ internal interface VideoProfiler {
 
     fun onSent(presentationTimeUs: Long) {}
 
-    fun onAcknowledged(session: Int, count: Int) {}
+    fun onAck(session: Int, count: Int) {}
 
     fun onStop(session: Int) {}
 }

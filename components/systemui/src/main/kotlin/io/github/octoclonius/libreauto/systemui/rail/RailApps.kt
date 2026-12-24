@@ -28,12 +28,12 @@ internal fun withoutClosed(state: CarTasksState, closed: Set<Int>): CarTasksStat
 
 internal fun nextRailOrder(
     order: List<CarTask>,
-    rememberedTaskIds: List<Int>,
+    savedTaskIds: List<Int>,
     state: CarTasksState,
     shown: Int,
 ): List<CarTask> {
-    val remembered = rememberedTaskIds.mapNotNull { id -> state.tasks.find { it.taskId == id } }
-    return railOrder(order.ifEmpty { remembered }, state, shown)
+    val saved = savedTaskIds.mapNotNull { id -> state.tasks.find { it.taskId == id } }
+    return railOrder(order.ifEmpty { saved }, state, shown)
 }
 
 internal fun railOrder(order: List<CarTask>, state: CarTasksState, shown: Int): List<CarTask> {

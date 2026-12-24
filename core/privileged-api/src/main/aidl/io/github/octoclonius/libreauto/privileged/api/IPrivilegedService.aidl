@@ -18,7 +18,7 @@ interface IPrivilegedService {
 
     int getUid() = 1;
 
-    ICarDisplaySession createDisplay(in Surface surface, int width, int height, int densityDpi, in ComponentName home, String systemUiPackage, in DisplayTask[] openTasks, int frontTaskId, IDisplayTaskListener tasks) = 2;
+    ICarDisplaySession createDisplay(in Surface surface, int width, int height, int densityDpi, in ComponentName home, String systemUiPackage, in DisplayTask[] savedTasks, int frontTaskId, IDisplayTaskListener tasks) = 2;
 
     oneway void exitAccessoryMode() = 3;
 

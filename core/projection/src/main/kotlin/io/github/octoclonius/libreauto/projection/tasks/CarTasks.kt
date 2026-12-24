@@ -26,7 +26,7 @@ internal data class CarTasksState(
 internal class CarTasks(
     private val display: CarDisplay,
     private val scope: CoroutineScope,
-    private val openTasks: OpenCarTasksRepository,
+    private val savedTasks: SavedTasksRepository,
     val systemUiPackage: String,
 ) {
     private var listener: IDisplayTaskListener? = null
@@ -48,7 +48,7 @@ internal class CarTasks(
         display.call("close the task ${task.taskId}") { it.closeTask(task.taskId) }
     }
 
-    suspend fun savedOpenTasks(): OpenTasks = openTasks.openTasks.first()
+    suspend fun savedTasks(): SavedTasks = savedTasks.tasks.first()
 
     fun listener(homePackage: String): IDisplayTaskListener {
         val created =
@@ -59,8 +59,8 @@ internal class CarTasks(
                         if (listener !== reporting) return@launch
                         val state = carTasks(tasks.toList(), homePackage, systemUiPackage)
                         _state.value = state
-                        openTasks.save(
-                            openTasks(state, pendingClusterTaskId.takeIf { it != NO_TASK })
+                        savedTasks.save(
+                            savedTasks(state, pendingClusterTaskId.takeIf { it != NO_TASK })
                         )
                     }
                 }

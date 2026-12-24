@@ -19,20 +19,20 @@ internal class IncomingCallState(
 ) {
 
     private val hiddenIds = MutableStateFlow<Set<Int>>(emptySet())
-    private val _call = MutableStateFlow<PhoneCall?>(null)
-    val call: StateFlow<PhoneCall?> = _call.asStateFlow()
+    private val _popUpCall = MutableStateFlow<PhoneCall?>(null)
+    val popUpCall: StateFlow<PhoneCall?> = _popUpCall.asStateFlow()
     private var shownAtMillis = 0L
 
     val incoming: StateFlow<CallUiState?> =
-        uiStateLoader.of(call, CALLER_AVATAR_SIZE).stateIn(scope, SharingStarted.Eagerly, null)
+        uiStateLoader.of(popUpCall, CALLER_AVATAR_SIZE).stateIn(scope, SharingStarted.Eagerly, null)
 
     init {
         scope.launch {
-            combine(repository.calls, hiddenIds, ::incomingCall).collect { next ->
-                if (next != null && next.id != _call.value?.id) {
+            combine(repository.calls, hiddenIds, ::popUpCall).collect { next ->
+                if (next != null && next.id != _popUpCall.value?.id) {
                     shownAtMillis = SystemClock.elapsedRealtime()
                 }
-                _call.value = next
+                _popUpCall.value = next
             }
         }
     }
@@ -48,7 +48,7 @@ internal class IncomingCallState(
     }
 
     fun hide() {
-        val shown = call.value ?: return
+        val shown = popUpCall.value ?: return
         hiddenIds.update { it + shown.id }
     }
 }

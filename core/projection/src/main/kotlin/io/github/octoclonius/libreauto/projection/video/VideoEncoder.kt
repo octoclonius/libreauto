@@ -40,12 +40,12 @@ internal class VideoEncoder(
     @Volatile private var isClosed = false
     @Volatile private var mediaCodec: MediaCodec? = null
 
-    fun acknowledge(count: Int) {
+    fun onAck(count: Int) {
         lock.withLock {
             unacked -= minOf(count, unacked)
             permitFreed.signalAll()
         }
-        profiler.onAcknowledged(session, count)
+        profiler.onAck(session, count)
     }
 
     override fun close() {

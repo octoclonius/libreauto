@@ -32,7 +32,7 @@ internal class NotificationsState(
     private val repository: NotificationRepository,
     carDensities: Flow<Int>,
     private val session: CarSystemUiSession,
-    private val incomingCall: StateFlow<PhoneCall?>,
+    private val popUpCall: StateFlow<PhoneCall?>,
     private val onContentIntent: (PendingIntent) -> Unit,
 ) {
     private val uiStateLoader = NotificationUiStateLoader(context)
@@ -79,7 +79,7 @@ internal class NotificationsState(
             }
         }
         scope.launch {
-            incomingCall.collect { call ->
+            popUpCall.collect { call ->
                 if (call != null) {
                     hideHeadsUp()
                 } else {
@@ -127,7 +127,7 @@ internal class NotificationsState(
     }
 
     private fun showHeadsUp(key: String) {
-        if (incomingCall.value != null) {
+        if (popUpCall.value != null) {
             waitingAlertKey = key
             return
         }

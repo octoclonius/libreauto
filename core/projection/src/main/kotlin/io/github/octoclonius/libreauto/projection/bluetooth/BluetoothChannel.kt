@@ -15,7 +15,7 @@ import io.github.octoclonius.libreauto.protocol.bluetooth.isAuthenticationResult
 import io.github.octoclonius.libreauto.protocol.bluetooth.pairingRequest
 import io.github.octoclonius.libreauto.protocol.bluetooth.parseAuthenticationData
 import io.github.octoclonius.libreauto.protocol.bluetooth.parsePairingResponse
-import io.github.octoclonius.libreauto.protocol.control.MessageType
+import io.github.octoclonius.libreauto.protocol.control.ControlMessageType
 import io.github.octoclonius.libreauto.protocol.control.ProtocolVersion
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -41,7 +41,7 @@ internal class BluetoothChannel(
 
     override fun onMessage(message: ChannelMessage): Boolean {
         when (message.type) {
-            MessageType.CHANNEL_OPEN_RESPONSE -> onOpenResponse(message)
+            ControlMessageType.CHANNEL_OPEN_RESPONSE -> onOpenResponse(message)
             BluetoothMessageType.PAIRING_RESPONSE ->
                 handsFree?.onPairingResponse(parsePairingResponse(message.body))
             BluetoothMessageType.AUTHENTICATION_DATA ->

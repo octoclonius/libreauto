@@ -1,6 +1,6 @@
 package io.github.octoclonius.libreauto.protocol.control
 
-object MessageType {
+object ControlMessageType {
     const val VERSION_REQUEST = 0x0001
     const val VERSION_RESPONSE = 0x0002
     const val TLS_HANDSHAKE = 0x0003

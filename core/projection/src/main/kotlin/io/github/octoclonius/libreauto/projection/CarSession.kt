@@ -30,7 +30,7 @@ import io.github.octoclonius.libreauto.projection.roles.CarLauncherConnection
 import io.github.octoclonius.libreauto.projection.roles.CarSystemUiConnection
 import io.github.octoclonius.libreauto.projection.roles.CarSystemUiSession
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
-import io.github.octoclonius.libreauto.projection.tasks.OpenCarTasksRepository
+import io.github.octoclonius.libreauto.projection.tasks.SavedTasksRepository
 import io.github.octoclonius.libreauto.projection.video.EncoderSettings
 import io.github.octoclonius.libreauto.projection.video.NoVideoProfiler
 import io.github.octoclonius.libreauto.projection.video.VideoChannel
@@ -39,8 +39,8 @@ import io.github.octoclonius.libreauto.protocol.CONTROL_CHANNEL
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
 import io.github.octoclonius.libreauto.protocol.SendPriority
 import io.github.octoclonius.libreauto.protocol.bluetooth.carBluetooth
+import io.github.octoclonius.libreauto.protocol.control.ControlMessageType
 import io.github.octoclonius.libreauto.protocol.control.DisplayType
-import io.github.octoclonius.libreauto.protocol.control.MessageType
 import io.github.octoclonius.libreauto.protocol.control.ProtocolVersion
 import io.github.octoclonius.libreauto.protocol.control.ServiceDiscoveryResponse
 import io.github.octoclonius.libreauto.protocol.input.inputSource
@@ -70,7 +70,7 @@ internal class CarSession(
     private val privileged: PrivilegedServiceConnection,
     private val permissions: PermissionsRepository,
     components: CarComponents,
-    openTasks: OpenCarTasksRepository,
+    savedTasks: SavedTasksRepository,
     private val mediaResumption: MediaResumption,
     private val videoProfiler: VideoProfiler,
     private val dispatcher: CoroutineDispatcher,
@@ -87,7 +87,7 @@ internal class CarSession(
         CarTasks(
             displays.car,
             scope,
-            openTasks,
+            savedTasks,
             components.systemUi.service.packageName,
         )
     private val systemUi =
@@ -150,7 +150,7 @@ internal class CarSession(
     private fun handle(message: ChannelMessage) {
         val isHandled =
             if (message.channel == CONTROL_CHANNEL) {
-                message.type == MessageType.AUDIO_FOCUS_NOTIFICATION && onAudioFocus(message)
+                message.type == ControlMessageType.AUDIO_FOCUS_NOTIFICATION && onAudioFocus(message)
             } else {
                 channels[message.channel]?.onMessage(message) == true
             }
