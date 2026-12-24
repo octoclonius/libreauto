@@ -1,5 +1,6 @@
 package io.github.octoclonius.libreauto.projection.display
 
+import android.app.PendingIntent
 import android.view.Surface
 import java.io.Closeable
 import kotlinx.coroutines.CoroutineScope
@@ -13,6 +14,7 @@ internal class PrivilegedClusterDisplay(
     private val surface: Surface,
     private var layout: CarLayout,
     private val carDisplay: CarDisplay,
+    private val blankActivity: PendingIntent,
 ) : Closeable {
 
     private val scope = CoroutineScope(Dispatchers.IO)
@@ -53,6 +55,7 @@ internal class PrivilegedClusterDisplay(
                             layout.apps.width,
                             layout.apps.height,
                             layout.appsDensity,
+                            blankActivity,
                         )
                     } != null
         }

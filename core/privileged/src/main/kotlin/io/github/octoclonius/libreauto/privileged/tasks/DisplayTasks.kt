@@ -1,6 +1,7 @@
 package io.github.octoclonius.libreauto.privileged.tasks
 
 import android.app.ActivityManager
+import android.app.PendingIntent
 import android.app.TaskInfo
 import android.app.TaskStackListener
 import android.content.ComponentName
@@ -10,6 +11,9 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.util.Log
 import android.view.Display
+import android.window.WindowContainerToken
+import android.window.WindowContainerTransaction
+import android.window.WindowOrganizer
 import io.github.octoclonius.libreauto.privileged.SystemServices
 import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener
@@ -17,6 +21,7 @@ import io.github.octoclonius.libreauto.privileged.api.NO_TASK
 import io.github.octoclonius.libreauto.privileged.api.frontOnCar
 import io.github.octoclonius.libreauto.privileged.closeAll
 import io.github.octoclonius.libreauto.privileged.containedCall
+import io.github.octoclonius.libreauto.privileged.display.showOnDisplay
 import io.github.octoclonius.libreauto.privileged.display.unanimatedLaunchOptions
 import io.github.octoclonius.libreauto.privileged.listenerCall
 import java.io.Closeable
@@ -32,6 +37,7 @@ internal class DisplayTasks(
     companion object {
         private const val TAG = "DisplayTasks"
         private val DISPLAY_ID = TaskInfo::class.java.getField("displayId")
+        private val TOKEN = TaskInfo::class.java.getField("token")
     }
 
     private val taskManager = SystemServices.activityTaskManager()
@@ -42,6 +48,7 @@ internal class DisplayTasks(
     private var pendingRestore: PendingRestore? = null
     private var pendingClusterTaskId: Int? = null
     @Volatile private var clusterId: Int? = null
+    @Volatile private var clusterBlankActivity: PendingIntent? = null
     @Volatile private var isClosed = false
 
     @Volatile
@@ -83,7 +90,8 @@ internal class DisplayTasks(
         handler.post(::report)
     }
 
-    fun onClusterCreated(id: Int) {
+    fun onClusterCreated(id: Int, blankActivity: PendingIntent) {
+        clusterBlankActivity = blankActivity
         clusterId = id
         refresh()
     }
@@ -112,8 +120,27 @@ internal class DisplayTasks(
     fun showOnCluster(taskId: Int) {
         val cluster = checkNotNull(clusterId) { "There's no cluster display" }
         for (replaced in replacedOnCluster(rootTasks(), taskId)) show(replaced)
+        if (topTask(cluster) == null) showBlankActivity(cluster)
         show(taskId, cluster)
     }
+
+    private fun showBlankActivity(cluster: Int) {
+        showOnDisplay(context, checkNotNull(clusterBlankActivity), cluster)
+        val blank = topTask(cluster) ?: return
+        containedCall(TAG, "Leaving the task ${blank.taskId} out of Recents") {
+            WindowOrganizer()
+                .applyTransaction(
+                    WindowContainerTransaction()
+                        .setTaskForceExcludedFromRecents(
+                            TOKEN.get(blank) as WindowContainerToken,
+                            true,
+                        )
+                )
+        }
+    }
+
+    private fun topTask(onDisplayId: Int): TaskInfo? =
+        taskManager.getTasks(1, false, false, onDisplayId).firstOrNull()
 
     private fun show(taskId: Int, onDisplayId: Int) {
         taskManager.startActivityFromRecents(

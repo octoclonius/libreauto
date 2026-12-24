@@ -15,6 +15,7 @@ import io.github.octoclonius.libreauto.projection.channel.logUnhandled
 import io.github.octoclonius.libreauto.projection.display.CarDisplays
 import io.github.octoclonius.libreauto.projection.display.CarHome
 import io.github.octoclonius.libreauto.projection.display.CarScreen
+import io.github.octoclonius.libreauto.projection.display.ClusterBlankActivity
 import io.github.octoclonius.libreauto.projection.display.ClusterScreen
 import io.github.octoclonius.libreauto.projection.display.MainScreen
 import io.github.octoclonius.libreauto.projection.input.CarButtons
@@ -199,7 +200,9 @@ internal class CarSession(
             Log.w(TAG, "The phone can't encode any of the cluster's video configs ${sink.configs}")
             return
         }
-        open(videoChannel(sink, ClusterScreen(displays, tasks, scope), NoVideoProfiler))
+        val screen =
+            ClusterScreen(displays, tasks, scope, ClusterBlankActivity.pendingIntent(context))
+        open(videoChannel(sink, screen, NoVideoProfiler))
     }
 
     private fun videoChannel(
