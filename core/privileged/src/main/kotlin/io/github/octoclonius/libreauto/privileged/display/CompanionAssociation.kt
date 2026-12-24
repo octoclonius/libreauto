@@ -17,6 +17,7 @@ internal class CompanionAssociation(private val context: Context) {
         private const val COMMAND_TIMEOUT_SECONDS = 5L
         private const val STORE_TIMEOUT_MILLIS = 5_000L
         private const val POLL_INTERVAL_MILLIS = 100L
+        private const val ADDRESS_OPTION = "--mac-address"
         private const val SELF_MANAGED = "true"
     }
 
@@ -53,6 +54,27 @@ internal class CompanionAssociation(private val context: Context) {
         )
 
     private fun associate() {
+        val withOptions =
+            associate(
+                ADDRESS_OPTION,
+                ASSOCIATION_ADDRESS,
+                "--profile",
+                PROFILE,
+                "--self-managed",
+                SELF_MANAGED,
+            )
+        val result =
+            if (withOptions.isOptionUnknown) {
+                associate(ASSOCIATION_ADDRESS, PROFILE, SELF_MANAGED)
+            } else {
+                withOptions
+            }
+        check(result.exitValue == 0) {
+            "${result.command} exited with ${result.exitValue}: ${result.output}"
+        }
+    }
+
+    private fun associate(vararg arguments: String): CommandResult {
         val command =
             listOf(
                 "cmd",
@@ -60,9 +82,7 @@ internal class CompanionAssociation(private val context: Context) {
                 "associate",
                 Process.myUserHandle().userId.toString(),
                 context.packageName,
-                ASSOCIATION_ADDRESS,
-                PROFILE,
-                SELF_MANAGED,
+                *arguments,
             )
         val process = ProcessBuilder(command).redirectErrorStream(true).start()
         if (!process.waitFor(COMMAND_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
@@ -70,8 +90,11 @@ internal class CompanionAssociation(private val context: Context) {
             error("${command.joinToString(" ")} didn't finish in ${COMMAND_TIMEOUT_SECONDS}s")
         }
         val output = process.inputStream.bufferedReader().use { it.readText() }.trim()
-        check(process.exitValue() == 0) {
-            "${command.joinToString(" ")} exited with ${process.exitValue()}: $output"
-        }
+        return CommandResult(command.joinToString(" "), process.exitValue(), output)
+    }
+
+    private class CommandResult(val command: String, val exitValue: Int, val output: String) {
+        val isOptionUnknown: Boolean
+            get() = exitValue != 0 && ADDRESS_OPTION in output
     }
 }
