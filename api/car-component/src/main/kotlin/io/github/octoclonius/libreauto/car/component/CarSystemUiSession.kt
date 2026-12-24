@@ -21,8 +21,8 @@ class CarSystemUiSession internal constructor(private val session: ICarSystemUiS
         call("show the home") { it.showHome() }
     }
 
-    fun showAllApps() {
-        call("show all apps") { it.showAllApps() }
+    fun toggleAllApps() {
+        call("open or close all apps") { it.toggleAllApps() }
     }
 
     fun sendBack() {

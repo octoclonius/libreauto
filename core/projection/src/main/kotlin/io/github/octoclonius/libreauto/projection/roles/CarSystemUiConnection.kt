@@ -7,7 +7,6 @@ import android.view.MotionEvent
 import io.github.octoclonius.libreauto.car.api.CAR_API_VERSION
 import io.github.octoclonius.libreauto.car.api.CarGeometry
 import io.github.octoclonius.libreauto.car.api.CarStatusBar
-import io.github.octoclonius.libreauto.car.api.CarTask
 import io.github.octoclonius.libreauto.car.api.ICarSystemUiService
 import io.github.octoclonius.libreauto.car.api.ScreenInsets
 import io.github.octoclonius.libreauto.projection.call
@@ -80,7 +79,7 @@ internal class CarSystemUiConnection(
             whileStarted { service ->
                 tasks.state.collect { state ->
                     service.call(peer, "take the car's tasks") {
-                        it.onTasksChanged(state.tasks, state.frontTaskId ?: CarTask.NO_TASK)
+                        it.onTasksChanged(state.tasks, state.isAppInFront)
                     }
                 }
             }
@@ -88,8 +87,8 @@ internal class CarSystemUiConnection(
         scope.launch {
             whileStarted { service ->
                 displays.clusterVideoFocus.isProjected.collect { isProjected ->
-                    service.call(peer, "take the cluster's video focus") {
-                        it.onClusterVideoFocusChanged(isProjected)
+                    service.call(peer, "take the cluster's projection") {
+                        it.onClusterProjectionChanged(isProjected)
                     }
                 }
             }
@@ -102,13 +101,13 @@ internal class CarSystemUiConnection(
     fun onTouchEvent(event: MotionEvent): Boolean =
         started.value?.call(peer, "take a touch") { it.onTouchEvent(event) } != null
 
-    fun onKey(keyCode: Int) {
+    fun onBack() {
         val service = started.value
         if (service == null) {
-            Log.w(TAG, "Dropped the key $keyCode: no car system UI session is running")
+            Log.w(TAG, "Dropped the car's BACK: no car system UI session is running")
             return
         }
-        service.call(peer, "take the key $keyCode") { it.onKey(keyCode) }
+        service.call(peer, "take the car's BACK") { it.onBack() }
     }
 
     fun closeSystemDialogs() {

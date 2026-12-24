@@ -59,13 +59,14 @@ class SavedTasksTest {
 
     @Test
     fun theAppOnTheClusterIsSaved() {
-        val state = CarTasksState(listOf(CarTask(42, maps.packageName, true)), null)
+        val state = CarTasksState(listOf(CarTask(42, maps.packageName, true, false)), false)
         assertEquals(SavedTasks(listOf(maps), null, 42), savedTasks(state, null))
     }
 
     @Test
     fun theClustersAppIsSavedUntilTheCarShowsTheCluster() {
-        val behindTheHome = CarTasksState(listOf(CarTask(42, maps.packageName, false)), null)
+        val behindTheHome =
+            CarTasksState(listOf(CarTask(42, maps.packageName, false, false)), false)
         assertEquals(SavedTasks(listOf(maps), null, 42), savedTasks(behindTheHome, 42))
     }
 
@@ -74,17 +75,17 @@ class SavedTasksTest {
         val state =
             CarTasksState(
                 listOf(
-                    CarTask(42, maps.packageName, false),
-                    CarTask(7, music.packageName, true),
+                    CarTask(42, maps.packageName, false, true),
+                    CarTask(7, music.packageName, true, false),
                 ),
-                42,
+                true,
             )
-        assertEquals(7, savedTasks(state, 42).clusterTaskId)
+        assertEquals(SavedTasks(listOf(maps, music), 42, 7), savedTasks(state, 42))
     }
 
     @Test
     fun aSavedClusterAppThatWasClosedIsForgotten() {
-        val state = CarTasksState(listOf(CarTask(7, music.packageName, false)), null)
+        val state = CarTasksState(listOf(CarTask(7, music.packageName, false, false)), false)
         assertEquals(null, savedTasks(state, 42).sanitized().clusterTaskId)
     }
 }

@@ -7,101 +7,110 @@ import org.junit.jupiter.api.Test
 
 class RailOrderTest {
 
-    private val maps = CarTask(1, "maps", false)
-    private val music = CarTask(2, "music", false)
-    private val podcasts = CarTask(3, "podcasts", false)
-    private val messages = CarTask(4, "messages", false)
-    private val video = CarTask(5, "video", false)
+    private val maps = 1
+    private val music = 2
+    private val podcasts = 3
+    private val messages = 4
+    private val video = 5
+
+    private fun order(vararg ids: Int): List<CarTask> = ids.map {
+        CarTask(it, "app$it", false, false)
+    }
+
+    private fun open(vararg ids: Int, front: Int?, onCluster: Int? = null): CarTasksState =
+        CarTasksState(
+            ids.map { CarTask(it, "app$it", it == onCluster, it == front) },
+            isAppInFront = front != null,
+        )
+
+    private fun List<CarTask>.ids(): List<Int> = map { it.taskId }
 
     @Test
     fun aNewAppGoesOnTop() {
-        val order = railOrder(listOf(maps), CarTasksState(listOf(music, maps), 2), MAX_RAIL_APPS)
-        assertEquals(listOf(music, maps), order)
+        val next = railOrder(order(maps), open(music, maps, front = music), MAX_RAIL_APPS)
+        assertEquals(listOf(music, maps), next.ids())
     }
 
     @Test
     fun switchingToAShownAppKeepsTheOrder() {
-        val order =
-            railOrder(listOf(music, maps), CarTasksState(listOf(maps, music), 1), MAX_RAIL_APPS)
-        assertEquals(listOf(music, maps), order)
+        val next = railOrder(order(music, maps), open(maps, music, front = maps), MAX_RAIL_APPS)
+        assertEquals(listOf(music, maps), next.ids())
     }
 
     @Test
     fun aClosedAppLeavesAndTheRestMoveUp() {
-        val order =
-            railOrder(listOf(music, maps, podcasts), CarTasksState(listOf(music, podcasts), 2), 2)
-        assertEquals(listOf(music, podcasts), order)
+        val next = railOrder(order(music, maps, podcasts), open(music, podcasts, front = music), 2)
+        assertEquals(listOf(music, podcasts), next.ids())
     }
 
     @Test
     fun switchingToAnAppBeyondTheShownSlotsMovesItOnTop() {
-        val order =
+        val next =
             railOrder(
-                listOf(video, messages, podcasts, music, maps),
-                CarTasksState(listOf(maps, video, messages, podcasts, music), 1),
+                order(video, messages, podcasts, music, maps),
+                open(maps, video, messages, podcasts, music, front = maps),
                 MAX_RAIL_APPS,
             )
-        assertEquals(listOf(maps, video, messages, podcasts, music), order)
+        assertEquals(listOf(maps, video, messages, podcasts, music), next.ids())
     }
 
     @Test
     fun theHomeInFrontKeepsTheOrder() {
-        val order =
-            railOrder(listOf(music, maps), CarTasksState(listOf(maps, music), null), MAX_RAIL_APPS)
-        assertEquals(listOf(music, maps), order)
+        val next = railOrder(order(music, maps), open(maps, music, front = null), MAX_RAIL_APPS)
+        assertEquals(listOf(music, maps), next.ids())
     }
 
     @Test
     fun aClosedAppLeavesBeforeTheCarReportsIt() {
-        val state = withoutClosed(CarTasksState(listOf(maps, music), 1), setOf(1))
-        assertEquals(CarTasksState(listOf(music), null), state)
+        val state = withoutClosed(open(maps, music, front = maps), setOf(maps))
+        assertEquals(listOf(music), state.tasks.ids())
+        assertEquals(null, state.frontTaskId)
     }
 
     @Test
     fun theSavedOrderComesBackAtPlugIn() {
-        val order =
+        val next =
             nextRailOrder(
                 emptyList(),
-                listOf(music.taskId, maps.taskId),
-                CarTasksState(listOf(maps, music), 1),
+                listOf(music, maps),
+                open(maps, music, front = maps),
                 MAX_RAIL_APPS,
             )
-        assertEquals(listOf(music, maps), order)
+        assertEquals(listOf(music, maps), next.ids())
     }
 
     @Test
     fun theCurrentOrderWinsOverTheSavedOne() {
-        val order =
+        val next =
             nextRailOrder(
-                listOf(music),
-                listOf(maps.taskId, music.taskId),
-                CarTasksState(listOf(music, maps), 2),
+                order(music),
+                listOf(maps, music),
+                open(music, maps, front = music),
                 MAX_RAIL_APPS,
             )
-        assertEquals(listOf(maps, music), order)
+        assertEquals(listOf(maps, music), next.ids())
     }
 
     @Test
     fun savedAppsThatAreGoneAreSkipped() {
-        val order =
+        val next =
             nextRailOrder(
                 emptyList(),
-                listOf(podcasts.taskId, music.taskId, maps.taskId),
-                CarTasksState(listOf(maps, music), 1),
+                listOf(podcasts, music, maps),
+                open(maps, music, front = maps),
                 MAX_RAIL_APPS,
             )
-        assertEquals(listOf(music, maps), order)
+        assertEquals(listOf(music, maps), next.ids())
     }
 
     @Test
     fun anAppKeepsItsPlaceWhenItMovesToTheCluster() {
-        val mapsOnCluster = CarTask(1, "maps", true)
-        val order =
+        val next =
             railOrder(
-                listOf(music, maps),
-                CarTasksState(listOf(mapsOnCluster, music), null),
+                order(music, maps),
+                open(maps, music, front = null, onCluster = maps),
                 MAX_RAIL_APPS,
             )
-        assertEquals(listOf(music, mapsOnCluster), order)
+        assertEquals(listOf(music, maps), next.ids())
     }
 }

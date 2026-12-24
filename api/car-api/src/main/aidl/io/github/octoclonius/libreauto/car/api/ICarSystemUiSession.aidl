@@ -6,29 +6,29 @@ import io.github.octoclonius.libreauto.car.api.PhoneSetting;
 import io.github.octoclonius.libreauto.car.api.ScreenRect;
 
 interface ICarSystemUiSession {
-    oneway void setTouchableRegions(in List<ScreenRect> regions) = 1;
+    oneway void showHome() = 1;
 
-    oneway void showHome() = 2;
+    oneway void toggleAllApps() = 2;
 
-    oneway void showAllApps() = 3;
+    oneway void sendBack() = 3;
 
-    oneway void sendBack() = 4;
+    oneway void showActivity(in PendingIntent activity) = 4;
 
     oneway void showTask(int taskId) = 5;
 
-    oneway void closeTask(int taskId) = 6;
+    oneway void showTaskOnCluster(int taskId) = 6;
 
-    oneway void showActivity(in PendingIntent activity) = 7;
+    oneway void closeTask(int taskId) = 7;
 
-    oneway void setPhoneSetting(PhoneSetting setting, boolean isOn) = 8;
+    void focusCarDisplay() = 8;
 
-    oneway void onNotificationClick(String key) = 9;
+    oneway void setTouchableRegions(in List<ScreenRect> regions) = 9;
 
-    oneway void onNotificationClear(String packageName, in UserHandle user, String key, boolean isHeadsUp) = 10;
+    oneway void setPhoneSetting(PhoneSetting setting, boolean isOn) = 10;
 
-    oneway void onNotificationDirectReplied(String key) = 11;
+    oneway void onNotificationClick(String key) = 11;
 
-    oneway void showTaskOnCluster(int taskId) = 12;
+    oneway void onNotificationClear(String packageName, in UserHandle user, String key, boolean isHeadsUp) = 12;
 
-    void focusCarDisplay() = 13;
+    oneway void onNotificationDirectReplied(String key) = 13;
 }

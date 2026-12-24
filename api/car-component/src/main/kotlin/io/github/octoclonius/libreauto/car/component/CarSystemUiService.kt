@@ -65,12 +65,12 @@ abstract class CarSystemUiService : Service() {
                 callbacks.post(::detach)
             }
 
-            override fun onTasksChanged(tasks: List<CarTask>, frontTaskId: Int) {
-                callbacks.post { this@CarSystemUiService.onTasksChanged(tasks, frontTaskId) }
+            override fun onTasksChanged(tasks: List<CarTask>, isAppInFront: Boolean) {
+                callbacks.post { this@CarSystemUiService.onTasksChanged(tasks, isAppInFront) }
             }
 
-            override fun onKey(keyCode: Int) {
-                callbacks.post { this@CarSystemUiService.onKey(keyCode) }
+            override fun onBack() {
+                callbacks.post { this@CarSystemUiService.onBack() }
             }
 
             override fun closeSystemDialogs() {
@@ -81,9 +81,9 @@ abstract class CarSystemUiService : Service() {
                 callbacks.post { onShowInCallScreen() }
             }
 
-            override fun onClusterVideoFocusChanged(isProjected: Boolean) {
+            override fun onClusterProjectionChanged(isProjected: Boolean) {
                 callbacks.post {
-                    this@CarSystemUiService.onClusterVideoFocusChanged(isProjected)
+                    this@CarSystemUiService.onClusterProjectionChanged(isProjected)
                 }
             }
 
@@ -126,15 +126,15 @@ abstract class CarSystemUiService : Service() {
 
     @MainThread open fun onDestroyView() {}
 
-    @MainThread open fun onTasksChanged(tasks: List<CarTask>, frontTaskId: Int) {}
+    @MainThread open fun onTasksChanged(tasks: List<CarTask>, isAppInFront: Boolean) {}
 
-    @MainThread open fun onKey(keyCode: Int) {}
+    @MainThread open fun onBack() {}
 
     @MainThread open fun onCloseSystemDialogs() {}
 
     @MainThread open fun onShowInCallScreen() {}
 
-    @MainThread open fun onClusterVideoFocusChanged(isProjected: Boolean) {}
+    @MainThread open fun onClusterProjectionChanged(isProjected: Boolean) {}
 
     @MainThread open fun onSessionEnded() {}
 

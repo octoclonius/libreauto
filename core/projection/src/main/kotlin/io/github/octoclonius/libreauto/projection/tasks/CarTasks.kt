@@ -15,11 +15,11 @@ import kotlinx.coroutines.launch
 
 internal data class CarTasksState(
     val tasks: List<CarTask>,
-    val frontTaskId: Int?,
+    val isAppInFront: Boolean,
     val isHomeStarted: Boolean = false,
 ) {
     companion object {
-        val NONE = CarTasksState(emptyList(), null)
+        val NONE = CarTasksState(emptyList(), isAppInFront = false)
     }
 }
 
@@ -101,8 +101,8 @@ internal fun carTasks(
                     it.packageName != systemUiPackage &&
                     !it.isExcludedFromRecents
             }
-            .map { CarTask(it.taskId, it.packageName, it.isOnCluster) },
-        front?.taskId,
+            .map { CarTask(it.taskId, it.packageName, it.isOnCluster, it.taskId == front?.taskId) },
+        isAppInFront = front != null,
         isHomeStarted = tasks.any { it.packageName == homePackage },
     )
 }

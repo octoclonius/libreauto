@@ -7,10 +7,10 @@ import org.junit.jupiter.api.Test
 
 class MovesToClusterTest {
 
-    private val video = CarTask(1, "video", false)
-    private val music = CarTask(2, "music", false)
-    private val maps = CarTask(3, "maps", true)
-    private val tasks = CarTasksState(listOf(video, music, maps), video.taskId)
+    private val video = CarTask(1, "video", false, true)
+    private val music = CarTask(2, "music", false, false)
+    private val maps = CarTask(3, "maps", true, false)
+    private val tasks = CarTasksState(listOf(video, music, maps), isAppInFront = true)
 
     @Test
     fun tappingTheAppInFrontMovesItToTheCluster() {

@@ -1,7 +1,6 @@
 package io.github.octoclonius.libreauto.systemui
 
 import android.content.Context
-import android.view.KeyEvent
 import android.view.View
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
@@ -68,13 +67,12 @@ class SystemUiService : CarSystemUiService() {
         isOnScreen.value = false
     }
 
-    override fun onTasksChanged(tasks: List<CarTask>, frontTaskId: Int) {
-        this.tasks.value = CarTasksState(tasks, frontTaskId.takeIf { it != CarTask.NO_TASK })
+    override fun onTasksChanged(tasks: List<CarTask>, isAppInFront: Boolean) {
+        this.tasks.value = CarTasksState(tasks, isAppInFront)
     }
 
-    override fun onKey(keyCode: Int) {
-        val navigation = carUi.value?.navigation ?: return
-        if (keyCode == KeyEvent.KEYCODE_BACK) navigation.onBackButton()
+    override fun onBack() {
+        carUi.value?.navigation?.onBackButton()
     }
 
     override fun onCloseSystemDialogs() {
@@ -85,7 +83,7 @@ class SystemUiService : CarSystemUiService() {
         carUi.value?.navigation?.onShowInCallScreen()
     }
 
-    override fun onClusterVideoFocusChanged(isProjected: Boolean) {
+    override fun onClusterProjectionChanged(isProjected: Boolean) {
         isClusterProjected.value = isProjected
     }
 
