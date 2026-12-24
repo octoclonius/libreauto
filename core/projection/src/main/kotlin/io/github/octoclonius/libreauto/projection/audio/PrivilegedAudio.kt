@@ -32,7 +32,7 @@ internal class PrivilegedAudio(
         private const val TAG = "PrivilegedAudio"
     }
 
-    private var following: Job? = null
+    private var followJob: Job? = null
     private var session: ICarAudioSession? = null
     private val listener =
         object : IAudioActivityListener.Stub() {
@@ -49,11 +49,11 @@ internal class PrivilegedAudio(
         }
 
     fun start() {
-        following = scope.launch(Dispatchers.IO) { privileged.service.collect(::follow) }
+        followJob = scope.launch(Dispatchers.IO) { privileged.service.collect(::follow) }
     }
 
     suspend fun close() {
-        following?.cancelAndJoin()
+        followJob?.cancelAndJoin()
         stop()
     }
 

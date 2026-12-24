@@ -20,7 +20,7 @@ internal class PrivilegedMediaKeyEventSession(
         const val TAG = "PrivilegedMediaKeyEventSession"
     }
 
-    private var following: Job? = null
+    private var followJob: Job? = null
     private var current: IPrivilegedService? = null
     private val listener =
         object : IOnMediaKeyEventSessionChangedListener.Stub() {
@@ -33,12 +33,12 @@ internal class PrivilegedMediaKeyEventSession(
         }
 
     fun start() {
-        following = scope.launch { privileged.service.collect(::follow) }
+        followJob = scope.launch { privileged.service.collect(::follow) }
     }
 
     fun close() {
-        following?.cancel()
-        following = null
+        followJob?.cancel()
+        followJob = null
         stop()
     }
 

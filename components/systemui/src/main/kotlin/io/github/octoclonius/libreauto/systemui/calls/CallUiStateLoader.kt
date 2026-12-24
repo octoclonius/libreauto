@@ -21,18 +21,11 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.mapLatest
 
-internal data class CallUiState(
-    val call: PhoneCall,
-    val subtitle: CallSubtitle?,
-    val appIcon: Drawable?,
-    val photo: ImageBitmap?,
-)
-
 @OptIn(ExperimentalCoroutinesApi::class)
-internal class CallUiStates(context: Context, private val carDensities: Flow<Int>) {
+internal class CallUiStateLoader(context: Context, private val carDensities: Flow<Int>) {
 
     private companion object {
-        const val TAG = "CallUiStates"
+        const val TAG = "CallUiStateLoader"
     }
 
     private class CallApp(val label: String, val icon: Drawable)

@@ -30,7 +30,7 @@ internal sealed interface CallScreenUiState {
 
 internal class CallScreenState(
     private val repository: CallRepository,
-    private val uiStates: CallUiStates,
+    private val uiStateLoader: CallUiStateLoader,
     private val popUpCall: StateFlow<PhoneCall?>,
 ) {
 
@@ -151,7 +151,7 @@ internal class CallScreenState(
     ) {
         val distinctView = view.distinctUntilChanged()
         val shownCall =
-            uiStates.of(
+            uiStateLoader.of(
                 distinctView.map { it?.shownCall }.distinctUntilChanged(),
                 CALL_SCREEN_AVATAR_SIZE,
             )

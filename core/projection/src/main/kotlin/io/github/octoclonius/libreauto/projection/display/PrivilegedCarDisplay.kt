@@ -21,7 +21,7 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
-internal class PrivilegedDisplay(
+internal class PrivilegedCarDisplay(
     private val surface: Surface,
     private var layout: CarLayout,
     private val privileged: PrivilegedServiceConnection,
@@ -30,7 +30,7 @@ internal class PrivilegedDisplay(
 ) : Closeable {
 
     companion object {
-        private const val TAG = "PrivilegedDisplay"
+        private const val TAG = "PrivilegedCarDisplay"
     }
 
     private val scope = CoroutineScope(Dispatchers.IO)

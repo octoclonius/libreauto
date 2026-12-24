@@ -1,4 +1,4 @@
-package io.github.octoclonius.libreauto.projection.systemui
+package io.github.octoclonius.libreauto.projection.roles
 
 import android.content.Context
 import android.os.IBinder
@@ -12,7 +12,6 @@ import io.github.octoclonius.libreauto.car.api.ICarSystemUiService
 import io.github.octoclonius.libreauto.car.api.ScreenInsets
 import io.github.octoclonius.libreauto.projection.call
 import io.github.octoclonius.libreauto.projection.display.CarDisplays
-import io.github.octoclonius.libreauto.projection.roles.CarComponentConnection
 import io.github.octoclonius.libreauto.projection.roles.CarSystemUiRepository.CarSystemUi
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
 import kotlinx.coroutines.CoroutineScope

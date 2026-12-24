@@ -21,7 +21,7 @@ internal class MainScreen(
     }
 
     private var systemUiSurface: Surface? = null
-    private var display: PrivilegedDisplay? = null
+    private var display: PrivilegedCarDisplay? = null
 
     override val requestsVideoFocus = true
 
@@ -42,7 +42,7 @@ internal class MainScreen(
             compositor.clearPicture(systemUiInput)
         }
         display =
-            PrivilegedDisplay(appsInput, layout, privileged, displays.car, tasks).also {
+            PrivilegedCarDisplay(appsInput, layout, privileged, displays.car, tasks).also {
                 it.start()
             }
     }

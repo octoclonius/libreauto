@@ -19,7 +19,6 @@ import io.github.octoclonius.libreauto.systemui.calls.PhoneCall
 import io.github.octoclonius.libreauto.systemui.calls.RingingCallButtons
 import io.github.octoclonius.libreauto.systemui.notifications.NotificationList
 import io.github.octoclonius.libreauto.systemui.notifications.NotificationsState
-import io.github.octoclonius.libreauto.systemui.settings.PhoneSettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch

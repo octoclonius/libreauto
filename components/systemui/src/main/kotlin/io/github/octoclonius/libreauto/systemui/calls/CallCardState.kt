@@ -11,7 +11,7 @@ import kotlinx.coroutines.launch
 internal class CallCardState(
     private val repository: CallRepository,
     private val popUpCall: StateFlow<PhoneCall?>,
-    private val uiStates: CallUiStates,
+    private val uiStateLoader: CallUiStateLoader,
 ) {
 
     private val _card = MutableStateFlow<CallUiState?>(null)
@@ -19,7 +19,7 @@ internal class CallCardState(
 
     fun start(scope: CoroutineScope) {
         scope.launch {
-            uiStates
+            uiStateLoader
                 .of(
                     combine(repository.calls, popUpCall, ::listedCall).distinctUntilChanged(),
                     CALLER_AVATAR_SIZE,

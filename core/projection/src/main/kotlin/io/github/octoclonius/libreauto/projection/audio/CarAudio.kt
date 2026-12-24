@@ -28,7 +28,7 @@ internal class CarAudio(
     private val control: ChannelSender,
     private val calls: PhoneCalls,
     private val privileged: PrivilegedServiceConnection,
-    private val resumption: MediaResumption,
+    private val mediaResumption: MediaResumption,
     private val scope: CoroutineScope,
 ) {
 
@@ -39,12 +39,12 @@ internal class CarAudio(
 
     private val negotiation = FocusNegotiation()
     private val androidFocus = AndroidAudioFocus(context)
-    private var callState: Job? = null
+    private var callJob: Job? = null
     private var channels: List<AudioChannel> = emptyList()
     private var streaming: List<AudioChannel> = emptyList()
     private var microphone: MicrophoneChannel? = null
     private var privilegedAudio: PrivilegedAudio? = null
-    private var mediaResumption: MediaResumption? = null
+    private var isMediaDiverted = false
     private var isMediaResumed = false
     private var isMediaPlaying = false
     private var isClosing = false
@@ -53,7 +53,7 @@ internal class CarAudio(
     fun start(channels: List<AudioChannel>, microphone: MicrophoneChannel?) {
         this.channels = channels
         this.microphone = microphone
-        callState = scope.launch { calls.isInCall.collect(::onCall) }
+        callJob = scope.launch { calls.isInCall.collect(::onCall) }
     }
 
     fun onStreamStartedOrStopped() {
@@ -81,7 +81,7 @@ internal class CarAudio(
 
     suspend fun close() {
         if (isClosing) return
-        callState?.cancel()
+        callJob?.cancel()
         if (pauseMedia()) delay(BECOMING_NOISY_DELAY_MILLIS)
         isClosed = true
         closeAll(TAG) {
@@ -116,9 +116,7 @@ internal class CarAudio(
             val config = checkNotNull(channel.ready).config
             AudioOutput(channel.usages, config.sampleRate, config.channelCount)
         }
-        if (streaming.any { it.audioType == AudioType.MEDIA }) {
-            mediaResumption = resumption
-        }
+        isMediaDiverted = streaming.any { it.audioType == AudioType.MEDIA }
         privilegedAudio =
             PrivilegedAudio(
                     privileged,
@@ -134,12 +132,12 @@ internal class CarAudio(
 
     private fun pauseMedia(): Boolean {
         isClosing = true
-        val resumption = mediaResumption ?: return false
+        if (!isMediaDiverted) return false
         if (!isMediaPlaying) {
-            resumption.forget()
+            mediaResumption.forget()
             return false
         }
-        resumption.pause()
+        mediaResumption.pause()
         return true
     }
 
@@ -147,10 +145,9 @@ internal class CarAudio(
         post {
             for ((channel, pipe) in streaming.zip(outputs)) channel.ready?.stream?.read(pipe)
             input?.let { microphone?.inject(it) }
-            val resumption = mediaResumption
-            if (resumption != null && !isMediaResumed) {
+            if (isMediaDiverted && !isMediaResumed) {
                 isMediaResumed = true
-                resumption.resume()
+                mediaResumption.resume()
             }
         }
     }

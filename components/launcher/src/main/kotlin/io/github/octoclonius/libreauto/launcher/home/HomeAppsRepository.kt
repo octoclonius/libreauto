@@ -37,7 +37,7 @@ class HomeAppsRepository(
     private val _components = MutableStateFlow<List<ComponentName>>(emptyList())
     val components: StateFlow<List<ComponentName>> = _components.asStateFlow()
 
-    private val loading = externalScope.launch {
+    private val loadJob = externalScope.launch {
         _components.value =
             dataStore.data.first().map { ComponentName(it.packageName, it.className) }
     }
@@ -51,7 +51,7 @@ class HomeAppsRepository(
     }
 
     private suspend fun removeGoneApps(phoneApps: PhoneAppsRepository) {
-        loading.join()
+        loadJob.join()
         phoneApps.sections
             .filterNotNull()
             .map { goneComponents(context, _components.value, it) }
@@ -69,7 +69,7 @@ class HomeAppsRepository(
 
     private fun update(transform: (List<ComponentName>) -> List<ComponentName>) {
         externalScope.launch {
-            loading.join()
+            loadJob.join()
             val components = transform(_components.value)
             if (components == _components.value) return@launch
             _components.value = components

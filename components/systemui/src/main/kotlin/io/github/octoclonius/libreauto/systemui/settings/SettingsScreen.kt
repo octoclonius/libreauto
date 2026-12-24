@@ -1,4 +1,4 @@
-package io.github.octoclonius.libreauto.systemui
+package io.github.octoclonius.libreauto.systemui.settings
 
 import android.Manifest
 import android.app.NotificationManager
@@ -23,6 +23,9 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.octoclonius.libreauto.phone.designsystem.component.PageScaffold
 import io.github.octoclonius.libreauto.phone.designsystem.component.PermissionRow
 import io.github.octoclonius.libreauto.phone.designsystem.component.RuntimePermissionRow
+import io.github.octoclonius.libreauto.systemui.R
+import io.github.octoclonius.libreauto.systemui.isGranted
+import io.github.octoclonius.libreauto.systemui.systemUiContainer
 
 internal data class SettingsUiState(
     val isNotificationAccessAllowed: Boolean,

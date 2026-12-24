@@ -200,7 +200,7 @@ internal class CarConnection(
     }
 
     private suspend fun credentials(): FetchResult.Success? {
-        val choice = certificates.selection.first()
+        val choice = certificates.choice.first()
         if (choice == null) {
             Log.w(TAG, "No certificate provider selected")
             return null

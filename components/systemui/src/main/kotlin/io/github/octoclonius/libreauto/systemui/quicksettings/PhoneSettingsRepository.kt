@@ -1,4 +1,4 @@
-package io.github.octoclonius.libreauto.systemui.settings
+package io.github.octoclonius.libreauto.systemui.quicksettings
 
 import android.Manifest
 import android.annotation.SuppressLint

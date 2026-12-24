@@ -14,7 +14,7 @@ import io.github.octoclonius.libreauto.projection.calls.PhoneCalls
 import io.github.octoclonius.libreauto.projection.display.CarDisplay
 import io.github.octoclonius.libreauto.projection.media.pressMediaKey
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
-import io.github.octoclonius.libreauto.projection.systemui.CarSystemUiConnection
+import io.github.octoclonius.libreauto.projection.roles.CarSystemUiConnection
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
 import io.github.octoclonius.libreauto.projection.video.VideoChannel
 import io.github.octoclonius.libreauto.protocol.input.CarButton

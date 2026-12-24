@@ -172,7 +172,7 @@ class HandsFreeMachineTest {
             machine.enter(HandsFreeState.Preparing, phone(true, bondBonded)),
         )
         assertEquals(
-            Act(HandsFreeAction.ConnectBluetooth),
+            Act(HandsFreeAction.ConnectHandsFree),
             machine.enter(HandsFreeState.ConnectingBluetooth, phone(true, bondBonded)),
         )
     }

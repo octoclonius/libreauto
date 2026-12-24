@@ -23,7 +23,7 @@
         android:supportsRtl="true">
 
         <activity
-            android:name=".SettingsActivity"
+            android:name=".settings.SettingsActivity"
             android:exported="true"
             android:theme="@style/Theme.LibreAuto.SystemUi">
             <intent-filter>
