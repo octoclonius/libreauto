@@ -34,12 +34,11 @@ fun audioSink(
     response.services
         .mapNotNull { service -> audioSinkOf(service, type, isEncodable) }
         .flatMap { sink -> sink.configs.map { AudioCandidate(sink, it) } }
-        .sortedWith(BEST_FIRST)
-        .firstOrNull()
+        .minWithOrNull(BEST_FIRST)
         ?.sink
 
 fun preferredAudioConfig(configs: List<PcmConfig>, accepted: List<Int>): PcmConfig? =
-    configs.filter { it.index in accepted }.sortedWith(BEST_CONFIG_FIRST).firstOrNull()
+    configs.filter { it.index in accepted }.minWithOrNull(BEST_CONFIG_FIRST)
 
 private fun audioSinkOf(
     service: Service,

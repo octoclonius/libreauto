@@ -17,8 +17,10 @@ class Handshake(
     @Throws(IOException::class)
     fun run(): ProtocolVersion {
         val car = parseVersionRequest(receive(ControlMessageType.VERSION_REQUEST))
-        val response = VersionResponse(ProtocolVersion.answerTo(car), MessageStatus.SUCCESS)
-        send(ControlMessageType.VERSION_RESPONSE, response.toBody())
+        send(
+            ControlMessageType.VERSION_RESPONSE,
+            versionResponse(ProtocolVersion.answerTo(car), MessageStatus.SUCCESS),
+        )
         while (!tls.isEstablished) {
             val toCar = tls.handshake(receive(ControlMessageType.TLS_HANDSHAKE))
             if (toCar.isNotEmpty()) send(ControlMessageType.TLS_HANDSHAKE, toCar)

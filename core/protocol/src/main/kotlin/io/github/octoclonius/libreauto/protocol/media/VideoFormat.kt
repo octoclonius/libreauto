@@ -136,7 +136,7 @@ private class Candidate(val index: Int, val mode: VideoMode, val encoder: Encode
 private val BEST_FIRST: Comparator<Candidate> =
     compareByDescending<Candidate> { it.encoder == EncoderKind.Hardware }
         .thenByDescending { it.mode.width.toLong() * it.mode.height }
-        .thenByDescending { efficiency(it.mode.codec) }
+        .thenByDescending { it.mode.codec }
         .thenByDescending { it.mode.framesPerSecond }
 
 private fun candidate(
@@ -160,8 +160,7 @@ fun preferredVideoCodec(
 ): VideoCodec? =
     configs
         .mapIndexedNotNull { index, config -> candidate(index, config, encoderKind) }
-        .sortedWith(BEST_FIRST)
-        .firstOrNull()
+        .minWithOrNull(BEST_FIRST)
         ?.mode
         ?.codec
 
@@ -179,8 +178,7 @@ fun preferredConfigIndex(
     return accepted
         .mapNotNull { index -> candidate(index, configs[index], encoderKind) }
         .filter { it.mode.codec == codec }
-        .sortedWith(BEST_FIRST)
-        .firstOrNull()
+        .minWithOrNull(BEST_FIRST)
         ?.index
 }
 
