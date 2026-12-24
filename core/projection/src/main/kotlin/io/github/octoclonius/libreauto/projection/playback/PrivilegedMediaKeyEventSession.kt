@@ -43,7 +43,6 @@ internal class PrivilegedMediaKeyEventSession(
     }
 
     private fun follow(service: IPrivilegedService?) {
-        if (service === current) return
         stop()
         if (service == null) {
             Log.i(
