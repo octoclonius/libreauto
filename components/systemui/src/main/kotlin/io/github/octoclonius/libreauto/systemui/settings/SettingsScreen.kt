@@ -25,7 +25,7 @@ import io.github.octoclonius.libreauto.systemui.R
 import io.github.octoclonius.libreauto.systemui.isGranted
 import io.github.octoclonius.libreauto.systemui.systemUiContainer
 
-internal data class SettingsUiState(
+private data class SettingsUiState(
     val isNotificationAccessAllowed: Boolean,
     val isNearbyDevicesAllowed: Boolean,
     val isContactsAllowed: Boolean,

@@ -27,8 +27,8 @@ class CertificateAnswerTest {
     @Test
     fun longErrorsAreCut() {
         assertEquals(
-            "x".repeat(MAX_ERROR_CHARS),
-            error(checkAnswer("x".repeat(MAX_ERROR_CHARS + 1), null, null)),
+            "x".repeat(MAX_PROVIDER_ERROR_CHARS),
+            error(checkAnswer("x".repeat(MAX_PROVIDER_ERROR_CHARS + 1), null, null)),
         )
     }
 
@@ -42,7 +42,7 @@ class CertificateAnswerTest {
     @Test
     fun answersOverTheLimitAreRefused() {
         val tooLarge = "Answer too large"
-        val over = ByteArray(MAX_BYTES + 1)
+        val over = ByteArray(MAX_CERTIFICATE_OR_KEY_BYTES + 1)
         assertEquals(tooLarge, error(checkAnswer(null, over, fixture("phone.key"))))
         assertEquals(tooLarge, error(checkAnswer(null, fixture("phone.crt"), over)))
     }
@@ -51,7 +51,7 @@ class CertificateAnswerTest {
     fun answersAtTheLimitAreRead() {
         assertEquals(
             "CertificateException: Could not parse certificate: java.io.IOException: Empty input",
-            error(checkAnswer(null, ByteArray(MAX_BYTES), fixture("phone.key"))),
+            error(checkAnswer(null, ByteArray(MAX_CERTIFICATE_OR_KEY_BYTES), fixture("phone.key"))),
         )
     }
 
