@@ -57,7 +57,6 @@ include(
     ":core:projection",
     ":core:privileged",
     ":core:privileged-api",
-    ":core:hidden-api",
     ":core:protocol",
     ":shared:car-designsystem",
     ":shared:datastore",

@@ -1,5 +1,6 @@
 package io.github.octoclonius.libreauto.privileged.display
 
+import android.companion.virtual.VirtualDeviceManager.VirtualDevice
 import android.hardware.display.VirtualDisplay
 import android.util.Log
 import android.view.Surface
@@ -14,7 +15,7 @@ internal class VirtualClusterDisplay private constructor(private val display: Vi
         private const val NAME = "LibreAuto cluster"
 
         fun create(
-            device: AutoCloseable,
+            device: VirtualDevice,
             surface: Surface,
             size: DisplaySize,
         ): VirtualClusterDisplay {

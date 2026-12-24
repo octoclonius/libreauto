@@ -1,6 +1,5 @@
 package io.github.octoclonius.libreauto.privileged
 
-import java.lang.reflect.InvocationTargetException
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -17,15 +16,5 @@ class TeardownTest {
         }
         assertEquals(listOf("first", "third"), ran)
         assertEquals(listOf("second"), failed)
-    }
-
-    @Test
-    fun aReflectedCallReportsTheFailureInsideIt() {
-        val failure = IllegalStateException("inside")
-        var reported: Throwable? = null
-        closeAll({ _, cause -> reported = cause }) {
-            step("step") { throw InvocationTargetException(failure) }
-        }
-        assertEquals(failure, reported)
     }
 }

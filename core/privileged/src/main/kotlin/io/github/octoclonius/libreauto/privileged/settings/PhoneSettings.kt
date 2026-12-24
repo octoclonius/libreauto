@@ -1,7 +1,6 @@
 package io.github.octoclonius.libreauto.privileged.settings
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.app.NotificationManager
 import android.bluetooth.BluetoothManager
 import android.content.Context
@@ -10,13 +9,11 @@ import android.location.LocationManager
 import android.net.ConnectivityManager
 import android.net.wifi.WifiManager
 import android.os.Process
-import android.os.UserHandle
 import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
 import android.util.Log
 import io.github.octoclonius.libreauto.car.api.PhoneSetting
 
-@SuppressLint("MissingPermission")
 internal class PhoneSettings(private val context: Context, private val appPackage: String) {
 
     companion object {
@@ -83,21 +80,13 @@ internal class PhoneSettings(private val context: Context, private val appPackag
     }
 
     private fun setAirplaneMode(isOn: Boolean): Boolean {
-        ConnectivityManager::class
-            .java
-            .getMethod("setAirplaneMode", Boolean::class.javaPrimitiveType)
-            .invoke(context.getSystemService(ConnectivityManager::class.java), isOn)
+        context.getSystemService(ConnectivityManager::class.java).setAirplaneMode(isOn)
         return true
     }
 
     private fun setDoNotDisturb(requester: String, isOn: Boolean): Boolean {
         val notifications = context.getSystemService(NotificationManager::class.java)
-        val isAllowed =
-            NotificationManager::class
-                .java
-                .getMethod("isNotificationPolicyAccessGrantedForPackage", String::class.java)
-                .invoke(notifications, requester) as Boolean
-        if (!isAllowed) {
+        if (!notifications.isNotificationPolicyAccessGrantedForPackage(requester)) {
             Log.w(
                 TAG,
                 "$requester has no Do Not Disturb access, so it may not turn Do Not Disturb on or off",
@@ -115,18 +104,9 @@ internal class PhoneSettings(private val context: Context, private val appPackag
     }
 
     private fun setLocation(isOn: Boolean): Boolean {
-        LocationManager::class
-            .java
-            .getMethod(
-                "setLocationEnabledForUser",
-                Boolean::class.javaPrimitiveType,
-                UserHandle::class.java,
-            )
-            .invoke(
-                context.getSystemService(LocationManager::class.java),
-                isOn,
-                Process.myUserHandle(),
-            )
+        context
+            .getSystemService(LocationManager::class.java)
+            .setLocationEnabledForUser(isOn, Process.myUserHandle())
         return true
     }
 }

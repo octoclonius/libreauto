@@ -1,7 +1,6 @@
 package io.github.octoclonius.libreauto.privileged.notifications
 
 import android.app.NotificationManager
-import android.content.ComponentName
 import android.content.Context
 import android.os.ServiceManager
 import android.service.notification.NotificationStats
@@ -15,16 +14,10 @@ internal class NotificationActions(context: Context, private val appUserId: Int)
         private const val TAG = "NotificationActions"
         private const val UNKNOWN_RANK = -1
         private const val UNKNOWN_COUNT = -1
-        private val getEnabledNotificationListeners by lazy {
-            NotificationManager::class
-                .java
-                .getMethod("getEnabledNotificationListeners", Int::class.javaPrimitiveType)
-        }
     }
 
     private val statusBar by lazy {
-        val name = Context::class.java.getField("STATUS_BAR_SERVICE").get(null) as String
-        IStatusBarService.Stub.asInterface(ServiceManager.getService(name))
+        IStatusBarService.Stub.asInterface(ServiceManager.getService(Context.STATUS_BAR_SERVICE))
     }
     private val notifications = context.getSystemService(NotificationManager::class.java)
 
@@ -61,8 +54,10 @@ internal class NotificationActions(context: Context, private val appUserId: Int)
         NotificationVisibility.obtain(key, UNKNOWN_RANK, UNKNOWN_COUNT, true)
 
     private fun hasNotificationAccess(requester: String): Boolean {
-        val listeners = getEnabledNotificationListeners.invoke(notifications, appUserId) as List<*>
-        val isAllowed = listeners.any { (it as ComponentName).packageName == requester }
+        val isAllowed =
+            notifications.getEnabledNotificationListeners(appUserId).any {
+                it.packageName == requester
+            }
         if (!isAllowed) {
             Log.w(TAG, "$requester has no notification access, so it may not act on notifications")
         }

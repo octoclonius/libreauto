@@ -1,5 +1,6 @@
 package io.github.octoclonius.libreauto.privileged.input
 
+import android.companion.virtual.VirtualDeviceManager.VirtualDevice
 import android.hardware.input.VirtualTouchEvent
 import android.hardware.input.VirtualTouchscreen
 import android.hardware.input.VirtualTouchscreenConfig
@@ -15,7 +16,7 @@ private constructor(private val touchscreen: VirtualTouchscreen) : Closeable {
         private const val PRESSURE = 255f
 
         fun create(
-            device: AutoCloseable,
+            device: VirtualDevice,
             displayId: Int,
             size: DisplaySize,
         ): VirtualCarTouchscreen {
@@ -24,11 +25,7 @@ private constructor(private val touchscreen: VirtualTouchscreen) : Closeable {
                     .setAssociatedDisplayId(displayId)
                     .setInputDeviceName(NAME)
                     .build()
-            val touchscreen =
-                device.javaClass
-                    .getMethod("createVirtualTouchscreen", VirtualTouchscreenConfig::class.java)
-                    .invoke(device, config) as VirtualTouchscreen
-            return VirtualCarTouchscreen(touchscreen)
+            return VirtualCarTouchscreen(device.createVirtualTouchscreen(config))
         }
     }
 

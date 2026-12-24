@@ -44,6 +44,11 @@ gradlePlugin {
             implementationClass =
                 "io.github.octoclonius.libreauto.buildlogic.AndroidLibraryConventionPlugin"
         }
+        register("androidFramework") {
+            id = "libreauto.android.framework"
+            implementationClass =
+                "io.github.octoclonius.libreauto.buildlogic.AndroidFrameworkConventionPlugin"
+        }
         register("jvmLibrary") {
             id = "libreauto.jvm.library"
             implementationClass =

@@ -11,33 +11,12 @@ import android.util.Log
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
-@SuppressLint("MissingPermission", "HardwareIds")
+@SuppressLint("HardwareIds")
 internal class PhoneBluetooth(private val context: Context) {
 
     companion object {
         private const val TAG = "PhoneBluetooth"
         private const val PROFILE_TIMEOUT_MILLIS = 4_000L
-        private val CONNECTION_POLICY_ALLOWED by lazy {
-            BluetoothProfile::class.java.getField("CONNECTION_POLICY_ALLOWED").getInt(null)
-        }
-        private val setConnectionPolicy by lazy {
-            BluetoothHeadset::class
-                .java
-                .getMethod(
-                    "setConnectionPolicy",
-                    BluetoothDevice::class.java,
-                    Int::class.javaPrimitiveType,
-                )
-        }
-        private val connect by lazy {
-            BluetoothHeadset::class.java.getMethod("connect", BluetoothDevice::class.java)
-        }
-        private val removeBond by lazy {
-            BluetoothDevice::class.java.getMethod("removeBond")
-        }
-        private val setPin by lazy {
-            BluetoothDevice::class.java.getMethod("setPin", String::class.java)
-        }
     }
 
     private val lock = Any()
@@ -56,23 +35,24 @@ internal class PhoneBluetooth(private val context: Context) {
 
     fun cancelPairing(address: String): Boolean = device(address).cancelBondProcess()
 
-    fun removePairing(address: String): Boolean = removeBond.invoke(device(address)) as Boolean
+    fun removePairing(address: String): Boolean = device(address).removeBond()
 
-    fun setPin(address: String, pin: String): Boolean =
-        setPin.invoke(device(address), pin) as Boolean
+    fun setPin(address: String, pin: String): Boolean = device(address).setPin(pin)
 
     fun confirmPairing(address: String, isConfirmed: Boolean): Boolean =
         device(address).setPairingConfirmation(isConfirmed)
 
     fun allowHandsFree(address: String): Boolean {
         val proxy = headset() ?: return false
-        return setConnectionPolicy.invoke(proxy, device(address), CONNECTION_POLICY_ALLOWED)
-            as Boolean
+        return proxy.setConnectionPolicy(
+            device(address),
+            BluetoothProfile.CONNECTION_POLICY_ALLOWED,
+        )
     }
 
     fun connectHandsFree(address: String): Boolean {
         val proxy = headset() ?: return false
-        return allowHandsFree(address) && connect.invoke(proxy, device(address)) as Boolean
+        return allowHandsFree(address) && proxy.connect(device(address))
     }
 
     private fun device(address: String): BluetoothDevice = adapter.getRemoteDevice(address)

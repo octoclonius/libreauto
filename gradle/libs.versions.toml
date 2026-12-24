@@ -2,6 +2,7 @@
 aboutlibraries = "15.3.0"
 activityCompose = "1.13.0"
 agp = "9.5.3"
+androidAll = "17-robolectric-16653203"
 annotation = "1.11.0"
 composeBom = "2026.12.00"
 datastore = "1.3.0"
@@ -22,6 +23,7 @@ wire = "7.2.2"
 [libraries]
 aboutlibraries-core = { group = "com.mikepenz", name = "aboutlibraries-core", version.ref = "aboutlibraries" }
 aboutlibraries-gradlePlugin = { group = "com.mikepenz.aboutlibraries.plugin", name = "aboutlibraries-plugin", version.ref = "aboutlibraries" }
+android-all = { group = "org.robolectric", name = "android-all", version.ref = "androidAll" }
 android-gradlePlugin = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
 androidx-annotation = { group = "androidx.annotation", name = "annotation", version.ref = "annotation" }

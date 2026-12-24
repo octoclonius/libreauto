@@ -1,6 +1,7 @@
 package io.github.octoclonius.libreauto.privileged.display
 
 import android.companion.virtual.VirtualDeviceManager
+import android.companion.virtual.VirtualDeviceManager.VirtualDevice
 import android.companion.virtual.VirtualDeviceParams
 import android.content.ComponentName
 import android.content.Context
@@ -19,7 +20,7 @@ private constructor(
     private val association: CompanionAssociation,
     private val associationId: Int,
     private val ambientDisplay: AmbientDisplay,
-    private val device: AutoCloseable,
+    private val device: VirtualDevice,
     private val display: VirtualDisplay,
     private var touchscreen: VirtualCarTouchscreen?,
 ) : Closeable {
@@ -83,25 +84,16 @@ private constructor(
             context: Context,
             associationId: Int,
             home: ComponentName,
-        ): AutoCloseable {
+        ): VirtualDevice {
             val params =
                 VirtualDeviceParams.Builder()
                     .setName(NAME)
                     .setLockState(VirtualDeviceParams.LOCK_STATE_ALWAYS_UNLOCKED)
                     .setHomeComponent(home)
                     .build()
-            return VirtualDeviceManager::class
-                .java
-                .getMethod(
-                    "createVirtualDevice",
-                    Int::class.javaPrimitiveType,
-                    VirtualDeviceParams::class.java,
-                )
-                .invoke(
-                    context.getSystemService(VirtualDeviceManager::class.java),
-                    associationId,
-                    params,
-                ) as AutoCloseable
+            return context
+                .getSystemService(VirtualDeviceManager::class.java)
+                .createVirtualDevice(associationId, params)
         }
     }
 

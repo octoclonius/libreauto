@@ -50,12 +50,6 @@ private constructor(
                 MediaRecorder.AudioSource.VOICE_PERFORMANCE,
             )
 
-        private val setCapturePreset by lazy {
-            AudioAttributes.Builder::class
-                .java
-                .getMethod("setCapturePreset", Int::class.javaPrimitiveType)
-        }
-
         fun register(
             context: Context,
             outputs: List<AudioOutput>,
@@ -87,13 +81,10 @@ private constructor(
             val source =
                 try {
                     outputs.mapTo(placeholders) { placeholder(context, it) }
-                    val success = AudioManager::class.java.getField("SUCCESS").getInt(null)
-                    val status =
-                        AudioManager::class
-                            .java
-                            .getMethod("registerAudioPolicy", AudioPolicy::class.java)
-                            .invoke(audioManager, policy) as Int
-                    check(status == success) { "Registering the audio policy failed: $status" }
+                    val status = audioManager.registerAudioPolicy(policy)
+                    check(status == AudioManager.SUCCESS) {
+                        "Registering the audio policy failed: $status"
+                    }
                     isRegistered = true
                     for ((mix, output) in mixes.zip(outputs)) {
                         sinks += MixSink(record(context, policy, mix, output))
@@ -101,7 +92,7 @@ private constructor(
                     inputMix?.let { (input, mix) -> MixSource(inject(context, policy, mix, input)) }
                 } catch (e: Throwable) {
                     sinks.forEach(MixSink::close)
-                    if (isRegistered) unregister(audioManager, policy)
+                    if (isRegistered) audioManager.unregisterAudioPolicy(policy)
                     placeholders.forEach(AudioTrack::release)
                     throw e
                 }
@@ -146,7 +137,7 @@ private constructor(
             val rule = AudioMixingRule.Builder()
             for (source in MICROPHONE_SOURCES) {
                 val attributes = AudioAttributes.Builder()
-                setCapturePreset.invoke(attributes, source)
+                attributes.setCapturePreset(source)
                 rule.addMixRule(
                     AudioMixingRule.RULE_MATCH_ATTRIBUTE_CAPTURE_PRESET,
                     attributes.build(),
@@ -228,13 +219,6 @@ private constructor(
             return policy.createAudioTrackSource(mix, builder)
                 ?: error("The audio policy made no track for the car's microphone")
         }
-
-        private fun unregister(audioManager: AudioManager, policy: AudioPolicy) {
-            AudioManager::class
-                .java
-                .getMethod("unregisterAudioPolicy", AudioPolicy::class.java)
-                .invoke(audioManager, policy)
-        }
     }
 
     val outputPipes: List<ParcelFileDescriptor>
@@ -249,7 +233,7 @@ private constructor(
         closeAll(TAG) {
             for (sink in sinks) step("Stopping a mix") { sink.close() }
             step("Stopping the microphone source") { source?.close() }
-            step("Unregistering the audio policy") { unregister(audioManager, policy) }
+            step("Unregistering the audio policy") { audioManager.unregisterAudioPolicy(policy) }
         }
         Log.i(TAG, "Stopped the car audio")
     }

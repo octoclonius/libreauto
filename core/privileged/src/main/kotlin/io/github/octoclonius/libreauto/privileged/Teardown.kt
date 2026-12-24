@@ -8,7 +8,7 @@ internal class Teardown(private val onFailure: (action: String, cause: Throwable
         try {
             close()
         } catch (e: Throwable) {
-            onFailure(action, e.containedCause())
+            onFailure(action, e.containedFailure())
         }
     }
 }

@@ -23,19 +23,6 @@ internal class AudioActivityMonitor(
 
     companion object {
         private const val TAG = "AudioActivityMonitor"
-        private val CONFIGURATION = AudioPlaybackConfiguration::class.java
-        private val PLAYER_STATE_STARTED by lazy {
-            CONFIGURATION.getField("PLAYER_STATE_STARTED").getInt(null)
-        }
-        private val getPlayerState by lazy {
-            CONFIGURATION.getMethod("getPlayerState")
-        }
-        private val getClientUid by lazy {
-            CONFIGURATION.getMethod("getClientUid")
-        }
-        private val getPlayerInterfaceId by lazy {
-            CONFIGURATION.getMethod("getPlayerInterfaceId")
-        }
     }
 
     private val audioManager = context.getSystemService(AudioManager::class.java)
@@ -88,11 +75,11 @@ internal class AudioActivityMonitor(
     private fun reportActivity() {
         val players =
             audioManager.activePlaybackConfigurations
-                .filter { getPlayerState.invoke(it) == PLAYER_STATE_STARTED }
+                .filter { it.playerState == AudioPlaybackConfiguration.PLAYER_STATE_STARTED }
                 .map {
                     AudioPlayer(
-                        getPlayerInterfaceId.invoke(it) as Int,
-                        getClientUid.invoke(it) as Int,
+                        it.playerInterfaceId,
+                        it.clientUid,
                         it.audioAttributes.usage,
                     )
                 }

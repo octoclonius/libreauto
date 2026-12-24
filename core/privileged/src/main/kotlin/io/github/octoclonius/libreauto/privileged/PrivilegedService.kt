@@ -54,7 +54,7 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
     private val bluetoothService = PhoneBluetoothService(shellContext, settings, appUid)
     private val callAccess = CallAccess(shellContext)
     private val notificationActions =
-        NotificationActions(shellContext, UserHandle.getUserHandleForUid(appUid).userId)
+        NotificationActions(shellContext, UserHandle.getUserHandleForUid(appUid).identifier)
     private val mediaKeyEventSessions = MediaKeyEventSessions(shellContext)
     private val displayLock = Any()
     private val audioLock = Any()
@@ -177,7 +177,7 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
         isHeadsUp: Boolean,
     ) {
         identityCall(TAG, "Reporting a notification dismissal") {
-            notificationActions.clear(requester, packageName, user.userId, key, isHeadsUp)
+            notificationActions.clear(requester, packageName, user.identifier, key, isHeadsUp)
         }
     }
 
@@ -212,11 +212,9 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
 
     override fun exitAccessoryMode() {
         identityCall(TAG, "Leaving USB accessory mode") {
-            val none = UsbManager::class.java.getField("FUNCTION_NONE").getLong(null)
-            UsbManager::class
-                .java
-                .getMethod("setCurrentFunctions", Long::class.javaPrimitiveType)
-                .invoke(shellContext.getSystemService(UsbManager::class.java), none)
+            shellContext
+                .getSystemService(UsbManager::class.java)
+                .setCurrentFunctions(UsbManager.FUNCTION_NONE)
             Log.i(TAG, "Asked Android to leave USB accessory mode")
         }
     }

@@ -1,15 +1,17 @@
 plugins {
     id("libreauto.android.library")
+    id("libreauto.android.framework")
 }
 
 android {
     namespace = "io.github.octoclonius.libreauto.privileged"
+    lint.disable += "MissingPermission"
 }
 
 dependencies {
     api(project(":core:privileged-api"))
+    framework(libs.android.all)
     implementation(project(":api:car-api"))
-    compileOnly(project(":core:hidden-api"))
     implementation(libs.porter.protocol)
 
     testImplementation(platform(libs.junit.bom))
