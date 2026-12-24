@@ -23,8 +23,7 @@ class SystemUiService : CarSystemUiService() {
     private val isClusterProjected = MutableStateFlow(false)
     private val carUi = MutableStateFlow<CarUi?>(null)
 
-    override fun getProvidedInsets(geometry: CarGeometry): ScreenInsets =
-        systemUiLayout(geometry).providedInsets
+    override fun getProvidedInsets(geometry: CarGeometry): ScreenInsets = providedInsets(geometry)
 
     override fun onSessionStarted(
         coreApiVersion: Int,

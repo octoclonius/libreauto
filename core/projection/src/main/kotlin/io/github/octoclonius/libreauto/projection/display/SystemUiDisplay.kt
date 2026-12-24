@@ -3,7 +3,6 @@ package io.github.octoclonius.libreauto.projection.display
 import android.view.Surface
 import io.github.octoclonius.libreauto.car.api.CarGeometry
 import io.github.octoclonius.libreauto.car.api.ScreenRect
-import io.github.octoclonius.libreauto.car.api.contains
 import io.github.octoclonius.libreauto.car.api.height
 import io.github.octoclonius.libreauto.car.api.width
 import kotlinx.coroutines.flow.MutableStateFlow

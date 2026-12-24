@@ -97,7 +97,7 @@ internal class SystemUiHost(
 }
 
 private fun layoutOf(screen: SystemUiScreen): SystemUiLayout =
-    systemUiLayout(screen.geometry).copy(apps = screen.apps)
+    systemUiLayout(screen.geometry, screen.apps)
 
 private fun Modifier.at(area: ScreenRect): Modifier = layout { measurable, constraints ->
     val placeable = measurable.measure(Constraints.fixed(area.width, area.height))
