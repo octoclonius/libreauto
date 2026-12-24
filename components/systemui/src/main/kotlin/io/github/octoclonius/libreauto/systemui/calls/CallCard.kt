@@ -118,14 +118,14 @@ internal fun CallCard(
 
 @Composable
 internal fun RingingCallButtons(onReject: () -> Unit, onAnswer: () -> Unit) {
-    CallButton(
+    RoundButton(
         stringResource(R.string.decline),
         R.drawable.ic_call_end,
         CALL_NOTIFICATION_DECLINE_COLOR,
         onReject,
     )
     Spacer(Modifier.width(CALL_BUTTON_GAP))
-    CallButton(
+    RoundButton(
         stringResource(R.string.answer),
         R.drawable.ic_call,
         CALL_NOTIFICATION_ANSWER_COLOR,
@@ -135,7 +135,7 @@ internal fun RingingCallButtons(onReject: () -> Unit, onAnswer: () -> Unit) {
 
 @Composable
 internal fun DisconnectButton(onDisconnect: () -> Unit) {
-    CallButton(
+    RoundButton(
         stringResource(R.string.hang_up),
         R.drawable.ic_call_end,
         CALL_NOTIFICATION_DECLINE_COLOR,
@@ -175,7 +175,7 @@ internal fun CallerAvatar(uiState: CallUiState, size: Dp) {
 }
 
 @Composable
-private fun CallButton(
+private fun RoundButton(
     label: String,
     @DrawableRes icon: Int,
     color: Color,

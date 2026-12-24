@@ -39,14 +39,16 @@ internal class CallScreenState(
     private val isAudioOutputsShown = MutableStateFlow(false)
     private var toneCallId: Int? = null
 
-    private val _surfaces = MutableStateFlow(CallScreenSurfaces())
-    val surfaces: StateFlow<CallScreenSurfaces> = _surfaces.asStateFlow()
+    private val ringingCallId = MutableStateFlow<Int?>(null)
+
+    private val _shown = MutableStateFlow<CallScreenEntry?>(null)
+    val shown: StateFlow<CallScreenEntry?> = _shown.asStateFlow()
 
     private val _isShown = MutableStateFlow(false)
     val isShown: StateFlow<Boolean> = _isShown.asStateFlow()
 
-    private val _ongoingScreen = MutableStateFlow<CallScreenUiState?>(null)
-    val ongoingScreen: StateFlow<CallScreenUiState?> = _ongoingScreen.asStateFlow()
+    private val _inCallScreen = MutableStateFlow<CallScreenUiState?>(null)
+    val inCallScreen: StateFlow<CallScreenUiState?> = _inCallScreen.asStateFlow()
 
     private val _ringingScreen = MutableStateFlow<CallScreenUiState?>(null)
     val ringingScreen: StateFlow<CallScreenUiState?> = _ringingScreen.asStateFlow()
@@ -59,61 +61,49 @@ internal class CallScreenState(
                 keypad.update { reconciledKeypad(it, previous, calls) }
                 isAudioOutputsShown.update { reconciledAudioOutputsShown(it, previous, calls) }
                 previous = calls
-                updateSurfaces()
+                updateShown()
             }
         }
-        scope.launch { popUpCall.collect { updateSurfaces() } }
-        val ongoingView =
-            combine(repository.calls, keypad, isAudioOutputsShown) { calls, keypad, isShown ->
-                callScreenView(CallScreenEntry.InCall, calls, keypad, isShown)
-            }
-        val ringingCallId = surfaces.map { it.ringingCallId }.distinctUntilChanged()
-        val ringingView =
-            combine(ringingCallId, repository.calls, keypad) { id, calls, keypad ->
-                id?.let {
-                    callScreenView(
-                        CallScreenEntry.Ringing(it),
-                        calls,
-                        keypad,
-                        isAudioOutputsShown = false,
-                    )
-                }
-            }
-        collectScreen(scope, ongoingView, _ongoingScreen)
-        collectScreen(scope, ringingView, _ringingScreen)
+        scope.launch { popUpCall.collect { updateShown() } }
+        collectScreen(
+            scope,
+            combine(repository.calls, keypad, isAudioOutputsShown, ::inCallView),
+            _inCallScreen,
+        )
+        collectScreen(
+            scope,
+            combine(repository.calls, ringingCallId, ::ringingView),
+            _ringingScreen,
+        )
     }
 
     fun open(entry: CallScreenEntry) {
         stack.update { pushedCallScreen(it, entry, repository.calls.value) }
-        updateSurfaces()
+        updateShown()
     }
 
     fun back(): Boolean {
         val entries = stack.value
         if (entries.isEmpty()) return false
-        val view =
-            callScreenView(
-                entries.last(),
-                repository.calls.value,
-                keypad.value,
-                isAudioOutputsShown.value,
-            )
-        if (view is CallScreenView.InCall && view.isAudioOutputsShown) {
-            isAudioOutputsShown.value = false
-            return true
-        }
-        if (view is CallScreenView.InCall && view.keypad != null) {
-            keypad.update { it.copy(isShown = false) }
-            return true
+        if (entries.last() == CallScreenEntry.InCall) {
+            val view = inCallView(repository.calls.value, keypad.value, isAudioOutputsShown.value)
+            if (view?.isAudioOutputsShown == true) {
+                isAudioOutputsShown.value = false
+                return true
+            }
+            if (view?.keypad != null) {
+                keypad.update { it.copy(isShown = false) }
+                return true
+            }
         }
         stack.value = entries.dropLast(1)
-        updateSurfaces()
+        updateShown()
         return true
     }
 
     fun close(): Boolean {
         val wasOpen = stack.getAndUpdate { emptyList() }.isNotEmpty()
-        updateSurfaces()
+        updateShown()
         return wasOpen
     }
 
@@ -146,12 +136,12 @@ internal class CallScreenState(
         }
     }
 
-    private fun updateSurfaces() {
+    private fun updateShown() {
         val calls = repository.calls.value
         val top = reconciledCallScreen(stack.value, calls).lastOrNull()
-        val next = callScreenSurfaces(top, popUpCall.value, calls)
-        _surfaces.value = next
-        _isShown.value = next.shown != null
+        ringingCallId.value = shownRingingCallId(top, popUpCall.value, calls)
+        _shown.value = top
+        _isShown.value = top != null
     }
 
     private fun collectScreen(
