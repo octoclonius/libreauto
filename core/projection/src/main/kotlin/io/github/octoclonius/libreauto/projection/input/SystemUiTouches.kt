@@ -51,14 +51,11 @@ internal class SystemUiTouches(private val deliver: (MotionEvent) -> Boolean) {
         if (!isDelivered) Log.w(TAG, "Dropped the touch $touch: the car system UI didn't take it")
     }
 
-    private fun motionAction(touch: Touch): Int {
-        val index = touch.actionIndex shl MotionEvent.ACTION_POINTER_INDEX_SHIFT
-        return when (touch.action) {
-            TouchAction.UP -> MotionEvent.ACTION_UP
-            TouchAction.MOVE -> MotionEvent.ACTION_MOVE
-            TouchAction.POINTER_DOWN -> MotionEvent.ACTION_POINTER_DOWN or index
-            TouchAction.POINTER_UP -> MotionEvent.ACTION_POINTER_UP or index
-            else -> MotionEvent.ACTION_DOWN
+    private fun motionAction(touch: Touch): Int =
+        when (touch.action) {
+            TouchAction.POINTER_DOWN,
+            TouchAction.POINTER_UP ->
+                touch.action or (touch.actionIndex shl MotionEvent.ACTION_POINTER_INDEX_SHIFT)
+            else -> touch.action
         }
-    }
 }
