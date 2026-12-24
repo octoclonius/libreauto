@@ -47,7 +47,6 @@ internal class VideoChannel(
     private val car: ProtocolVersion,
     private val isDriverOnRight: Boolean,
     private val screen: CarScreen,
-    private val profiler: VideoProfiler,
 ) : CarChannel(sender, "video") {
 
     companion object {
@@ -352,7 +351,6 @@ internal class VideoChannel(
                 ready.maxUnacked,
                 sender::send,
                 screen,
-                profiler,
             )
         stream.start()
         return VideoChannelState.Started(layout, ready.uiConfig, stream, isProjected = true)

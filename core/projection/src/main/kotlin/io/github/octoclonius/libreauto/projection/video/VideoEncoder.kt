@@ -25,7 +25,6 @@ internal class VideoEncoder(
     @Volatile private var bitRate: Int,
     val session: Int,
     private val send: (type: Int, body: ByteArray) -> Boolean,
-    private val profiler: VideoProfiler,
 ) : Closeable {
 
     companion object {
@@ -45,7 +44,6 @@ internal class VideoEncoder(
             unacked -= minOf(count, unacked)
             permitFreed.signalAll()
         }
-        profiler.onAck(session, count)
     }
 
     override fun close() {
@@ -116,7 +114,6 @@ internal class VideoEncoder(
                     "${format.displayWidth}x${format.displayHeight} area at " +
                     "${format.density} dpi: apps in ${layout.apps} at ${layout.appsDensity} dpi",
             )
-            profiler.onStart(session, layout, name, bitRate)
             mediaCodec = encoder
             if (this.bitRate != bitRate) setBitRate(this.bitRate)
             compositor.attach(input)
@@ -127,7 +124,6 @@ internal class VideoEncoder(
             Log.w(TAG, "The $codec encoder of channel $channel refused the format", e)
         } finally {
             close()
-            profiler.onStop(session)
             mediaCodec = null
             try {
                 compositor.detach()
@@ -159,13 +155,10 @@ internal class VideoEncoder(
                     if (!send(MediaMessageType.CODEC_CONFIG, data)) return
                 data.isNotEmpty() -> {
                     val isKeyFrame = info.flags and MediaCodec.BUFFER_FLAG_KEY_FRAME != 0
-                    profiler.onEncoded(info.presentationTimeUs, data.size, isKeyFrame)
                     if (!takePermit()) continue
-                    profiler.onPermitted(info.presentationTimeUs)
                     if (!send(MediaMessageType.DATA, mediaData(info.presentationTimeUs, data))) {
                         return
                     }
-                    profiler.onSent(info.presentationTimeUs)
                     sentActions.onFrameSent(info.presentationTimeUs)
                     compositor.onFrameSent(info.presentationTimeUs, qp, isKeyFrame)
                 }

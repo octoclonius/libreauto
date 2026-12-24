@@ -59,11 +59,6 @@ gradlePlugin {
             implementationClass =
                 "io.github.octoclonius.libreauto.buildlogic.StableAidlConventionPlugin"
         }
-        register("androidProfiling") {
-            id = "libreauto.android.profiling"
-            implementationClass =
-                "io.github.octoclonius.libreauto.buildlogic.AndroidProfilingConventionPlugin"
-        }
         register("androidCompose") {
             id = "libreauto.android.compose"
             implementationClass =
