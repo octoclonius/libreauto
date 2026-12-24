@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityManager
 import io.github.octoclonius.libreauto.car.component.CarSystemUiSession
+import io.github.octoclonius.libreauto.systemui.isInLockTaskMode
 import io.github.octoclonius.libreauto.systemui.overlay.isTouchAccepted
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -24,7 +25,7 @@ private const val HUN_DEFAULT_HEADS_UP_TIMEOUT_MILLIS = 8_000
 private class HeadsUpAlert(val key: String, val shownAt: Long)
 
 internal class NotificationsState(
-    context: Context,
+    private val context: Context,
     private val repository: NotificationRepository,
     private val carDensities: Flow<Int>,
     private val session: CarSystemUiSession,
@@ -135,6 +136,7 @@ internal class NotificationsState(
             waitingAlertKey = key
             return
         }
+        if (isInLockTaskMode(context)) return
         alert.value = HeadsUpAlert(key, SystemClock.elapsedRealtime())
     }
 

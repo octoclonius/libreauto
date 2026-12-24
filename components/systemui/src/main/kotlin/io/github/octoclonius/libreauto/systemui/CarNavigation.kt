@@ -1,6 +1,7 @@
 package io.github.octoclonius.libreauto.systemui
 
 import android.app.PendingIntent
+import android.content.Context
 import android.util.Log
 import io.github.octoclonius.libreauto.car.api.CarTask
 import io.github.octoclonius.libreauto.car.component.CarSystemUiSession
@@ -16,6 +17,7 @@ import io.github.octoclonius.libreauto.systemui.rail.RailState
 import kotlinx.coroutines.flow.StateFlow
 
 internal class CarNavigation(
+    private val context: Context,
     private val session: CarSystemUiSession,
     private val tasks: StateFlow<CarTasksState>,
     private val isClusterProjected: StateFlow<Boolean>,
@@ -63,7 +65,7 @@ internal class CarNavigation(
     }
 
     override fun onStatusClick() {
-        quickSettings.toggle()
+        if (isInLockTaskMode(context)) onShowInCallScreen() else quickSettings.toggle()
     }
 
     override fun onAppLongClick(task: CarTask) {
