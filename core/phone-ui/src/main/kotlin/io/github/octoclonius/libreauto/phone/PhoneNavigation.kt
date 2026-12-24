@@ -99,7 +99,6 @@ internal fun PhoneNavigation(mainViewModel: MainViewModel) {
                     PermissionsScreen(
                         uiState = uiState,
                         onBack = onBack,
-                        onRefresh = viewModel::refresh,
                     )
                 }
                 entry<About> {

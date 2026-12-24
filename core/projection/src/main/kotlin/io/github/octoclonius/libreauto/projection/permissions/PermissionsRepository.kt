@@ -3,15 +3,15 @@ package io.github.octoclonius.libreauto.projection.permissions
 import android.Manifest
 import android.content.Context
 import android.util.Log
-import io.github.octoclonius.libreauto.projection.CarSessionHolder
+import io.github.octoclonius.libreauto.permissions.isGranted
+import io.github.octoclonius.libreauto.permissions.permissionTriggers
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.stateIn
 
 data class PermissionsState(
     val isNearbyDevicesAllowed: Boolean,
@@ -19,35 +19,23 @@ data class PermissionsState(
     val isPhoneAllowed: Boolean,
 )
 
-class PermissionsRepository(
-    private val context: Context,
-    private val carSessionHolder: CarSessionHolder,
-    private val externalScope: CoroutineScope,
-) {
+class PermissionsRepository(private val context: Context, externalScope: CoroutineScope) {
 
     companion object {
         private const val TAG = "PermissionsRepository"
     }
 
-    private val _state = MutableStateFlow(read())
-    val state: StateFlow<PermissionsState> = _state.asStateFlow()
-
-    fun start() {
-        externalScope.launch {
-            carSessionHolder.session
-                .map { it != null }
-                .distinctUntilChanged()
-                .filter { it }
-                .collect { refresh() }
-        }
-    }
-
-    fun refresh() {
-        val next = read()
-        if (next == _state.value) return
-        Log.i(TAG, "LibreAuto's permissions: $next")
-        _state.value = next
-    }
+    val state: StateFlow<PermissionsState> =
+        permissionTriggers(
+                context,
+                Manifest.permission.BLUETOOTH_CONNECT,
+                Manifest.permission.READ_CONTACTS,
+                Manifest.permission.READ_PHONE_STATE,
+            )
+            .map { read() }
+            .distinctUntilChanged()
+            .onEach { Log.i(TAG, "LibreAuto's permissions: $it") }
+            .stateIn(externalScope, SharingStarted.Eagerly, read())
 
     private fun read(): PermissionsState =
         PermissionsState(

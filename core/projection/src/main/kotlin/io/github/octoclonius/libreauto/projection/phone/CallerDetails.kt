@@ -10,9 +10,9 @@ import android.provider.ContactsContract.PhoneLookup
 import android.telephony.PhoneNumberUtils
 import android.telephony.TelephonyManager
 import android.util.Log
+import io.github.octoclonius.libreauto.permissions.isGranted
 import io.github.octoclonius.libreauto.projection.R
 import io.github.octoclonius.libreauto.projection.calls.PhoneCall
-import io.github.octoclonius.libreauto.projection.permissions.isGranted
 import java.util.Locale
 
 internal class CallerDetails(private val context: Context) {

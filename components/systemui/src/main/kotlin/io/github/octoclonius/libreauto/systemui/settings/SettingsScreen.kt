@@ -17,12 +17,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import io.github.octoclonius.libreauto.permissions.isGranted
 import io.github.octoclonius.libreauto.phone.designsystem.component.PageColumn
 import io.github.octoclonius.libreauto.phone.designsystem.component.PageScaffold
 import io.github.octoclonius.libreauto.phone.designsystem.component.PermissionRow
 import io.github.octoclonius.libreauto.phone.designsystem.component.RuntimePermissionRow
 import io.github.octoclonius.libreauto.systemui.R
-import io.github.octoclonius.libreauto.systemui.isGranted
 import io.github.octoclonius.libreauto.systemui.systemUiContainer
 
 private data class SettingsUiState(
@@ -52,21 +52,18 @@ internal fun SettingsScreen() {
                 title = stringResource(R.string.nearby_devices_title),
                 summary = stringResource(R.string.nearby_devices_summary),
                 isAllowed = uiState.isNearbyDevicesAllowed,
-                onResult = refresh,
             )
             RuntimePermissionRow(
                 permission = Manifest.permission.READ_CONTACTS,
                 title = stringResource(R.string.contacts_title),
                 summary = stringResource(R.string.contacts_summary),
                 isAllowed = uiState.isContactsAllowed,
-                onResult = refresh,
             )
             RuntimePermissionRow(
                 permission = Manifest.permission.READ_PHONE_STATE,
                 title = stringResource(R.string.phone_title),
                 summary = stringResource(R.string.phone_summary),
                 isAllowed = uiState.isPhoneAllowed,
-                onResult = refresh,
             )
         }
     }

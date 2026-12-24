@@ -26,7 +26,6 @@ fun RuntimePermissionRow(
     title: String,
     summary: String,
     isAllowed: Boolean,
-    onResult: () -> Unit,
 ) {
     val context = LocalContext.current
     val activity = checkNotNull(LocalActivity.current)
@@ -38,7 +37,6 @@ fun RuntimePermissionRow(
             if (isDeniedWithoutDialog(isGranted, wasRationaleShown, isRationaleShown)) {
                 context.startActivity(appInfo(context))
             }
-            onResult()
         }
     PermissionRow(title, summary, isAllowed) {
         if (isAllowed) {

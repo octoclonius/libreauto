@@ -19,6 +19,5 @@ internal open class LibreAutoApplication : Application(), ProjectionContainer.Pr
         container.projectionContainer.carLauncherRepository.start()
         container.projectionContainer.carSystemUiRepository.start()
         container.projectionContainer.carSystemUiCallAccess.start()
-        container.projectionContainer.permissionsRepository.start()
     }
 }
