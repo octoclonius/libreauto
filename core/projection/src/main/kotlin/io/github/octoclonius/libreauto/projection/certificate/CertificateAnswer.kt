@@ -10,15 +10,15 @@ import java.security.interfaces.RSAPrivateKey
 import java.security.interfaces.RSAPublicKey
 import java.security.spec.PKCS8EncodedKeySpec
 
-internal const val MAX_BYTES = 16 * 1024
-internal const val MAX_ERROR_CHARS = 256
+internal const val MAX_CERTIFICATE_OR_KEY_BYTES = 16 * 1024
+internal const val MAX_PROVIDER_ERROR_CHARS = 256
 
 internal fun checkAnswer(error: String?, certBytes: ByteArray?, keyBytes: ByteArray?): FetchResult {
-    if (error != null) return FetchResult.Error(error.take(MAX_ERROR_CHARS))
+    if (error != null) return FetchResult.Error(error.take(MAX_PROVIDER_ERROR_CHARS))
     if (certBytes == null || keyBytes == null) {
         return FetchResult.Error("No certificate in its answer")
     }
-    if (certBytes.size > MAX_BYTES || keyBytes.size > MAX_BYTES) {
+    if (maxOf(certBytes.size, keyBytes.size) > MAX_CERTIFICATE_OR_KEY_BYTES) {
         return FetchResult.Error("Answer too large")
     }
     val certificate =

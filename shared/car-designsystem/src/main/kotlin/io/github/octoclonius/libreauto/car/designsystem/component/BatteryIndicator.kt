@@ -87,7 +87,7 @@ fun BatteryIndicator(
     percent: Int,
     badge: BatteryBadge?,
     height: Dp,
-    isBodyCentered: Boolean = false,
+    isBodyCentered: Boolean,
 ) {
     val color = LocalContentColor.current
     val digits = remember(percent) { glyphsOf(percent.toString()) }

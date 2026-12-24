@@ -121,11 +121,11 @@ private constructor(
     }
 
     override fun releaseClusterDisplay() {
-        call("Releasing the cluster display", { null }, ::releaseCluster)
+        call("Releasing the cluster display") { releaseCluster() }
     }
 
     override fun sendTouch(eventTimeNanos: Long, touch: Touch) {
-        call("Sending a touch to the car display $id", { null }) {
+        call("Sending a touch to the car display $id") {
             display.onTouch(eventTimeNanos, touch)
         }
     }
@@ -147,7 +147,7 @@ private constructor(
     }
 
     override fun focus() {
-        call("Focusing the car display $id", { null }, tasks::focus)
+        call("Focusing the car display $id") { tasks.focus() }
     }
 
     override fun showTask(taskId: Int) {
@@ -178,7 +178,7 @@ private constructor(
     }
 
     override fun moveTasksToPhone() {
-        call("Moving the car display $id's tasks to the phone", { null }) { tasks.moveToPhone() }
+        call("Moving the car display $id's tasks to the phone") { tasks.moveToPhone() }
     }
 
     override fun release() {
@@ -224,7 +224,7 @@ private constructor(
         }
     }
 
-    private fun call(action: String, refusal: () -> String?, block: () -> Unit) {
+    private fun call(action: String, refusal: () -> String? = { null }, block: () -> Unit) {
         synchronized(lock) {
             if (isClosed) {
                 Log.w(TAG, "$action refused: the car display is released")

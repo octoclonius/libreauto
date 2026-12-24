@@ -8,7 +8,7 @@ internal class CallAccess(context: Context) {
 
     companion object {
         private const val TAG = "CallAccess"
-        private const val OP_MANAGE_ONGOING_CALLS = "android:manage_ongoing_calls"
+        private const val OP_MANAGE_ONGOING_CALLS = AppOpsManager.OPSTR_MANAGE_ONGOING_CALLS
     }
 
     private val appOps = context.getSystemService(AppOpsManager::class.java)
