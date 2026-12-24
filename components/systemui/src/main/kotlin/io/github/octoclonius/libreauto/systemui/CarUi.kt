@@ -48,6 +48,7 @@ internal class CarUi(
     private val callScreen = CallScreenState(callRepository, callUiStates, incomingCall.call)
     val navigation =
         CarNavigation(
+            context,
             session,
             tasks,
             isClusterProjected,
