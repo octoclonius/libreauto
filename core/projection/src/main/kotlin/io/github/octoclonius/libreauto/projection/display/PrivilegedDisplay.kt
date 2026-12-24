@@ -33,9 +33,7 @@ internal class PrivilegedDisplay(
 
     private val scope = CoroutineScope(Dispatchers.IO)
     private val lock = Any()
-    private var current: OwnedDisplay<IPrivilegedService>? = null
-    private var session: ICarDisplaySession? = null
-    private var tasks: IDisplayTaskListener? = null
+    private var current: CreatedDisplay? = null
 
     fun start() {
         scope.launch { privileged.service.collect(::follow) }
@@ -43,10 +41,7 @@ internal class PrivilegedDisplay(
 
     override fun close() {
         runBlocking { scope.coroutineContext.job.cancelAndJoin() }
-        synchronized(lock) {
-            current?.let(::release)
-            current = null
-        }
+        synchronized(lock) { release() }
     }
 
     fun resize(layout: CarLayout) {
@@ -54,7 +49,7 @@ internal class PrivilegedDisplay(
             this.layout = layout
             val display = current ?: return
             val apps = layout.apps
-            session?.call("resize the car display") {
+            display.session.call("resize the car display") {
                 it.resize(apps.width, apps.height, layout.appsDensity)
             } ?: return
             Log.i(
@@ -69,18 +64,12 @@ internal class PrivilegedDisplay(
         if (service == null) Log.i(TAG, "No car display while the privileged service isn't running")
         val remembered = carTasks.savedOpenTasks()
         synchronized(lock) {
-            val change = displayChange(current, service)
-            change.release?.let {
-                release(it)
-                current = null
-            }
-            change.createOn?.let { owner ->
-                current = create(owner, remembered)?.let { OwnedDisplay(owner, it) }
-            }
+            release()
+            current = service?.let { create(it, remembered) }
         }
     }
 
-    private fun create(service: IPrivilegedService, remembered: OpenTasks): Int? {
+    private fun create(service: IPrivilegedService, remembered: OpenTasks): CreatedDisplay? {
         val home = carDisplay.home.component
         val listener = carTasks.listener(home.packageName)
         val openTasks =
@@ -107,20 +96,23 @@ internal class PrivilegedDisplay(
             carTasks.onReleased(listener)
             return null
         }
-        session = created
-        tasks = listener
         Log.i(TAG, "The privileged service created the car display $id with the tasks $openTasks")
         carDisplay.onCreated(created, id, layout.format.density)
-        return id
+        return CreatedDisplay(id, created, listener)
     }
 
-    private fun release(display: OwnedDisplay<IPrivilegedService>) {
-        carDisplay.onReleased(display.id)
-        tasks?.let(carTasks::onReleased)
-        tasks = null
-        val released = session
-        session = null
-        released?.call("release the car display ${display.id}") { it.release() } ?: return
-        Log.i(TAG, "Released the car display ${display.id}")
+    private fun release() {
+        val released = current ?: return
+        current = null
+        carDisplay.onReleased(released.id)
+        carTasks.onReleased(released.tasks)
+        released.session.call("release the car display ${released.id}") { it.release() } ?: return
+        Log.i(TAG, "Released the car display ${released.id}")
     }
 }
+
+private class CreatedDisplay(
+    val id: Int,
+    val session: ICarDisplaySession,
+    val tasks: IDisplayTaskListener,
+)

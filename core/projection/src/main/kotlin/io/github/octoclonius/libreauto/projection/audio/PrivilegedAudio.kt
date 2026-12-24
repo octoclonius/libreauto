@@ -32,7 +32,6 @@ internal class PrivilegedAudio(
     }
 
     private var following: Job? = null
-    private var current: IPrivilegedService? = null
     private var session: ICarAudioSession? = null
     private val listener =
         object : IAudioActivityListener.Stub() {
@@ -58,7 +57,6 @@ internal class PrivilegedAudio(
     }
 
     private fun follow(service: IPrivilegedService?) {
-        if (service === current) return
         stop()
         onActivity(emptyList(), emptyList())
         onMicrophoneActivity(false)
@@ -70,7 +68,6 @@ internal class PrivilegedAudio(
             service.call("divert audio to the car") {
                 it.startAudio(outputs.toTypedArray(), input, listener)
             } ?: return
-        current = service
         session = started
         val pipes = started.call("take the car audio's pipes") { it.pipes } ?: return
         Log.i(
@@ -84,6 +81,5 @@ internal class PrivilegedAudio(
     private fun stop() {
         session?.call("stop the car audio") { it.stop() }
         session = null
-        current = null
     }
 }
