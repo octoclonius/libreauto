@@ -2,6 +2,8 @@ package io.github.octoclonius.libreauto.projection.display
 
 import android.util.Log
 import android.view.Surface
+import io.github.octoclonius.libreauto.car.api.height
+import io.github.octoclonius.libreauto.car.api.width
 import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 import io.github.octoclonius.libreauto.privileged.api.ICarDisplaySession
 import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener

@@ -4,8 +4,8 @@ import android.content.Context
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
+import io.github.octoclonius.libreauto.car.api.ScreenRect
 import io.github.octoclonius.libreauto.projection.BuildConfig
-import io.github.octoclonius.libreauto.projection.display.Area
 import io.github.octoclonius.libreauto.projection.display.CarLayout
 import io.github.octoclonius.libreauto.projection.singleThreadExecutor
 import java.io.BufferedWriter
@@ -134,7 +134,7 @@ internal class RecordingVideoProfiler(private val context: Context) : VideoProfi
         writer = null
     }
 
-    private fun frameArea(layout: CarLayout, area: Area): String {
+    private fun frameArea(layout: CarLayout, area: ScreenRect): String {
         val format = layout.format
         val left = format.margins.left + format.visibleX(area.left)
         val top = format.margins.top + format.visibleY(area.top)

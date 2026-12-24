@@ -55,6 +55,7 @@ import io.github.octoclonius.libreauto.car.designsystem.theme.CALL_NOTIFICATION_
 import io.github.octoclonius.libreauto.car.designsystem.theme.CALL_NOTIFICATION_DECLINE_COLOR
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarSpacing
 import io.github.octoclonius.libreauto.systemui.R
+import io.github.octoclonius.libreauto.systemui.notifications.IconCircle
 import io.github.octoclonius.libreauto.systemui.rail.RAIL_ICON_SIZE
 
 internal val CALL_SCREEN_AVATAR_SIZE = 104.dp
@@ -69,10 +70,13 @@ private val KEY_GAP = CarSpacing.small
 private val KEY_MAX_WIDTH = 200.dp
 private val KEY_MAX_HEIGHT = 72.dp
 private const val KEYPAD_COLUMNS = 3
-private const val KEYPAD_LAYOUT = "123456789*0#"
-private const val KEYS = "0123456789*#"
-private val KEY_TO_CHARS =
-    listOf("+", "", "ABC", "DEF", "GHI", "JKL", "MNO", "PQRS", "TUV", "WXYZ", "", "")
+private val KEYPAD_ROWS =
+    listOf(
+        listOf('1' to "", '2' to "ABC", '3' to "DEF"),
+        listOf('4' to "GHI", '5' to "JKL", '6' to "MNO"),
+        listOf('7' to "PQRS", '8' to "TUV", '9' to "WXYZ"),
+        listOf('*' to "", '0' to "+", '#' to ""),
+    )
 
 private val AUDIO_OUTPUT_ROW_HEIGHT = 72.dp
 
@@ -156,11 +160,7 @@ private fun HeldCallRow(heldCaller: Caller?) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (heldCaller == null) return@Row
-        Box(
-            Modifier.size(HELD_CALL_ICON_CIRCLE_SIZE)
-                .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
+        IconCircle(HELD_CALL_ICON_CIRCLE_SIZE) {
             Icon(
                 painterResource(R.drawable.ic_phone_paused),
                 contentDescription = null,
@@ -218,7 +218,7 @@ private fun CallerRow(uiState: CallUiState, modifier: Modifier) {
 private fun Keypad(keypad: CallScreenKeypad, onAction: (CallAction) -> Unit, modifier: Modifier) {
     val digitsStyle = MaterialTheme.typography.headlineMedium
     val digitsHeight = with(LocalDensity.current) { digitsStyle.lineHeight.toDp() }
-    val rows = KEYPAD_LAYOUT.length / KEYPAD_COLUMNS
+    val rows = KEYPAD_ROWS.size
     BoxWithConstraints(
         modifier
             .fillMaxWidth()
@@ -242,11 +242,12 @@ private fun Keypad(keypad: CallScreenKeypad, onAction: (CallAction) -> Unit, mod
                     maxLines = 1,
                     overflow = TextOverflow.StartEllipsis,
                 )
-                KEYPAD_LAYOUT.chunked(KEYPAD_COLUMNS).forEach { row ->
+                KEYPAD_ROWS.forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(KEY_GAP)) {
-                        row.forEach { key ->
+                        row.forEach { (key, letters) ->
                             KeypadKey(
                                 key,
+                                letters,
                                 keypad.toneCallId,
                                 onAction,
                                 Modifier.width(keyWidth).height(keyHeight),
@@ -262,6 +263,7 @@ private fun Keypad(keypad: CallScreenKeypad, onAction: (CallAction) -> Unit, mod
 @Composable
 private fun KeypadKey(
     key: Char,
+    letters: String,
     toneCallId: Int?,
     onAction: (CallAction) -> Unit,
     modifier: Modifier,
@@ -297,7 +299,6 @@ private fun KeypadKey(
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
-            val letters = KEY_TO_CHARS[KEYS.indexOf(key)]
             if (letters.isNotEmpty()) {
                 Text(
                     letters,

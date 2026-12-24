@@ -4,6 +4,8 @@ import android.view.Surface
 import io.github.octoclonius.libreauto.car.api.CarGeometry
 import io.github.octoclonius.libreauto.car.api.ScreenRect
 import io.github.octoclonius.libreauto.car.api.contains
+import io.github.octoclonius.libreauto.car.api.height
+import io.github.octoclonius.libreauto.car.api.width
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -58,6 +60,6 @@ internal class SystemUiDisplay {
             layout.systemUi.height,
             layout.format.density,
             layout.geometry,
-            layout.apps.toScreenRect(),
+            layout.apps,
         )
 }

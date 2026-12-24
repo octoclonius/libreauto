@@ -5,7 +5,6 @@ import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.provider.Settings
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -85,9 +84,6 @@ private fun settingsUiState(context: Context, listener: ComponentName): Settings
         isContactsAllowed = context.isGranted(Manifest.permission.READ_CONTACTS),
         isPhoneAllowed = context.isGranted(Manifest.permission.READ_PHONE_STATE),
     )
-
-private fun Context.isGranted(permission: String): Boolean =
-    checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
 private fun notificationAccessPage(listener: ComponentName): Intent =
     Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)

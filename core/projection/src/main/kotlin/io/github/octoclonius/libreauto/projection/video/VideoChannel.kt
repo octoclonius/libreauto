@@ -1,7 +1,9 @@
 package io.github.octoclonius.libreauto.projection.video
 
 import android.util.Log
+import io.github.octoclonius.libreauto.car.api.NO_INSETS
 import io.github.octoclonius.libreauto.car.api.appsArea
+import io.github.octoclonius.libreauto.car.api.cutoutInsets
 import io.github.octoclonius.libreauto.car.api.isEmpty
 import io.github.octoclonius.libreauto.projection.channel.CarChannel
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
@@ -16,7 +18,6 @@ import io.github.octoclonius.libreauto.protocol.control.MessageType
 import io.github.octoclonius.libreauto.protocol.control.ProtocolVersion
 import io.github.octoclonius.libreauto.protocol.control.UiConfig
 import io.github.octoclonius.libreauto.protocol.control.VideoConfig
-import io.github.octoclonius.libreauto.protocol.media.CarInsets
 import io.github.octoclonius.libreauto.protocol.media.MediaMessageType
 import io.github.octoclonius.libreauto.protocol.media.VideoCodec
 import io.github.octoclonius.libreauto.protocol.media.VideoFormat
@@ -330,7 +331,10 @@ internal class VideoChannel(
                     "is kept out of the layout",
             )
         }
-        if (format.cutouts.isNotEmpty() && format.displayCutoutInsets == CarInsets.NONE) {
+        if (
+            format.cutouts.isNotEmpty() &&
+                carGeometry(format, isDriverOnRight).cutoutInsets == NO_INSETS
+        ) {
             Log.w(
                 TAG,
                 "Ignored the cutout ${format.cutouts.first()} of $source: " +

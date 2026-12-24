@@ -3,6 +3,7 @@ package io.github.octoclonius.libreauto.projection.display
 import android.view.Surface
 import io.github.octoclonius.libreauto.car.api.CarGeometry
 import io.github.octoclonius.libreauto.car.api.ScreenInsets
+import io.github.octoclonius.libreauto.car.api.ScreenRect
 import io.github.octoclonius.libreauto.projection.closeAll
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
@@ -28,7 +29,7 @@ internal class MainScreen(
 
     override fun getProvidedInsets(geometry: CarGeometry): ScreenInsets? = systemUiInsets(geometry)
 
-    override fun areas(layout: CarLayout): List<Area> = listOf(layout.apps, layout.systemUi)
+    override fun areas(layout: CarLayout): List<ScreenRect> = listOf(layout.apps, layout.systemUi)
 
     override fun onCarDensity(carDensity: Int?) {
         displays.car.onCarDensity(carDensity)

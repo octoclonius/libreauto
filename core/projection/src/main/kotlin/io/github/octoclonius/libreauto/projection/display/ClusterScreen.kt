@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import io.github.octoclonius.libreauto.car.api.CarGeometry
 import io.github.octoclonius.libreauto.car.api.NO_INSETS
 import io.github.octoclonius.libreauto.car.api.ScreenInsets
+import io.github.octoclonius.libreauto.car.api.ScreenRect
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
 import io.github.octoclonius.libreauto.projection.video.VideoCompositor
 import kotlinx.coroutines.CoroutineScope
@@ -28,7 +29,7 @@ internal class ClusterScreen(
 
     override fun getProvidedInsets(geometry: CarGeometry): ScreenInsets = NO_INSETS
 
-    override fun areas(layout: CarLayout): List<Area> = listOf(layout.apps)
+    override fun areas(layout: CarLayout): List<ScreenRect> = listOf(layout.apps)
 
     override fun onVideoFocus(isProjected: Boolean) {
         displays.clusterVideoFocus.onVideoFocus(isProjected)

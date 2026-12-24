@@ -61,6 +61,7 @@ import io.github.octoclonius.libreauto.car.api.CarStatusBar
 import io.github.octoclonius.libreauto.car.designsystem.component.AppIcon
 import io.github.octoclonius.libreauto.car.designsystem.component.BatteryBadge
 import io.github.octoclonius.libreauto.car.designsystem.component.BatteryIndicator
+import io.github.octoclonius.libreauto.car.designsystem.component.CloseIcon
 import io.github.octoclonius.libreauto.car.designsystem.component.GlyphText
 import io.github.octoclonius.libreauto.car.designsystem.component.SquircleButton
 import io.github.octoclonius.libreauto.car.designsystem.component.dismissOnTouchDown
@@ -379,12 +380,7 @@ private fun AppSlot(
                     Modifier.fillMaxSize().background(MaterialTheme.colorScheme.error, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(
-                        painterResource(R.drawable.ic_close),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onError,
-                        modifier = Modifier.size(CLOSE_ICON_SIZE),
-                    )
+                    CloseIcon(MaterialTheme.colorScheme.onError, Modifier.size(CLOSE_ICON_SIZE))
                 }
             } else {
                 AppIcon(app.icon, RAIL_ICON_SIZE)

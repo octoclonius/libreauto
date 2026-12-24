@@ -41,7 +41,17 @@ internal class VideoStream(
     }
 
     fun resume() {
-        val started = VideoEncoder(channel, { layout }, codec, maxUnacked, session, send, profiler)
+        val started =
+            VideoEncoder(
+                channel,
+                { layout },
+                codec,
+                maxUnacked,
+                bitRate(layout.format),
+                session,
+                send,
+                profiler,
+            )
         encoder = started
         executor.execute {
             val current = compositor

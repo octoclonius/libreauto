@@ -17,6 +17,7 @@ import android.provider.Settings
 import android.telephony.SubscriptionManager
 import android.telephony.TelephonyCallback
 import android.telephony.TelephonyManager
+import io.github.octoclonius.libreauto.systemui.isGranted
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -68,8 +69,7 @@ class PhoneSettingsRepository(private val context: Context) {
                             0,
                         ) == BLUETOOTH_ON,
                     isBluetoothToggleAllowed =
-                        context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) ==
-                            PackageManager.PERMISSION_GRANTED,
+                        context.isGranted(Manifest.permission.BLUETOOTH_CONNECT),
                     isMobileDataOn = @SuppressLint("MissingPermission") telephony?.isDataEnabled,
                     isAirplaneModeOn = isAirplaneModeOn(context),
                     isDoNotDisturbOn =

@@ -9,7 +9,6 @@ import io.github.octoclonius.libreauto.projection.certificate.CertificateReposit
 import io.github.octoclonius.libreauto.projection.channel.CarLink
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
 import io.github.octoclonius.libreauto.projection.channel.logUnhandled
-import io.github.octoclonius.libreauto.projection.roles.CarComponentRepository
 import io.github.octoclonius.libreauto.projection.roles.CarComponents
 import io.github.octoclonius.libreauto.projection.roles.CarLauncherRepository
 import io.github.octoclonius.libreauto.projection.roles.CarSystemUiRepository
@@ -195,18 +194,9 @@ internal class CarConnection(
     }
 
     private suspend fun components(): CarComponents? {
-        val launcher = launchers.chosen("car launcher") ?: return null
-        val systemUi = systemUis.chosen("car system UI") ?: return null
+        val launcher = launchers.resolveChoice() ?: return null
+        val systemUi = systemUis.resolveChoice() ?: return null
         return CarComponents(launcher, systemUi)
-    }
-
-    private suspend fun <T> CarComponentRepository<T>.chosen(role: String): T? {
-        val choice = this.choice.first()
-        if (choice == null) {
-            Log.w(TAG, "No $role chosen, and no single $role is signed with LibreAuto's key")
-            return null
-        }
-        return resolveOrNull(choice)
     }
 
     private suspend fun credentials(): FetchResult.Success? {

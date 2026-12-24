@@ -1,7 +1,7 @@
 package io.github.octoclonius.libreauto.projection.input
 
+import io.github.octoclonius.libreauto.car.api.ScreenRect
 import io.github.octoclonius.libreauto.privileged.api.MAX_POINTERS
-import io.github.octoclonius.libreauto.projection.display.Area
 import io.github.octoclonius.libreauto.protocol.input.InputReport
 import io.github.octoclonius.libreauto.protocol.input.TouchAction
 import io.github.octoclonius.libreauto.protocol.media.VideoFormat
@@ -40,5 +40,5 @@ internal fun Touch.onDisplay(format: VideoFormat): Touch =
             }
     )
 
-internal fun Touch.relativeTo(area: Area): Touch =
+internal fun Touch.relativeTo(area: ScreenRect): Touch =
     copy(pointers = pointers.map { it.copy(x = it.x - area.left, y = it.y - area.top) })

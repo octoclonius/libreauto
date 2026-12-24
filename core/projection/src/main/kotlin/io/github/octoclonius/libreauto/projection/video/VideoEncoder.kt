@@ -22,6 +22,7 @@ internal class VideoEncoder(
     private val layout: () -> CarLayout,
     private val codec: VideoCodec,
     private val maxUnacked: Int,
+    @Volatile private var bitRate: Int,
     val session: Int,
     private val send: (type: Int, body: ByteArray) -> Boolean,
     private val profiler: VideoProfiler,
@@ -38,13 +39,6 @@ internal class VideoEncoder(
     private val sentActions = FrameSentActions()
     @Volatile private var isClosed = false
     @Volatile private var mediaCodec: MediaCodec? = null
-    @Volatile
-    private var bitRate =
-        EncoderSettings.bitRate(
-            codec,
-            layout().format.pixelsOutsideCutouts,
-            layout().format.framesPerSecond,
-        )
 
     fun acknowledge(count: Int) {
         lock.withLock {

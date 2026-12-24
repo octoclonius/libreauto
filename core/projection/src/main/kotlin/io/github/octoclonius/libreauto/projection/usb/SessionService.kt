@@ -160,5 +160,5 @@ class SessionService : Service() {
     }
 }
 
-private fun Intent.accessory(): UsbAccessory? =
+internal fun Intent.accessory(): UsbAccessory? =
     getParcelableExtra(UsbManager.EXTRA_ACCESSORY, UsbAccessory::class.java)
