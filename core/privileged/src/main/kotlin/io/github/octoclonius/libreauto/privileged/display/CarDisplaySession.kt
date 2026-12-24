@@ -7,6 +7,7 @@ import android.os.IBinder
 import android.os.Parcel
 import android.util.Log
 import android.view.Surface
+import io.github.octoclonius.libreauto.privileged.api.DisplaySize
 import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 import io.github.octoclonius.libreauto.privileged.api.ICarDisplaySession
 import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener
@@ -43,9 +44,7 @@ private constructor(
             keys: DisplayKeys,
             appUid: Int,
             surface: Surface,
-            width: Int,
-            height: Int,
-            densityDpi: Int,
+            size: DisplaySize,
             home: ComponentName,
             systemUiPackage: String,
             savedTasks: List<DisplayTask>,
@@ -59,9 +58,7 @@ private constructor(
                         association,
                         ambientDisplay,
                         surface,
-                        width,
-                        height,
-                        densityDpi,
+                        size,
                         home,
                     )
                 }
@@ -101,27 +98,25 @@ private constructor(
         return super.onTransact(code, data, reply, flags)
     }
 
-    override fun resize(width: Int, height: Int, densityDpi: Int) {
-        whileOpen("Resizing the car display $id") { display.resize(width, height, densityDpi) }
+    override fun resize(size: DisplaySize) {
+        whileOpen("Resizing the car display $id") { display.resize(size) }
     }
 
     override fun createClusterDisplay(
         surface: Surface,
-        width: Int,
-        height: Int,
-        densityDpi: Int,
+        size: DisplaySize,
         blankActivity: PendingIntent,
     ) {
         whileOpen("Creating the cluster display") {
-            val created = display.createClusterDisplay(surface, width, height, densityDpi)
+            val created = display.createClusterDisplay(surface, size)
             cluster = created
             tasks.onClusterCreated(created.id, blankActivity)
         }
     }
 
-    override fun resizeClusterDisplay(width: Int, height: Int, densityDpi: Int) {
+    override fun resizeClusterDisplay(size: DisplaySize) {
         whileOpen("Resizing the cluster display") {
-            checkNotNull(cluster) { "There's no cluster display" }.resize(width, height, densityDpi)
+            checkNotNull(cluster) { "There's no cluster display" }.resize(size)
         }
     }
 

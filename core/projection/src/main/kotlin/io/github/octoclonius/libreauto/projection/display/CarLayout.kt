@@ -6,6 +6,7 @@ import io.github.octoclonius.libreauto.car.api.ScreenInsets
 import io.github.octoclonius.libreauto.car.api.ScreenRect
 import io.github.octoclonius.libreauto.car.api.height
 import io.github.octoclonius.libreauto.car.api.width
+import io.github.octoclonius.libreauto.privileged.api.DisplaySize
 import io.github.octoclonius.libreauto.protocol.media.CarInsets
 import io.github.octoclonius.libreauto.protocol.media.VideoFormat
 
@@ -17,7 +18,10 @@ internal data class CarLayout(
     val systemUi: ScreenRect,
     val apps: ScreenRect,
     val appsDensity: Int,
-)
+) {
+    val appsSize: DisplaySize
+        get() = DisplaySize(apps.width, apps.height, appsDensity)
+}
 
 internal fun carGeometry(format: VideoFormat, isDriverOnRight: Boolean): CarGeometry =
     CarGeometry(
