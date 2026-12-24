@@ -6,7 +6,6 @@ import android.content.Context
 import android.os.Process
 import android.os.SystemClock
 import android.util.Log
-import io.github.octoclonius.libreauto.privileged.userId
 import java.util.concurrent.TimeUnit
 
 internal class CompanionAssociation(private val context: Context) {
@@ -80,7 +79,7 @@ internal class CompanionAssociation(private val context: Context) {
                 "cmd",
                 "companiondevice",
                 "associate",
-                Process.myUserHandle().userId.toString(),
+                Process.myUserHandle().identifier.toString(),
                 context.packageName,
                 *arguments,
             )

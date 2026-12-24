@@ -1,6 +1,5 @@
 package io.github.octoclonius.libreauto.privileged.tasks
 
-import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.app.ActivityTaskManager
 import android.app.PendingIntent
@@ -13,7 +12,6 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.util.Log
 import android.view.Display
-import android.window.WindowContainerToken
 import android.window.WindowContainerTransaction
 import android.window.WindowOrganizer
 import io.github.octoclonius.libreauto.privileged.api.DisplayTask
@@ -37,8 +35,6 @@ internal class DisplayTasks(
 
     companion object {
         private const val TAG = "DisplayTasks"
-        private val DISPLAY_ID = TaskInfo::class.java.getField("displayId")
-        private val TOKEN = TaskInfo::class.java.getField("token")
     }
 
     private val taskManager = ActivityTaskManager.getInstance()
@@ -103,7 +99,6 @@ internal class DisplayTasks(
         refresh()
     }
 
-    @SuppressLint("MissingPermission")
     fun show(taskId: Int) {
         show(taskId, displayId)
         activityManager.moveTaskToFront(
@@ -131,11 +126,7 @@ internal class DisplayTasks(
         containedCall(TAG, "Leaving the task ${blank.taskId} out of Recents") {
             WindowOrganizer()
                 .applyTransaction(
-                    WindowContainerTransaction()
-                        .setTaskForceExcludedFromRecents(
-                            TOKEN.get(blank) as WindowContainerToken,
-                            true,
-                        )
+                    WindowContainerTransaction().setTaskForceExcludedFromRecents(blank.token, true)
                 )
         }
     }
@@ -283,7 +274,7 @@ internal class DisplayTasks(
         return taskService.allRootTaskInfos
             .filter { it.isRunning }
             .mapNotNull { task ->
-                val taskDisplayId = DISPLAY_ID.getInt(task)
+                val taskDisplayId = task.displayId
                 if (taskDisplayId != displayId && taskDisplayId != cluster) return@mapNotNull null
                 task.packageName?.let {
                     DisplayTask(

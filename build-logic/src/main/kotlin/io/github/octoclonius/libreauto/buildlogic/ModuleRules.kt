@@ -23,7 +23,7 @@ private val CORE_DEPENDENCIES =
                 ":shared:packages",
                 ":shared:telecom",
             ),
-        ":core:privileged" to setOf(":api:car-api", ":core:hidden-api", ":core:privileged-api"),
+        ":core:privileged" to setOf(":api:car-api", ":core:privileged-api"),
     )
 
 internal fun moduleRuleViolation(from: String, to: String): String? {

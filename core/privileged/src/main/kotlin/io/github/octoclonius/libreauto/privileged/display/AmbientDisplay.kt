@@ -20,13 +20,6 @@ internal class AmbientDisplay(context: Context) {
     }
 
     private fun setSuppressed(isSuppressed: Boolean) {
-        PowerManager::class
-            .java
-            .getMethod(
-                "suppressAmbientDisplay",
-                String::class.java,
-                Boolean::class.javaPrimitiveType,
-            )
-            .invoke(powerManager, TOKEN, isSuppressed)
+        powerManager.suppressAmbientDisplay(TOKEN, isSuppressed)
     }
 }

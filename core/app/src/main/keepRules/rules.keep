@@ -1,3 +1,4 @@
 -keep class io.github.octoclonius.libreauto.privileged.PrivilegedService {
     <init>(android.content.Context);
 }
+-dontwarn sun.misc.Cleaner

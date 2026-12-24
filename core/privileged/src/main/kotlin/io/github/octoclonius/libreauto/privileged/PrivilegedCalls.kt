@@ -25,7 +25,7 @@ internal fun <T> containedCall(tag: String, action: String, call: () -> T): T? =
     try {
         call()
     } catch (e: Throwable) {
-        Log.e(tag, "$action failed", e.containedCause())
+        Log.e(tag, "$action failed", e.containedFailure())
         null
     }
 
@@ -47,7 +47,7 @@ internal fun <T> reportingCall(
     try {
         return call()
     } catch (e: Throwable) {
-        val cause = e.containedCause()
+        val cause = e.containedFailure()
         onFailure()
         Log.e(tag, "$action failed", cause)
         throw IllegalStateException(
