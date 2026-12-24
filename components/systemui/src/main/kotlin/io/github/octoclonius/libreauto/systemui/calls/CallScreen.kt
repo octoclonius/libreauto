@@ -33,7 +33,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -220,7 +219,6 @@ private fun Keypad(keypad: CallScreenKeypad, onAction: (CallAction) -> Unit, mod
     val digitsStyle = MaterialTheme.typography.headlineMedium
     val digitsHeight = with(LocalDensity.current) { digitsStyle.lineHeight.toDp() }
     val rows = KEYPAD_LAYOUT.length / KEYPAD_COLUMNS
-    DisposableEffect(Unit) { onDispose { onAction(CallAction.StopDtmfTone) } }
     BoxWithConstraints(
         modifier
             .fillMaxWidth()
@@ -282,12 +280,12 @@ private fun KeypadKey(
                         val press = PressInteraction.Press(offset)
                         interactions.emit(press)
                         currentToneCallId?.let { currentOnAction(CallAction.PlayDtmfTone(it, key)) }
-                        val isReleased = tryAwaitRelease()
-                        currentOnAction(CallAction.StopDtmfTone)
-                        interactions.emit(
-                            if (isReleased) PressInteraction.Release(press)
-                            else PressInteraction.Cancel(press)
-                        )
+                        try {
+                            tryAwaitRelease()
+                        } finally {
+                            currentOnAction(CallAction.StopDtmfTone)
+                            interactions.tryEmit(PressInteraction.Release(press))
+                        }
                     }
                 )
             },
