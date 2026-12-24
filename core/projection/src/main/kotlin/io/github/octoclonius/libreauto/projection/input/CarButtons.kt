@@ -37,16 +37,16 @@ internal class CarButtons(
     companion object {
         private const val TAG = "CarButtons"
 
-        private val MEDIA_KEYS =
-            mapOf(
-                CarButton.PLAY_PAUSE to KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
-                CarButton.STOP to KeyEvent.KEYCODE_MEDIA_STOP,
-                CarButton.NEXT to KeyEvent.KEYCODE_MEDIA_NEXT,
-                CarButton.PREVIOUS to KeyEvent.KEYCODE_MEDIA_PREVIOUS,
-                CarButton.REWIND to KeyEvent.KEYCODE_MEDIA_REWIND,
-                CarButton.FAST_FORWARD to KeyEvent.KEYCODE_MEDIA_FAST_FORWARD,
-                CarButton.PLAY to KeyEvent.KEYCODE_MEDIA_PLAY,
-                CarButton.PAUSE to KeyEvent.KEYCODE_MEDIA_PAUSE,
+        private val MEDIA_BUTTONS =
+            setOf(
+                CarButton.PLAY_PAUSE,
+                CarButton.STOP,
+                CarButton.NEXT,
+                CarButton.PREVIOUS,
+                CarButton.REWIND,
+                CarButton.FAST_FORWARD,
+                CarButton.PLAY,
+                CarButton.PAUSE,
             )
     }
 
@@ -57,7 +57,7 @@ internal class CarButtons(
 
     fun onRelease(code: Int) {
         when (code) {
-            in MEDIA_KEYS -> audioManager.pressMediaKey(MEDIA_KEYS.getValue(code))
+            in MEDIA_BUTTONS -> audioManager.pressMediaKey(code)
             CarButton.MEDIA,
             CarButton.MUSIC -> showMediaApp()
             CarButton.NAVIGATION -> showMapsApp()
