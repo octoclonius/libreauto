@@ -136,7 +136,7 @@ private fun tiles(settings: PhoneSettingsState): List<SettingTile> =
             R.drawable.ic_mobile_data,
             R.string.mobile_data,
             settings.isMobileDataOn,
-            Settings.ACTION_NETWORK_OPERATOR_SETTINGS,
+            Settings.ACTION_MANAGE_ALL_SIM_PROFILES_SETTINGS,
         ),
         SettingTile(
             PhoneSetting.AIRPLANE_MODE,
@@ -248,7 +248,6 @@ private fun settingsPage(context: Context, tile: SettingTile): PendingIntent =
     PendingIntent.getActivity(
         context,
         tile.setting,
-        Intent(tile.page)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION),
+        Intent(tile.page).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
         PendingIntent.FLAG_IMMUTABLE,
     )
