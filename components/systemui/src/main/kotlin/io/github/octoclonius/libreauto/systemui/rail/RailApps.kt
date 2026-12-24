@@ -19,12 +19,7 @@ const val MAX_RAIL_APPS = 4
 class RailApp(val task: CarTask, val label: String, val icon: Drawable)
 
 internal fun withoutClosed(state: CarTasksState, closed: Set<Int>): CarTasksState =
-    if (closed.isEmpty()) state
-    else
-        CarTasksState(
-            state.tasks.filter { it.taskId !in closed },
-            state.frontTaskId?.takeIf { it !in closed },
-        )
+    if (closed.isEmpty()) state else state.copy(tasks = state.tasks.filter { it.taskId !in closed })
 
 internal fun nextRailOrder(
     order: List<CarTask>,

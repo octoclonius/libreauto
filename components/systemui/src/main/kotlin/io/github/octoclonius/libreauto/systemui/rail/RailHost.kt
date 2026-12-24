@@ -70,7 +70,7 @@ internal class RailHost(
             isCallUnderWay = isCallUnderWay(phoneCalls),
             apps = apps.filter { it.task.taskId !in closedTaskIds },
             closingTaskId = closingTaskId,
-            isAppInFront = shownTasks.frontTaskId != null || shownCallScreen != null,
+            isAppInFront = shownTasks.isAppInFront || shownCallScreen != null,
             actions = actions,
             onCancelClose = { state.cancelClosing() },
             onShownCount = { shownCount.value = it },

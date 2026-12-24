@@ -10,17 +10,20 @@ class CarTasksTest {
     private val home = "io.github.octoclonius.libreauto"
     private val systemUi = "io.github.octoclonius.libreauto.systemui"
 
+    private val CarTasksState.frontTaskId: Int?
+        get() = tasks.singleOrNull { it.isInFront }?.taskId
+
     @Test
     fun theHomeIsLeftOut() {
         val state = carTasks(listOf(DisplayTask(1, "maps"), DisplayTask(2, home)), home, systemUi)
-        assertEquals(listOf(CarTask(1, "maps", false)), state.tasks)
+        assertEquals(listOf(CarTask(1, "maps", false, true)), state.tasks)
     }
 
     @Test
     fun theSystemUiIsLeftOut() {
         val state =
             carTasks(listOf(DisplayTask(3, systemUi), DisplayTask(1, "maps")), home, systemUi)
-        assertEquals(listOf(CarTask(1, "maps", false)), state.tasks)
+        assertEquals(listOf(CarTask(1, "maps", false, true)), state.tasks)
     }
 
     @Test
@@ -28,6 +31,7 @@ class CarTasksTest {
         val state =
             carTasks(listOf(DisplayTask(1, "maps"), DisplayTask(2, "music")), home, systemUi)
         assertEquals(1, state.frontTaskId)
+        assertEquals(true, state.isAppInFront)
     }
 
     @Test
@@ -39,12 +43,14 @@ class CarTasksTest {
                 systemUi,
             )
         assertEquals(1, state.frontTaskId)
+        assertEquals(true, state.isAppInFront)
     }
 
     @Test
     fun nothingIsInFrontWhileTheHomeIsOnTop() {
         val state = carTasks(listOf(DisplayTask(2, home), DisplayTask(1, "maps")), home, systemUi)
         assertEquals(null, state.frontTaskId)
+        assertEquals(false, state.isAppInFront)
     }
 
     @Test
@@ -56,12 +62,14 @@ class CarTasksTest {
                 systemUi,
             )
         assertEquals(null, state.frontTaskId)
+        assertEquals(false, state.isAppInFront)
     }
 
     @Test
     fun nothingIsInFrontWhileTheHomeIsOnTopOfALauncherThatIsAlsoTheSystemUi() {
         val state = carTasks(listOf(DisplayTask(2, home), DisplayTask(1, "maps")), home, home)
         assertEquals(null, state.frontTaskId)
+        assertEquals(false, state.isAppInFront)
     }
 
     @Test
@@ -93,8 +101,8 @@ class CarTasksTest {
                 home,
                 systemUi,
             )
-        assertEquals(listOf(CarTask(1, "maps", false)), state.tasks)
-        assertEquals(5, state.frontTaskId)
+        assertEquals(listOf(CarTask(1, "maps", false, false)), state.tasks)
+        assertEquals(true, state.isAppInFront)
     }
 
     @Test
@@ -105,8 +113,12 @@ class CarTasksTest {
                 home,
                 systemUi,
             )
-        assertEquals(listOf(CarTask(1, "maps", true), CarTask(4, "music", false)), state.tasks)
+        assertEquals(
+            listOf(CarTask(1, "maps", true, false), CarTask(4, "music", false, true)),
+            state.tasks,
+        )
         assertEquals(4, state.frontTaskId)
+        assertEquals(true, state.isAppInFront)
     }
 
     @Test
@@ -118,6 +130,7 @@ class CarTasksTest {
                 systemUi,
             )
         assertEquals(null, state.frontTaskId)
+        assertEquals(false, state.isAppInFront)
     }
 
     @Test
@@ -134,5 +147,6 @@ class CarTasksTest {
                 systemUi,
             )
         assertEquals(4, state.frontTaskId)
+        assertEquals(true, state.isAppInFront)
     }
 }

@@ -53,8 +53,8 @@ internal class CarSystemUiSession(
         displays.car.showHome()
     }
 
-    override fun showAllApps() {
-        displays.car.showAllApps()
+    override fun toggleAllApps() {
+        displays.car.toggleAllApps()
     }
 
     override fun sendBack() {

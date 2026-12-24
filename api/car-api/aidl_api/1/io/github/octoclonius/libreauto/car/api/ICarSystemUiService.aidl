@@ -18,16 +18,16 @@
 
 package io.github.octoclonius.libreauto.car.api;
 interface ICarSystemUiService {
-  oneway void startSession(int coreApiVersion, io.github.octoclonius.libreauto.car.api.ICarSystemUiSession session, in io.github.octoclonius.libreauto.car.api.CarStatusBar statusBar) = 2;
+  oneway void startSession(int coreApiVersion, io.github.octoclonius.libreauto.car.api.ICarSystemUiSession session, in io.github.octoclonius.libreauto.car.api.CarStatusBar statusBar) = 1;
+  oneway void endSession() = 2;
   io.github.octoclonius.libreauto.car.api.ScreenInsets getProvidedInsets(in io.github.octoclonius.libreauto.car.api.CarGeometry geometry) = 3;
   oneway void onLayoutChanged(in io.github.octoclonius.libreauto.car.api.CarGeometry geometry, in io.github.octoclonius.libreauto.car.api.ScreenRect apps) = 4;
   oneway void attachSurface(in android.view.Surface surface, int width, int height, int densityDpi) = 5;
   oneway void detachSurface() = 6;
-  oneway void onTasksChanged(in List<io.github.octoclonius.libreauto.car.api.CarTask> tasks, int frontTaskId) = 7;
-  oneway void onKey(int keyCode) = 8;
-  oneway void onTouchEvent(in android.view.MotionEvent event) = 9;
-  oneway void endSession() = 10;
+  oneway void onTouchEvent(in android.view.MotionEvent event) = 7;
+  oneway void onBack() = 8;
+  oneway void onTasksChanged(in List<io.github.octoclonius.libreauto.car.api.CarTask> tasks, boolean isAppInFront) = 9;
+  oneway void onClusterProjectionChanged(boolean isProjected) = 10;
   oneway void closeSystemDialogs() = 11;
   oneway void showInCallScreen() = 12;
-  oneway void onClusterVideoFocusChanged(boolean isProjected) = 13;
 }

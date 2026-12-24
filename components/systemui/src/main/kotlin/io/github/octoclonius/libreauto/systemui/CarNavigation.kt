@@ -34,7 +34,7 @@ internal class CarNavigation(
 
     override fun onAppsButton() {
         quickSettings.close()
-        if (callScreen.close() || isAppInFront()) session.showHome() else session.showAllApps()
+        if (callScreen.close() || isAppInFront()) session.showHome() else session.toggleAllApps()
     }
 
     fun onCloseSystemDialogs() {
@@ -115,5 +115,5 @@ internal class CarNavigation(
         session.closeTask(task.taskId)
     }
 
-    private fun isAppInFront(): Boolean = tasks.value.frontTaskId != null
+    private fun isAppInFront(): Boolean = tasks.value.isAppInFront
 }

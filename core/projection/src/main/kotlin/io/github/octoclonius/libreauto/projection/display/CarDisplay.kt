@@ -18,8 +18,8 @@ internal class CarDisplay(val home: CarHome) {
         call("show the home") { it.showActivity(home.intent) }
     }
 
-    fun showAllApps() {
-        call("show all apps") { it.showActivity(home.allAppsIntent) }
+    fun toggleAllApps() {
+        call("open or close all apps") { it.showActivity(home.allAppsIntent) }
     }
 
     fun showActivity(activity: PendingIntent) {

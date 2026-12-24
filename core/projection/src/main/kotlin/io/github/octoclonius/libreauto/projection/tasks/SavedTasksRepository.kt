@@ -39,7 +39,7 @@ internal class SavedTasksRepository(
 internal fun savedTasks(state: CarTasksState, pendingClusterTaskId: Int?): SavedTasks =
     SavedTasks(
         state.tasks.map { SavedTask(it.taskId, it.packageName) },
-        state.frontTaskId,
+        state.tasks.firstOrNull { it.isInFront }?.taskId,
         state.tasks.firstOrNull { it.isOnCluster }?.taskId ?: pendingClusterTaskId,
     )
 

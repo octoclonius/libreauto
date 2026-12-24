@@ -7,7 +7,6 @@ import android.content.pm.PackageManager
 import android.media.AudioManager
 import android.telecom.TelecomManager
 import android.util.Log
-import android.view.KeyEvent
 import io.github.octoclonius.libreauto.car.api.CarTask
 import io.github.octoclonius.libreauto.projection.calls.PhoneCalls
 import io.github.octoclonius.libreauto.projection.display.CarDisplay
@@ -68,7 +67,7 @@ internal class CarButtons(
                 }
             CarButton.BACK ->
                 if (video.isProjected) {
-                    systemUi.onKey(KeyEvent.KEYCODE_BACK)
+                    systemUi.onBack()
                 } else {
                     Log.i(TAG, "Dropped the car's BACK: the car shows its own screen")
                 }
