@@ -12,6 +12,7 @@ import android.os.UserManager
 import android.util.Log
 import io.github.octoclonius.libreauto.car.designsystem.icon.loadCarAppIcon
 import io.github.octoclonius.libreauto.car.designsystem.icon.withAppResources
+import io.github.octoclonius.libreauto.systemui.card.CARD_IMAGE_SIZE
 
 private val ICON_APP_FLAGS =
     PackageManager.ApplicationInfoFlags.of(
@@ -75,7 +76,7 @@ internal class NotificationUiStateLoader(private val context: Context) {
             notification.user.takeIf { it in userManager.userProfiles } ?: Process.myUserHandle()
         return App(
             info.loadLabel(packageManager).toString(),
-            loadCarAppIcon(packageManager, info, user, carDensity, NOTIFICATION_ICON_SIZE),
+            loadCarAppIcon(packageManager, info, user, carDensity, CARD_IMAGE_SIZE),
             isHeadlessSystemApp =
                 (info.flags and ApplicationInfo.FLAG_SYSTEM) != 0 &&
                     launcherApps.getActivityList(info.packageName, user).isEmpty(),

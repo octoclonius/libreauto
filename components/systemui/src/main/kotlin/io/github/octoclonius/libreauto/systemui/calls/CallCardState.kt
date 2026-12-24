@@ -1,5 +1,6 @@
 package io.github.octoclonius.libreauto.systemui.calls
 
+import io.github.octoclonius.libreauto.systemui.card.CARD_IMAGE_SIZE
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -18,7 +19,7 @@ internal class CallCardState(
         uiStateLoader
             .of(
                 combine(repository.calls, popUpCall, ::listedCall).distinctUntilChanged(),
-                CALLER_AVATAR_SIZE,
+                CARD_IMAGE_SIZE,
             )
             .stateIn(scope, SharingStarted.Eagerly, null)
 

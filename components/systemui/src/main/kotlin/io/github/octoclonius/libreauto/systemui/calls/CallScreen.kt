@@ -39,7 +39,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -51,11 +50,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import io.github.octoclonius.libreauto.car.designsystem.theme.CALL_NOTIFICATION_ANSWER_COLOR
-import io.github.octoclonius.libreauto.car.designsystem.theme.CALL_NOTIFICATION_DECLINE_COLOR
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarSpacing
 import io.github.octoclonius.libreauto.systemui.R
-import io.github.octoclonius.libreauto.systemui.notifications.IconCircle
+import io.github.octoclonius.libreauto.systemui.card.IconCircle
 import io.github.octoclonius.libreauto.systemui.rail.RAIL_ICON_SIZE
 
 internal val CALL_SCREEN_AVATAR_SIZE = 104.dp
@@ -133,22 +130,9 @@ private fun RingingButtons(uiState: CallScreenUiState.Ringing, onAction: (CallAc
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(BUTTON_GAP)) {
-            PillButton(
-                CALL_NOTIFICATION_DECLINE_COLOR,
-                R.drawable.ic_call_end,
-                R.string.decline,
-                Modifier.weight(1f),
-            ) {
-                onAction(CallAction.Reject(id))
-            }
-            PillButton(
-                CALL_NOTIFICATION_ANSWER_COLOR,
-                R.drawable.ic_call,
-                R.string.answer,
-                Modifier.weight(1f),
-            ) {
-                onAction(CallAction.Answer(id))
-            }
+            val modifier = Modifier.weight(1f).height(BUTTON_SIZE)
+            RejectButton({ onAction(CallAction.Reject(id)) }, modifier)
+            AnswerButton({ onAction(CallAction.Answer(id)) }, modifier)
         }
     }
 }
@@ -423,14 +407,10 @@ private fun CallButtons(buttons: CallScreenButtons, onAction: (CallAction) -> Un
     val fromEnd =
         listOf(
             ButtonSpot(DISCONNECT_BUTTON_WIDTH) {
-                PillButton(
-                    CALL_NOTIFICATION_DECLINE_COLOR,
-                    R.drawable.ic_call_end,
-                    R.string.hang_up,
-                    Modifier.width(DISCONNECT_BUTTON_WIDTH),
-                ) {
-                    onAction(buttons.disconnect)
-                }
+                DisconnectButton(
+                    { onAction(buttons.disconnect) },
+                    Modifier.size(DISCONNECT_BUTTON_WIDTH, BUTTON_SIZE),
+                )
             },
             ButtonSpot(BUTTON_SIZE) {
                 buttons.holdOrMerge?.let { HoldOrMergeButton(it, onAction) }
@@ -522,32 +502,6 @@ private fun ToggleButton(
             IconButtonDefaults.filledIconToggleButtonColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 contentColor = MaterialTheme.colorScheme.onSurface,
-            ),
-    ) {
-        Icon(
-            painterResource(icon),
-            stringResource(label),
-            Modifier.size(MEDIUM_ICON_BUTTON_ICON_SIZE),
-        )
-    }
-}
-
-@Composable
-private fun PillButton(
-    color: Color,
-    @DrawableRes icon: Int,
-    @StringRes label: Int,
-    modifier: Modifier,
-    onClick: () -> Unit,
-) {
-    FilledIconButton(
-        onClick,
-        modifier.height(BUTTON_SIZE),
-        shape = CircleShape,
-        colors =
-            IconButtonDefaults.filledIconButtonColors(
-                containerColor = color,
-                contentColor = Color.White,
             ),
     ) {
         Icon(
