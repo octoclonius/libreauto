@@ -3,25 +3,16 @@ package io.github.octoclonius.libreauto.systemui.calls
 import android.text.BidiFormatter
 import android.text.TextDirectionHeuristics
 import android.text.format.DateUtils
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -32,27 +23,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.octoclonius.libreauto.car.designsystem.component.AppIcon
-import io.github.octoclonius.libreauto.car.designsystem.theme.CALL_NOTIFICATION_ANSWER_COLOR
-import io.github.octoclonius.libreauto.car.designsystem.theme.CALL_NOTIFICATION_DECLINE_COLOR
-import io.github.octoclonius.libreauto.car.designsystem.theme.CarShapes
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarSpacing
 import io.github.octoclonius.libreauto.systemui.R
-import io.github.octoclonius.libreauto.systemui.notifications.IconCircle
-import io.github.octoclonius.libreauto.systemui.notifications.NOTIFICATION_ICON_SIZE
-import io.github.octoclonius.libreauto.systemui.notifications.cardTextStyle
-import io.github.octoclonius.libreauto.systemui.notifications.cardTitleStyle
+import io.github.octoclonius.libreauto.systemui.card.CARD_IMAGE_SIZE
+import io.github.octoclonius.libreauto.systemui.card.IconCircle
+import io.github.octoclonius.libreauto.systemui.card.SystemUiCard
 import io.github.octoclonius.libreauto.telecom.callDurationSeconds
 import kotlinx.coroutines.delay
 
-internal val CALLER_AVATAR_SIZE = NOTIFICATION_ICON_SIZE
 private val APP_BADGE_SIZE = 20.dp
 private val CALL_ICON_SIZE = 24.dp
-private val MEDIUM_ICON_BUTTON_CONTAINER_HEIGHT = 56.dp
-internal val MEDIUM_ICON_BUTTON_ICON_SIZE = 24.dp
 private val CALL_BUTTON_GAP = CarSpacing.extraLarge
 
 @Composable
@@ -63,73 +46,28 @@ internal fun CallCard(
     border: BorderStroke? = null,
     buttons: @Composable () -> Unit,
 ) {
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = CarShapes.largeIncreased,
-        color = color,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        border = border,
-    ) {
-        Row(
-            Modifier.padding(horizontal = CarSpacing.large, vertical = CarSpacing.medium),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            CallerAvatar(uiState, CALLER_AVATAR_SIZE)
-            Spacer(Modifier.width(CarSpacing.medium))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    callerText(uiState.call.caller),
-                    style = cardTitleStyle,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                uiState.subtitle?.let { subtitle ->
-                    Text(
-                        subtitleText(subtitle),
-                        style = cardTextStyle,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-            Spacer(Modifier.width(CarSpacing.medium))
-            buttons()
-        }
-    }
+    SystemUiCard(
+        callerText(uiState.call.caller),
+        uiState.subtitle?.let { subtitleText(it) },
+        color,
+        onClick,
+        border,
+        image = { CallerAvatar(uiState, CARD_IMAGE_SIZE) },
+        buttons = buttons,
+    )
 }
 
 @Composable
 internal fun RingingCallButtons(onReject: () -> Unit, onAnswer: () -> Unit) {
-    RoundButton(
-        stringResource(R.string.decline),
-        R.drawable.ic_call_end,
-        CALL_NOTIFICATION_DECLINE_COLOR,
-        onReject,
-    )
-    Spacer(Modifier.width(CALL_BUTTON_GAP))
-    RoundButton(
-        stringResource(R.string.answer),
-        R.drawable.ic_call,
-        CALL_NOTIFICATION_ANSWER_COLOR,
-        onAnswer,
-    )
-}
-
-@Composable
-internal fun DisconnectButton(onDisconnect: () -> Unit) {
-    RoundButton(
-        stringResource(R.string.hang_up),
-        R.drawable.ic_call_end,
-        CALL_NOTIFICATION_DECLINE_COLOR,
-        onDisconnect,
-    )
+    Row(horizontalArrangement = Arrangement.spacedBy(CALL_BUTTON_GAP)) {
+        RejectButton(onReject)
+        AnswerButton(onAnswer)
+    }
 }
 
 @Composable
 internal fun CallerAvatar(uiState: CallUiState, size: Dp) {
-    val scale = size / CALLER_AVATAR_SIZE
+    val scale = size / CARD_IMAGE_SIZE
     val photo = uiState.photo
     val appIcon = uiState.appIcon
     when {
@@ -155,27 +93,6 @@ internal fun CallerAvatar(uiState: CallUiState, size: Dp) {
                     modifier = Modifier.size(CALL_ICON_SIZE * scale),
                 )
             }
-    }
-}
-
-@Composable
-private fun RoundButton(
-    label: String,
-    @DrawableRes icon: Int,
-    color: Color,
-    onClick: () -> Unit,
-) {
-    FilledIconButton(
-        onClick,
-        Modifier.size(MEDIUM_ICON_BUTTON_CONTAINER_HEIGHT),
-        shape = CircleShape,
-        colors =
-            IconButtonDefaults.filledIconButtonColors(
-                containerColor = color,
-                contentColor = Color.White,
-            ),
-    ) {
-        Icon(painterResource(icon), label, Modifier.size(MEDIUM_ICON_BUTTON_ICON_SIZE))
     }
 }
 

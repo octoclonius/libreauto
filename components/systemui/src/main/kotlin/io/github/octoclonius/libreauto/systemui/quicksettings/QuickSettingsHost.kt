@@ -79,7 +79,7 @@ private fun CallEntry(uiState: CallUiState, state: CallCardState, onClick: (Phon
         if (isRinging) {
             RingingCallButtons(onReject = { state.reject(id) }, onAnswer = { state.answer(id) })
         } else {
-            DisconnectButton { state.disconnect(id) }
+            DisconnectButton({ state.disconnect(id) })
         }
     }
 }
