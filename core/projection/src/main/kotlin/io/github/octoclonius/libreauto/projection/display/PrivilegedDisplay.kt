@@ -82,7 +82,7 @@ internal class PrivilegedDisplay(
 
     private fun create(service: IPrivilegedService, remembered: OpenTasks): Int? {
         val home = carDisplay.home.component
-        val listener = carTasks.listener(home.packageName, remembered)
+        val listener = carTasks.listener(home.packageName)
         val openTasks =
             remembered.tasks.map {
                 DisplayTask(it.taskId, it.packageName, it.taskId == remembered.clusterTaskId)
