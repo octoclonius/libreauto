@@ -463,10 +463,10 @@ private fun Battery(battery: BatteryState, isBodyCentered: Boolean = false) {
 }
 
 @Composable
-private fun StatusIcon(@DrawableRes icon: Int, modifier: Modifier = Modifier) {
+private fun StatusIcon(@DrawableRes icon: Int) {
     Icon(
         painterResource(icon),
         contentDescription = null,
-        modifier = modifier.size(STATUS_ICON_SIZE),
+        modifier = Modifier.size(STATUS_ICON_SIZE),
     )
 }

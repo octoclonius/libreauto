@@ -87,17 +87,15 @@ fun BatteryIndicator(
     percent: Int,
     badge: BatteryBadge?,
     height: Dp,
-    modifier: Modifier = Modifier,
     isBodyCentered: Boolean = false,
-    color: Color = LocalContentColor.current,
 ) {
+    val color = LocalContentColor.current
     val digits = remember(percent) { glyphsOf(percent.toString()) }
     val end = badge?.let { it.glyph.width * (1 - BADGE_OVERLAP) } ?: (CAP_GAP + CAP_WIDTH)
     val width = BODY_WIDTH + end
     val unit = height / BODY_HEIGHT
     Canvas(
-        modifier
-            .padding(start = if (isBodyCentered) unit * end else 0.dp)
+        Modifier.padding(start = if (isBodyCentered) unit * end else 0.dp)
             .size(unit * width, height)
             .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
     ) {

@@ -59,12 +59,18 @@ private val CALL_BUTTON_GAP = CarSpacing.extraLarge
 internal fun CallCard(
     uiState: CallUiState,
     color: Color,
-    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
     border: BorderStroke? = null,
-    onClick: (() -> Unit)? = null,
     buttons: @Composable () -> Unit,
 ) {
-    val content: @Composable () -> Unit = {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = CarShapes.largeIncreased,
+        color = color,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        border = border,
+    ) {
         Row(
             Modifier.padding(horizontal = CarSpacing.large, vertical = CarSpacing.medium),
             verticalAlignment = Alignment.CenterVertically,
@@ -91,28 +97,6 @@ internal fun CallCard(
             Spacer(Modifier.width(CarSpacing.medium))
             buttons()
         }
-    }
-    val cardModifier = modifier.fillMaxWidth()
-    val contentColor = MaterialTheme.colorScheme.onSurface
-    if (onClick == null) {
-        Surface(
-            modifier = cardModifier,
-            shape = CarShapes.largeIncreased,
-            color = color,
-            contentColor = contentColor,
-            border = border,
-            content = content,
-        )
-    } else {
-        Surface(
-            onClick = onClick,
-            modifier = cardModifier,
-            shape = CarShapes.largeIncreased,
-            color = color,
-            contentColor = contentColor,
-            border = border,
-            content = content,
-        )
     }
 }
 

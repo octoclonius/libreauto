@@ -8,7 +8,6 @@ import android.util.Log
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -31,7 +30,6 @@ fun CarComponentRow(
     onClick: () -> Unit,
     onChoose: (PackageChoice) -> Unit,
     onDismissPicker: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val selection = state.selection
     StatusRow(
@@ -55,7 +53,6 @@ fun CarComponentRow(
                     }
             },
         onClick = onClick,
-        modifier = modifier,
         enabled = selection != PackageSelection.Loading && state.picker == null,
         trailingContent =
             ((selection as? PackageSelection.Selected)?.state as? CarComponentState.Success)
