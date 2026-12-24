@@ -4,11 +4,7 @@ import android.util.DisplayMetrics
 import io.github.octoclonius.libreauto.car.api.CarGeometry
 import io.github.octoclonius.libreauto.car.api.ScreenInsets
 import io.github.octoclonius.libreauto.car.api.ScreenRect
-import io.github.octoclonius.libreauto.car.api.appsArea
-import io.github.octoclonius.libreauto.car.api.cutoutInsets
 import io.github.octoclonius.libreauto.car.api.inset
-import io.github.octoclonius.libreauto.car.api.safeInsets
-import io.github.octoclonius.libreauto.car.api.union
 import kotlin.math.roundToInt
 
 internal const val RAIL_THICKNESS_DP = 80
@@ -23,46 +19,65 @@ internal data class SystemUiLayout(
     val isDriverOnRight: Boolean,
     val railSide: RailSide,
     val rail: ScreenRect,
-    val providedInsets: ScreenInsets,
     val apps: ScreenRect,
 )
 
-internal fun systemUiLayout(geometry: CarGeometry): SystemUiLayout {
+private class RailPlacement(
+    val side: RailSide,
+    val strip: ScreenRect,
+    val providedInsets: ScreenInsets,
+)
+
+internal fun providedInsets(geometry: CarGeometry): ScreenInsets =
+    railPlacement(geometry).providedInsets
+
+internal fun systemUiLayout(geometry: CarGeometry, apps: ScreenRect): SystemUiLayout {
+    val rail = railPlacement(geometry)
+    val safeArea = ScreenRect(0, 0, geometry.width, geometry.height).inset(geometry.safeInsets)
+    return SystemUiLayout(
+        geometry.isDriverOnRight,
+        rail.side,
+        rail.strip.intersect(safeArea),
+        apps,
+    )
+}
+
+private fun railPlacement(geometry: CarGeometry): RailPlacement {
     val width = geometry.width
     val height = geometry.height
-    val permanent = geometry.stableInsets.union(geometry.cutoutInsets)
+    val stable = geometry.stableInsets
     val thickness =
         (RAIL_THICKNESS_DP.toDouble() * geometry.densityDpi / DisplayMetrics.DENSITY_DEFAULT)
             .roundToInt()
     val side =
         railSide(
-            width - permanent.left - permanent.right,
-            height - permanent.top - permanent.bottom,
+            width - stable.left - stable.right,
+            height - stable.top - stable.bottom,
             thickness,
             geometry.isDriverOnRight,
         )
-    val (strip, providedInsets) =
-        when (side) {
-            RailSide.Left -> {
-                val edge = permanent.left + thickness
-                ScreenRect(0, 0, edge, height) to ScreenInsets(edge, 0, 0, 0)
-            }
-            RailSide.Right -> {
-                val edge = width - permanent.right - thickness
-                ScreenRect(edge, 0, width, height) to ScreenInsets(0, 0, width - edge, 0)
-            }
-            RailSide.Bottom -> {
-                val edge = height - permanent.bottom - thickness
-                ScreenRect(0, edge, width, height) to ScreenInsets(0, 0, 0, height - edge)
-            }
+    return when (side) {
+        RailSide.Left -> {
+            val edge = stable.left + thickness
+            RailPlacement(side, ScreenRect(0, 0, edge, height), ScreenInsets(edge, 0, 0, 0))
         }
-    return SystemUiLayout(
-        geometry.isDriverOnRight,
-        side,
-        strip.intersect(ScreenRect(0, 0, width, height).inset(geometry.safeInsets)),
-        providedInsets,
-        geometry.appsArea(providedInsets),
-    )
+        RailSide.Right -> {
+            val edge = width - stable.right - thickness
+            RailPlacement(
+                side,
+                ScreenRect(edge, 0, width, height),
+                ScreenInsets(0, 0, width - edge, 0),
+            )
+        }
+        RailSide.Bottom -> {
+            val edge = height - stable.bottom - thickness
+            RailPlacement(
+                side,
+                ScreenRect(0, edge, width, height),
+                ScreenInsets(0, 0, 0, height - edge),
+            )
+        }
+    }
 }
 
 private fun ScreenRect.intersect(other: ScreenRect): ScreenRect {

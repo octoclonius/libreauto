@@ -1,12 +1,12 @@
 package io.github.octoclonius.libreauto.projection.input
 
 import io.github.octoclonius.libreauto.car.api.ScreenRect
-import io.github.octoclonius.libreauto.car.api.contains
 import io.github.octoclonius.libreauto.privileged.api.Touch
 import io.github.octoclonius.libreauto.privileged.api.TouchPointer
 import io.github.octoclonius.libreauto.projection.display.CarLayout
 import io.github.octoclonius.libreauto.projection.display.carGeometry
 import io.github.octoclonius.libreauto.projection.display.carLayout
+import io.github.octoclonius.libreauto.projection.display.contains
 import io.github.octoclonius.libreauto.protocol.media.CarInsets
 import io.github.octoclonius.libreauto.protocol.media.VideoFormat
 import org.junit.jupiter.api.Assertions.assertEquals

@@ -1,16 +1,16 @@
 package io.github.octoclonius.libreauto.projection.video
 
 import android.util.Log
-import io.github.octoclonius.libreauto.car.api.NO_INSETS
-import io.github.octoclonius.libreauto.car.api.appsArea
-import io.github.octoclonius.libreauto.car.api.cutoutInsets
-import io.github.octoclonius.libreauto.car.api.isEmpty
 import io.github.octoclonius.libreauto.projection.channel.CarChannel
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
 import io.github.octoclonius.libreauto.projection.display.CarLayout
 import io.github.octoclonius.libreauto.projection.display.CarScreen
+import io.github.octoclonius.libreauto.projection.display.NO_INSETS
+import io.github.octoclonius.libreauto.projection.display.appsArea
 import io.github.octoclonius.libreauto.projection.display.carGeometry
 import io.github.octoclonius.libreauto.projection.display.carLayout
+import io.github.octoclonius.libreauto.projection.display.cutoutInsets
+import io.github.octoclonius.libreauto.projection.display.isEmpty
 import io.github.octoclonius.libreauto.projection.display.maxAppsDensity
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
 import io.github.octoclonius.libreauto.protocol.control.ProtocolVersion
@@ -297,10 +297,7 @@ internal class VideoChannel(
                     "is kept out of the layout",
             )
         }
-        if (
-            format.cutouts.isNotEmpty() &&
-                carGeometry(format, isDriverOnRight).cutoutInsets == NO_INSETS
-        ) {
+        if (format.cutouts.isNotEmpty() && cutoutInsets(format) == NO_INSETS) {
             Log.w(
                 TAG,
                 "Ignored the cutout ${format.cutouts.first()} of $source: " +

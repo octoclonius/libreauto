@@ -23,23 +23,28 @@ internal data class CarLayout(
         get() = DisplaySize(apps.width, apps.height, appsDensity)
 }
 
-internal fun carGeometry(format: VideoFormat, isDriverOnRight: Boolean): CarGeometry =
-    CarGeometry(
+internal fun carGeometry(format: VideoFormat, isDriverOnRight: Boolean): CarGeometry {
+    val stableInsets = format.displayStableInsets.toScreenInsets().union(cutoutInsets(format))
+    return CarGeometry(
         format.displayWidth,
         format.displayHeight,
         format.density,
         isDriverOnRight,
-        format.displayStableInsets.toScreenInsets(),
-        format.displayContentInsets.toScreenInsets(),
-        format.cutouts.map {
-            ScreenRect(
-                format.displayX(it.left),
-                format.displayY(it.top),
-                format.displayX(it.right),
-                format.displayY(it.bottom),
-            )
-        },
+        stableInsets,
+        stableInsets.union(format.displayContentInsets.toScreenInsets()),
     )
+}
+
+internal fun cutoutInsets(format: VideoFormat): ScreenInsets {
+    val cutout = format.cutouts.firstOrNull() ?: return NO_INSETS
+    val left = format.displayX(cutout.left)
+    val width = format.displayX(cutout.right) - left
+    return when {
+        width <= 0 || width >= format.displayWidth -> NO_INSETS
+        left == 0 -> ScreenInsets(width, 0, 0, 0)
+        else -> ScreenInsets(0, 0, width, 0)
+    }
+}
 
 internal fun carLayout(
     format: VideoFormat,

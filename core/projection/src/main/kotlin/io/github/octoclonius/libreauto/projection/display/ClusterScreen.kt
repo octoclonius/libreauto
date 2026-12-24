@@ -2,7 +2,6 @@ package io.github.octoclonius.libreauto.projection.display
 
 import android.app.PendingIntent
 import io.github.octoclonius.libreauto.car.api.CarGeometry
-import io.github.octoclonius.libreauto.car.api.NO_INSETS
 import io.github.octoclonius.libreauto.car.api.ScreenInsets
 import io.github.octoclonius.libreauto.car.api.ScreenRect
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
