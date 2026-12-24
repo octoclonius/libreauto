@@ -14,6 +14,7 @@ import android.view.Surface
 import io.github.octoclonius.libreauto.car.api.CAR_SYSTEM_UI_SERVICE_INTERFACE
 import io.github.octoclonius.libreauto.privileged.api.AudioInput
 import io.github.octoclonius.libreauto.privileged.api.AudioOutput
+import io.github.octoclonius.libreauto.privileged.api.DisplaySize
 import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 import io.github.octoclonius.libreauto.privileged.api.IAudioActivityListener
 import io.github.octoclonius.libreauto.privileged.api.ICarAudioSession
@@ -84,9 +85,7 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
 
     override fun createDisplay(
         surface: Surface,
-        width: Int,
-        height: Int,
-        densityDpi: Int,
+        size: DisplaySize,
         home: ComponentName,
         systemUiPackage: String,
         savedTasks: Array<DisplayTask>,
@@ -105,9 +104,7 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
                     keys,
                     appUid,
                     surface,
-                    width,
-                    height,
-                    densityDpi,
+                    size,
                     home,
                     systemUiPackage,
                     savedTasks.toList(),

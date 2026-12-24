@@ -8,6 +8,7 @@ import android.hardware.display.VirtualDisplay
 import android.util.Log
 import android.view.Surface
 import io.github.octoclonius.libreauto.privileged.SystemServices
+import io.github.octoclonius.libreauto.privileged.api.DisplaySize
 import io.github.octoclonius.libreauto.privileged.api.TouchPointer
 import io.github.octoclonius.libreauto.privileged.closeAll
 import io.github.octoclonius.libreauto.privileged.identityCall
@@ -33,9 +34,7 @@ private constructor(
             association: CompanionAssociation,
             ambientDisplay: AmbientDisplay,
             surface: Surface,
-            width: Int,
-            height: Int,
-            densityDpi: Int,
+            size: DisplaySize,
             home: ComponentName,
         ): VirtualCarDisplay {
             val associationId = association.acquire()
@@ -48,15 +47,7 @@ private constructor(
                 }
             val display =
                 try {
-                    createVirtualDisplay(
-                        device,
-                        NAME,
-                        surface,
-                        width,
-                        height,
-                        densityDpi,
-                        isInteractive = true,
-                    )
+                    createVirtualDisplay(device, NAME, surface, size, isInteractive = true)
                 } catch (e: Throwable) {
                     device.close()
                     association.release(associationId)
@@ -64,7 +55,7 @@ private constructor(
                 }
             val touchscreen =
                 try {
-                    VirtualCarTouchscreen.create(device, display.display.displayId, width, height)
+                    VirtualCarTouchscreen.create(device, display.display.displayId, size)
                 } catch (e: Throwable) {
                     display.release()
                     device.close()
@@ -76,8 +67,8 @@ private constructor(
             }
             Log.i(
                 TAG,
-                "Created the display ${display.display.displayId} with a touchscreen: " +
-                    "${width}x$height at $densityDpi dpi, home $home",
+                "Created the display ${display.display.displayId} with a touchscreen: $size, " +
+                    "home $home",
             )
             return VirtualCarDisplay(
                 association,
@@ -114,21 +105,16 @@ private constructor(
 
     val id: Int = display.display.displayId
 
-    fun resize(width: Int, height: Int, densityDpi: Int) {
+    fun resize(size: DisplaySize) {
         touchscreen?.close()
         touchscreen = null
-        display.resize(width, height, densityDpi)
-        touchscreen = VirtualCarTouchscreen.create(device, id, width, height)
-        Log.i(TAG, "Resized the display $id to ${width}x$height at $densityDpi dpi")
+        display.resize(size.width, size.height, size.densityDpi)
+        touchscreen = VirtualCarTouchscreen.create(device, id, size)
+        Log.i(TAG, "Resized the display $id to $size")
     }
 
-    fun createClusterDisplay(
-        surface: Surface,
-        width: Int,
-        height: Int,
-        densityDpi: Int,
-    ): VirtualClusterDisplay =
-        VirtualClusterDisplay.create(device, surface, width, height, densityDpi)
+    fun createClusterDisplay(surface: Surface, size: DisplaySize): VirtualClusterDisplay =
+        VirtualClusterDisplay.create(device, surface, size)
 
     fun onTouch(eventTimeNanos: Long, action: Int, actionIndex: Int, pointers: List<TouchPointer>) {
         val current = touchscreen

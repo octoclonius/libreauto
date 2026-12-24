@@ -2,8 +2,6 @@ package io.github.octoclonius.libreauto.projection.display
 
 import android.app.PendingIntent
 import android.view.Surface
-import io.github.octoclonius.libreauto.car.api.height
-import io.github.octoclonius.libreauto.car.api.width
 import io.github.octoclonius.libreauto.privileged.api.ICarDisplaySession
 import io.github.octoclonius.libreauto.projection.privileged.call
 import java.io.Closeable
@@ -44,7 +42,7 @@ internal class PrivilegedClusterDisplay(
             this.layout = layout
             if (!isCreated) return
             carDisplay.call("resize the cluster display") {
-                it.resizeClusterDisplay(layout.apps.width, layout.apps.height, layout.appsDensity)
+                it.resizeClusterDisplay(layout.appsSize)
             }
         }
     }
@@ -53,13 +51,7 @@ internal class PrivilegedClusterDisplay(
         synchronized(lock) {
             isCreated =
                 session?.call("create the cluster display") {
-                    it.createClusterDisplay(
-                        surface,
-                        layout.apps.width,
-                        layout.apps.height,
-                        layout.appsDensity,
-                        blankActivity,
-                    )
+                    it.createClusterDisplay(surface, layout.appsSize, blankActivity)
                 } != null
         }
     }

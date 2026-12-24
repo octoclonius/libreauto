@@ -3,6 +3,7 @@ package io.github.octoclonius.libreauto.privileged.display
 import android.hardware.display.VirtualDisplay
 import android.util.Log
 import android.view.Surface
+import io.github.octoclonius.libreauto.privileged.api.DisplaySize
 import java.io.Closeable
 
 internal class VirtualClusterDisplay private constructor(private val display: VirtualDisplay) :
@@ -15,34 +16,19 @@ internal class VirtualClusterDisplay private constructor(private val display: Vi
         fun create(
             device: AutoCloseable,
             surface: Surface,
-            width: Int,
-            height: Int,
-            densityDpi: Int,
+            size: DisplaySize,
         ): VirtualClusterDisplay {
-            val display =
-                createVirtualDisplay(
-                    device,
-                    NAME,
-                    surface,
-                    width,
-                    height,
-                    densityDpi,
-                    isInteractive = false,
-                )
-            Log.i(
-                TAG,
-                "Created the cluster display ${display.display.displayId}: ${width}x$height at " +
-                    "$densityDpi dpi",
-            )
+            val display = createVirtualDisplay(device, NAME, surface, size, isInteractive = false)
+            Log.i(TAG, "Created the cluster display ${display.display.displayId}: $size")
             return VirtualClusterDisplay(display)
         }
     }
 
     val id: Int = display.display.displayId
 
-    fun resize(width: Int, height: Int, densityDpi: Int) {
-        display.resize(width, height, densityDpi)
-        Log.i(TAG, "Resized the cluster display $id to ${width}x$height at $densityDpi dpi")
+    fun resize(size: DisplaySize) {
+        display.resize(size.width, size.height, size.densityDpi)
+        Log.i(TAG, "Resized the cluster display $id to $size")
     }
 
     override fun close() {

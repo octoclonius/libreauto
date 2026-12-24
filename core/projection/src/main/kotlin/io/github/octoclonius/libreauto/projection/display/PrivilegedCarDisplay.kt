@@ -2,8 +2,6 @@ package io.github.octoclonius.libreauto.projection.display
 
 import android.util.Log
 import android.view.Surface
-import io.github.octoclonius.libreauto.car.api.height
-import io.github.octoclonius.libreauto.car.api.width
 import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 import io.github.octoclonius.libreauto.privileged.api.ICarDisplaySession
 import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener
@@ -50,15 +48,8 @@ internal class PrivilegedCarDisplay(
         synchronized(lock) {
             this.layout = layout
             val display = current ?: return
-            val apps = layout.apps
-            display.session.call("resize the car display") {
-                it.resize(apps.width, apps.height, layout.appsDensity)
-            } ?: return
-            Log.i(
-                TAG,
-                "Resized the car display to ${apps.width}x${apps.height} at " +
-                    "${layout.appsDensity} dpi",
-            )
+            display.session.call("resize the car display") { it.resize(layout.appsSize) } ?: return
+            Log.i(TAG, "Resized the car display to ${layout.appsSize}")
         }
     }
 
@@ -82,9 +73,7 @@ internal class PrivilegedCarDisplay(
             service.call("create the car display") {
                 it.createDisplay(
                     surface,
-                    layout.apps.width,
-                    layout.apps.height,
-                    layout.appsDensity,
+                    layout.appsSize,
                     home,
                     carTasks.systemUiPackage,
                     savedTasks.toTypedArray(),
