@@ -106,7 +106,7 @@ jobs:
       - build
       - changes
       - nix
-    if: always()
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
 
     steps:
