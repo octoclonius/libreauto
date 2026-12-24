@@ -9,7 +9,7 @@ import android.util.Log
 import android.view.Surface
 import io.github.octoclonius.libreauto.privileged.SystemServices
 import io.github.octoclonius.libreauto.privileged.api.DisplaySize
-import io.github.octoclonius.libreauto.privileged.api.TouchPointer
+import io.github.octoclonius.libreauto.privileged.api.Touch
 import io.github.octoclonius.libreauto.privileged.closeAll
 import io.github.octoclonius.libreauto.privileged.identityCall
 import io.github.octoclonius.libreauto.privileged.input.VirtualCarTouchscreen
@@ -116,13 +116,13 @@ private constructor(
     fun createClusterDisplay(surface: Surface, size: DisplaySize): VirtualClusterDisplay =
         VirtualClusterDisplay.create(device, surface, size)
 
-    fun onTouch(eventTimeNanos: Long, action: Int, actionIndex: Int, pointers: List<TouchPointer>) {
+    fun onTouch(eventTimeNanos: Long, touch: Touch) {
         val current = touchscreen
         if (current == null) {
             Log.w(TAG, "Dropped a touch: the display $id has no touchscreen")
             return
         }
-        current.onTouch(eventTimeNanos, action, actionIndex, pointers)
+        current.onTouch(eventTimeNanos, touch)
     }
 
     override fun close() {

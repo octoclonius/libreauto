@@ -4,7 +4,7 @@ import android.hardware.input.VirtualTouchEvent
 import android.hardware.input.VirtualTouchscreen
 import android.hardware.input.VirtualTouchscreenConfig
 import io.github.octoclonius.libreauto.privileged.api.DisplaySize
-import io.github.octoclonius.libreauto.privileged.api.TouchPointer
+import io.github.octoclonius.libreauto.privileged.api.Touch
 import java.io.Closeable
 
 internal class VirtualCarTouchscreen
@@ -32,8 +32,8 @@ private constructor(private val touchscreen: VirtualTouchscreen) : Closeable {
         }
     }
 
-    fun onTouch(eventTimeNanos: Long, action: Int, actionIndex: Int, pointers: List<TouchPointer>) {
-        for (event in touchscreenEvents(action, actionIndex, pointers)) send(event, eventTimeNanos)
+    fun onTouch(eventTimeNanos: Long, touch: Touch) {
+        for (event in touchscreenEvents(touch)) send(event, eventTimeNanos)
     }
 
     override fun close() {

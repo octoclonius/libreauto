@@ -11,7 +11,7 @@ import io.github.octoclonius.libreauto.privileged.api.DisplaySize
 import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 import io.github.octoclonius.libreauto.privileged.api.ICarDisplaySession
 import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener
-import io.github.octoclonius.libreauto.privileged.api.TouchPointer
+import io.github.octoclonius.libreauto.privileged.api.Touch
 import io.github.octoclonius.libreauto.privileged.checkAppCaller
 import io.github.octoclonius.libreauto.privileged.checkedCall
 import io.github.octoclonius.libreauto.privileged.closeAll
@@ -124,14 +124,9 @@ private constructor(
         call("Releasing the cluster display", { null }, ::releaseCluster)
     }
 
-    override fun sendTouch(
-        eventTimeNanos: Long,
-        action: Int,
-        actionIndex: Int,
-        pointers: Array<TouchPointer>,
-    ) {
+    override fun sendTouch(eventTimeNanos: Long, touch: Touch) {
         call("Sending a touch to the car display $id", { null }) {
-            display.onTouch(eventTimeNanos, action, actionIndex, pointers.toList())
+            display.onTouch(eventTimeNanos, touch)
         }
     }
 

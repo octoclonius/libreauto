@@ -1,5 +1,6 @@
 package io.github.octoclonius.libreauto.privileged.input
 
+import io.github.octoclonius.libreauto.privileged.api.Touch
 import io.github.octoclonius.libreauto.privileged.api.TouchPointer
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -64,7 +65,7 @@ class TouchscreenEventsTest {
     }
 
     private fun events(action: Int, actionIndex: Int, vararg pointers: TouchPointer) =
-        touchscreenEvents(action, actionIndex, pointers.toList())
+        touchscreenEvents(Touch(action, actionIndex, pointers.toList()))
 
     private fun pointer(id: Int, x: Int, y: Int) = TouchPointer(id, x, y)
 
