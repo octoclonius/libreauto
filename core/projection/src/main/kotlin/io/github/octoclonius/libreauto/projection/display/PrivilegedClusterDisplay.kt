@@ -2,6 +2,8 @@ package io.github.octoclonius.libreauto.projection.display
 
 import android.app.PendingIntent
 import android.view.Surface
+import io.github.octoclonius.libreauto.car.api.height
+import io.github.octoclonius.libreauto.car.api.width
 import java.io.Closeable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

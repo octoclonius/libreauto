@@ -35,48 +35,12 @@ internal object EncoderSettings {
     }
 
     fun format(mode: VideoMode, bitRate: Int): MediaFormat =
-        when (mode.codec) {
-            VideoCodec.H264 ->
-                MediaFormat.createVideoFormat(
-                        MediaFormat.MIMETYPE_VIDEO_AVC,
-                        mode.width,
-                        mode.height,
-                    )
-                    .apply {
-                        setInteger(MediaFormat.KEY_PROFILE, CodecProfileLevel.AVCProfileBaseline)
-                    }
-            VideoCodec.VP9 ->
-                MediaFormat.createVideoFormat(
-                        MediaFormat.MIMETYPE_VIDEO_VP9,
-                        mode.width,
-                        mode.height,
-                    )
-                    .apply {
-                        setInteger(MediaFormat.KEY_PROFILE, CodecProfileLevel.VP9Profile0)
-                        setInteger(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT709)
-                    }
-            VideoCodec.AV1 ->
-                MediaFormat.createVideoFormat(
-                        MediaFormat.MIMETYPE_VIDEO_AV1,
-                        mode.width,
-                        mode.height,
-                    )
-                    .apply {
-                        setInteger(MediaFormat.KEY_PROFILE, CodecProfileLevel.AV1ProfileMain8)
-                        setInteger(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT709)
-                    }
-            VideoCodec.H265 ->
-                MediaFormat.createVideoFormat(
-                        MediaFormat.MIMETYPE_VIDEO_HEVC,
-                        mode.width,
-                        mode.height,
-                    )
-                    .apply {
-                        setInteger(MediaFormat.KEY_PROFILE, CodecProfileLevel.HEVCProfileMain)
-                        setInteger(MediaFormat.KEY_LEVEL, hevcLevel(mode))
-                        setInteger(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT709)
-                    }
-        }.apply {
+        MediaFormat.createVideoFormat(mimeType(mode.codec), mode.width, mode.height).apply {
+            setInteger(MediaFormat.KEY_PROFILE, profile(mode.codec))
+            if (mode.codec == VideoCodec.H265) setInteger(MediaFormat.KEY_LEVEL, hevcLevel(mode))
+            if (mode.codec != VideoCodec.H264) {
+                setInteger(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT709)
+            }
             setInteger(MediaFormat.KEY_COLOR_FORMAT, CodecCapabilities.COLOR_FormatSurface)
             setInteger(MediaFormat.KEY_BIT_RATE, bitRate)
             setInteger(MediaFormat.KEY_FRAME_RATE, mode.framesPerSecond)
@@ -85,6 +49,22 @@ internal object EncoderSettings {
                 MediaFormat.KEY_VIDEO_ENCODING_STATISTICS_LEVEL,
                 MediaFormat.VIDEO_ENCODING_STATISTICS_LEVEL_1,
             )
+        }
+
+    private fun mimeType(codec: VideoCodec): String =
+        when (codec) {
+            VideoCodec.H264 -> MediaFormat.MIMETYPE_VIDEO_AVC
+            VideoCodec.VP9 -> MediaFormat.MIMETYPE_VIDEO_VP9
+            VideoCodec.H265 -> MediaFormat.MIMETYPE_VIDEO_HEVC
+            VideoCodec.AV1 -> MediaFormat.MIMETYPE_VIDEO_AV1
+        }
+
+    private fun profile(codec: VideoCodec): Int =
+        when (codec) {
+            VideoCodec.H264 -> CodecProfileLevel.AVCProfileBaseline
+            VideoCodec.VP9 -> CodecProfileLevel.VP9Profile0
+            VideoCodec.H265 -> CodecProfileLevel.HEVCProfileMain
+            VideoCodec.AV1 -> CodecProfileLevel.AV1ProfileMain8
         }
 
     private fun hevcLevel(mode: VideoMode): Int {

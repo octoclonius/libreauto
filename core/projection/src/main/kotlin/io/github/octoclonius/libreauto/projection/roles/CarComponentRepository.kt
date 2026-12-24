@@ -82,6 +82,15 @@ internal constructor(
         externalScope.launch { dataStore.updateData { choice } }.join()
     }
 
+    internal suspend fun resolveChoice(): T? {
+        val chosen = choice.first()
+        if (chosen == null) {
+            Log.w(TAG, "No $role chosen, and no single $role is signed with LibreAuto's key")
+            return null
+        }
+        return resolveOrNull(chosen)
+    }
+
     internal suspend fun resolveOrNull(choice: PackageChoice): T? =
         when (val result = resolve(choice)) {
             is ResolveResult.Success -> result.component

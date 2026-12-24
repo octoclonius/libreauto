@@ -1,14 +1,11 @@
 package io.github.octoclonius.libreauto.systemui
 
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -17,6 +14,7 @@ import io.github.octoclonius.libreauto.car.api.height
 import io.github.octoclonius.libreauto.car.api.width
 import io.github.octoclonius.libreauto.car.component.CarSystemUiSession
 import io.github.octoclonius.libreauto.car.designsystem.component.RetainedVisibility
+import io.github.octoclonius.libreauto.car.designsystem.component.dismissOnTouchDown
 import io.github.octoclonius.libreauto.systemui.calls.CallScreenHost
 import io.github.octoclonius.libreauto.systemui.calls.CallScreenState
 import io.github.octoclonius.libreauto.systemui.overlay.PopUpHost
@@ -81,7 +79,7 @@ internal class SystemUiHost(
         Box(Modifier.fillMaxSize()) {
             Box(Modifier.at(layout.apps)) { callScreen.Content() }
             if (isQuickSettingsOpen) {
-                Box(Modifier.at(layout.apps).onEachDown { quickSettingsState.close() })
+                Box(Modifier.at(layout.apps).dismissOnTouchDown(quickSettingsState::close))
             }
             RetainedVisibility(isQuickSettingsOpen, Modifier.at(layout.apps)) {
                 quickSettings.Content(layout)
@@ -89,10 +87,10 @@ internal class SystemUiHost(
             Box(Modifier.at(layout.apps)) { popUp.Content() }
             Box(Modifier.at(layout.rail)) { rail.Content(layout) }
             if (isQuickSettingsOpen) {
-                Box(Modifier.at(layout.rail).onEachDown { quickSettingsState.close() })
+                Box(Modifier.at(layout.rail).dismissOnTouchDown(quickSettingsState::close))
             }
             if (closingTaskId != null) {
-                Box(Modifier.at(layout.apps).onEachDown { railState.cancelClosing() })
+                Box(Modifier.at(layout.apps).dismissOnTouchDown(railState::cancelClosing))
             }
         }
     }
@@ -105,15 +103,3 @@ private fun Modifier.at(area: ScreenRect): Modifier = layout { measurable, const
     val placeable = measurable.measure(Constraints.fixed(area.width, area.height))
     layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(area.left, area.top) }
 }
-
-private fun Modifier.onEachDown(onDown: () -> Unit): Modifier =
-    pointerInput(onDown) {
-        awaitEachGesture {
-            awaitFirstDown(requireUnconsumed = false).consume()
-            onDown()
-            do {
-                val event = awaitPointerEvent()
-                event.changes.forEach { it.consume() }
-            } while (event.changes.any { it.pressed })
-        }
-    }

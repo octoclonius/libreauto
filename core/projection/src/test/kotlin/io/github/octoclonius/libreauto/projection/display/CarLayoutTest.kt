@@ -5,6 +5,7 @@ import io.github.octoclonius.libreauto.car.api.NO_INSETS
 import io.github.octoclonius.libreauto.car.api.ScreenInsets
 import io.github.octoclonius.libreauto.car.api.ScreenRect
 import io.github.octoclonius.libreauto.car.api.appsArea
+import io.github.octoclonius.libreauto.car.api.cutoutInsets
 import io.github.octoclonius.libreauto.protocol.media.CarInsets
 import io.github.octoclonius.libreauto.protocol.media.CarRect
 import io.github.octoclonius.libreauto.protocol.media.VideoFormat
@@ -54,6 +55,71 @@ class CarLayoutTest {
     }
 
     @Test
+    fun aCutoutAtTheLeftEdgeIsAColumnOnTheLeft() {
+        val format = VideoFormat(1280, 720, 30, 160, cutouts = listOf(CarRect(0, 100, 300, 200)))
+        assertEquals(
+            ScreenInsets(300, 0, 0, 0),
+            carGeometry(format, isDriverOnRight = false).cutoutInsets,
+        )
+    }
+
+    @Test
+    fun anyOtherCutoutIsAColumnOfItsWidthOnTheRight() {
+        val format = VideoFormat(1280, 720, 30, 160, cutouts = listOf(CarRect(500, 300, 700, 400)))
+        assertEquals(
+            ScreenInsets(0, 0, 200, 0),
+            carGeometry(format, isDriverOnRight = false).cutoutInsets,
+        )
+    }
+
+    @Test
+    fun onlyTheFirstCutoutMakesAColumn() {
+        val format =
+            VideoFormat(
+                1280,
+                720,
+                30,
+                160,
+                cutouts = listOf(CarRect(1180, 0, 1280, 100), CarRect(0, 0, 400, 100)),
+            )
+        assertEquals(
+            ScreenInsets(0, 0, 100, 0),
+            carGeometry(format, isDriverOnRight = false).cutoutInsets,
+        )
+    }
+
+    @Test
+    fun theCutoutColumnScalesLikeTheDisplay() {
+        val format =
+            VideoFormat(
+                1280,
+                720,
+                30,
+                160,
+                pixelAspectRatioE4 = 15000,
+                cutouts = listOf(CarRect(0, 0, 200, 100)),
+            )
+        assertEquals(
+            ScreenInsets(300, 0, 0, 0),
+            carGeometry(format, isDriverOnRight = false).cutoutInsets,
+        )
+    }
+
+    @Test
+    fun aCutoutAsWideAsTheDisplayOrEmptyMakesNoColumn() {
+        for (cutout in listOf(CarRect(0, 0, 1280, 100), CarRect(300, 0, 300, 100))) {
+            assertEquals(
+                NO_INSETS,
+                carGeometry(
+                        VideoFormat(1280, 720, 30, 160, cutouts = listOf(cutout)),
+                        isDriverOnRight = false,
+                    )
+                    .cutoutInsets,
+            )
+        }
+    }
+
+    @Test
     fun marginsShrinkTheScreenButNotTheSystemUisDisplay() {
         val tahoe =
             VideoFormat(
@@ -71,7 +137,7 @@ class CarLayoutTest {
             )
         assertEquals(1382, layout.geometry.width)
         assertEquals(638, layout.geometry.height)
-        assertEquals(Area(0, 0, 1920, 1080), layout.systemUi)
+        assertEquals(ScreenRect(0, 0, 1920, 1080), layout.systemUi)
     }
 
     @Test
@@ -93,8 +159,8 @@ class CarLayoutTest {
     @Test
     fun theLayoutPlacesTheAppsWhereTheSystemUiSaid() {
         val layout = carLayout(format, geometry, ScreenRect(80, 0, 800, 480))
-        assertEquals(Area(0, 0, 800, 480), layout.systemUi)
-        assertEquals(Area(80, 0, 800, 480), layout.apps)
+        assertEquals(ScreenRect(0, 0, 800, 480), layout.systemUi)
+        assertEquals(ScreenRect(80, 0, 800, 480), layout.apps)
     }
 
     @Test
@@ -178,7 +244,7 @@ class CarLayoutTest {
                 clusterGeometry.appsArea(NO_INSETS),
                 forcesTabletLayout = false,
             )
-        assertEquals(Area(524, 100, 1276, 604), layout.apps)
+        assertEquals(ScreenRect(524, 100, 1276, 604), layout.apps)
         assertEquals(201, layout.appsDensity)
     }
 }

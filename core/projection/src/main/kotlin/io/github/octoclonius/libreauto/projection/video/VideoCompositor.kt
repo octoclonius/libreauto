@@ -11,7 +11,9 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.view.Choreographer
 import android.view.Surface
-import io.github.octoclonius.libreauto.projection.display.Area
+import io.github.octoclonius.libreauto.car.api.ScreenRect
+import io.github.octoclonius.libreauto.car.api.height
+import io.github.octoclonius.libreauto.car.api.width
 import io.github.octoclonius.libreauto.protocol.media.VideoFormat
 import java.io.Closeable
 import java.nio.ByteBuffer
@@ -23,7 +25,7 @@ import java.util.concurrent.TimeUnit
 
 internal class VideoCompositor(
     private var format: VideoFormat,
-    private val areas: List<Area>,
+    private val areas: List<ScreenRect>,
     decoderDepth: Int,
     private val profiler: VideoProfiler,
     private val onFailed: (RuntimeException) -> Unit,
@@ -60,7 +62,7 @@ internal class VideoCompositor(
     }
 
     private class Layer(
-        var area: Area,
+        var area: ScreenRect,
         val textureId: Int,
         val texture: SurfaceTexture,
         val surface: Surface,
@@ -108,7 +110,7 @@ internal class VideoCompositor(
 
     fun setLayout(
         format: VideoFormat,
-        areas: List<Area>,
+        areas: List<ScreenRect>,
         onApplied: (lastFrameNanos: Long?) -> Unit,
     ) {
         val isPosted = handler.post {
@@ -242,7 +244,7 @@ internal class VideoCompositor(
         return layers.map { it.surface }
     }
 
-    private fun createLayer(area: Area): Layer {
+    private fun createLayer(area: ScreenRect): Layer {
         val textureId = IntArray(1).also { GLES20.glGenTextures(1, it, 0) }[0]
         GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, textureId)
         GLES20.glTexParameteri(
@@ -404,7 +406,7 @@ internal class VideoCompositor(
         lastFrameNanos = presentationNanos
     }
 
-    private fun setViewport(area: Area) {
+    private fun setViewport(area: ScreenRect) {
         val left = format.visibleX(area.left)
         val top = format.visibleY(area.top)
         val right = format.visibleX(area.right)

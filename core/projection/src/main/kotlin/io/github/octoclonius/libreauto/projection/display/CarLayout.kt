@@ -4,28 +4,18 @@ import android.util.DisplayMetrics
 import io.github.octoclonius.libreauto.car.api.CarGeometry
 import io.github.octoclonius.libreauto.car.api.ScreenInsets
 import io.github.octoclonius.libreauto.car.api.ScreenRect
+import io.github.octoclonius.libreauto.car.api.height
+import io.github.octoclonius.libreauto.car.api.width
 import io.github.octoclonius.libreauto.protocol.media.CarInsets
 import io.github.octoclonius.libreauto.protocol.media.VideoFormat
 
 private const val TABLET_SMALLEST_WIDTH_DP = 600
 
-internal data class Area(val left: Int, val top: Int, val right: Int, val bottom: Int) {
-    val width: Int
-        get() = right - left
-
-    val height: Int
-        get() = bottom - top
-
-    fun contains(x: Int, y: Int): Boolean = x in left until right && y in top until bottom
-
-    fun toScreenRect(): ScreenRect = ScreenRect(left, top, right, bottom)
-}
-
 internal data class CarLayout(
     val format: VideoFormat,
     val geometry: CarGeometry,
-    val systemUi: Area,
-    val apps: Area,
+    val systemUi: ScreenRect,
+    val apps: ScreenRect,
     val appsDensity: Int,
 )
 
@@ -53,20 +43,18 @@ internal fun carLayout(
     apps: ScreenRect,
     maxAppsDensity: Int = format.density,
     forcesTabletLayout: Boolean = true,
-): CarLayout {
-    val appsArea = Area(apps.left, apps.top, apps.right, apps.bottom)
-    return CarLayout(
+): CarLayout =
+    CarLayout(
         format,
         geometry,
-        Area(0, 0, format.frameDisplayWidth, format.frameDisplayHeight),
-        appsArea,
+        ScreenRect(0, 0, format.frameDisplayWidth, format.frameDisplayHeight),
+        apps,
         appsDensity =
-            if (forcesTabletLayout) minOf(maxAppsDensity, maxTabletDensity(appsArea))
+            if (forcesTabletLayout) minOf(maxAppsDensity, maxTabletDensity(apps))
             else maxAppsDensity,
     )
-}
 
-private fun maxTabletDensity(area: Area): Int =
+private fun maxTabletDensity(area: ScreenRect): Int =
     minOf(area.width, area.height) * DisplayMetrics.DENSITY_DEFAULT / TABLET_SMALLEST_WIDTH_DP
 
 internal fun maxAppsDensity(previous: CarLayout, format: VideoFormat): Int =

@@ -22,6 +22,12 @@ fun ResolveInfo.loadCarIcon(
         loadIcon(packageManager)
     }
 
+fun ApplicationInfo.loadCarIcon(
+    packageManager: PackageManager,
+    carDensity: Int,
+    size: Dp,
+): Drawable = loadCarIcon(packageManager, this, icon, carDensity, size) { loadIcon(packageManager) }
+
 fun loadCarAppIcon(
     packageManager: PackageManager,
     app: ApplicationInfo,
@@ -29,14 +35,9 @@ fun loadCarAppIcon(
     carDensity: Int,
     size: Dp,
 ): Drawable =
-    packageManager.getUserBadgedIcon(
-        loadCarIcon(packageManager, app, app.icon, carDensity, size) {
-            app.loadIcon(packageManager)
-        },
-        user,
-    )
+    packageManager.getUserBadgedIcon(app.loadCarIcon(packageManager, carDensity, size), user)
 
-fun loadCarIcon(
+private fun loadCarIcon(
     packageManager: PackageManager,
     app: ApplicationInfo,
     iconResource: Int,

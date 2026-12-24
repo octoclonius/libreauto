@@ -3,7 +3,6 @@ package io.github.octoclonius.libreauto.systemui.calls
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.pm.PackageManager
 import android.os.OutcomeReceiver
 import android.os.Process
 import android.telecom.Call
@@ -16,6 +15,7 @@ import android.telecom.VideoProfile
 import android.telephony.PhoneNumberUtils
 import android.telephony.TelephonyManager
 import android.util.Log
+import io.github.octoclonius.libreauto.systemui.isGranted
 import io.github.octoclonius.libreauto.telecom.DoNotDisturbCalls
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
@@ -286,7 +286,7 @@ class CallRepository(private val context: Context, private val externalScope: Co
     @SuppressLint("MissingPermission")
     private fun voicemailName(details: Call.Details): String? {
         val handle = details.handle ?: return null
-        if (!isPhoneAllowed()) return null
+        if (!context.isGranted(Manifest.permission.READ_PHONE_STATE)) return null
         val number = handle.schemeSpecificPart
         val isVoicemail =
             handle.scheme == PhoneAccount.SCHEME_VOICEMAIL ||
@@ -295,10 +295,6 @@ class CallRepository(private val context: Context, private val externalScope: Co
         val account = details.accountHandle?.let(telephony::createForPhoneAccountHandle)
         return (account ?: telephony).voiceMailAlphaTag
     }
-
-    private fun isPhoneAllowed(): Boolean =
-        context.checkSelfPermission(Manifest.permission.READ_PHONE_STATE) ==
-            PackageManager.PERMISSION_GRANTED
 
     private fun audioOutput(endpoint: CallEndpoint): AudioOutput? =
         audioOutputType(endpoint.endpointType)?.let { type ->

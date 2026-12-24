@@ -93,9 +93,7 @@ private fun appLook(
                 PackageManager.ApplicationInfoFlags.of(0),
             )
         info.loadLabel(packageManager).toString() to
-            loadCarIcon(packageManager, info, info.icon, carDensity, size) {
-                info.loadIcon(packageManager)
-            }
+            info.loadCarIcon(packageManager, carDensity, size)
     } catch (e: PackageManager.NameNotFoundException) {
         packageName to packageManager.defaultActivityIcon
     }
