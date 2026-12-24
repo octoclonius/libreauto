@@ -5,6 +5,7 @@ import android.app.TaskInfo
 import android.app.TaskStackListener
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.os.Handler
 import android.os.HandlerThread
 import android.util.Log
@@ -156,11 +157,12 @@ internal class DisplayTasks(
     }
 
     fun moveToPhone() {
-        val displays = listOfNotNull(displayId, clusterId)
         val tasks =
-            displays
-                .flatMap { taskManager.getTasks(Int.MAX_VALUE, false, false, it) }
-                .filter { it.packageName != homePackage && it.packageName != systemUiPackage }
+            rootTasks().filter {
+                it.packageName != homePackage &&
+                    it.packageName != systemUiPackage &&
+                    !it.isExcludedFromRecents
+            }
         for (task in tasks) {
             taskManager.moveRootTaskToDisplayOnTopOrBottom(
                 task.taskId,
@@ -168,7 +170,7 @@ internal class DisplayTasks(
                 false,
             )
         }
-        Log.i(TAG, "Moved ${tasks.size} tasks from the displays $displays behind the phone's")
+        Log.i(TAG, "Moved ${tasks.size} tasks behind the phone's")
     }
 
     override fun close() {
@@ -187,7 +189,7 @@ internal class DisplayTasks(
     @Suppress("DEPRECATION")
     private fun recentTaskPackages(): Map<Int, String> =
         activityManager
-            .getRecentTasks(Int.MAX_VALUE, ActivityManager.RECENT_WITH_EXCLUDED)
+            .getRecentTasks(Int.MAX_VALUE, 0)
             .mapNotNull { task -> task.packageName?.let { task.taskId to it } }
             .toMap()
 
@@ -240,13 +242,21 @@ internal class DisplayTasks(
                 val taskDisplayId = DISPLAY_ID.getInt(task)
                 if (taskDisplayId != displayId && taskDisplayId != cluster) return@mapNotNull null
                 task.packageName?.let {
-                    DisplayTask(task.taskId, it, isOnCluster = taskDisplayId == cluster)
+                    DisplayTask(
+                        task.taskId,
+                        it,
+                        isOnCluster = taskDisplayId == cluster,
+                        isExcludedFromRecents = task.isExcludedFromRecents,
+                    )
                 }
             }
     }
 }
 
 private class PendingRestore(val tasks: List<DisplayTask>, val frontTaskId: Int)
+
+private val TaskInfo.isExcludedFromRecents: Boolean
+    get() = baseIntent.flags and Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS != 0
 
 private val TaskInfo.packageName: String?
     get() = baseActivity?.packageName ?: baseIntent.component?.packageName

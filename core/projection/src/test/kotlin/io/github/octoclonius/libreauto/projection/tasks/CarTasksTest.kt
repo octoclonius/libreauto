@@ -75,6 +75,22 @@ class CarTasksTest {
     }
 
     @Test
+    fun aTaskExcludedFromRecentsIsInFrontButNotListed() {
+        val state =
+            carTasks(
+                listOf(
+                    DisplayTask(5, "android", isExcludedFromRecents = true),
+                    DisplayTask(1, "maps"),
+                    DisplayTask(2, home),
+                ),
+                home,
+                systemUi,
+            )
+        assertEquals(listOf(CarTask(1, "maps", false)), state.tasks)
+        assertEquals(5, state.frontTaskId)
+    }
+
+    @Test
     fun anAppOnTheClusterIsListedButNeverInFront() {
         val state =
             carTasks(
