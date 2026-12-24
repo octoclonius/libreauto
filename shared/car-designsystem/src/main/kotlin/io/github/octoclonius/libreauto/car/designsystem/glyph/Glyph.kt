@@ -11,13 +11,13 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
 
-const val GLYPH_HEIGHT = 9f
+internal const val GLYPH_HEIGHT = 9f
 private const val GLYPH_SPACING = 0.8f
 private const val DOT_DIAMETER = 1.9f
 private const val DOT_SIDE_BEARING = 0.4f
 private const val COLON_TOP = 2.1f
 
-class Glyph(val path: Path, val width: Float, val height: Float) {
+internal class Glyph(val path: Path, val width: Float, val height: Float) {
     constructor(
         pathData: String,
         width: Float,
@@ -25,7 +25,7 @@ class Glyph(val path: Path, val width: Float, val height: Float) {
     ) : this(PathParser().parsePathString(pathData).toPath(), width, height)
 }
 
-fun scaledGlyph(pathData: String, height: Float): Glyph {
+internal fun scaledGlyph(pathData: String, height: Float): Glyph {
     val path = PathParser().parsePathString(pathData).toPath()
     val bounds = path.getBounds()
     val scale = height / bounds.height
@@ -50,7 +50,7 @@ private fun dots(vararg tops: Float) =
 private val COLON = dots(COLON_TOP, GLYPH_HEIGHT - DOT_DIAMETER)
 private val DOT = dots(GLYPH_HEIGHT - DOT_DIAMETER)
 
-fun glyphsOf(text: String): List<Glyph> = text.mapNotNull { char ->
+internal fun glyphsOf(text: String): List<Glyph> = text.mapNotNull { char ->
     val digit = Character.digit(char, 10)
     when {
         digit >= 0 -> DIGIT_GLYPHS[digit]
@@ -60,11 +60,11 @@ fun glyphsOf(text: String): List<Glyph> = text.mapNotNull { char ->
     }
 }
 
-fun List<Glyph>.width(weight: Float = 0f): Float =
+internal fun List<Glyph>.width(weight: Float = 0f): Float =
     if (isEmpty()) 0f
     else sumOf { it.width.toDouble() }.toFloat() + (GLYPH_SPACING + weight) * (size - 1)
 
-fun DrawScope.drawGlyphs(glyphs: List<Glyph>, color: Color, weight: Float = 0f) {
+internal fun DrawScope.drawGlyphs(glyphs: List<Glyph>, color: Color, weight: Float = 0f) {
     val outline = Stroke(width = weight, join = StrokeJoin.Round)
     var left = 0f
     for (glyph in glyphs) {

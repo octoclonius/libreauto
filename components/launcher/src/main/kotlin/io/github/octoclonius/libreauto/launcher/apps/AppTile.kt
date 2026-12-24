@@ -25,19 +25,24 @@ import io.github.octoclonius.libreauto.car.designsystem.component.AppIcon
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarShapes
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarSpacing
 
-data class AppTileSize(val tile: Dp, val icon: Dp, val labelSpacing: Dp, val label: TextUnit) {
+internal data class AppTileSize(
+    val tile: Dp,
+    val icon: Dp,
+    val labelSpacing: Dp,
+    val label: TextUnit,
+) {
     operator fun times(scale: Float): AppTileSize =
         AppTileSize(tile * scale, icon * scale, labelSpacing * scale, label * scale)
 }
 
-val ALL_APPS_TILE = AppTileSize(112.dp, 60.dp, 8.dp, 16.sp)
-val HOME_TILE = AppTileSize(160.dp, 88.dp, 10.dp, 18.sp)
+internal val ALL_APPS_TILE = AppTileSize(112.dp, 60.dp, 8.dp, 16.sp)
+internal val HOME_TILE = AppTileSize(160.dp, 88.dp, 10.dp, 18.sp)
 
-val TILE_GAP = CarSpacing.large
+internal val TILE_GAP = CarSpacing.large
 private val TILE_PADDING = CarSpacing.extraSmall
 
 @Composable
-fun AppTile(
+internal fun AppTile(
     app: PhoneApp,
     size: AppTileSize,
     onClick: () -> Unit,

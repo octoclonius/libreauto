@@ -18,12 +18,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
-data class CustomizationUiState(
+internal data class CustomizationUiState(
     val carLauncher: PackageSelectorUiState<CarComponentState> = PackageSelectorUiState(),
     val carSystemUi: PackageSelectorUiState<CarComponentState> = PackageSelectorUiState(),
 )
 
-class CustomizationViewModel(
+internal class CustomizationViewModel(
     launchers: CarLauncherRepository,
     systemUis: CarSystemUiRepository,
 ) : ViewModel() {

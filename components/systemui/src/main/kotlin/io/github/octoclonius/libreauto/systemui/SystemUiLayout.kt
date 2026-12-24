@@ -9,7 +9,7 @@ import kotlin.math.roundToInt
 
 internal const val RAIL_THICKNESS_DP = 80
 
-enum class RailSide {
+internal enum class RailSide {
     Left,
     Right,
     Bottom,

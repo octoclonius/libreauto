@@ -6,7 +6,7 @@ import android.content.Context
 import android.content.Intent
 
 // TODO: https://issuetracker.google.com/issues/600036588
-class ClusterBlankActivity : Activity() {
+internal class ClusterBlankActivity : Activity() {
 
     companion object {
         internal fun pendingIntent(context: Context): PendingIntent =

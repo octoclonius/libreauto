@@ -13,14 +13,14 @@ private const val PERCENT = 100
 
 private const val CHARGING_POLICY_ADAPTIVE_LONGLIFE = 4
 
-data class BatteryState(
+internal data class BatteryState(
     val percent: Int,
     val isPluggedIn: Boolean,
     val isChargingPaused: Boolean,
     val isPowerSaveMode: Boolean,
 )
 
-fun phoneBattery(context: Context): Flow<BatteryState> =
+internal fun phoneBattery(context: Context): Flow<BatteryState> =
     broadcastTriggers(
             context,
             Intent.ACTION_BATTERY_CHANGED,

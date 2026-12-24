@@ -5,7 +5,7 @@ import android.content.pm.ApplicationInfo
 import android.graphics.drawable.Icon
 import android.os.UserHandle
 
-data class PhoneNotification(
+internal data class PhoneNotification(
     val key: String,
     val packageName: String,
     val user: UserHandle,

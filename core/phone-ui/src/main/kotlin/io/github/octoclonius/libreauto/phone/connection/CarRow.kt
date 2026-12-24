@@ -7,7 +7,7 @@ import io.github.octoclonius.libreauto.phone.designsystem.component.StatusRow
 import io.github.octoclonius.libreauto.projection.CarConnectionState
 
 @Composable
-fun CarRow(state: CarConnectionState) {
+internal fun CarRow(state: CarConnectionState) {
     StatusRow(
         title = stringResource(R.string.car_title),
         status =

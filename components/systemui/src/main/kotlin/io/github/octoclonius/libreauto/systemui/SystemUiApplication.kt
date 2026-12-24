@@ -2,7 +2,7 @@ package io.github.octoclonius.libreauto.systemui
 
 import android.app.Application
 
-class SystemUiApplication : Application(), SystemUiContainer.Provider {
+internal class SystemUiApplication : Application(), SystemUiContainer.Provider {
 
     lateinit var container: SystemUiContainer
         private set

@@ -24,14 +24,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
-data class MainUiState(
+internal data class MainUiState(
     val car: CarConnectionState = CarConnectionState.Disconnected,
     val privilegedService: PrivilegedServiceState = PrivilegedServiceState.Stopped,
     val certificateProvider: PackageSelectorUiState<CertificateState> = PackageSelectorUiState(),
     val isRefreshing: Boolean = false,
 )
 
-class MainViewModel(
+internal class MainViewModel(
     private val certificates: CertificateRepository,
     carConnectionState: StateFlow<CarConnectionState>,
     private val privilegedService: PrivilegedServiceConnection,

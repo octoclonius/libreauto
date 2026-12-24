@@ -60,7 +60,7 @@ private val BUBBLE_SIZE = 80.dp
 private val BUBBLE_SPACING = CarSpacing.small
 
 @Composable
-fun AllApps(
+internal fun AllApps(
     sections: List<AppSection>,
     onAppClick: (PhoneApp) -> Unit,
     onAppLongClick: (PhoneApp) -> Unit,

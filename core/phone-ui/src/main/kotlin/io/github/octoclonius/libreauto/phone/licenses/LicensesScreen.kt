@@ -14,7 +14,7 @@ import io.github.octoclonius.libreauto.phone.designsystem.component.NavigationRo
 import io.github.octoclonius.libreauto.phone.designsystem.component.PageScaffold
 
 @Composable
-fun LicensesScreen(
+internal fun LicensesScreen(
     uiState: LicensesUiState,
     onBack: () -> Unit,
     onLibraryClick: (Library) -> Unit,

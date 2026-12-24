@@ -2,7 +2,7 @@ package io.github.octoclonius.libreauto.phone.certificate
 
 import java.time.Instant
 
-sealed interface CertificateState {
+internal sealed interface CertificateState {
     data object Loading : CertificateState
 
     data class Success(val notBefore: Instant, val notAfter: Instant) : CertificateState

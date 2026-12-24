@@ -38,7 +38,7 @@ import io.github.octoclonius.libreauto.launcher.home.homeIntentAction
 import io.github.octoclonius.libreauto.launcher.home.homeTiles
 import kotlinx.coroutines.Dispatchers
 
-class CarHomeActivity : ComponentActivity() {
+internal class CarHomeActivity : ComponentActivity() {
 
     companion object {
         private const val TAG = "CarHomeActivity"

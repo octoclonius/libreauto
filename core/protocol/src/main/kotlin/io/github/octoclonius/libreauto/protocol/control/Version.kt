@@ -26,7 +26,7 @@ data class ProtocolVersion(val major: Int, val minor: Int) : Comparable<Protocol
 }
 
 @Throws(ProtocolException::class)
-fun parseVersionRequest(body: ByteArray): ProtocolVersion {
+internal fun parseVersionRequest(body: ByteArray): ProtocolVersion {
     if (body.size < VERSION_REQUEST_SIZE) {
         throw ProtocolException("Version request of ${body.size} bytes")
     }
@@ -34,7 +34,7 @@ fun parseVersionRequest(body: ByteArray): ProtocolVersion {
     return ProtocolVersion(buffer.short.toUShort().toInt(), buffer.short.toUShort().toInt())
 }
 
-fun versionResponse(version: ProtocolVersion, status: Int): ByteArray =
+internal fun versionResponse(version: ProtocolVersion, status: Int): ByteArray =
     ByteBuffer.allocate(VERSION_RESPONSE_SIZE)
         .putShort(version.major.toShort())
         .putShort(version.minor.toShort())

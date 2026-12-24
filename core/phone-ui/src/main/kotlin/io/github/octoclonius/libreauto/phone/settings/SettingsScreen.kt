@@ -10,7 +10,7 @@ import io.github.octoclonius.libreauto.phone.designsystem.component.PageColumn
 import io.github.octoclonius.libreauto.phone.designsystem.component.PageScaffold
 
 @Composable
-fun SettingsScreen(
+internal fun SettingsScreen(
     onBack: () -> Unit,
     onCustomizationClick: () -> Unit,
     onPermissionsClick: () -> Unit,

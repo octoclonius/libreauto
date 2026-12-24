@@ -16,7 +16,7 @@ import io.github.octoclonius.libreauto.phone.designsystem.component.PageScaffold
 private val LICENSE_TEXT_PADDING = 16.dp
 
 @Composable
-fun LicenseScreen(uiState: LicensesUiState, uniqueId: String, onBack: () -> Unit) {
+internal fun LicenseScreen(uiState: LicensesUiState, uniqueId: String, onBack: () -> Unit) {
     val library =
         (uiState as? LicensesUiState.Success)?.libraries?.firstOrNull { it.uniqueId == uniqueId }
     PageScaffold(

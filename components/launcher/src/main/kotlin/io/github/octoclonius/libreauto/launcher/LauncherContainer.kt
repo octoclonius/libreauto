@@ -8,7 +8,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 
-class LauncherContainer(context: Context) {
+internal class LauncherContainer(context: Context) {
 
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val carDensityRepository = CarDensityRepository()
@@ -22,5 +22,5 @@ class LauncherContainer(context: Context) {
     }
 }
 
-val Context.launcherContainer: LauncherContainer
+internal val Context.launcherContainer: LauncherContainer
     get() = (applicationContext as LauncherContainer.Provider).launcherContainer
