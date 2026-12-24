@@ -3,7 +3,7 @@ package io.github.octoclonius.libreauto.projection.video
 internal class FrameSettler(private val decoderDepth: Int, private val settleFrames: Int) {
 
     private var hasNewPicture = false
-    private var pictureMicros: Long? = null
+    private var pictureTimeUs: Long? = null
     private var lowestQp: Int? = null
     private var framesSinceLowestQp = 0
     private var framesSinceSettled = 0
@@ -14,15 +14,15 @@ internal class FrameSettler(private val decoderDepth: Int, private val settleFra
     val needsFrame: Boolean
         get() =
             hasNewPicture ||
-                pictureMicros != null && (!isSettled || framesSinceSettled < decoderDepth)
+                pictureTimeUs != null && (!isSettled || framesSinceSettled < decoderDepth)
 
     fun onNewPicture() {
         hasNewPicture = true
     }
 
-    fun onDrawn(presentationMicros: Long) {
+    fun onDrawn(presentationTimeUs: Long) {
         if (hasNewPicture) {
-            pictureMicros = presentationMicros
+            pictureTimeUs = presentationTimeUs
             lowestQp = null
             framesSinceLowestQp = 0
             framesSinceSettled = 0
@@ -32,9 +32,9 @@ internal class FrameSettler(private val decoderDepth: Int, private val settleFra
         hasNewPicture = false
     }
 
-    fun onEncoded(presentationMicros: Long, qp: Int?, isKeyFrame: Boolean) {
-        val picture = pictureMicros ?: return
-        if (presentationMicros < picture) return
+    fun onEncoded(presentationTimeUs: Long, qp: Int?, isKeyFrame: Boolean) {
+        val picture = pictureTimeUs ?: return
+        if (presentationTimeUs < picture) return
         val lowest = lowestQp
         if (qp != null && (isKeyFrame || lowest == null || qp < lowest)) {
             lowestQp = qp
@@ -47,7 +47,7 @@ internal class FrameSettler(private val decoderDepth: Int, private val settleFra
 
     fun reset() {
         hasNewPicture = false
-        pictureMicros = null
+        pictureTimeUs = null
         lowestQp = null
         framesSinceLowestQp = 0
         framesSinceSettled = 0

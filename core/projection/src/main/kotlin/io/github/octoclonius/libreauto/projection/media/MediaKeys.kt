@@ -5,8 +5,8 @@ import android.os.SystemClock
 import android.view.KeyEvent
 
 internal fun AudioManager.pressMediaKey(keyCode: Int) {
-    val now = SystemClock.uptimeMillis()
+    val nowMillis = SystemClock.uptimeMillis()
     for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
-        dispatchMediaKeyEvent(KeyEvent(now, now, action, keyCode, 0))
+        dispatchMediaKeyEvent(KeyEvent(nowMillis, nowMillis, action, keyCode, 0))
     }
 }

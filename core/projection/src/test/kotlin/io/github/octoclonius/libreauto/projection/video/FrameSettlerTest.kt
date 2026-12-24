@@ -7,14 +7,14 @@ import org.junit.jupiter.api.Test
 class FrameSettlerTest {
 
     private val settleFrames = 3
-    private val frameMicros = 33_333L
-    private var nextMicros = 0L
+    private val frameTimeUs = 33_333L
+    private var nextTimeUs = 0L
 
     private fun FrameSettler.frame(qp: Int?, isKeyFrame: Boolean = false) {
-        val micros = nextMicros
-        nextMicros += frameMicros
-        onDrawn(micros)
-        onEncoded(micros, qp, isKeyFrame)
+        val timeUs = nextTimeUs
+        nextTimeUs += frameTimeUs
+        onDrawn(timeUs)
+        onEncoded(timeUs, qp, isKeyFrame)
     }
 
     private fun FrameSettler.picture(qp: Int) {
@@ -77,7 +77,7 @@ class FrameSettlerTest {
         settler.picture(qp = 20)
         repeat(settleFrames) { settler.frame(qp = 20) }
         assertFalse(settler.needsFrame)
-        settler.onEncoded(nextMicros, qp = 18, isKeyFrame = false)
+        settler.onEncoded(nextTimeUs, qp = 18, isKeyFrame = false)
         assertTrue(settler.needsFrame)
     }
 
@@ -105,10 +105,10 @@ class FrameSettlerTest {
     fun framesEncodedBeforeTheLatestPictureDontCount() {
         val settler = settler()
         settler.onNewPicture()
-        settler.onDrawn(100 * frameMicros)
-        settler.onEncoded(99 * frameMicros, qp = 5, isKeyFrame = false)
-        settler.onEncoded(100 * frameMicros, qp = 20, isKeyFrame = false)
-        nextMicros = 101 * frameMicros
+        settler.onDrawn(100 * frameTimeUs)
+        settler.onEncoded(99 * frameTimeUs, qp = 5, isKeyFrame = false)
+        settler.onEncoded(100 * frameTimeUs, qp = 20, isKeyFrame = false)
+        nextTimeUs = 101 * frameTimeUs
         settler.frame(qp = 19)
         settler.frame(qp = 18)
         settler.frame(qp = 17)

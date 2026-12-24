@@ -16,7 +16,7 @@ class NotificationRulesTest {
     private val groupAlertSummary = 1
     private val groupAlertChildren = 2
 
-    private val now = 1_800_000_000_000L
+    private val nowMillis = 1_800_000_000_000L
 
     @Test
     fun aDismissableNotificationIsListed() {
@@ -76,8 +76,8 @@ class NotificationRulesTest {
     @Test
     fun aSummaryHandsItsHeadsUpToItsNewestChild() {
         val summary = grouped("chat", isGroupSummary = true)
-        val older = grouped("chat", postedWhen = 1)
-        val newer = grouped("chat", postedWhen = 2)
+        val older = grouped("chat", whenMillis = 1)
+        val newer = grouped("chat", whenMillis = 2)
         assertSame(newer, headsUpTarget(summary, listOf(older, newer, grouped("mail", 3))))
     }
 
@@ -133,12 +133,12 @@ class NotificationRulesTest {
 
     @Test
     fun aNotificationFromADayAgoIsTooOld() {
-        assertTrue(tooOld(whenMillis = now - MAX_HUN_WHEN_AGE_MILLIS))
+        assertTrue(tooOld(whenMillis = nowMillis - MAX_HUN_WHEN_AGE_MILLIS))
     }
 
     @Test
     fun aNotificationFromJustUnderADayAgoIsNotTooOld() {
-        assertFalse(tooOld(whenMillis = now - MAX_HUN_WHEN_AGE_MILLIS + 1))
+        assertFalse(tooOld(whenMillis = nowMillis - MAX_HUN_WHEN_AGE_MILLIS + 1))
     }
 
     @Test
@@ -192,14 +192,14 @@ class NotificationRulesTest {
     private class Grouped(
         override val groupKey: String,
         override val isGroupSummary: Boolean,
-        override val postedWhen: Long,
+        override val whenMillis: Long,
     ) : GroupedNotification
 
     private fun grouped(
         groupKey: String,
-        postedWhen: Long = 0,
+        whenMillis: Long = 0,
         isGroupSummary: Boolean = false,
-    ): GroupedNotification = Grouped(groupKey, isGroupSummary, postedWhen)
+    ): GroupedNotification = Grouped(groupKey, isGroupSummary, whenMillis)
 
     private fun alerting(
         isHeadsUpEnabled: Boolean = true,
@@ -223,14 +223,14 @@ class NotificationRulesTest {
         )
 
     private fun tooOld(
-        whenMillis: Long = now - MAX_HUN_WHEN_AGE_MILLIS,
+        whenMillis: Long = nowMillis - MAX_HUN_WHEN_AGE_MILLIS,
         hasFullScreenIntent: Boolean = false,
         isForegroundService: Boolean = false,
         isUserInitiatedJob: Boolean = false,
     ): Boolean =
         isTooOldToAlert(
             whenMillis,
-            now,
+            nowMillis,
             hasFullScreenIntent,
             isForegroundService,
             isUserInitiatedJob,

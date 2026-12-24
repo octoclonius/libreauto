@@ -22,7 +22,7 @@ import kotlinx.coroutines.launch
 
 private const val HUN_DEFAULT_HEADS_UP_TIMEOUT_MILLIS = 8_000
 
-private class HeadsUpAlert(val key: String, val shownAt: Long)
+private class HeadsUpAlert(val key: String, val shownAtMillis: Long)
 
 internal class NotificationsState(
     private val context: Context,
@@ -109,7 +109,7 @@ internal class NotificationsState(
 
     fun openHeadsUp(item: NotificationUiState) {
         val shown = alert.value
-        if (shown == null || isTouchAccepted(shown.shownAt, SystemClock.elapsedRealtime())) {
+        if (shown == null || isTouchAccepted(shown.shownAtMillis, SystemClock.elapsedRealtime())) {
             open(item)
         }
     }

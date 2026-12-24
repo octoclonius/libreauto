@@ -165,14 +165,14 @@ internal class NowPlaying(
         statusJob?.cancel()
         statusJob = scope.launch {
             do {
-                val now = SystemClock.elapsedRealtime()
+                val nowMillis = SystemClock.elapsedRealtime()
                 val seconds =
                     playbackSeconds(
                         state.position,
                         state.lastPositionUpdateTime,
                         state.playbackSpeed,
                         isPlaying,
-                        now,
+                        nowMillis,
                     )
                 sendStatus(carState, seconds, isShuffle)
                 delay(
@@ -180,7 +180,7 @@ internal class NowPlaying(
                         state.position,
                         state.lastPositionUpdateTime,
                         state.playbackSpeed,
-                        now,
+                        nowMillis,
                     )
                 )
             } while (isPlaying)

@@ -7,11 +7,11 @@ internal interface VideoProfiler {
 
     fun onDrawn(presentationNanos: Long) {}
 
-    fun onEncoded(presentationMicros: Long, size: Int, isKeyFrame: Boolean) {}
+    fun onEncoded(presentationTimeUs: Long, size: Int, isKeyFrame: Boolean) {}
 
-    fun onPermitted(presentationMicros: Long) {}
+    fun onPermitted(presentationTimeUs: Long) {}
 
-    fun onSent(presentationMicros: Long) {}
+    fun onSent(presentationTimeUs: Long) {}
 
     fun onAcknowledged(session: Int, count: Int) {}
 

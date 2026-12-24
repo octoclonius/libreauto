@@ -29,8 +29,8 @@ internal class CompanionAssociation(private val context: Context) {
             return it
         }
         associate()
-        val deadline = SystemClock.uptimeMillis() + STORE_TIMEOUT_MILLIS
-        while (SystemClock.uptimeMillis() < deadline) {
+        val deadlineMillis = SystemClock.uptimeMillis() + STORE_TIMEOUT_MILLIS
+        while (SystemClock.uptimeMillis() < deadlineMillis) {
             ours()?.let {
                 Log.i(TAG, "Created the companion association $it")
                 return it

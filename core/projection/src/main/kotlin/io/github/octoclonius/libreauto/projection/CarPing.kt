@@ -7,7 +7,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
 internal class CarPing(
-    private val clock: () -> Long,
+    private val uptimeNanos: () -> Long,
     private val sendPing: (timestamp: Long) -> Unit,
     private val onSilent: () -> Unit,
 ) : Closeable {
@@ -18,7 +18,7 @@ internal class CarPing(
         private val PING_TIMEOUT_NANOS = TimeUnit.MILLISECONDS.toNanos(PING_TIMEOUT_MILLIS)
     }
 
-    @Volatile private var lastHeardNanos = clock()
+    @Volatile private var lastHeardNanos = uptimeNanos()
     private val closed = CountDownLatch(1)
     private val pinger =
         thread(start = false, isDaemon = true, name = "car-ping") { pingUntilSilent() }
@@ -32,7 +32,7 @@ internal class CarPing(
     }
 
     fun onHeard() {
-        lastHeardNanos = clock()
+        lastHeardNanos = uptimeNanos()
     }
 
     override fun close() {
@@ -41,15 +41,15 @@ internal class CarPing(
     }
 
     fun ping(): Boolean {
-        val now = clock()
-        val silence = now - lastHeardNanos
-        if (silence >= PING_TIMEOUT_NANOS) {
-            val silenceMillis = TimeUnit.NANOSECONDS.toMillis(silence)
+        val nowNanos = uptimeNanos()
+        val silenceNanos = nowNanos - lastHeardNanos
+        if (silenceNanos >= PING_TIMEOUT_NANOS) {
+            val silenceMillis = TimeUnit.NANOSECONDS.toMillis(silenceNanos)
             failure = IOException("Heard nothing from the car for $silenceMillis ms")
             onSilent()
             return false
         }
-        sendPing(now)
+        sendPing(nowNanos)
         return true
     }
 

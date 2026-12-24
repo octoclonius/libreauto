@@ -11,11 +11,11 @@ class PendingFramesTest {
 
     private fun drawUntilFull(): List<Long> {
         val drawn = mutableListOf<Long>()
-        var presentationMicros = 1_000L
+        var presentationTimeUs = 1_000L
         while (frames.hasRoom) {
-            frames.onDrawn(presentationMicros)
-            drawn += presentationMicros
-            presentationMicros += 1_000
+            frames.onDrawn(presentationTimeUs)
+            drawn += presentationTimeUs
+            presentationTimeUs += 1_000
         }
         return drawn
     }

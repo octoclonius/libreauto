@@ -37,13 +37,13 @@ class PlaybackStatusRulesTest {
 
     @Test
     fun aPlayingPositionAdvancesWithTimeAndSpeed() {
-        assertEquals(75, playbackSeconds(70_000, 1_000, 1f, isPlaying = true, now = 6_000))
-        assertEquals(80, playbackSeconds(70_000, 1_000, 2f, isPlaying = true, now = 6_000))
+        assertEquals(75, playbackSeconds(70_000, 1_000, 1f, isPlaying = true, nowMillis = 6_000))
+        assertEquals(80, playbackSeconds(70_000, 1_000, 2f, isPlaying = true, nowMillis = 6_000))
     }
 
     @Test
     fun aPausedPositionStays() {
-        assertEquals(70, playbackSeconds(70_999, 1_000, 1f, isPlaying = false, now = 60_000))
+        assertEquals(70, playbackSeconds(70_999, 1_000, 1f, isPlaying = false, nowMillis = 60_000))
     }
 
     @Test
@@ -55,40 +55,40 @@ class PlaybackStatusRulesTest {
                 1_000,
                 1f,
                 isPlaying = true,
-                now = 6_000,
+                nowMillis = 6_000,
             ),
         )
     }
 
     @Test
     fun aPositionWithoutAnUpdateTimeDoesNotAdvance() {
-        assertEquals(70, playbackSeconds(70_000, 0, 1f, isPlaying = true, now = 6_000))
+        assertEquals(70, playbackSeconds(70_000, 0, 1f, isPlaying = true, nowMillis = 6_000))
     }
 
     @Test
     fun aPositionUpdatedInTheFutureDoesNotAdvance() {
-        assertEquals(70, playbackSeconds(70_000, 9_000, 1f, isPlaying = true, now = 6_000))
+        assertEquals(70, playbackSeconds(70_000, 9_000, 1f, isPlaying = true, nowMillis = 6_000))
     }
 
     @Test
     fun rewindingNeverGoesBelowZero() {
-        assertEquals(0, playbackSeconds(2_000, 1_000, -1f, isPlaying = true, now = 6_000))
+        assertEquals(0, playbackSeconds(2_000, 1_000, -1f, isPlaying = true, nowMillis = 6_000))
     }
 
     @Test
     fun theNextStatusComesWhenThePositionReachesAWholeSecond() {
-        assertEquals(300, millisToNextStatus(70_700, 1_000, 1f, now = 1_000))
-        assertEquals(1_000, millisToNextStatus(70_700, 1_000, 1f, now = 1_300))
-        assertEquals(996, millisToNextStatus(70_700, 1_000, 1f, now = 1_304))
+        assertEquals(300, millisToNextStatus(70_700, 1_000, 1f, nowMillis = 1_000))
+        assertEquals(1_000, millisToNextStatus(70_700, 1_000, 1f, nowMillis = 1_300))
+        assertEquals(996, millisToNextStatus(70_700, 1_000, 1f, nowMillis = 1_304))
     }
 
     @Test
     fun lateStatusesNeverSkipASecond() {
-        var now = 1_000L
+        var nowMillis = 1_000L
         val seconds =
             List(600) {
-                val current = playbackSeconds(70_700, 1_000, 1f, isPlaying = true, now)
-                now += millisToNextStatus(70_700, 1_000, 1f, now) + it % 20
+                val current = playbackSeconds(70_700, 1_000, 1f, isPlaying = true, nowMillis)
+                nowMillis += millisToNextStatus(70_700, 1_000, 1f, nowMillis) + it % 20
                 current
             }
         assertEquals(List(600) { 70 + it }, seconds)
@@ -97,19 +97,19 @@ class PlaybackStatusRulesTest {
     @Test
     fun anotherSpeedKeepsOneStatusASecond() {
         for (speed in listOf(0.5f, 1.5f, 2f)) {
-            val first = millisToNextStatus(70_700, 1_000, speed, now = 1_000)
-            assertEquals(1_000, millisToNextStatus(70_700, 1_000, speed, now = 1_000 + first))
+            val first = millisToNextStatus(70_700, 1_000, speed, nowMillis = 1_000)
+            assertEquals(1_000, millisToNextStatus(70_700, 1_000, speed, nowMillis = 1_000 + first))
         }
-        assertEquals(650, millisToNextStatus(70_700, 1_000, 2f, now = 1_000))
+        assertEquals(650, millisToNextStatus(70_700, 1_000, 2f, nowMillis = 1_000))
     }
 
     @Test
     fun aPositionThatDoesNotAdvanceKeepsOneStatusASecond() {
-        val future = millisToNextStatus(70_999, 9_000, 1f, now = 6_000)
-        assertEquals(1_000, millisToNextStatus(70_999, 9_000, 1f, now = 6_000 + future))
-        val noTime = millisToNextStatus(70_999, 0, 1f, now = 6_000)
-        assertEquals(1_000, millisToNextStatus(70_999, 0, 1f, now = 6_000 + noTime))
-        assertEquals(1_000, millisToNextStatus(70_999, 6_000, 0f, now = 6_000))
+        val future = millisToNextStatus(70_999, 9_000, 1f, nowMillis = 6_000)
+        assertEquals(1_000, millisToNextStatus(70_999, 9_000, 1f, nowMillis = 6_000 + future))
+        val noTime = millisToNextStatus(70_999, 0, 1f, nowMillis = 6_000)
+        assertEquals(1_000, millisToNextStatus(70_999, 0, 1f, nowMillis = 6_000 + noTime))
+        assertEquals(1_000, millisToNextStatus(70_999, 6_000, 0f, nowMillis = 6_000))
     }
 
     @Test

@@ -80,30 +80,30 @@ internal class RecordingVideoProfiler(private val context: Context) : VideoProfi
     }
 
     override fun onDrawn(presentationNanos: Long) {
-        val now = System.nanoTime()
-        val presentationMicros = TimeUnit.NANOSECONDS.toMicros(presentationNanos)
-        record("drawn,$presentationMicros,$now,,")
-        frameTap?.onDrawn(presentationMicros)
+        val nowNanos = System.nanoTime()
+        val presentationTimeUs = TimeUnit.NANOSECONDS.toMicros(presentationNanos)
+        record("drawn,$presentationTimeUs,$nowNanos,,")
+        frameTap?.onDrawn(presentationTimeUs)
     }
 
-    override fun onEncoded(presentationMicros: Long, size: Int, isKeyFrame: Boolean) {
-        val now = System.nanoTime()
-        record("encoded,$presentationMicros,$now,$size,${if (isKeyFrame) "key" else ""}")
+    override fun onEncoded(presentationTimeUs: Long, size: Int, isKeyFrame: Boolean) {
+        val nowNanos = System.nanoTime()
+        record("encoded,$presentationTimeUs,$nowNanos,$size,${if (isKeyFrame) "key" else ""}")
     }
 
-    override fun onPermitted(presentationMicros: Long) {
-        val now = System.nanoTime()
-        record("permitted,$presentationMicros,$now,,")
+    override fun onPermitted(presentationTimeUs: Long) {
+        val nowNanos = System.nanoTime()
+        record("permitted,$presentationTimeUs,$nowNanos,,")
     }
 
-    override fun onSent(presentationMicros: Long) {
-        val now = System.nanoTime()
-        record("sent,$presentationMicros,$now,,")
+    override fun onSent(presentationTimeUs: Long) {
+        val nowNanos = System.nanoTime()
+        record("sent,$presentationTimeUs,$nowNanos,,")
     }
 
     override fun onAcknowledged(session: Int, count: Int) {
-        val now = System.nanoTime()
-        record("acked,,$now,$count,")
+        val nowNanos = System.nanoTime()
+        record("acked,,$nowNanos,$count,")
     }
 
     override fun onStop(session: Int) {
