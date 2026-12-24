@@ -2,7 +2,6 @@ package io.github.octoclonius.libreauto.systemui
 
 import android.content.Context
 import androidx.compose.runtime.Composable
-import io.github.octoclonius.libreauto.car.api.CarStatusBar
 import io.github.octoclonius.libreauto.car.component.CarSystemUiSession
 import io.github.octoclonius.libreauto.systemui.calls.CallCardState
 import io.github.octoclonius.libreauto.systemui.calls.CallRepository
@@ -28,7 +27,6 @@ import kotlinx.coroutines.flow.mapNotNull
 internal class CarUi(
     context: Context,
     session: CarSystemUiSession,
-    statusBar: CarStatusBar,
     isOnScreen: StateFlow<Boolean>,
     screen: StateFlow<SystemUiScreen?>,
     tasks: StateFlow<CarTasksState>,
@@ -64,7 +62,7 @@ internal class CarUi(
         RailHost(
             scope,
             tasks,
-            statusBar,
+            session.statusBar,
             carDensities,
             rail,
             railOrder,
