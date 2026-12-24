@@ -10,6 +10,8 @@ import io.github.octoclonius.libreauto.projection.channel.ChannelSender
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
 import io.github.octoclonius.libreauto.protocol.MessageStatus
 import io.github.octoclonius.libreauto.protocol.control.MessageType
+import io.github.octoclonius.libreauto.protocol.control.VoiceSessionStatus
+import io.github.octoclonius.libreauto.protocol.control.voiceSessionNotification
 import io.github.octoclonius.libreauto.protocol.media.MediaMessageType
 import io.github.octoclonius.libreauto.protocol.media.PcmConfig
 import io.github.octoclonius.libreauto.protocol.media.mediaAck
@@ -19,6 +21,7 @@ import io.github.octoclonius.libreauto.protocol.media.parseMicrophoneResponse
 
 internal class MicrophoneChannel(
     sender: ChannelSender,
+    private val control: ChannelSender,
     val config: PcmConfig,
     private val onSettled: () -> Unit,
 ) : CarChannel(sender, "microphone") {
@@ -63,6 +66,7 @@ internal class MicrophoneChannel(
         isOpen = isRecording
         val dropped = droppedBytes
         droppedBytes = 0
+        if (isRecording) sendVoiceSession(VoiceSessionStatus.START)
         sender.send(
             MediaMessageType.MICROPHONE_REQUEST,
             microphoneRequest(isRecording, MAX_UNACKED),
@@ -70,8 +74,13 @@ internal class MicrophoneChannel(
         if (isRecording) {
             Log.i(TAG, "Opening the car's microphone for a recording")
         } else {
+            sendVoiceSession(VoiceSessionStatus.END)
             Log.i(TAG, "Closing the car's microphone, $dropped bytes dropped while it was open")
         }
+    }
+
+    private fun sendVoiceSession(status: Int) {
+        control.send(MessageType.VOICE_SESSION_NOTIFICATION, voiceSessionNotification(status))
     }
 
     override fun close() {
@@ -99,8 +108,9 @@ internal class MicrophoneChannel(
             Log.w(
                 TAG,
                 "The car refused to open its microphone: status ${response.status}; " +
-                    "recordings get silence",
+                    "recordings keep the phone's microphone",
             )
+            setRecording(false)
         } else {
             Log.i(TAG, "The car answered closing its microphone with status ${response.status}")
         }

@@ -23,6 +23,10 @@ message PingResponse {
   optional int64 timestamp = 1;
 }
 
+message VoiceSessionNotification {
+  optional int32 status = 1;
+}
+
 message AudioFocusRequest {
   optional int32 type = 1;
 }

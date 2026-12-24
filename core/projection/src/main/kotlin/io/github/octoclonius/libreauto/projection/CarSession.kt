@@ -253,6 +253,7 @@ internal class CarSession(
         val microphone = source?.let {
             MicrophoneChannel(
                 link.sender(it.channel, SendPriority.DEFAULT),
+                control,
                 it.config,
                 carAudio::onChannelSettled,
             )
