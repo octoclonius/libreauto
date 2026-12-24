@@ -12,7 +12,7 @@ class UsbAccessoryActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val accessory = intent?.accessory() ?: attachedAccessory(this)
+        val accessory = intent?.accessory()
         if (accessory == null) {
             Log.w(TAG, "Launched without an accessory")
         } else {

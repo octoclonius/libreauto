@@ -32,9 +32,7 @@ import io.github.octoclonius.libreauto.projection.roles.CarSystemUiSession
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
 import io.github.octoclonius.libreauto.projection.tasks.SavedTasksRepository
 import io.github.octoclonius.libreauto.projection.video.EncoderSettings
-import io.github.octoclonius.libreauto.projection.video.NoVideoProfiler
 import io.github.octoclonius.libreauto.projection.video.VideoChannel
-import io.github.octoclonius.libreauto.projection.video.VideoProfiler
 import io.github.octoclonius.libreauto.protocol.CONTROL_CHANNEL
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
 import io.github.octoclonius.libreauto.protocol.SendPriority
@@ -73,7 +71,6 @@ internal class CarSession(
     components: CarComponents,
     savedTasks: SavedTasksRepository,
     private val mediaResumption: MediaResumption,
-    private val videoProfiler: VideoProfiler,
     private val dispatcher: CoroutineDispatcher,
 ) : Closeable {
 
@@ -177,7 +174,7 @@ internal class CarSession(
                         "offered on channel ${sink.channel}"
                 )
         val screen = MainScreen(displays, tasks, privileged, systemUi::getProvidedInsets)
-        val video = videoChannel(sink, codec, screen, videoProfiler)
+        val video = videoChannel(sink, codec, screen)
         open(video)
         val source = inputSource(services, sink.displayId)
         if (source == null) {
@@ -220,14 +217,13 @@ internal class CarSession(
         }
         val screen =
             ClusterScreen(displays, tasks, scope, ClusterBlankActivity.pendingIntent(context))
-        open(videoChannel(sink, codec, screen, NoVideoProfiler))
+        open(videoChannel(sink, codec, screen))
     }
 
     private fun videoChannel(
         sink: VideoSink,
         codec: VideoCodec,
         screen: CarScreen,
-        profiler: VideoProfiler,
     ): VideoChannel =
         VideoChannel(
             link.sender(sink.channel, SendPriority.Video),
@@ -236,7 +232,6 @@ internal class CarSession(
             version,
             car.isDriverOnRight,
             screen,
-            profiler,
         )
 
     private fun startAudio(services: ServiceDiscoveryResponse) {

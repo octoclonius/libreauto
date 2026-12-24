@@ -27,7 +27,6 @@ internal class VideoCompositor(
     private var format: VideoFormat,
     private val areas: List<ScreenRect>,
     decoderDepth: Int,
-    private val profiler: VideoProfiler,
     private val onFailed: (RuntimeException) -> Unit,
 ) : Closeable {
 
@@ -399,7 +398,6 @@ internal class VideoCompositor(
             GLES20.glUniformMatrix4fv(matrix, 1, false, layer.matrix, 0)
             GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
         }
-        profiler.onDrawn(presentationNanos)
         EGLExt.eglPresentationTimeANDROID(eglDisplay, eglSurface, presentationNanos)
         EGL14.eglSwapBuffers(eglDisplay, eglSurface)
         pendingFrames.onDrawn(presentationTimeUs)

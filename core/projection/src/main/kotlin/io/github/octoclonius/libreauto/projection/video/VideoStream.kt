@@ -21,7 +21,6 @@ internal class VideoStream(
     private val maxUnacked: Int,
     private val send: (type: Int, body: ByteArray) -> Boolean,
     private val screen: CarScreen,
-    private val profiler: VideoProfiler,
 ) : Closeable {
 
     companion object {
@@ -50,7 +49,6 @@ internal class VideoStream(
                 bitRate(layout.format),
                 session,
                 send,
-                profiler,
             )
         encoder = started
         executor.execute {
@@ -124,7 +122,7 @@ internal class VideoStream(
         synchronized(screenLock) {
             try {
                 val created =
-                    VideoCompositor(layout.format, screen.areas(layout), decoderDepth, profiler) {
+                    VideoCompositor(layout.format, screen.areas(layout), decoderDepth) {
                         Log.w(TAG, "Drawing the video of channel $channel failed", it)
                         encoder?.close()
                     }

@@ -28,12 +28,6 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                     getByName("release") {
                         optimization.enable = true
                     }
-                    create(BENCHMARK) {
-                        initWith(getByName("release"))
-                        signingConfig = signingConfigs.getByName("debug")
-                        matchingFallbacks += "release"
-                        isProfileable = true
-                    }
                 }
             }
             extensions.configure<ApplicationAndroidComponentsExtension> {
