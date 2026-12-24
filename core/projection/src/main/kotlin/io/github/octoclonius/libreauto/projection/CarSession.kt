@@ -234,9 +234,11 @@ internal class CarSession(
             listOf(AudioType.MEDIA, AudioType.GUIDANCE).mapNotNull { type ->
                 audioSink(services, type, ::isEncodable)?.let { type to it }
             }
-        if (sinks.isEmpty()) Log.w(TAG, "The car has no media or guidance audio channel")
+        if (sinks.isEmpty()) {
+            Log.w(TAG, "The car has no media or guidance audio channel LibreAuto can use")
+        }
         val source = audioSource(services)
-        if (source == null) Log.w(TAG, "The car has no microphone")
+        if (source == null) Log.w(TAG, "The car has no microphone LibreAuto can use")
         if (sinks.isEmpty() && source == null) return
         val carAudio = CarAudio(context, control, calls, privileged, mediaResumption, scope)
         audio = carAudio

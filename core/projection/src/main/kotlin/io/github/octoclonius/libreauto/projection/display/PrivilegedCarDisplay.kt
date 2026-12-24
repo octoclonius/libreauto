@@ -98,7 +98,10 @@ internal class PrivilegedCarDisplay(
             carTasks.onReleased(listener)
             return null
         }
-        Log.i(TAG, "The privileged service created the car display $id with the tasks $openTasks")
+        Log.i(
+            TAG,
+            "The privileged service created the car display $id; tasks to bring back: $openTasks",
+        )
         carDisplay.onCreated(created, id, layout.format.density)
         return CreatedDisplay(id, created, listener)
     }

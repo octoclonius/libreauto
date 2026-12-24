@@ -126,7 +126,7 @@ internal class VideoChannel(
         val response = parseMediaSetupResponse(message.body)
         Log.i(
             TAG,
-            "The car set up the video channel $channel: " +
+            "The car answered the setup of the video channel $channel: " +
                 "status ${response.status}, " +
                 "up to ${response.max_unacked} unacked frames, " +
                 "configs ${response.config_indexes}",
@@ -263,7 +263,7 @@ internal class VideoChannel(
         val providedInsets = screen.getProvidedInsets(geometry) ?: return null
         val apps = geometry.appsArea(providedInsets)
         if (apps.isEmpty) {
-            Log.e(TAG, "The provided insets $providedInsets leave no apps area in $geometry")
+            Log.e(TAG, "No apps area is left in $geometry with the provided insets $providedInsets")
             return null
         }
         return carLayout(format, geometry, apps, maxAppsDensity, screen.forcesTabletLayout)
@@ -324,7 +324,7 @@ internal class VideoChannel(
             Log.w(
                 TAG,
                 "Ignored the cutout ${format.cutouts.first()} of $source: " +
-                    "it leaves no content area in the visible " +
+                    "it's empty or spans the width of the visible " +
                     "${format.visibleWidth}x${format.visibleHeight}",
             )
         }
@@ -359,7 +359,7 @@ internal class VideoChannel(
     private fun start(ready: VideoChannelState.Ready): VideoChannelState {
         val layout = layout(ready.format, ready.format.density)
         if (layout == null) {
-            Log.i(TAG, "Waiting for the car system UI to start video on channel $channel")
+            Log.i(TAG, "The video on channel $channel can't start yet: it has no apps area")
             return ready.copy(isProjected = true)
         }
         Log.i(

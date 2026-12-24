@@ -77,7 +77,7 @@ internal class AudioChannel(
         val response = parseMediaSetupResponse(message.body)
         Log.i(
             TAG,
-            "The car set up the audio channel $channel: status ${response.status}, " +
+            "The car answered the setup of the audio channel $channel: status ${response.status}, " +
                 "up to ${response.max_unacked} unacked frames, configs ${response.config_indexes}",
         )
         if (response.status == MediaSetupStatus.WAIT) return
@@ -102,6 +102,7 @@ internal class AudioChannel(
             AudioChannelState.Ready(
                 config,
                 AudioStream(
+                    channel,
                     codec,
                     config,
                     frameSamples,

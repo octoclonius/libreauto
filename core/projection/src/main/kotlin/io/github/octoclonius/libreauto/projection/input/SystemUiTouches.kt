@@ -48,7 +48,7 @@ internal class SystemUiTouches(private val deliver: (MotionEvent) -> Boolean) {
             )
         val isDelivered = deliver(event)
         event.recycle()
-        if (!isDelivered) Log.w(TAG, "Dropped the touch $touch")
+        if (!isDelivered) Log.w(TAG, "Dropped the touch $touch: the car system UI didn't take it")
     }
 
     private fun motionAction(touch: Touch): Int {

@@ -239,7 +239,7 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
                 .java
                 .getMethod("setCurrentFunctions", Long::class.javaPrimitiveType)
                 .invoke(shellContext.getSystemService(UsbManager::class.java), none)
-            Log.i(TAG, "Left USB accessory mode")
+            Log.i(TAG, "Asked Android to leave USB accessory mode")
         }
     }
 

@@ -90,7 +90,10 @@ internal class CarButtons(
                 it.mediaKeyEventSessionPackageName
             }
         if (packageName.isNullOrEmpty()) {
-            Log.i(TAG, "The car's media button shows nothing: no app receives media keys")
+            Log.i(
+                TAG,
+                "The car's media button shows nothing: no app is known to receive media keys",
+            )
             return
         }
         showApp("media", packageName, packageManager.getLaunchIntentForPackage(packageName))
@@ -126,7 +129,7 @@ internal class CarButtons(
         if (launch == null && taskOf(packageName) == null) {
             Log.w(
                 TAG,
-                "The car's $button button can't open $packageName: it has no launcher activity",
+                "The car's $button button can't open $packageName: LibreAuto finds no launcher activity in it",
             )
             return
         }

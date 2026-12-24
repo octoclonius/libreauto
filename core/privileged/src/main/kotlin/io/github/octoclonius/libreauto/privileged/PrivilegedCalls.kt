@@ -29,11 +29,11 @@ internal fun <T> containedCall(tag: String, action: String, call: () -> T): T? =
         null
     }
 
-internal fun listenerCall(tag: String, dropped: String, call: () -> Unit) {
+internal fun listenerCall(tag: String, update: String, call: () -> Unit) {
     try {
         call()
     } catch (e: RemoteException) {
-        Log.w(tag, "The app is gone; dropped $dropped", e)
+        Log.w(tag, "The app didn't take $update", e)
     }
 }
 

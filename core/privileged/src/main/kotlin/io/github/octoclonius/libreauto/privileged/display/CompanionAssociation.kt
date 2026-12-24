@@ -37,7 +37,7 @@ internal class CompanionAssociation(private val context: Context) {
             }
             SystemClock.sleep(POLL_INTERVAL_MILLIS)
         }
-        error("No companion association after ${STORE_TIMEOUT_MILLIS}ms: the role wasn't granted")
+        error("No companion association after $STORE_TIMEOUT_MILLIS ms")
     }
 
     fun release(id: Int) {
