@@ -96,7 +96,7 @@ internal fun CallScreen(uiState: CallScreenUiState, onAction: (CallAction) -> Un
         if (keypad == null) {
             CallerRow(uiState.call, Modifier.weight(1f))
         } else {
-            Keypad(keypad, onAction, Modifier.weight(1f))
+            KeypadPanel(keypad, onAction, Modifier.weight(1f))
         }
         when (uiState) {
             is CallScreenUiState.InCall -> CallButtons(uiState.buttons, onAction)
@@ -215,7 +215,11 @@ private fun CallerRow(uiState: CallUiState, modifier: Modifier) {
 }
 
 @Composable
-private fun Keypad(keypad: CallScreenKeypad, onAction: (CallAction) -> Unit, modifier: Modifier) {
+private fun KeypadPanel(
+    keypad: CallScreenKeypad,
+    onAction: (CallAction) -> Unit,
+    modifier: Modifier,
+) {
     val digitsStyle = MaterialTheme.typography.headlineMedium
     val digitsHeight = with(LocalDensity.current) { digitsStyle.lineHeight.toDp() }
     val rows = KEYPAD_ROWS.size

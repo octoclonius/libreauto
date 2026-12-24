@@ -12,14 +12,14 @@ internal class CallScreenHost(private val state: CallScreenState) {
 
     @Composable
     fun Content() {
-        val surfaces by state.surfaces.collectAsStateWithLifecycle()
-        CallScreenSurfaceContent(
-            surfaces.shown == CallScreenSurface.Ongoing,
-            state.ongoingScreen,
+        val shown by state.shown.collectAsStateWithLifecycle()
+        RetainedCallScreen(
+            shown == CallScreenEntry.InCall,
+            state.inCallScreen,
             state::perform,
         )
-        CallScreenSurfaceContent(
-            surfaces.shown == CallScreenSurface.Ringing,
+        RetainedCallScreen(
+            shown is CallScreenEntry.Ringing,
             state.ringingScreen,
             state::perform,
         )
@@ -27,12 +27,12 @@ internal class CallScreenHost(private val state: CallScreenState) {
 }
 
 @Composable
-private fun CallScreenSurfaceContent(
+private fun RetainedCallScreen(
     isShown: Boolean,
     screen: StateFlow<CallScreenUiState?>,
     onAction: (CallAction) -> Unit,
 ) {
     val uiState by screen.collectAsStateWithLifecycle()
-    val shown = uiState ?: return
-    RetainedVisibility(isShown, Modifier.fillMaxSize()) { CallScreen(shown, onAction) }
+    val current = uiState ?: return
+    RetainedVisibility(isShown, Modifier.fillMaxSize()) { CallScreen(current, onAction) }
 }

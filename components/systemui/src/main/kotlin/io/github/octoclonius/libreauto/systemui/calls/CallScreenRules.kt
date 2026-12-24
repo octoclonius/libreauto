@@ -31,16 +31,6 @@ internal data class CallScreenAudioOutputs(
     val selected: AudioOutput?,
 )
 
-internal enum class CallScreenSurface {
-    Ongoing,
-    Ringing,
-}
-
-internal data class CallScreenSurfaces(
-    val ringingCallId: Int? = null,
-    val shown: CallScreenSurface? = null,
-)
-
 internal sealed interface CallScreenEntry {
     data object InCall : CallScreenEntry
 
@@ -171,46 +161,34 @@ internal fun audioOutputsInOrder(outputs: List<AudioOutput>): List<AudioOutput> 
     AUDIO_OUTPUT_ORDER.indexOf(it.type)
 }
 
-internal fun callScreenSurfaces(
+internal fun shownRingingCallId(
     top: CallScreenEntry?,
     popUpCall: PhoneCall?,
     calls: List<PhoneCall>,
-): CallScreenSurfaces {
+): Int? {
     val ringingIds = calls.filter { it.status == CallStatus.Ringing }.map { it.id }
-    val ringingCallId =
-        listOfNotNull((top as? CallScreenEntry.Ringing)?.id, popUpCall?.id).firstOrNull {
-            it in ringingIds
-        } ?: ringingIds.firstOrNull()
-    val shown =
-        when (top) {
-            null -> null
-            CallScreenEntry.InCall -> CallScreenSurface.Ongoing
-            is CallScreenEntry.Ringing -> CallScreenSurface.Ringing
-        }
-    return CallScreenSurfaces(ringingCallId, shown)
+    return listOfNotNull((top as? CallScreenEntry.Ringing)?.id, popUpCall?.id).firstOrNull {
+        it in ringingIds
+    } ?: ringingIds.firstOrNull()
 }
 
-internal fun callScreenView(
-    entry: CallScreenEntry?,
+internal fun inCallView(
     calls: List<PhoneCall>,
     keypad: Keypad,
     isAudioOutputsShown: Boolean,
-): CallScreenView? =
-    when (entry) {
-        null -> null
-        CallScreenEntry.InCall ->
-            callScreenCalls(calls)?.let { screenCalls ->
-                CallScreenView.InCall(
-                    screenCalls,
-                    callScreenKeypad(screenCalls, calls, keypad),
-                    isAudioOutputsShown && screenCalls.primary.status.isLive,
-                )
-            }
-        is CallScreenEntry.Ringing ->
-            calls
-                .firstOrNull { it.id == entry.id && it.status == CallStatus.Ringing }
-                ?.let { CallScreenView.Ringing(it, canAnswerAndRelease(calls, it)) }
-    }
+): CallScreenView.InCall? {
+    val screenCalls = callScreenCalls(calls) ?: return null
+    return CallScreenView.InCall(
+        screenCalls,
+        callScreenKeypad(screenCalls, calls, keypad),
+        isAudioOutputsShown && screenCalls.primary.status.isLive,
+    )
+}
+
+internal fun ringingView(calls: List<PhoneCall>, id: Int?): CallScreenView.Ringing? =
+    calls
+        .firstOrNull { it.id == id && it.status == CallStatus.Ringing }
+        ?.let { CallScreenView.Ringing(it, canAnswerAndRelease(calls, it)) }
 
 internal fun canAnswerAndRelease(calls: List<PhoneCall>, ringing: PhoneCall): Boolean = calls.any {
     it.status == CallStatus.Active && it.id != ringing.id
