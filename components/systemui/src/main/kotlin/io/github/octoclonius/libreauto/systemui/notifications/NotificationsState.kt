@@ -33,6 +33,7 @@ internal class NotificationsState(
     carDensities: Flow<Int>,
     private val session: CarSystemUiSession,
     private val popUpCall: StateFlow<PhoneCall?>,
+    private val isQuickSettingsOpen: StateFlow<Boolean>,
     private val onContentIntent: (PendingIntent) -> Unit,
 ) {
     private val uiStateLoader = NotificationUiStateLoader(context)
@@ -90,6 +91,7 @@ internal class NotificationsState(
             }
         }
         scope.launch { repository.isHeadsUpEnabled.collect { if (!it) hideHeadsUp() } }
+        scope.launch { isQuickSettingsOpen.collect { if (it) hideHeadsUp() } }
     }
 
     fun open(item: NotificationUiState) {
@@ -129,7 +131,7 @@ internal class NotificationsState(
             waitingAlertKey = key
             return
         }
-        if (isInLockTaskMode(context)) return
+        if (isQuickSettingsOpen.value || isInLockTaskMode(context)) return
         alert.value = HeadsUpAlert(key, SystemClock.elapsedRealtime())
     }
 

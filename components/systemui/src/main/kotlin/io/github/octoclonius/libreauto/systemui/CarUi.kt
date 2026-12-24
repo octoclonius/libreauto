@@ -82,6 +82,7 @@ internal class CarUi(
             carDensities,
             session,
             incomingCall.popUpCall,
+            quickSettings.isOpen,
             navigation::onPendingIntent,
         )
     private val quickSettingsHost =
