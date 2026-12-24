@@ -14,8 +14,8 @@ class CallerPolicyTest {
     private val interfaceDescriptor = 0x5f4e5446
     private val getUid = 2
     private val createDisplay = 3
-    private val exitAccessoryMode = 6
-    private val startAudio = 8
+    private val exitAccessoryMode = 4
+    private val startAudio = 5
 
     @Test
     fun onlyPorterMayDestroy() {
