@@ -10,12 +10,12 @@ import android.view.Surface
 import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 import io.github.octoclonius.libreauto.privileged.api.ICarDisplaySession
 import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener
+import io.github.octoclonius.libreauto.privileged.api.TouchPointer
 import io.github.octoclonius.libreauto.privileged.checkAppCaller
 import io.github.octoclonius.libreauto.privileged.checkedCall
 import io.github.octoclonius.libreauto.privileged.closeAll
 import io.github.octoclonius.libreauto.privileged.identityCall
 import io.github.octoclonius.libreauto.privileged.input.DisplayKeys
-import io.github.octoclonius.libreauto.privileged.input.TouchPointer
 import io.github.octoclonius.libreauto.privileged.input.keyRequestError
 import io.github.octoclonius.libreauto.privileged.reportingCall
 import io.github.octoclonius.libreauto.privileged.tasks.DisplayTasks
@@ -135,13 +135,10 @@ private constructor(
         eventTimeNanos: Long,
         action: Int,
         actionIndex: Int,
-        pointerIds: IntArray,
-        xs: IntArray,
-        ys: IntArray,
+        pointers: Array<TouchPointer>,
     ) {
         call("Sending a touch to the car display $id", { null }) {
-            val pointers = pointerIds.indices.map { TouchPointer(pointerIds[it], xs[it], ys[it]) }
-            display.onTouch(eventTimeNanos, action, actionIndex, pointers)
+            display.onTouch(eventTimeNanos, action, actionIndex, pointers.toList())
         }
     }
 

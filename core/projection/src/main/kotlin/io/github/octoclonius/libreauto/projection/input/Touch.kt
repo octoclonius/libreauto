@@ -2,6 +2,7 @@ package io.github.octoclonius.libreauto.projection.input
 
 import io.github.octoclonius.libreauto.car.api.ScreenRect
 import io.github.octoclonius.libreauto.privileged.api.MAX_POINTERS
+import io.github.octoclonius.libreauto.privileged.api.TouchPointer
 import io.github.octoclonius.libreauto.protocol.input.InputReport
 import io.github.octoclonius.libreauto.protocol.input.TouchAction
 import io.github.octoclonius.libreauto.protocol.media.VideoFormat
@@ -16,8 +17,6 @@ private val KNOWN_ACTIONS =
     )
 
 internal data class Touch(val action: Int, val actionIndex: Int, val pointers: List<TouchPointer>)
-
-internal data class TouchPointer(val id: Int, val x: Int, val y: Int)
 
 internal fun touch(report: InputReport): Touch? {
     val event = report.touch ?: return null

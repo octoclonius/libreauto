@@ -22,7 +22,8 @@ internal class PrivilegedAudio(
     private val scope: CoroutineScope,
     private val outputs: List<AudioOutput>,
     private val input: AudioInput?,
-    private val onPipes: (List<ParcelFileDescriptor>) -> Unit,
+    private val onPipes:
+        (outputs: List<ParcelFileDescriptor>, input: ParcelFileDescriptor?) -> Unit,
     private val onActivity: (List<AudioPlayer>, List<AudioFocusHolder>) -> Unit,
     private val onMicrophoneActivity: (Boolean) -> Unit,
 ) {
@@ -69,13 +70,14 @@ internal class PrivilegedAudio(
                 it.startAudio(outputs.toTypedArray(), input, listener)
             } ?: return
         session = started
-        val pipes = started.call("take the car audio's pipes") { it.pipes } ?: return
+        val (outputPipes, inputPipe) =
+            started.call("take the car audio's pipes") { it.outputPipes to it.inputPipe } ?: return
         Log.i(
             TAG,
             "The privileged service diverts ${outputs.size} outputs to the car" +
                 if (input != null) " and injects its microphone" else "",
         )
-        onPipes(pipes.toList())
+        onPipes(outputPipes.toList(), inputPipe)
     }
 
     private fun stop() {

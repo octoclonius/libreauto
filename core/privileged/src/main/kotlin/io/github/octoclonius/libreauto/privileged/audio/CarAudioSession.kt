@@ -64,8 +64,10 @@ internal class CarAudioSession(
         }
     }
 
-    override fun getPipes(): Array<ParcelFileDescriptor> =
-        synchronized(lock) { policy?.pipes.orEmpty().toTypedArray() }
+    override fun getOutputPipes(): Array<ParcelFileDescriptor> =
+        synchronized(lock) { policy?.outputPipes.orEmpty().toTypedArray() }
+
+    override fun getInputPipe(): ParcelFileDescriptor? = synchronized(lock) { policy?.inputPipe }
 
     override fun stop() {
         close()

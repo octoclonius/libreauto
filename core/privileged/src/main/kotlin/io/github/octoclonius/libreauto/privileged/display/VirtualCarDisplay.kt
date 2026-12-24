@@ -8,9 +8,9 @@ import android.hardware.display.VirtualDisplay
 import android.util.Log
 import android.view.Surface
 import io.github.octoclonius.libreauto.privileged.SystemServices
+import io.github.octoclonius.libreauto.privileged.api.TouchPointer
 import io.github.octoclonius.libreauto.privileged.closeAll
 import io.github.octoclonius.libreauto.privileged.identityCall
-import io.github.octoclonius.libreauto.privileged.input.TouchPointer
 import io.github.octoclonius.libreauto.privileged.input.VirtualCarTouchscreen
 import java.io.Closeable
 

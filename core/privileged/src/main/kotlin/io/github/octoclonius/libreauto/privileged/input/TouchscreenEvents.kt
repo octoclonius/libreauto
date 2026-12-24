@@ -1,8 +1,7 @@
 package io.github.octoclonius.libreauto.privileged.input
 
 import android.view.MotionEvent
-
-internal data class TouchPointer(val id: Int, val x: Int, val y: Int)
+import io.github.octoclonius.libreauto.privileged.api.TouchPointer
 
 internal data class TouchscreenEvent(val pointerId: Int, val action: Int, val x: Int, val y: Int)
 

@@ -237,8 +237,11 @@ private constructor(
         }
     }
 
-    val pipes: List<ParcelFileDescriptor>
-        get() = sinks.map { it.readEnd } + listOfNotNull(source?.writeEnd)
+    val outputPipes: List<ParcelFileDescriptor>
+        get() = sinks.map { it.readEnd }
+
+    val inputPipe: ParcelFileDescriptor?
+        get() = source?.writeEnd
 
     fun focusStack(): List<AudioFocusInfo> = policy.focusStack
 
