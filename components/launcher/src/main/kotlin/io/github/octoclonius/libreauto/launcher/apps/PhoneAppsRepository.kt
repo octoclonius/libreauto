@@ -16,9 +16,8 @@ import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -26,7 +25,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.stateIn
 
 private const val UNDERFLOW_LABEL = "#"
 
@@ -35,27 +34,21 @@ class PhoneApp(val component: ComponentName, val label: String, val icon: Drawab
 class AppSection(val label: String, val apps: List<PhoneApp>)
 
 class PhoneAppsRepository(
-    private val context: Context,
-    private val carDensity: StateFlow<Int?>,
-    private val externalScope: CoroutineScope,
+    context: Context,
+    carDensity: StateFlow<Int?>,
+    externalScope: CoroutineScope,
 ) {
-    private val _sections = MutableStateFlow<List<AppSection>?>(null)
-    val sections: StateFlow<List<AppSection>?> = _sections.asStateFlow()
-
-    fun start() {
-        externalScope.launch {
-            combine(
-                    packageChanges(context).map {}.onStart { emit(Unit) },
-                    carDensity.filterNotNull().distinctUntilChanged(),
-                ) { _, density ->
-                    density
-                }
-                .buffer(Channel.CONFLATED)
-                .map { carDensity -> launcherApps(context, carDensity) }
-                .flowOn(Dispatchers.IO)
-                .collect { _sections.value = it }
-        }
-    }
+    val sections: StateFlow<List<AppSection>?> =
+        combine(
+                packageChanges(context).map {}.onStart { emit(Unit) },
+                carDensity.filterNotNull().distinctUntilChanged(),
+            ) { _, density ->
+                density
+            }
+            .buffer(Channel.CONFLATED)
+            .map { launcherApps(context, it) }
+            .flowOn(Dispatchers.IO)
+            .stateIn(externalScope, SharingStarted.Eagerly, null)
 }
 
 private fun launcherApps(context: Context, carDensity: Int): List<AppSection> {

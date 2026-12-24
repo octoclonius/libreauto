@@ -13,6 +13,5 @@ class LauncherApplication : Application(), LauncherContainer.Provider {
     override fun onCreate() {
         super.onCreate()
         container = LauncherContainer(this)
-        container.phoneAppsRepository.start()
     }
 }
