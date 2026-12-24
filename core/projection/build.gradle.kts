@@ -19,6 +19,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.core)
     implementation(libs.porter.sdk)
 
+    testImplementation(testFixtures(project(":core:protocol")))
     testImplementation(testFixtures(project(":shared:datastore")))
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
