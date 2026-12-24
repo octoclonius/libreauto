@@ -1,6 +1,5 @@
 package io.github.octoclonius.libreauto.projection.display
 
-import android.view.Surface
 import io.github.octoclonius.libreauto.car.api.CarGeometry
 import io.github.octoclonius.libreauto.car.api.ScreenInsets
 import io.github.octoclonius.libreauto.car.api.ScreenRect
@@ -20,7 +19,6 @@ internal class MainScreen(
         private const val TAG = "MainScreen"
     }
 
-    private var systemUiSurface: Surface? = null
     private var display: PrivilegedCarDisplay? = null
 
     override val requestsVideoFocus = true
@@ -37,7 +35,6 @@ internal class MainScreen(
 
     override fun attach(compositor: VideoCompositor, layout: CarLayout) {
         val (appsInput, systemUiInput) = compositor.inputs
-        systemUiSurface = systemUiInput
         displays.systemUi.onCreated(systemUiInput, layout) {
             compositor.clearPicture(systemUiInput)
         }
@@ -48,18 +45,15 @@ internal class MainScreen(
     }
 
     override fun resize(layout: CarLayout) {
-        systemUiSurface?.let { displays.systemUi.onLayout(it, layout) }
+        displays.systemUi.onLayout(layout)
         display?.resize(layout)
     }
 
     override fun detach() {
         closeAll(TAG) {
             step("Releasing the car display") { display?.close() }
-            step("Detaching the system UI surface") {
-                systemUiSurface?.let(displays.systemUi::onReleased)
-            }
+            step("Detaching the system UI surface") { displays.systemUi.onReleased() }
         }
         display = null
-        systemUiSurface = null
     }
 }

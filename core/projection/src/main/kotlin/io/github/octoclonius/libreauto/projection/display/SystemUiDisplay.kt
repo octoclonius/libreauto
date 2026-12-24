@@ -43,14 +43,14 @@ internal class SystemUiDisplay {
         _state.value = state(surface, layout)
     }
 
-    fun onLayout(surface: Surface, layout: CarLayout) {
-        _state.update { if (it?.surface === surface) state(surface, layout) else it }
+    fun onLayout(layout: CarLayout) {
+        _state.update { current -> current?.let { state(it.surface, layout) } }
     }
 
-    fun onReleased(surface: Surface) {
+    fun onReleased() {
         touchableRegions = emptyList()
         onClearPicture = null
-        _state.update { if (it?.surface === surface) null else it }
+        _state.value = null
     }
 
     private fun state(surface: Surface, layout: CarLayout) =

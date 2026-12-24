@@ -91,7 +91,7 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
         systemUiPackage: String,
         savedTasks: Array<DisplayTask>,
         frontTaskId: Int,
-        tasks: IDisplayTaskListener,
+        listener: IDisplayTaskListener,
     ): ICarDisplaySession {
         val error = displayRequestError(home.flattenToShortString(), declared(home))
         if (error != null) throw IllegalArgumentException(error)
@@ -112,7 +112,7 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
                     systemUiPackage,
                     savedTasks.toList(),
                     frontTaskId,
-                    tasks,
+                    listener,
                 )
             carDisplay = created
             return created

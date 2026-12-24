@@ -56,7 +56,7 @@ internal class PrivilegedCarDisplay(
             } ?: return
             Log.i(
                 TAG,
-                "Resized the car display ${display.id} to ${apps.width}x${apps.height} at " +
+                "Resized the car display to ${apps.width}x${apps.height} at " +
                     "${layout.appsDensity} dpi",
             )
         }
@@ -92,32 +92,26 @@ internal class PrivilegedCarDisplay(
                     listener,
                 )
             }
-        val id = created?.call("read the car display's id") { it.displayId }
-        if (created == null || id == null) {
-            created?.call("release the car display") { it.release() }
+        if (created == null) {
             carTasks.onReleased(listener)
             return null
         }
         Log.i(
             TAG,
-            "The privileged service created the car display $id; tasks to bring back: $savedTasks",
+            "The privileged service created the car display; tasks to bring back: $savedTasks",
         )
-        carDisplay.onCreated(created, id, layout.format.density)
-        return CreatedDisplay(id, created, listener)
+        carDisplay.onCreated(created)
+        return CreatedDisplay(created, listener)
     }
 
     private fun release() {
         val released = current ?: return
         current = null
-        carDisplay.onReleased(released.id)
-        carTasks.onReleased(released.tasks)
-        released.session.call("release the car display ${released.id}") { it.release() } ?: return
-        Log.i(TAG, "Released the car display ${released.id}")
+        carDisplay.onReleased()
+        carTasks.onReleased(released.listener)
+        released.session.call("release the car display") { it.release() } ?: return
+        Log.i(TAG, "Released the car display")
     }
 }
 
-private class CreatedDisplay(
-    val id: Int,
-    val session: ICarDisplaySession,
-    val tasks: IDisplayTaskListener,
-)
+private class CreatedDisplay(val session: ICarDisplaySession, val listener: IDisplayTaskListener)
