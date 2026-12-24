@@ -107,10 +107,10 @@ internal class VideoStream(
         }
     }
 
-    fun acknowledge(ackedSession: Int?, count: Int) {
+    fun onAck(ackedSession: Int?, count: Int) {
         val current = encoder ?: return
         if (ackedSession != null && ackedSession != current.session) return
-        current.acknowledge(count)
+        current.onAck(count)
     }
 
     override fun close() {

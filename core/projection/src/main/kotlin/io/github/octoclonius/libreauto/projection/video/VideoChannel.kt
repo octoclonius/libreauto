@@ -13,7 +13,7 @@ import io.github.octoclonius.libreauto.projection.display.carGeometry
 import io.github.octoclonius.libreauto.projection.display.carLayout
 import io.github.octoclonius.libreauto.projection.display.maxAppsDensity
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
-import io.github.octoclonius.libreauto.protocol.control.MessageType
+import io.github.octoclonius.libreauto.protocol.control.ControlMessageType
 import io.github.octoclonius.libreauto.protocol.control.ProtocolVersion
 import io.github.octoclonius.libreauto.protocol.control.UiConfig
 import io.github.octoclonius.libreauto.protocol.control.VideoConfig
@@ -74,7 +74,7 @@ internal class VideoChannel(
         val current = state
         when {
             current is VideoChannelState.Opening &&
-                message.type == MessageType.CHANNEL_OPEN_RESPONSE ->
+                message.type == ControlMessageType.CHANNEL_OPEN_RESPONSE ->
                 state =
                     if (isOpenedBy(message)) {
                         setUp(current.configs)
@@ -94,7 +94,7 @@ internal class VideoChannel(
                 state = onUiConfigUpdate(current, message)
             current is VideoChannelState.Started && message.type == MediaMessageType.ACK -> {
                 val ack = parseMediaAck(message.body)
-                current.stream.acknowledge(ack.session, ack.count)
+                current.stream.onAck(ack.session, ack.count)
             }
             else -> return false
         }

@@ -16,14 +16,14 @@ class Handshake(
 ) {
     @Throws(IOException::class)
     fun run(): ProtocolVersion {
-        val car = parseVersionRequest(receive(MessageType.VERSION_REQUEST))
+        val car = parseVersionRequest(receive(ControlMessageType.VERSION_REQUEST))
         val response = VersionResponse(ProtocolVersion.answerTo(car), MessageStatus.SUCCESS)
-        send(MessageType.VERSION_RESPONSE, response.toBody())
+        send(ControlMessageType.VERSION_RESPONSE, response.toBody())
         while (!tls.isEstablished) {
-            val toCar = tls.handshake(receive(MessageType.TLS_HANDSHAKE))
-            if (toCar.isNotEmpty()) send(MessageType.TLS_HANDSHAKE, toCar)
+            val toCar = tls.handshake(receive(ControlMessageType.TLS_HANDSHAKE))
+            if (toCar.isNotEmpty()) send(ControlMessageType.TLS_HANDSHAKE, toCar)
         }
-        val status = parseAuthComplete(receive(MessageType.AUTH_COMPLETE))
+        val status = parseAuthComplete(receive(ControlMessageType.AUTH_COMPLETE))
         if (status != MessageStatus.SUCCESS) {
             throw ProtocolException("Auth complete with status $status")
         }

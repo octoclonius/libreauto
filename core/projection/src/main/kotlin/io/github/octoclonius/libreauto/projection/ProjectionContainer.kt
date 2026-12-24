@@ -10,7 +10,7 @@ import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceCo
 import io.github.octoclonius.libreauto.projection.roles.CarLauncherRepository
 import io.github.octoclonius.libreauto.projection.roles.CarSystemUiCallAccess
 import io.github.octoclonius.libreauto.projection.roles.CarSystemUiRepository
-import io.github.octoclonius.libreauto.projection.tasks.OpenCarTasksRepository
+import io.github.octoclonius.libreauto.projection.tasks.SavedTasksRepository
 import io.github.octoclonius.libreauto.projection.video.videoProfiler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,7 +37,7 @@ class ProjectionContainer(
             carSessionHolder,
             applicationScope,
         )
-    private val openCarTasksRepository = OpenCarTasksRepository(context, applicationScope)
+    private val savedTasksRepository = SavedTasksRepository(context, applicationScope)
     private val mediaResumption = MediaResumption(context, applicationScope)
     private val videoProfiler = videoProfiler(context)
 
@@ -58,7 +58,7 @@ class ProjectionContainer(
                 privilegedServiceConnection,
                 permissionsRepository,
                 components,
-                openCarTasksRepository,
+                savedTasksRepository,
                 mediaResumption,
                 videoProfiler,
                 Dispatchers.IO.limitedParallelism(1),

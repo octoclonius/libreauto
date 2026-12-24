@@ -28,7 +28,7 @@ class HomeAppsRepository(
 
     companion object {
         private const val TAG = "HomeAppsRepository"
-        private const val NAME = "car_home"
+        private const val NAME = "home_apps"
     }
 
     private val dataStore =

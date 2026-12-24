@@ -46,7 +46,7 @@ internal class CarUi(
     private val callUiStateLoader = CallUiStateLoader(context, carDensities)
     private val incomingCall = IncomingCallState(scope, callRepository, callUiStateLoader)
     private val callScreen =
-        CallScreenState(scope, callRepository, callUiStateLoader, incomingCall.call)
+        CallScreenState(scope, callRepository, callUiStateLoader, incomingCall.popUpCall)
     val navigation =
         CarNavigation(
             context,
@@ -73,7 +73,7 @@ internal class CarUi(
             callScreen.shown,
         )
     private val callCard =
-        CallCardState(scope, callRepository, incomingCall.call, callUiStateLoader)
+        CallCardState(scope, callRepository, incomingCall.popUpCall, callUiStateLoader)
     private val notifications =
         NotificationsState(
             scope,
@@ -81,7 +81,7 @@ internal class CarUi(
             notificationRepository,
             carDensities,
             session,
-            incomingCall.call,
+            incomingCall.popUpCall,
             navigation::onPendingIntent,
         )
     private val quickSettingsHost =

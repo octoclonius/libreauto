@@ -48,7 +48,7 @@ private constructor(
             densityDpi: Int,
             home: ComponentName,
             systemUiPackage: String,
-            openTasks: List<DisplayTask>,
+            savedTasks: List<DisplayTask>,
             frontTaskId: Int,
             listener: IDisplayTaskListener,
         ): CarDisplaySession {
@@ -73,7 +73,7 @@ private constructor(
                 ) {
                     DisplayTasks(context, display.id, home.packageName, systemUiPackage, listener)
                         .apply {
-                            start(openTasks, frontTaskId)
+                            start(savedTasks, frontTaskId)
                         }
                 }
             val session =

@@ -8,7 +8,7 @@ import io.github.octoclonius.libreauto.projection.display.CarDisplays
 import io.github.octoclonius.libreauto.projection.display.CarLayout
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
 import io.github.octoclonius.libreauto.protocol.MessageStatus
-import io.github.octoclonius.libreauto.protocol.control.MessageType
+import io.github.octoclonius.libreauto.protocol.control.ControlMessageType
 import io.github.octoclonius.libreauto.protocol.input.InputMessageType
 import io.github.octoclonius.libreauto.protocol.input.InputReport
 import io.github.octoclonius.libreauto.protocol.input.inputBindingRequest
@@ -36,7 +36,7 @@ internal class InputChannel(
     override fun onMessage(message: ChannelMessage): Boolean =
         when (val current = state) {
             is InputChannelState.Opening ->
-                message.type == MessageType.CHANNEL_OPEN_RESPONSE &&
+                message.type == ControlMessageType.CHANNEL_OPEN_RESPONSE &&
                     onOpenResponse(current, message)
             InputChannelState.Open -> onOpenMessage(message)
             null -> false

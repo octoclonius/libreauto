@@ -1,7 +1,7 @@
 package io.github.octoclonius.libreauto.projection.channel
 
 import io.github.octoclonius.libreauto.protocol.OutgoingMessage
-import io.github.octoclonius.libreauto.protocol.control.MessageType
+import io.github.octoclonius.libreauto.protocol.control.ControlMessageType
 import io.github.octoclonius.libreauto.protocol.control.channelOpenRequest
 
 internal class ChannelSender(private val link: CarLink, val channel: Int) {
@@ -17,7 +17,7 @@ internal class ChannelSender(private val link: CarLink, val channel: Int) {
             OutgoingMessage(
                 channel,
                 isControl = true,
-                MessageType.CHANNEL_OPEN_REQUEST,
+                ControlMessageType.CHANNEL_OPEN_REQUEST,
                 channelOpenRequest(channel),
             )
         )

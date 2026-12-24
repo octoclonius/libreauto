@@ -12,7 +12,7 @@ import io.github.octoclonius.libreauto.privileged.api.NO_TASK
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.projection.privileged.call
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
-import io.github.octoclonius.libreauto.projection.tasks.OpenTasks
+import io.github.octoclonius.libreauto.projection.tasks.SavedTasks
 import java.io.Closeable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -64,19 +64,19 @@ internal class PrivilegedCarDisplay(
 
     private suspend fun follow(service: IPrivilegedService?) {
         if (service == null) Log.i(TAG, "No car display while the privileged service isn't running")
-        val remembered = carTasks.savedOpenTasks()
+        val saved = carTasks.savedTasks()
         synchronized(lock) {
             release()
-            current = service?.let { create(it, remembered) }
+            current = service?.let { create(it, saved) }
         }
     }
 
-    private fun create(service: IPrivilegedService, remembered: OpenTasks): CreatedDisplay? {
+    private fun create(service: IPrivilegedService, saved: SavedTasks): CreatedDisplay? {
         val home = carDisplay.home.component
         val listener = carTasks.listener(home.packageName)
-        val openTasks =
-            remembered.tasks.map {
-                DisplayTask(it.taskId, it.packageName, it.taskId == remembered.clusterTaskId)
+        val savedTasks =
+            saved.tasks.map {
+                DisplayTask(it.taskId, it.packageName, it.taskId == saved.clusterTaskId)
             }
         val created =
             service.call("create the car display") {
@@ -87,8 +87,8 @@ internal class PrivilegedCarDisplay(
                     layout.appsDensity,
                     home,
                     carTasks.systemUiPackage,
-                    openTasks.toTypedArray(),
-                    remembered.frontTaskId ?: NO_TASK,
+                    savedTasks.toTypedArray(),
+                    saved.frontTaskId ?: NO_TASK,
                     listener,
                 )
             }
@@ -100,7 +100,7 @@ internal class PrivilegedCarDisplay(
         }
         Log.i(
             TAG,
-            "The privileged service created the car display $id; tasks to bring back: $openTasks",
+            "The privileged service created the car display $id; tasks to bring back: $savedTasks",
         )
         carDisplay.onCreated(created, id, layout.format.density)
         return CreatedDisplay(id, created, listener)

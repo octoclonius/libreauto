@@ -101,7 +101,7 @@ internal class RecordingVideoProfiler(private val context: Context) : VideoProfi
         record("sent,$presentationTimeUs,$nowNanos,,")
     }
 
-    override fun onAcknowledged(session: Int, count: Int) {
+    override fun onAck(session: Int, count: Int) {
         val nowNanos = System.nanoTime()
         record("acked,,$nowNanos,$count,")
     }

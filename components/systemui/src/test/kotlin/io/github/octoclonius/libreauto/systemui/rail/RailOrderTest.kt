@@ -58,7 +58,7 @@ class RailOrderTest {
     }
 
     @Test
-    fun theRememberedOrderComesBackAtPlugIn() {
+    fun theSavedOrderComesBackAtPlugIn() {
         val order =
             nextRailOrder(
                 emptyList(),
@@ -70,7 +70,7 @@ class RailOrderTest {
     }
 
     @Test
-    fun theCurrentOrderWinsOverTheRememberedOne() {
+    fun theCurrentOrderWinsOverTheSavedOne() {
         val order =
             nextRailOrder(
                 listOf(music),
@@ -82,7 +82,7 @@ class RailOrderTest {
     }
 
     @Test
-    fun rememberedAppsThatAreGoneAreSkipped() {
+    fun savedAppsThatAreGoneAreSkipped() {
         val order =
             nextRailOrder(
                 emptyList(),

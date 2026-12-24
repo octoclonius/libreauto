@@ -4,7 +4,7 @@ import android.util.Log
 import io.github.octoclonius.libreauto.projection.channel.CarChannel
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
-import io.github.octoclonius.libreauto.protocol.control.MessageType
+import io.github.octoclonius.libreauto.protocol.control.ControlMessageType
 import io.github.octoclonius.libreauto.protocol.media.AudioCodec
 import io.github.octoclonius.libreauto.protocol.media.MediaMessageType
 import io.github.octoclonius.libreauto.protocol.media.MediaSetupStatus
@@ -46,7 +46,7 @@ internal class AudioChannel(
         val current = state
         when {
             current == AudioChannelState.Opening &&
-                message.type == MessageType.CHANNEL_OPEN_RESPONSE ->
+                message.type == ControlMessageType.CHANNEL_OPEN_RESPONSE ->
                 if (isOpenedBy(message)) {
                     sender.send(MediaMessageType.SETUP_REQUEST, audioSetupRequest(codec))
                     Log.i(

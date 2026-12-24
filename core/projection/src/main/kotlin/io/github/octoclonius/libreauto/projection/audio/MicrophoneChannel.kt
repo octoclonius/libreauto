@@ -9,7 +9,7 @@ import io.github.octoclonius.libreauto.projection.channel.CarChannel
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
 import io.github.octoclonius.libreauto.protocol.MessageStatus
-import io.github.octoclonius.libreauto.protocol.control.MessageType
+import io.github.octoclonius.libreauto.protocol.control.ControlMessageType
 import io.github.octoclonius.libreauto.protocol.media.MediaMessageType
 import io.github.octoclonius.libreauto.protocol.media.PcmConfig
 import io.github.octoclonius.libreauto.protocol.media.mediaAck
@@ -43,7 +43,7 @@ internal class MicrophoneChannel(
 
     override fun onMessage(message: ChannelMessage): Boolean {
         when (message.type) {
-            MessageType.CHANNEL_OPEN_RESPONSE -> onOpenResponse(message)
+            ControlMessageType.CHANNEL_OPEN_RESPONSE -> onOpenResponse(message)
             MediaMessageType.MICROPHONE_RESPONSE -> onMicrophoneResponse(message)
             MediaMessageType.DATA -> onData(message)
             else -> return false

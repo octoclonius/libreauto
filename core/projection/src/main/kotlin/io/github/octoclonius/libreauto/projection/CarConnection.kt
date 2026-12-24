@@ -18,8 +18,8 @@ import io.github.octoclonius.libreauto.protocol.FrameReader
 import io.github.octoclonius.libreauto.protocol.FrameWriter
 import io.github.octoclonius.libreauto.protocol.SendPriority
 import io.github.octoclonius.libreauto.protocol.TlsServer
+import io.github.octoclonius.libreauto.protocol.control.ControlMessageType
 import io.github.octoclonius.libreauto.protocol.control.Handshake
-import io.github.octoclonius.libreauto.protocol.control.MessageType
 import io.github.octoclonius.libreauto.protocol.control.ProtocolVersion
 import io.github.octoclonius.libreauto.protocol.control.byeByeResponse
 import io.github.octoclonius.libreauto.protocol.control.carName
@@ -65,7 +65,7 @@ internal class CarConnection(
                 link.start()
                 val control = link.sender(CONTROL_CHANNEL, SendPriority.Default)
                 control.send(
-                    MessageType.SERVICE_DISCOVERY_REQUEST,
+                    ControlMessageType.SERVICE_DISCOVERY_REQUEST,
                     serviceDiscoveryRequest("${Build.MANUFACTURER} ${Build.MODEL}"),
                 )
                 serve(reader, link, control, version, transport, components)
@@ -107,7 +107,9 @@ internal class CarConnection(
         val ping =
             CarPing(
                 SystemClock::uptimeNanos,
-                { timestamp -> control.send(MessageType.PING_REQUEST, pingRequest(timestamp)) },
+                { timestamp ->
+                    control.send(ControlMessageType.PING_REQUEST, pingRequest(timestamp))
+                },
                 transport::close,
             )
         try {
@@ -128,23 +130,23 @@ internal class CarConnection(
                     continue
                 }
                 when (message.type) {
-                    MessageType.SERVICE_DISCOVERY_RESPONSE ->
+                    ControlMessageType.SERVICE_DISCOVERY_RESPONSE ->
                         if (session == null) {
                             session = start(link, control, version, message, components)
                         } else {
                             Log.w(TAG, "Ignored another service discovery response")
                         }
-                    MessageType.AUDIO_FOCUS_NOTIFICATION -> route(session, message)
-                    MessageType.PING_REQUEST ->
+                    ControlMessageType.AUDIO_FOCUS_NOTIFICATION -> route(session, message)
+                    ControlMessageType.PING_REQUEST ->
                         control.send(
-                            MessageType.PING_RESPONSE,
+                            ControlMessageType.PING_RESPONSE,
                             pingResponse(parsePingRequest(message.body)),
                         )
-                    MessageType.PING_RESPONSE -> {}
-                    MessageType.BYE_BYE_REQUEST -> {
+                    ControlMessageType.PING_RESPONSE -> {}
+                    ControlMessageType.BYE_BYE_REQUEST -> {
                         val reason = parseByeByeRequest(message.body)
                         Log.i(TAG, "The car says bye-bye with reason $reason")
-                        control.sendLast(MessageType.BYE_BYE_RESPONSE, byeByeResponse())
+                        control.sendLast(ControlMessageType.BYE_BYE_RESPONSE, byeByeResponse())
                         return
                     }
                     else -> logUnhandled(TAG, message)

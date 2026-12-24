@@ -14,7 +14,7 @@ import io.github.octoclonius.libreauto.projection.closeAll
 import io.github.octoclonius.libreauto.projection.media.MediaResumption
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
-import io.github.octoclonius.libreauto.protocol.control.MessageType
+import io.github.octoclonius.libreauto.protocol.control.ControlMessageType
 import io.github.octoclonius.libreauto.protocol.control.audioFocusRequest
 import io.github.octoclonius.libreauto.protocol.control.parseAudioFocusNotification
 import io.github.octoclonius.libreauto.protocol.media.AudioType
@@ -183,7 +183,10 @@ internal class CarAudio(
             when (action) {
                 is FocusNegotiation.Action.RequestCarFocus -> {
                     Log.i(TAG, "Requesting car audio focus ${action.type}")
-                    control.send(MessageType.AUDIO_FOCUS_REQUEST, audioFocusRequest(action.type))
+                    control.send(
+                        ControlMessageType.AUDIO_FOCUS_REQUEST,
+                        audioFocusRequest(action.type),
+                    )
                 }
                 is FocusNegotiation.Action.RequestAndroidFocus -> androidFocus.request(action.gain)
                 FocusNegotiation.Action.AbandonAndroidFocus -> androidFocus.abandon()
