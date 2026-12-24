@@ -1,6 +1,8 @@
 package io.github.octoclonius.libreauto.privileged.tasks
 
+import android.annotation.SuppressLint
 import android.app.ActivityManager
+import android.app.ActivityTaskManager
 import android.app.PendingIntent
 import android.app.TaskInfo
 import android.app.TaskStackListener
@@ -14,7 +16,6 @@ import android.view.Display
 import android.window.WindowContainerToken
 import android.window.WindowContainerTransaction
 import android.window.WindowOrganizer
-import io.github.octoclonius.libreauto.privileged.SystemServices
 import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener
 import io.github.octoclonius.libreauto.privileged.api.NO_TASK
@@ -40,7 +41,8 @@ internal class DisplayTasks(
         private val TOKEN = TaskInfo::class.java.getField("token")
     }
 
-    private val taskManager = SystemServices.activityTaskManager()
+    private val taskManager = ActivityTaskManager.getInstance()
+    private val taskService = ActivityTaskManager.getService()
     private val activityManager = context.getSystemService(ActivityManager::class.java)
     private val thread = HandlerThread("display-tasks").apply { start() }
     private val handler = Handler(thread.looper)
@@ -101,11 +103,10 @@ internal class DisplayTasks(
         refresh()
     }
 
+    @SuppressLint("MissingPermission")
     fun show(taskId: Int) {
         show(taskId, displayId)
-        taskManager.moveTaskToFront(
-            null,
-            context.packageName,
+        activityManager.moveTaskToFront(
             taskId,
             ActivityManager.MOVE_TASK_WITH_HOME,
             unanimatedLaunchOptions(context, displayId).toBundle(),
@@ -113,7 +114,7 @@ internal class DisplayTasks(
     }
 
     fun focus() {
-        taskManager.focusTopTask(displayId)
+        taskService.focusTopTask(displayId)
         Log.i(TAG, "Focused the display $displayId")
     }
 
@@ -143,7 +144,7 @@ internal class DisplayTasks(
         taskManager.getTasks(1, false, false, onDisplayId).firstOrNull()
 
     private fun show(taskId: Int, onDisplayId: Int) {
-        taskManager.startActivityFromRecents(
+        taskService.startActivityFromRecents(
             taskId,
             unanimatedLaunchOptions(context, onDisplayId).toBundle(),
         )
@@ -174,7 +175,7 @@ internal class DisplayTasks(
         for (taskId in restorable) {
             if (taskId == frontTaskId) continue
             try {
-                taskManager.moveRootTaskToDisplayOnTopOrBottom(taskId, displayId, false)
+                taskService.moveRootTaskToDisplayOnTopOrBottom(taskId, displayId, false)
                 moved++
             } catch (e: IllegalArgumentException) {
                 Log.i(TAG, "Didn't bring back the task $taskId: ${e.message}")
@@ -197,7 +198,7 @@ internal class DisplayTasks(
                     !it.isExcludedFromRecents
             }
         for (task in tasks) {
-            taskManager.moveRootTaskToDisplayOnTopOrBottom(
+            taskService.moveRootTaskToDisplayOnTopOrBottom(
                 task.taskId,
                 Display.DEFAULT_DISPLAY,
                 false,
@@ -279,7 +280,7 @@ internal class DisplayTasks(
 
     private fun rootTasks(): List<DisplayTask> {
         val cluster = clusterId
-        return taskManager.allRootTaskInfos
+        return taskService.allRootTaskInfos
             .filter { it.isRunning }
             .mapNotNull { task ->
                 val taskDisplayId = DISPLAY_ID.getInt(task)
