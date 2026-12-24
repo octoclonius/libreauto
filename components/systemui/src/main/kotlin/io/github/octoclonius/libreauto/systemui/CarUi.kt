@@ -8,17 +8,17 @@ import io.github.octoclonius.libreauto.systemui.calls.CallCardState
 import io.github.octoclonius.libreauto.systemui.calls.CallRepository
 import io.github.octoclonius.libreauto.systemui.calls.CallScreenHost
 import io.github.octoclonius.libreauto.systemui.calls.CallScreenState
-import io.github.octoclonius.libreauto.systemui.calls.CallUiStates
+import io.github.octoclonius.libreauto.systemui.calls.CallUiStateLoader
 import io.github.octoclonius.libreauto.systemui.calls.IncomingCallState
 import io.github.octoclonius.libreauto.systemui.notifications.NotificationRepository
 import io.github.octoclonius.libreauto.systemui.notifications.NotificationsState
 import io.github.octoclonius.libreauto.systemui.overlay.PopUpHost
+import io.github.octoclonius.libreauto.systemui.quicksettings.PhoneSettingsRepository
 import io.github.octoclonius.libreauto.systemui.quicksettings.QuickSettingsHost
 import io.github.octoclonius.libreauto.systemui.quicksettings.QuickSettingsState
 import io.github.octoclonius.libreauto.systemui.rail.RailHost
 import io.github.octoclonius.libreauto.systemui.rail.RailOrderRepository
 import io.github.octoclonius.libreauto.systemui.rail.RailState
-import io.github.octoclonius.libreauto.systemui.settings.PhoneSettingsRepository
 import java.io.Closeable
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
@@ -43,9 +43,9 @@ internal class CarUi(
     private val carDensities = screen.mapNotNull { it?.geometry?.densityDpi }.distinctUntilChanged()
     private val rail = RailState()
     private val quickSettings = QuickSettingsState()
-    private val callUiStates = CallUiStates(context, carDensities)
-    private val incomingCall = IncomingCallState(callRepository, callUiStates)
-    private val callScreen = CallScreenState(callRepository, callUiStates, incomingCall.call)
+    private val callUiStateLoader = CallUiStateLoader(context, carDensities)
+    private val incomingCall = IncomingCallState(callRepository, callUiStateLoader)
+    private val callScreen = CallScreenState(callRepository, callUiStateLoader, incomingCall.call)
     val navigation =
         CarNavigation(
             context,
@@ -71,7 +71,7 @@ internal class CarUi(
             callRepository.calls,
             callScreen.isShown,
         )
-    private val callCard = CallCardState(callRepository, incomingCall.call, callUiStates)
+    private val callCard = CallCardState(callRepository, incomingCall.call, callUiStateLoader)
     private val notifications =
         NotificationsState(
             context,

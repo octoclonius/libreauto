@@ -1,4 +1,4 @@
-package io.github.octoclonius.libreauto.systemui
+package io.github.octoclonius.libreauto.systemui.settings
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity

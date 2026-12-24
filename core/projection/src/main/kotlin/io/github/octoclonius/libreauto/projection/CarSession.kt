@@ -27,8 +27,8 @@ import io.github.octoclonius.libreauto.projection.playback.MediaPlaybackStatusCh
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.projection.roles.CarComponents
 import io.github.octoclonius.libreauto.projection.roles.CarLauncherConnection
-import io.github.octoclonius.libreauto.projection.systemui.CarSystemUiConnection
-import io.github.octoclonius.libreauto.projection.systemui.CarSystemUiSession
+import io.github.octoclonius.libreauto.projection.roles.CarSystemUiConnection
+import io.github.octoclonius.libreauto.projection.roles.CarSystemUiSession
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
 import io.github.octoclonius.libreauto.projection.tasks.OpenCarTasksRepository
 import io.github.octoclonius.libreauto.projection.video.EncoderSettings

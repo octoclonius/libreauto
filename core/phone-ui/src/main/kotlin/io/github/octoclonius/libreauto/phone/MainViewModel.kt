@@ -53,7 +53,7 @@ class MainViewModel(
     private val certificateProvider =
         PackageSelector(
             viewModelScope,
-            certificates.selection,
+            certificates.choice,
             certificates::options,
             {
                 certificates.select(it)

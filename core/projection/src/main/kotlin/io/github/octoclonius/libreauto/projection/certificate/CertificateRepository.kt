@@ -52,10 +52,10 @@ class CertificateRepository(
     private val packageManager = context.packageManager
     private val dataStore = jsonDataStore(context, NAME, PackageChoice.serializer().nullable, null)
 
-    val selection: Flow<PackageChoice?> = dataStore.data
+    val choice: Flow<PackageChoice?> = dataStore.data
 
     suspend fun options(): List<PackageOption> {
-        val chosen = selection.first()
+        val chosen = choice.first()
         return withContext(Dispatchers.IO) {
             packageManager.packageOptions(
                 packageManager.queryIntentContentProviders(Intent(ACTION), 0).map {

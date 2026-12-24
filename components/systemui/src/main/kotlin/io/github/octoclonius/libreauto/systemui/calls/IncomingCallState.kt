@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 
 internal class IncomingCallState(
     private val repository: CallRepository,
-    private val uiStates: CallUiStates,
+    private val uiStateLoader: CallUiStateLoader,
 ) {
 
     private val hiddenIds = MutableStateFlow<Set<Int>>(emptySet())
@@ -36,7 +36,7 @@ internal class IncomingCallState(
                 _isShown.value = next != null
             }
         }
-        scope.launch { uiStates.of(call, CALLER_AVATAR_SIZE).collect { _incoming.value = it } }
+        scope.launch { uiStateLoader.of(call, CALLER_AVATAR_SIZE).collect { _incoming.value = it } }
     }
 
     fun acceptsTouch(): Boolean = isTouchAccepted(shownAtMillis, SystemClock.elapsedRealtime())

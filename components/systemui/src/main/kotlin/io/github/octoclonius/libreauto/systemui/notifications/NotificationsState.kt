@@ -32,7 +32,7 @@ internal class NotificationsState(
     private val isCallShown: StateFlow<Boolean>,
     private val onContentIntent: (PendingIntent) -> Unit,
 ) {
-    private val apps = NotificationApps(context)
+    private val uiStateLoader = NotificationUiStateLoader(context)
     private val accessibility = context.getSystemService(AccessibilityManager::class.java)
 
     private val uiStates = MutableStateFlow<List<NotificationUiState>>(emptyList())
@@ -50,7 +50,7 @@ internal class NotificationsState(
     fun start(scope: CoroutineScope) {
         scope.launch {
             combine(repository.notifications, carDensities) { list, carDensity ->
-                    apps.uiStates(list, carDensity)
+                    uiStateLoader.uiStates(list, carDensity)
                 }
                 .flowOn(Dispatchers.IO)
                 .collect { uiStates.value = it }

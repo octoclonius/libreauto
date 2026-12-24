@@ -1,4 +1,4 @@
-package io.github.octoclonius.libreauto.projection.systemui
+package io.github.octoclonius.libreauto.projection.roles
 
 import android.app.PendingIntent
 import android.os.Binder

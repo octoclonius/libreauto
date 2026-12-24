@@ -38,7 +38,7 @@ internal enum class HandsFreeAction {
     RequestProfile,
     RequestPairing,
     Pair,
-    ConnectBluetooth,
+    ConnectHandsFree,
     AllowHandsFree,
     CancelPairing,
 }
@@ -167,7 +167,7 @@ internal class HandsFreeMachine {
                 }
             HandsFreeState.Pairing -> HandsFreeEntry.Act(HandsFreeAction.Pair)
             HandsFreeState.ConnectingBluetooth ->
-                HandsFreeEntry.Act(HandsFreeAction.ConnectBluetooth)
+                HandsFreeEntry.Act(HandsFreeAction.ConnectHandsFree)
             HandsFreeState.Connecting -> {
                 if (!isBonded) return HandsFreeEntry.SwitchTo(HandsFreeState.RequestingPairing)
                 isCarPaired = true

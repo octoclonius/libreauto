@@ -207,7 +207,7 @@ internal class CarHandsFree(
                     Log.w(TAG, "Android didn't start pairing with the car")
                     switchTo(HandsFreeState.CancelingPairing)
                 }
-            HandsFreeAction.ConnectBluetooth ->
+            HandsFreeAction.ConnectHandsFree ->
                 if (!privileged.connectHandsFree(carAddress)) {
                     Log.w(TAG, "Allowing and connecting hands-free failed")
                 }
