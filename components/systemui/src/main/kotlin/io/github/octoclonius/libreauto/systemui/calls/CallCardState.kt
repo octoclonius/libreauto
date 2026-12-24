@@ -1,32 +1,26 @@
 package io.github.octoclonius.libreauto.systemui.calls
 
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.stateIn
 
 internal class CallCardState(
+    scope: CoroutineScope,
     private val repository: CallRepository,
-    private val popUpCall: StateFlow<PhoneCall?>,
-    private val uiStateLoader: CallUiStateLoader,
+    popUpCall: StateFlow<PhoneCall?>,
+    uiStateLoader: CallUiStateLoader,
 ) {
 
-    private val _card = MutableStateFlow<CallUiState?>(null)
-    val card: StateFlow<CallUiState?> = _card.asStateFlow()
-
-    fun start(scope: CoroutineScope) {
-        scope.launch {
-            uiStateLoader
-                .of(
-                    combine(repository.calls, popUpCall, ::listedCall).distinctUntilChanged(),
-                    CALLER_AVATAR_SIZE,
-                )
-                .collect { _card.value = it }
-        }
-    }
+    val card: StateFlow<CallUiState?> =
+        uiStateLoader
+            .of(
+                combine(repository.calls, popUpCall, ::listedCall).distinctUntilChanged(),
+                CALLER_AVATAR_SIZE,
+            )
+            .stateIn(scope, SharingStarted.Eagerly, null)
 
     fun answer(id: Int) {
         repository.answer(id)

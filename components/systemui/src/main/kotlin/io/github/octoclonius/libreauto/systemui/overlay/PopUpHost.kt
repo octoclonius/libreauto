@@ -28,42 +28,25 @@ internal class PopUpHost(
 
     @Composable
     fun Content() {
-        PopUpContent(
-            notifications,
-            incomingCall,
-            onIncomingCallClick,
-            onHeadsUpBounds = { headsUpBounds.value = it },
-            onCallBounds = { callBounds.value = it },
+        val headsUp by notifications.headsUp.collectAsStateWithLifecycle()
+        val incoming by incomingCall.incoming.collectAsStateWithLifecycle()
+        HeadsUp(
+            headsUp = headsUp,
+            onClick = notifications::openHeadsUp,
+            onHide = notifications::hideHeadsUp,
+            onDismiss = notifications::dismissHeadsUp,
+            onHold = notifications::holdHeadsUp,
+            onBounds = { headsUpBounds.value = it },
+        )
+        IncomingCallPopUp(
+            incoming = incoming,
+            onAnswer = incomingCall::answer,
+            onReject = incomingCall::reject,
+            onOpen = onIncomingCallClick,
+            onHide = incomingCall::hide,
+            onBounds = { callBounds.value = it },
         )
     }
-}
-
-@Composable
-private fun PopUpContent(
-    notifications: NotificationsState,
-    incomingCall: IncomingCallState,
-    onIncomingCallClick: (Int) -> Unit,
-    onHeadsUpBounds: (Rect?) -> Unit,
-    onCallBounds: (Rect?) -> Unit,
-) {
-    val headsUp by notifications.headsUp.collectAsStateWithLifecycle()
-    val incoming by incomingCall.incoming.collectAsStateWithLifecycle()
-    HeadsUp(
-        headsUp = headsUp,
-        onClick = notifications::openHeadsUp,
-        onHide = notifications::hideHeadsUp,
-        onDismiss = notifications::dismissHeadsUp,
-        onHold = notifications::holdHeadsUp,
-        onBounds = onHeadsUpBounds,
-    )
-    IncomingCallPopUp(
-        incoming = incoming,
-        onAnswer = incomingCall::answer,
-        onReject = incomingCall::reject,
-        onOpen = onIncomingCallClick,
-        onHide = incomingCall::hide,
-        onBounds = onCallBounds,
-    )
 }
 
 private fun touchArea(headsUp: Rect?, call: Rect?): ScreenRect? {

@@ -4,15 +4,18 @@ import android.os.SystemClock
 import io.github.octoclonius.libreauto.systemui.overlay.isTouchAccepted
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 internal class IncomingCallState(
+    scope: CoroutineScope,
     private val repository: CallRepository,
-    private val uiStateLoader: CallUiStateLoader,
+    uiStateLoader: CallUiStateLoader,
 ) {
 
     private val hiddenIds = MutableStateFlow<Set<Int>>(emptySet())
@@ -20,23 +23,18 @@ internal class IncomingCallState(
     val call: StateFlow<PhoneCall?> = _call.asStateFlow()
     private var shownAtMillis = 0L
 
-    private val _isShown = MutableStateFlow(false)
-    val isShown: StateFlow<Boolean> = _isShown.asStateFlow()
+    val incoming: StateFlow<CallUiState?> =
+        uiStateLoader.of(call, CALLER_AVATAR_SIZE).stateIn(scope, SharingStarted.Eagerly, null)
 
-    private val _incoming = MutableStateFlow<CallUiState?>(null)
-    val incoming: StateFlow<CallUiState?> = _incoming.asStateFlow()
-
-    fun start(scope: CoroutineScope) {
+    init {
         scope.launch {
             combine(repository.calls, hiddenIds, ::incomingCall).collect { next ->
                 if (next != null && next.id != _call.value?.id) {
                     shownAtMillis = SystemClock.elapsedRealtime()
                 }
                 _call.value = next
-                _isShown.value = next != null
             }
         }
-        scope.launch { uiStateLoader.of(call, CALLER_AVATAR_SIZE).collect { _incoming.value = it } }
     }
 
     fun acceptsTouch(): Boolean = isTouchAccepted(shownAtMillis, SystemClock.elapsedRealtime())
