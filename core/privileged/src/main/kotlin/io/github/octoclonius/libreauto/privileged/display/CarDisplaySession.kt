@@ -101,8 +101,6 @@ private constructor(
         return super.onTransact(code, data, reply, flags)
     }
 
-    override fun getDisplayId(): Int = id
-
     override fun resize(width: Int, height: Int, densityDpi: Int) {
         whileOpen("Resizing the car display $id") { display.resize(width, height, densityDpi) }
     }

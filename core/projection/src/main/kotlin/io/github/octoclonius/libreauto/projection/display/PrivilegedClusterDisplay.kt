@@ -4,6 +4,8 @@ import android.app.PendingIntent
 import android.view.Surface
 import io.github.octoclonius.libreauto.car.api.height
 import io.github.octoclonius.libreauto.car.api.width
+import io.github.octoclonius.libreauto.privileged.api.ICarDisplaySession
+import io.github.octoclonius.libreauto.projection.privileged.call
 import java.io.Closeable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -24,7 +26,7 @@ internal class PrivilegedClusterDisplay(
     private var isCreated = false
 
     fun start() {
-        scope.launch { carDisplay.state.collect(::follow) }
+        scope.launch { carDisplay.session.collect(::follow) }
     }
 
     override fun close() {
@@ -47,19 +49,18 @@ internal class PrivilegedClusterDisplay(
         }
     }
 
-    private fun follow(car: CarDisplayState?) {
+    private fun follow(session: ICarDisplaySession?) {
         synchronized(lock) {
             isCreated =
-                car != null &&
-                    carDisplay.call("create the cluster display") {
-                        it.createClusterDisplay(
-                            surface,
-                            layout.apps.width,
-                            layout.apps.height,
-                            layout.appsDensity,
-                            blankActivity,
-                        )
-                    } != null
+                session?.call("create the cluster display") {
+                    it.createClusterDisplay(
+                        surface,
+                        layout.apps.width,
+                        layout.apps.height,
+                        layout.appsDensity,
+                        blankActivity,
+                    )
+                } != null
         }
     }
 }

@@ -7,16 +7,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-internal data class CarDisplayState(val id: Int, val carDensity: Int)
-
 internal class CarDisplay(val home: CarHome) {
-    private val _state = MutableStateFlow<CarDisplayState?>(null)
-    val state: StateFlow<CarDisplayState?> = _state.asStateFlow()
+    private val _session = MutableStateFlow<ICarDisplaySession?>(null)
+    val session: StateFlow<ICarDisplaySession?> = _session.asStateFlow()
 
     private val _carDensity = MutableStateFlow<Int?>(null)
     val carDensity: StateFlow<Int?> = _carDensity.asStateFlow()
-
-    @Volatile private var session: ICarDisplaySession? = null
 
     fun showHome() {
         call("show the home") { it.showActivity(home.intent) }
@@ -39,20 +35,17 @@ internal class CarDisplay(val home: CarHome) {
     }
 
     fun <T> call(action: String, block: (ICarDisplaySession) -> T): T? =
-        session?.call(action, block)
+        session.value?.call(action, block)
 
     fun onCarDensity(carDensity: Int?) {
         _carDensity.value = carDensity
     }
 
-    fun onCreated(session: ICarDisplaySession, id: Int, carDensity: Int) {
-        this.session = session
-        _state.value = CarDisplayState(id, carDensity)
+    fun onCreated(session: ICarDisplaySession) {
+        _session.value = session
     }
 
-    fun onReleased(id: Int) {
-        if (_state.value?.id != id) return
-        session = null
-        _state.value = null
+    fun onReleased() {
+        _session.value = null
     }
 }

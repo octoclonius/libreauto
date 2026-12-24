@@ -5,8 +5,6 @@ import android.view.Surface;
 import io.github.octoclonius.libreauto.privileged.api.TouchPointer;
 
 interface ICarDisplaySession {
-    int getDisplayId();
-
     void resize(int width, int height, int densityDpi);
 
     oneway void sendTouch(long eventTimeNanos, int action, int actionIndex, in TouchPointer[] pointers);

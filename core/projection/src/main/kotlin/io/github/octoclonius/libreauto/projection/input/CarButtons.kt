@@ -155,7 +155,7 @@ internal class CarButtons(
         tasks.state.value.tasks.firstOrNull { it.packageName == packageName }
 
     private fun show(action: () -> Unit) {
-        val isStarting = carDisplay.state.value == null
+        val isStarting = carDisplay.session.value == null
         showJob?.cancel()
         showJob = scope.launch {
             if (!video.requestFocus()) {
