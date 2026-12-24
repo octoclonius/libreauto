@@ -31,15 +31,15 @@ class VersionTest {
 
     @Test
     fun aVersionResponseIsMajorMinorThenStatus() {
-        val response = VersionResponse(ProtocolVersion(6, 1), status = 0)
-        assertArrayEquals(byteArrayOf(0, 6, 0, 1, 0, 0), response.toBody())
+        val response = versionResponse(ProtocolVersion(6, 1), status = 0)
+        assertArrayEquals(byteArrayOf(0, 6, 0, 1, 0, 0), response)
     }
 
     @Test
     fun versionResponseNumbersAreUnsigned() {
-        val response = VersionResponse(ProtocolVersion(0xFFFF, 0x8000), 0)
+        val response = versionResponse(ProtocolVersion(0xFFFF, 0x8000), 0)
         val body = byteArrayOf(0xFF.toByte(), 0xFF.toByte(), 0x80.toByte(), 0, 0, 0)
-        assertArrayEquals(body, response.toBody())
+        assertArrayEquals(body, response)
     }
 
     @Test

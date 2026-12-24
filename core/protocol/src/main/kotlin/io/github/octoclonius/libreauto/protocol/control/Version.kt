@@ -34,11 +34,9 @@ fun parseVersionRequest(body: ByteArray): ProtocolVersion {
     return ProtocolVersion(buffer.short.toUShort().toInt(), buffer.short.toUShort().toInt())
 }
 
-class VersionResponse(val version: ProtocolVersion, val status: Int) {
-    fun toBody(): ByteArray =
-        ByteBuffer.allocate(VERSION_RESPONSE_SIZE)
-            .putShort(version.major.toShort())
-            .putShort(version.minor.toShort())
-            .putShort(status.toShort())
-            .array()
-}
+fun versionResponse(version: ProtocolVersion, status: Int): ByteArray =
+    ByteBuffer.allocate(VERSION_RESPONSE_SIZE)
+        .putShort(version.major.toShort())
+        .putShort(version.minor.toShort())
+        .putShort(status.toShort())
+        .array()
