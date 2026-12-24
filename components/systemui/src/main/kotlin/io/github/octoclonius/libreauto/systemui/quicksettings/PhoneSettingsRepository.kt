@@ -3,25 +3,27 @@ package io.github.octoclonius.libreauto.systemui.quicksettings
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationManager
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.content.pm.PackageManager
-import android.database.ContentObserver
 import android.location.LocationManager
 import android.net.wifi.WifiManager
-import android.os.Handler
-import android.os.Looper
 import android.provider.Settings
 import android.telephony.SubscriptionManager
 import android.telephony.TelephonyCallback
 import android.telephony.TelephonyManager
+import io.github.octoclonius.libreauto.systemui.broadcastTriggers
+import io.github.octoclonius.libreauto.systemui.globalSettingTriggers
 import io.github.octoclonius.libreauto.systemui.isGranted
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 
 private const val BLUETOOTH_ON = 1
 
@@ -38,90 +40,73 @@ data class PhoneSettingsState(
 
 class PhoneSettingsRepository(private val context: Context) {
 
-    val settings: Flow<PhoneSettingsState> = callbackFlow {
-        val handler = Handler(Looper.getMainLooper())
-        val wifi = context.getSystemService(WifiManager::class.java)
-        val notifications = context.getSystemService(NotificationManager::class.java)
-        val location = context.getSystemService(LocationManager::class.java)
-        val subscription = SubscriptionManager.getDefaultDataSubscriptionId()
-        val telephony =
-            if (
-                context.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY_DATA) &&
-                    SubscriptionManager.isValidSubscriptionId(subscription)
-            ) {
-                context
-                    .getSystemService(TelephonyManager::class.java)
-                    .createForSubscriptionId(subscription)
-            } else {
-                null
-            }
+    private val wifi = context.getSystemService(WifiManager::class.java)
+    private val notifications = context.getSystemService(NotificationManager::class.java)
+    private val location = context.getSystemService(LocationManager::class.java)
 
-        fun update() {
-            trySend(
-                PhoneSettingsState(
-                    isWifiOn =
-                        wifi.wifiState == WifiManager.WIFI_STATE_ENABLED ||
-                            wifi.wifiState == WifiManager.WIFI_STATE_ENABLING,
-                    isBluetoothOn =
-                        Settings.Global.getInt(
-                            context.contentResolver,
-                            Settings.Global.BLUETOOTH_ON,
-                            0,
-                        ) == BLUETOOTH_ON,
-                    isBluetoothToggleAllowed =
-                        context.isGranted(Manifest.permission.BLUETOOTH_CONNECT),
-                    isMobileDataOn = @SuppressLint("MissingPermission") telephony?.isDataEnabled,
-                    isAirplaneModeOn = isAirplaneModeOn(context),
-                    isDoNotDisturbOn =
-                        notifications.currentInterruptionFilter !=
-                            NotificationManager.INTERRUPTION_FILTER_ALL &&
-                            notifications.currentInterruptionFilter !=
-                                NotificationManager.INTERRUPTION_FILTER_UNKNOWN,
-                    isDoNotDisturbToggleAllowed = notifications.isNotificationPolicyAccessGranted,
-                    isLocationOn = location.isLocationEnabled,
-                )
-            )
-        }
-
-        val receiver =
-            object : BroadcastReceiver() {
-                override fun onReceive(context: Context, intent: Intent) = update()
-            }
-        val bluetoothObserver =
-            object : ContentObserver(handler) {
-                override fun onChange(selfChange: Boolean) = update()
-            }
-        val telephonyCallback =
-            object : TelephonyCallback(), TelephonyCallback.UserMobileDataStateListener {
-                override fun onUserMobileDataStateChanged(enabled: Boolean) = update()
-            }
-        context.registerReceiver(
-            receiver,
-            IntentFilter().apply {
-                addAction(WifiManager.WIFI_STATE_CHANGED_ACTION)
-                addAction(Intent.ACTION_AIRPLANE_MODE_CHANGED)
-                addAction(NotificationManager.ACTION_INTERRUPTION_FILTER_CHANGED)
-                addAction(NotificationManager.ACTION_NOTIFICATION_POLICY_ACCESS_GRANTED_CHANGED)
-                addAction(LocationManager.MODE_CHANGED_ACTION)
-            },
-            null,
-            handler,
-            Context.RECEIVER_NOT_EXPORTED,
-        )
-        context.contentResolver.registerContentObserver(
-            Settings.Global.getUriFor(Settings.Global.BLUETOOTH_ON),
-            false,
-            bluetoothObserver,
-        )
-        telephony?.registerTelephonyCallback(context.mainExecutor, telephonyCallback)
-        update()
-        awaitClose {
-            context.unregisterReceiver(receiver)
-            context.contentResolver.unregisterContentObserver(bluetoothObserver)
-            telephony?.unregisterTelephonyCallback(telephonyCallback)
-        }
+    val settings: Flow<PhoneSettingsState> = flow {
+        val telephony = mobileDataTelephony()
+        emitAll(triggers(telephony).map { state(telephony) })
     }
         .distinctUntilChanged()
+
+    private fun mobileDataTelephony(): TelephonyManager? {
+        val subscription = SubscriptionManager.getDefaultDataSubscriptionId()
+        val hasMobileData =
+            context.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY_DATA) &&
+                SubscriptionManager.isValidSubscriptionId(subscription)
+        if (!hasMobileData) return null
+        return context
+            .getSystemService(TelephonyManager::class.java)
+            .createForSubscriptionId(subscription)
+    }
+
+    private fun triggers(telephony: TelephonyManager?): Flow<Unit> =
+        merge(
+            broadcastTriggers(
+                context,
+                WifiManager.WIFI_STATE_CHANGED_ACTION,
+                Intent.ACTION_AIRPLANE_MODE_CHANGED,
+                NotificationManager.ACTION_INTERRUPTION_FILTER_CHANGED,
+                NotificationManager.ACTION_NOTIFICATION_POLICY_ACCESS_GRANTED_CHANGED,
+                LocationManager.MODE_CHANGED_ACTION,
+            ),
+            globalSettingTriggers(context.contentResolver, Settings.Global.BLUETOOTH_ON),
+            if (telephony == null) emptyFlow() else mobileDataTriggers(telephony),
+        )
+
+    private fun mobileDataTriggers(telephony: TelephonyManager): Flow<Unit> = callbackFlow {
+        val callback =
+            object : TelephonyCallback(), TelephonyCallback.UserMobileDataStateListener {
+                override fun onUserMobileDataStateChanged(enabled: Boolean) {
+                    trySend(Unit)
+                }
+            }
+        telephony.registerTelephonyCallback(context.mainExecutor, callback)
+        trySend(Unit)
+        awaitClose { telephony.unregisterTelephonyCallback(callback) }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun state(telephony: TelephonyManager?): PhoneSettingsState =
+        PhoneSettingsState(
+            isWifiOn =
+                wifi.wifiState == WifiManager.WIFI_STATE_ENABLED ||
+                    wifi.wifiState == WifiManager.WIFI_STATE_ENABLING,
+            isBluetoothOn =
+                Settings.Global.getInt(context.contentResolver, Settings.Global.BLUETOOTH_ON, 0) ==
+                    BLUETOOTH_ON,
+            isBluetoothToggleAllowed = context.isGranted(Manifest.permission.BLUETOOTH_CONNECT),
+            isMobileDataOn = telephony?.isDataEnabled,
+            isAirplaneModeOn = isAirplaneModeOn(context),
+            isDoNotDisturbOn =
+                notifications.currentInterruptionFilter !=
+                    NotificationManager.INTERRUPTION_FILTER_ALL &&
+                    notifications.currentInterruptionFilter !=
+                        NotificationManager.INTERRUPTION_FILTER_UNKNOWN,
+            isDoNotDisturbToggleAllowed = notifications.isNotificationPolicyAccessGranted,
+            isLocationOn = location.isLocationEnabled,
+        )
 }
 
 fun isAirplaneModeOn(context: Context): Boolean =
