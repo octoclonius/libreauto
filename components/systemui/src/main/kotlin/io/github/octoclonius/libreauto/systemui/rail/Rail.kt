@@ -111,7 +111,7 @@ private val CELLULAR_ICONS =
     )
 
 @Composable
-fun Rail(
+internal fun Rail(
     side: RailSide,
     isDriverOnRight: Boolean,
     carStatusBar: CarStatusBar,
@@ -119,12 +119,8 @@ fun Rail(
     apps: List<RailApp>,
     closingTaskId: Int?,
     isAppInFront: Boolean,
-    onButtonClick: () -> Unit,
-    onAppClick: (RailApp) -> Unit,
-    onAppLongClick: (RailApp) -> Unit,
-    onAppClose: (RailApp) -> Unit,
+    actions: RailActions,
     onCancelClose: () -> Unit,
-    onStatusClick: () -> Unit,
     onShownCount: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -151,15 +147,15 @@ fun Rail(
                 app,
                 isClosing = app.task.taskId == closingTaskId,
                 size = size,
-                onClick = { onAppClick(app) },
-                onLongClick = { onAppLongClick(app) },
-                onClose = { onAppClose(app) },
+                onClick = { actions.onAppClick(app.task) },
+                onLongClick = { actions.onAppLongClick(app.task) },
+                onClose = { actions.onAppClose(app.task) },
                 onClosePlaced = { closeBounds = it },
             )
         }
     }
     val button: @Composable (Modifier) -> Unit = {
-        RailButton(isAppInFront, onButtonClick, it)
+        RailButton(isAppInFront, actions::onAppsButton, it)
     }
     Surface(
         modifier
@@ -175,13 +171,13 @@ fun Rail(
                 status,
                 isDriverOnRight,
                 apps.size,
-                onStatusClick,
+                actions::onStatusClick,
                 onShownCount,
                 slots,
                 button,
             )
         } else {
-            SideRail(status, apps.size, onStatusClick, onShownCount, slots, button)
+            SideRail(status, apps.size, actions::onStatusClick, onShownCount, slots, button)
         }
     }
 }

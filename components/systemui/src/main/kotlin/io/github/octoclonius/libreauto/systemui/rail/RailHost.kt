@@ -71,12 +71,8 @@ internal class RailHost(
             apps = apps.filter { it.task.taskId !in closedTaskIds },
             closingTaskId = closingTaskId,
             isAppInFront = shownTasks.frontTaskId != null || shownCallScreen != null,
-            onButtonClick = actions::onAppsButton,
-            onAppClick = { actions.onAppClick(it.task) },
-            onAppLongClick = { actions.onAppLongClick(it.task) },
-            onAppClose = { actions.onAppClose(it.task) },
+            actions = actions,
             onCancelClose = { state.cancelClosing() },
-            onStatusClick = actions::onStatusClick,
             onShownCount = { shownCount.value = it },
             modifier = Modifier.fillMaxSize(),
         )
