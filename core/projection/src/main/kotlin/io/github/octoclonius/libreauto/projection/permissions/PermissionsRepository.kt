@@ -20,7 +20,7 @@ data class PermissionsState(
 )
 
 class PermissionsRepository(
-    context: Context,
+    private val context: Context,
     private val carSessionHolder: CarSessionHolder,
     private val externalScope: CoroutineScope,
 ) {
@@ -28,8 +28,6 @@ class PermissionsRepository(
     private companion object {
         const val TAG = "PermissionsRepository"
     }
-
-    private val context = context.applicationContext
 
     private val _state = MutableStateFlow(read())
     val state: StateFlow<PermissionsState> = _state.asStateFlow()

@@ -35,12 +35,10 @@ class PhoneApp(val component: ComponentName, val label: String, val icon: Drawab
 class AppSection(val label: String, val apps: List<PhoneApp>)
 
 class PhoneAppsRepository(
-    context: Context,
+    private val context: Context,
     private val carDensity: StateFlow<Int?>,
     private val externalScope: CoroutineScope,
 ) {
-    private val context = context.applicationContext
-
     private val _sections = MutableStateFlow<List<AppSection>?>(null)
     val sections: StateFlow<List<AppSection>?> = _sections.asStateFlow()
 

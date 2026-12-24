@@ -24,7 +24,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 internal class CarAudio(
-    private val context: Context,
+    context: Context,
     private val control: ChannelSender,
     private val calls: PhoneCalls,
     private val privileged: PrivilegedServiceConnection,
@@ -54,10 +54,6 @@ internal class CarAudio(
         this.channels = channels
         this.microphone = microphone
         callState = scope.launch { calls.isInCall.collect(::onCall) }
-    }
-
-    fun onChannelSettled() {
-        divertWhenSettled()
     }
 
     fun onStreamStartedOrStopped() {
@@ -103,7 +99,7 @@ internal class CarAudio(
         scope.launch { if (!isClosed) block() }
     }
 
-    private fun divertWhenSettled() {
+    fun onChannelSettled() {
         if (privilegedAudio != null || !channels.all(AudioChannel::isSettled)) return
         if (microphone?.isSettled == false) return
         streaming = channels.filter { it.ready != null }
@@ -112,7 +108,7 @@ internal class CarAudio(
         }
         val input =
             microphone
-                ?.takeIf { it.isReady }
+                ?.takeIf { it.isUsable }
                 ?.let { AudioInput(it.config.sampleRate, it.config.channelCount) }
         if (input == null) Log.i(TAG, "Recordings keep the phone's microphone")
         if (streaming.isEmpty() && input == null) return

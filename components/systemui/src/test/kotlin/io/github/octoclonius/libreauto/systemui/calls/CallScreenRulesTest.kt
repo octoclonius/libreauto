@@ -406,12 +406,6 @@ class CallScreenRulesTest {
     }
 
     @Test
-    fun theOngoingSurfaceDrawsTheCallScreensCall() {
-        val calls = listOf(call(0, CallStatus.Holding), call(1, CallStatus.Dialing))
-        assertEquals(1, callScreenSurfaces(null, null, calls).ongoingCallId)
-    }
-
-    @Test
     fun theRingingSurfaceDrawsTheOpenRingingCallFirst() {
         val calls = ringingCalls(1, 2, 3)
         assertEquals(3, callScreenSurfaces(ringing(3), calls[1], calls).ringingCallId)

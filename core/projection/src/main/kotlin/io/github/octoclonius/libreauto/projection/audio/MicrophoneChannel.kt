@@ -31,7 +31,6 @@ internal class MicrophoneChannel(
     }
 
     private var isOpening = true
-    private var isUsable = false
     private var isOpen = false
     private var session = 0
     private var droppedBytes = 0L
@@ -43,8 +42,8 @@ internal class MicrophoneChannel(
     val isSettled: Boolean
         get() = !isOpening
 
-    val isReady: Boolean
-        get() = isUsable
+    var isUsable = false
+        private set
 
     override fun open() {
         Log.i(TAG, "Opening the microphone channel $channel")

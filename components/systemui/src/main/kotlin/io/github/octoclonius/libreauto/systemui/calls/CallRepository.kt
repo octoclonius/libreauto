@@ -26,7 +26,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class CallRepository(context: Context, private val externalScope: CoroutineScope) {
+class CallRepository(private val context: Context, private val externalScope: CoroutineScope) {
 
     private companion object {
         const val TAG = "CallRepository"
@@ -36,7 +36,6 @@ class CallRepository(context: Context, private val externalScope: CoroutineScope
 
     private class PendingAnswer(val released: Call, val ringing: Call)
 
-    private val context = context.applicationContext
     private val telecom = context.getSystemService(TelecomManager::class.java)
     private val telephony = context.getSystemService(TelephonyManager::class.java)
     private val doNotDisturb = DoNotDisturbCalls(context, TAG)
