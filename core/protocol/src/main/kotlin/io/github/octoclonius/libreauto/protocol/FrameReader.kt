@@ -10,7 +10,7 @@ import java.nio.ByteBuffer
 class FrameReader(
     input: InputStream,
     private val decrypt: (ByteArray) -> ByteArray?,
-    private val clock: () -> Long,
+    private val uptimeNanos: () -> Long,
 ) {
     private val input = DataInputStream(BufferedInputStream(input, MAX_RECORD_PLAINTEXT_SIZE))
     private val pendingMessages = HashMap<Int, PendingMessage>()
@@ -25,7 +25,7 @@ class FrameReader(
 
     private fun readFrame(): Frame {
         val channel = input.readUnsignedByte()
-        val receivedNanos = clock()
+        val receivedNanos = uptimeNanos()
         val flags = input.readUnsignedByte()
         val size = input.readUnsignedShort()
         val isFirst = flags and FrameFlags.FIRST != 0

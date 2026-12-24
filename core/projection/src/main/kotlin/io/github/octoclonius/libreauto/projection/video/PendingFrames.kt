@@ -7,12 +7,12 @@ internal class PendingFrames(private val max: Int) {
     val hasRoom: Boolean
         get() = drawn.size < max
 
-    fun onDrawn(presentationMicros: Long) {
-        drawn.addLast(presentationMicros)
+    fun onDrawn(presentationTimeUs: Long) {
+        drawn.addLast(presentationTimeUs)
     }
 
-    fun onSent(presentationMicros: Long) {
-        while (drawn.firstOrNull()?.let { it <= presentationMicros } == true) drawn.removeFirst()
+    fun onSent(presentationTimeUs: Long) {
+        while (drawn.firstOrNull()?.let { it <= presentationTimeUs } == true) drawn.removeFirst()
     }
 
     fun clear() {

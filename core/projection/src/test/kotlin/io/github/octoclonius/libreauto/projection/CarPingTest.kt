@@ -11,20 +11,20 @@ import org.junit.jupiter.api.Test
 
 class CarPingTest {
 
-    private var now = 0L
+    private var nowNanos = 0L
     private val pings = mutableListOf<Long>()
     private var silences = 0
-    private val ping = CarPing({ now }, { pings += it }, { silences++ })
+    private val ping = CarPing({ nowNanos }, { pings += it }, { silences++ })
 
     private fun advanceMillis(millis: Long) {
-        now += TimeUnit.MILLISECONDS.toNanos(millis)
+        nowNanos += TimeUnit.MILLISECONDS.toNanos(millis)
     }
 
     @Test
     fun aCarHeardWithinTheTimeoutIsPingedWithTheTime() {
         advanceMillis(CarPing.PING_TIMEOUT_MILLIS - 1)
         assertTrue(ping.ping())
-        assertEquals(listOf(now), pings)
+        assertEquals(listOf(nowNanos), pings)
         assertEquals(0, silences)
         assertNull(ping.failure)
     }
@@ -50,7 +50,7 @@ class CarPingTest {
     @Test
     fun aSilentCarIsReportedOnceAndNotPingedAgain() {
         val reports = CountDownLatch(2)
-        val silent = CarPing({ now }, { pings += it }, { reports.countDown() })
+        val silent = CarPing({ nowNanos }, { pings += it }, { reports.countDown() })
         advanceMillis(CarPing.PING_TIMEOUT_MILLIS)
         silent.start()
         assertFalse(reports.await(3 * CarPing.PING_INTERVAL_MILLIS, TimeUnit.MILLISECONDS))

@@ -18,7 +18,7 @@ internal class IncomingCallState(
     private val hiddenIds = MutableStateFlow<Set<Int>>(emptySet())
     private val _call = MutableStateFlow<PhoneCall?>(null)
     val call: StateFlow<PhoneCall?> = _call.asStateFlow()
-    private var shownAt = 0L
+    private var shownAtMillis = 0L
 
     private val _isShown = MutableStateFlow(false)
     val isShown: StateFlow<Boolean> = _isShown.asStateFlow()
@@ -30,7 +30,7 @@ internal class IncomingCallState(
         scope.launch {
             combine(repository.calls, hiddenIds, ::incomingCall).collect { next ->
                 if (next != null && next.id != _call.value?.id) {
-                    shownAt = SystemClock.elapsedRealtime()
+                    shownAtMillis = SystemClock.elapsedRealtime()
                 }
                 _call.value = next
                 _isShown.value = next != null
@@ -39,7 +39,7 @@ internal class IncomingCallState(
         scope.launch { uiStates.of(call, CALLER_AVATAR_SIZE).collect { _incoming.value = it } }
     }
 
-    fun acceptsTouch(): Boolean = isTouchAccepted(shownAt, SystemClock.elapsedRealtime())
+    fun acceptsTouch(): Boolean = isTouchAccepted(shownAtMillis, SystemClock.elapsedRealtime())
 
     fun answer(id: Int) {
         if (acceptsTouch()) repository.answer(id)

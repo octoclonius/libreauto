@@ -112,7 +112,7 @@ class NotificationRepository(context: Context, externalScope: CoroutineScope) {
                 isSilent = entry.isSilent,
                 isTooOld =
                     isTooOldToAlert(
-                        whenMillis = entry.postedWhen,
+                        whenMillis = entry.whenMillis,
                         nowMillis = System.currentTimeMillis(),
                         hasFullScreenIntent = entry.hasFullScreenIntent,
                         isForegroundService = entry.isForegroundService,
@@ -210,7 +210,7 @@ private class NotificationEntry(posted: StatusBarNotification) : GroupedNotifica
         )
     override val groupKey: String = posted.groupKey
     override val isGroupSummary = (flags and Notification.FLAG_GROUP_SUMMARY) != 0
-    override val postedWhen = posted.notification.`when`
+    override val whenMillis = posted.notification.`when`
     val isOngoing = posted.isOngoing
     val isNonDismissable = (flags and FLAG_NO_DISMISS) != 0
     val isMedia = posted.notification.extras.containsKey(Notification.EXTRA_MEDIA_SESSION)

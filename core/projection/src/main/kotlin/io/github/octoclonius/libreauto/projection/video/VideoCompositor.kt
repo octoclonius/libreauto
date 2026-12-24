@@ -176,10 +176,10 @@ internal class VideoCompositor(
         onThread(::detachOutput)
     }
 
-    fun onFrameSent(presentationMicros: Long, qp: Int?, isKeyFrame: Boolean) {
+    fun onFrameSent(presentationTimeUs: Long, qp: Int?, isKeyFrame: Boolean) {
         handler.post {
-            pendingFrames.onSent(presentationMicros)
-            settler.onEncoded(presentationMicros, qp, isKeyFrame)
+            pendingFrames.onSent(presentationTimeUs)
+            settler.onEncoded(presentationTimeUs, qp, isKeyFrame)
             if (eglSurface != EGL14.EGL_NO_SURFACE && settler.needsFrame) schedule()
         }
     }
@@ -353,9 +353,9 @@ internal class VideoCompositor(
         if (pacer.isDue(vsyncNanos)) {
             if (!pendingFrames.hasRoom) return
             pacer.onDrawn(vsyncNanos)
-            val presentationMicros = TimeUnit.NANOSECONDS.toMicros(vsyncNanos)
-            settler.onDrawn(presentationMicros)
-            guarded { drawFrame(vsyncNanos, presentationMicros) }
+            val presentationTimeUs = TimeUnit.NANOSECONDS.toMicros(vsyncNanos)
+            settler.onDrawn(presentationTimeUs)
+            guarded { drawFrame(vsyncNanos, presentationTimeUs) }
             if (isFailed) return
         }
         schedule()
@@ -370,7 +370,7 @@ internal class VideoCompositor(
         }
     }
 
-    private fun drawFrame(presentationNanos: Long, presentationMicros: Long) {
+    private fun drawFrame(presentationNanos: Long, presentationTimeUs: Long) {
         GLES20.glDisable(GLES20.GL_SCISSOR_TEST)
         GLES20.glViewport(0, 0, format.frameWidth, format.frameHeight)
         GLES20.glClearColor(0f, 0f, 0f, 1f)
@@ -402,7 +402,7 @@ internal class VideoCompositor(
         profiler.onDrawn(presentationNanos)
         EGLExt.eglPresentationTimeANDROID(eglDisplay, eglSurface, presentationNanos)
         EGL14.eglSwapBuffers(eglDisplay, eglSurface)
-        pendingFrames.onDrawn(presentationMicros)
+        pendingFrames.onDrawn(presentationTimeUs)
         lastFrameNanos = presentationNanos
     }
 

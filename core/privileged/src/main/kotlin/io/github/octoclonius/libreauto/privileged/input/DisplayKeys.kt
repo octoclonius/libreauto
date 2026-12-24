@@ -22,10 +22,13 @@ internal class DisplayKeys(context: Context) {
     }
 
     fun press(displayId: Int, keyCode: Int) {
-        val downTime = SystemClock.uptimeMillis()
-        inject(displayId, KeyEvent(downTime, downTime, KeyEvent.ACTION_DOWN, keyCode, 0))
-        val upTime = SystemClock.uptimeMillis()
-        inject(displayId, KeyEvent(downTime, upTime, KeyEvent.ACTION_UP, keyCode, 0))
+        val downTimeMillis = SystemClock.uptimeMillis()
+        inject(
+            displayId,
+            KeyEvent(downTimeMillis, downTimeMillis, KeyEvent.ACTION_DOWN, keyCode, 0),
+        )
+        val upTimeMillis = SystemClock.uptimeMillis()
+        inject(displayId, KeyEvent(downTimeMillis, upTimeMillis, KeyEvent.ACTION_UP, keyCode, 0))
     }
 
     private fun inject(displayId: Int, event: KeyEvent) {

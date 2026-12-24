@@ -150,7 +150,7 @@ class FrameReaderTest {
                     return super.read(b, off, len)
                 }
             }
-        val reader = FrameReader(input, TestCipher::decrypt, clock = { 0 })
+        val reader = FrameReader(input, TestCipher::decrypt, uptimeNanos = { 0 })
         val messages = bodies.map { reader.readMessage() }
         assertEquals(bodies.map { it.size }, messages.map { it.body.size })
     }
@@ -171,7 +171,7 @@ class FrameReaderTest {
     }
 
     private fun readAll(bytes: ByteArray): List<ChannelMessage> {
-        val reader = FrameReader(bytes.inputStream(), TestCipher::decrypt, clock = { 0 })
+        val reader = FrameReader(bytes.inputStream(), TestCipher::decrypt, uptimeNanos = { 0 })
         val channelMessages = mutableListOf<ChannelMessage>()
         try {
             while (true) channelMessages += reader.readMessage()

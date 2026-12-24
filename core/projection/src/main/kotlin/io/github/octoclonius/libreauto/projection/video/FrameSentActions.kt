@@ -4,24 +4,24 @@ internal class FrameSentActions {
 
     private val lock = Any()
     private val pending = ArrayDeque<Pair<Long, () -> Unit>>()
-    private var lastSentMicros: Long? = null
+    private var lastSentTimeUs: Long? = null
     private var isClosed = false
 
-    fun afterFrame(presentationMicros: Long, action: () -> Unit) {
+    fun afterFrame(presentationTimeUs: Long, action: () -> Unit) {
         synchronized(lock) {
-            val sent = lastSentMicros
-            if (isClosed || (sent != null && sent >= presentationMicros)) {
+            val sent = lastSentTimeUs
+            if (isClosed || (sent != null && sent >= presentationTimeUs)) {
                 action()
             } else {
-                pending.addLast(presentationMicros to action)
+                pending.addLast(presentationTimeUs to action)
             }
         }
     }
 
-    fun onFrameSent(presentationMicros: Long) {
+    fun onFrameSent(presentationTimeUs: Long) {
         synchronized(lock) {
-            lastSentMicros = presentationMicros
-            while (pending.firstOrNull()?.let { it.first <= presentationMicros } == true) {
+            lastSentTimeUs = presentationTimeUs
+            while (pending.firstOrNull()?.let { it.first <= presentationTimeUs } == true) {
                 pending.removeFirst().second()
             }
         }

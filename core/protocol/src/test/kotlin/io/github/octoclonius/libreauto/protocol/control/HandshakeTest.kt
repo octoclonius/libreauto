@@ -51,7 +51,7 @@ class HandshakeTest {
     }
 
     private fun handshake(input: InputStream, output: OutputStream, tls: TlsServer) =
-        Handshake(FrameReader(input, tls::decrypt, clock = { 0 }), FrameWriter(output), tls)
+        Handshake(FrameReader(input, tls::decrypt, uptimeNanos = { 0 }), FrameWriter(output), tls)
 
     private class CarSide(val tls: TestCar, private val authStatus: Int) {
         var versionResponse: ByteArray? = null
@@ -66,7 +66,7 @@ class HandshakeTest {
             val car = thread {
                 try {
                     run(
-                        FrameReader(carInput, decrypt = { null }, clock = { 0 }),
+                        FrameReader(carInput, decrypt = { null }, uptimeNanos = { 0 }),
                         FrameWriter(carOutput),
                     )
                 } catch (e: Throwable) {

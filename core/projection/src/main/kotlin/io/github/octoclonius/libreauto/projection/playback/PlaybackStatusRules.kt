@@ -29,15 +29,15 @@ internal fun mediaPlaybackState(state: Int): Int =
 
 internal fun playbackSeconds(
     positionMillis: Long,
-    lastPositionUpdateTime: Long,
+    lastPositionUpdateMillis: Long,
     playbackSpeed: Float,
     isPlaying: Boolean,
-    now: Long,
+    nowMillis: Long,
 ): Int {
     if (positionMillis == PlaybackState.PLAYBACK_POSITION_UNKNOWN) return 0
     val elapsed =
-        if (isPlaying && lastPositionUpdateTime in 1..now) {
-            ((now - lastPositionUpdateTime) * playbackSpeed).toLong()
+        if (isPlaying && lastPositionUpdateMillis in 1..nowMillis) {
+            ((nowMillis - lastPositionUpdateMillis) * playbackSpeed).toLong()
         } else {
             0
         }
@@ -46,9 +46,9 @@ internal fun playbackSeconds(
 
 internal fun millisToNextStatus(
     positionMillis: Long,
-    lastPositionUpdateTime: Long,
+    lastPositionUpdateMillis: Long,
     playbackSpeed: Float,
-    now: Long,
+    nowMillis: Long,
 ): Long {
     val millisIntoSecond =
         if (playbackSpeed > 0) {
@@ -57,7 +57,7 @@ internal fun millisToNextStatus(
             0
         }
     return STATUS_INTERVAL_MILLIS -
-        (now - lastPositionUpdateTime + millisIntoSecond).mod(STATUS_INTERVAL_MILLIS)
+        (nowMillis - lastPositionUpdateMillis + millisIntoSecond).mod(STATUS_INTERVAL_MILLIS)
 }
 
 private fun seconds(millis: Long): Int =

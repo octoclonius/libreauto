@@ -9,7 +9,7 @@ internal const val MAX_HUN_WHEN_AGE_MILLIS = DateUtils.DAY_IN_MILLIS
 internal interface GroupedNotification {
     val groupKey: String
     val isGroupSummary: Boolean
-    val postedWhen: Long
+    val whenMillis: Long
 }
 
 internal fun isListed(
@@ -46,7 +46,7 @@ internal fun <T : GroupedNotification> headsUpTarget(posted: T, listed: List<T>)
     when {
         posted in listed -> posted
         posted.isGroupSummary ->
-            listed.filter { it.groupKey == posted.groupKey }.maxByOrNull { it.postedWhen }
+            listed.filter { it.groupKey == posted.groupKey }.maxByOrNull { it.whenMillis }
         else -> null
     }
 

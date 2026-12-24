@@ -21,8 +21,8 @@ internal class FrameTap(
 
     companion object {
         private const val TAG = "FrameTap"
-        private const val BURST_MICROS = 1_000_000L
-        private const val PERIOD_MICROS = 10_000_000L
+        private const val BURST_US = 1_000_000L
+        private const val PERIOD_US = 10_000_000L
         private const val MAX_BUFFERS = 6
         private const val BYTES_PER_PIXEL = 4
     }
@@ -30,40 +30,40 @@ internal class FrameTap(
     private val writer: ExecutorService = singleThreadExecutor("frame-tap")
     private val free = ConcurrentLinkedQueue<ByteBuffer>()
     private var allocated = 0
-    private var firstMicros: Long? = null
+    private var firstTimeUs: Long? = null
 
     init {
         directory.mkdirs()
     }
 
-    fun onDrawn(presentationMicros: Long) {
-        val first = firstMicros ?: presentationMicros.also { firstMicros = it }
-        if ((presentationMicros - first) % PERIOD_MICROS >= BURST_MICROS) return
+    fun onDrawn(presentationTimeUs: Long) {
+        val firstUs = firstTimeUs ?: presentationTimeUs.also { firstTimeUs = it }
+        if ((presentationTimeUs - firstUs) % PERIOD_US >= BURST_US) return
         val buffer = free.poll() ?: allocate()
         if (buffer == null) {
-            record("tap_skipped,$presentationMicros,${System.nanoTime()},,")
+            record("tap_skipped,$presentationTimeUs,${System.nanoTime()},,")
             return
         }
-        val start = System.nanoTime()
+        val startNanos = System.nanoTime()
         buffer.clear()
         GLES20.glReadPixels(0, 0, width, height, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, buffer)
-        val end = System.nanoTime()
-        record("tapped,$presentationMicros,$end,${end - start},")
+        val endNanos = System.nanoTime()
+        record("tapped,$presentationTimeUs,$endNanos,${endNanos - startNanos},")
         try {
-            writer.execute { save(presentationMicros, buffer) }
+            writer.execute { save(presentationTimeUs, buffer) }
         } catch (_: RejectedExecutionException) {
             free.offer(buffer)
         }
     }
 
-    private fun save(presentationMicros: Long, buffer: ByteBuffer) {
+    private fun save(presentationTimeUs: Long, buffer: ByteBuffer) {
         try {
-            FileOutputStream(File(directory, "$presentationMicros.rgba")).use {
+            FileOutputStream(File(directory, "$presentationTimeUs.rgba")).use {
                 buffer.rewind()
                 it.channel.write(buffer)
             }
         } catch (e: IOException) {
-            Log.w(TAG, "Saving frame $presentationMicros failed", e)
+            Log.w(TAG, "Saving frame $presentationTimeUs failed", e)
         }
         free.offer(buffer)
     }
