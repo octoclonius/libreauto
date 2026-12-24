@@ -78,7 +78,7 @@ internal constructor(
         }
     }
 
-    suspend fun select(choice: PackageChoice) {
+    suspend fun select(choice: PackageChoice?) {
         externalScope.launch { dataStore.updateData { choice } }.join()
     }
 

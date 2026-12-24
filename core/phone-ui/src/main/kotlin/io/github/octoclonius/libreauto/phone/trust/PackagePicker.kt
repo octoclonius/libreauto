@@ -27,9 +27,6 @@ import androidx.compose.ui.unit.dp
 import io.github.octoclonius.libreauto.phone.R
 import io.github.octoclonius.libreauto.projection.trust.PackageChoice
 import io.github.octoclonius.libreauto.projection.trust.PackageOption
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
 
 private val WARNING_SPACING = 16.dp
 
@@ -37,14 +34,6 @@ sealed interface PackagePicker {
     data object Loading : PackagePicker
 
     data class Success(val options: List<PackageOption>) : PackagePicker
-}
-
-fun CoroutineScope.loadPackagePicker(
-    options: suspend () -> List<PackageOption>,
-    show: (PackagePicker) -> Unit,
-): Job {
-    show(PackagePicker.Loading)
-    return launch { show(PackagePicker.Success(options())) }
 }
 
 @Composable
