@@ -1,7 +1,6 @@
 package io.github.octoclonius.libreauto.phone.privileged
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.octoclonius.libreauto.phone.R
 import io.github.octoclonius.libreauto.phone.designsystem.component.StatusRow
@@ -12,7 +11,6 @@ import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceSt
 fun PrivilegedServiceRow(
     state: PrivilegedServiceState,
     onRequestPermission: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     StatusRow(
         title = stringResource(R.string.porter_title),
@@ -37,7 +35,6 @@ fun PrivilegedServiceRow(
                             stringResource(R.string.porter_failed_error, reason.message)
                     }
             },
-        modifier = modifier,
         onClick =
             if (state == PrivilegedServiceState.PermissionNeeded) onRequestPermission else null,
     )

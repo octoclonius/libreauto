@@ -10,15 +10,14 @@ import androidx.compose.ui.Modifier
 fun StatusRow(
     title: String,
     status: String,
-    modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     enabled: Boolean = true,
     trailingContent: @Composable (() -> Unit)? = null,
 ) {
     ListItem(
         modifier =
-            if (onClick != null) modifier.clickable(enabled = enabled, onClick = onClick)
-            else modifier,
+            if (onClick != null) Modifier.clickable(enabled = enabled, onClick = onClick)
+            else Modifier,
         trailingContent = trailingContent,
         supportingContent = { Text(status) },
     ) {

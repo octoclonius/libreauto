@@ -21,7 +21,6 @@ class TlsServer(certificate: X509Certificate, key: PrivateKey) {
     private val applicationSize = engine.session.applicationBufferSize
     private var pending = ByteArray(0)
 
-    @Volatile
     var isEstablished = false
         private set
 
@@ -47,7 +46,6 @@ class TlsServer(certificate: X509Certificate, key: PrivateKey) {
         return toCar.toByteArray()
     }
 
-    @Synchronized
     @Throws(SSLException::class)
     fun encrypt(plaintext: ByteArray): ByteArray {
         check(isEstablished) { "Encrypt before the handshake" }

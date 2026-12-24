@@ -8,12 +8,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
 @Composable
-fun PhoneTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    content: @Composable () -> Unit,
-) {
+fun PhoneTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val colorScheme =
-        if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        if (isSystemInDarkTheme()) dynamicDarkColorScheme(context)
+        else dynamicLightColorScheme(context)
     MaterialTheme(colorScheme = colorScheme, content = content)
 }

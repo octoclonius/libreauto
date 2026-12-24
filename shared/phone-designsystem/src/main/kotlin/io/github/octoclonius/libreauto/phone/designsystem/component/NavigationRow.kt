@@ -10,18 +10,12 @@ import androidx.compose.ui.res.painterResource
 import io.github.octoclonius.libreauto.phone.designsystem.R
 
 @Composable
-fun NavigationRow(
-    title: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    supportingText: String? = null,
-) {
+fun NavigationRow(title: String, onClick: () -> Unit) {
     ListItem(
-        modifier = modifier.clickable(onClick = onClick),
+        modifier = Modifier.clickable(onClick = onClick),
         trailingContent = {
             Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null)
         },
-        supportingContent = supportingText?.let { { Text(it) } },
     ) {
         Text(title)
     }

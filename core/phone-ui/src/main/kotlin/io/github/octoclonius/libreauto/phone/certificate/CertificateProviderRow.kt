@@ -7,7 +7,6 @@ import android.icu.text.RelativeDateTimeFormatter.AbsoluteUnit
 import android.icu.text.RelativeDateTimeFormatter.Direction
 import android.icu.text.RelativeDateTimeFormatter.RelativeUnit
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -29,7 +28,6 @@ fun CertificateProviderRow(
     onClick: () -> Unit,
     onChoose: (PackageChoice?) -> Unit,
     onDismissPicker: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val resources = LocalResources.current
     val is24Hour = android.text.format.DateFormat.is24HourFormat(LocalContext.current)
@@ -50,7 +48,6 @@ fun CertificateProviderRow(
                     }
             },
         onClick = onClick,
-        modifier = modifier,
         enabled = selection != PackageSelection.Loading && state.picker == null,
     )
 

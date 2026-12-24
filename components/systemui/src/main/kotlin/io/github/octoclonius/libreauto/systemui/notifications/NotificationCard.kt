@@ -70,12 +70,11 @@ internal fun NotificationCard(
     item: NotificationUiState,
     color: Color,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
     border: BorderStroke? = null,
 ) {
     Surface(
         onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
         shape = CarShapes.largeIncreased,
         color = color,
         contentColor = MaterialTheme.colorScheme.onSurface,

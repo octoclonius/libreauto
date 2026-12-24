@@ -20,16 +20,14 @@ internal fun NotificationList(
     notifications: List<NotificationUiState>,
     onClick: (NotificationUiState) -> Unit,
     onDismiss: (NotificationUiState) -> Unit,
-    modifier: Modifier = Modifier,
     state: LazyListState = rememberLazyListState(),
     contentPadding: PaddingValues = PaddingValues(),
     header: (@Composable () -> Unit)? = null,
 ) {
     if (!state.canScrollBackward) state.requestScrollToItem(0)
     LazyColumn(
-        modifier,
-        state,
-        contentPadding,
+        state = state,
+        contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(CarSpacing.small),
     ) {
         if (header != null) item(key = HEADER_KEY) { header() }
