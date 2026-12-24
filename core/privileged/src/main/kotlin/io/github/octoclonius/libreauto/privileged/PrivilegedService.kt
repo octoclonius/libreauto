@@ -179,7 +179,7 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
 
     override fun onNotificationClear(
         requester: String,
-        pkg: String,
+        packageName: String,
         user: UserHandle,
         key: String,
         isHeadsUp: Boolean,
@@ -191,7 +191,15 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
             "Reporting a notification dismissal",
             notificationVisibilityRequestError(rank, count),
         ) {
-            notificationActions.clear(requester, pkg, user.userId, key, isHeadsUp, rank, count)
+            notificationActions.clear(
+                requester,
+                packageName,
+                user.userId,
+                key,
+                isHeadsUp,
+                rank,
+                count,
+            )
         }
     }
 

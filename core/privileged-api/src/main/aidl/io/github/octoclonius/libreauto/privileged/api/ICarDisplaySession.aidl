@@ -2,33 +2,34 @@ package io.github.octoclonius.libreauto.privileged.api;
 
 import android.app.PendingIntent;
 import android.view.Surface;
+import io.github.octoclonius.libreauto.privileged.api.TouchPointer;
 
 interface ICarDisplaySession {
-    int getDisplayId() = 1;
+    int getDisplayId();
 
-    void resize(int width, int height, int densityDpi) = 2;
+    void resize(int width, int height, int densityDpi);
 
-    oneway void sendTouch(long eventTimeNanos, int action, int actionIndex, in int[] pointerIds, in int[] xs, in int[] ys) = 3;
+    oneway void sendTouch(long eventTimeNanos, int action, int actionIndex, in TouchPointer[] pointers);
 
-    oneway void sendKey(int keyCode) = 4;
+    oneway void sendKey(int keyCode);
 
-    oneway void showActivity(in PendingIntent activity) = 5;
+    oneway void showActivity(in PendingIntent activity);
 
-    oneway void showTask(int taskId) = 6;
+    oneway void showTask(int taskId);
 
-    oneway void closeTask(int taskId) = 7;
+    oneway void closeTask(int taskId);
 
-    void release() = 9;
+    void release();
 
-    void moveTasksToPhone() = 10;
+    void moveTasksToPhone();
 
-    void createClusterDisplay(in Surface surface, int width, int height, int densityDpi, in PendingIntent blankActivity) = 11;
+    void createClusterDisplay(in Surface surface, int width, int height, int densityDpi, in PendingIntent blankActivity);
 
-    void resizeClusterDisplay(int width, int height, int densityDpi) = 12;
+    void resizeClusterDisplay(int width, int height, int densityDpi);
 
-    void releaseClusterDisplay() = 13;
+    void releaseClusterDisplay();
 
-    oneway void showTaskOnCluster(int taskId) = 14;
+    oneway void showTaskOnCluster(int taskId);
 
-    void focus() = 15;
+    void focus();
 }

@@ -3,6 +3,7 @@ package io.github.octoclonius.libreauto.privileged.input
 import android.hardware.input.VirtualTouchEvent
 import android.hardware.input.VirtualTouchscreen
 import android.hardware.input.VirtualTouchscreenConfig
+import io.github.octoclonius.libreauto.privileged.api.TouchPointer
 import java.io.Closeable
 
 internal class VirtualCarTouchscreen

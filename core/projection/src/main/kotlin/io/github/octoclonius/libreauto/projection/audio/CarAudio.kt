@@ -143,10 +143,10 @@ internal class CarAudio(
         return true
     }
 
-    private fun onPipes(pipes: List<ParcelFileDescriptor>) {
+    private fun onPipes(outputs: List<ParcelFileDescriptor>, input: ParcelFileDescriptor?) {
         post {
-            for ((channel, pipe) in streaming.zip(pipes)) channel.ready?.stream?.read(pipe)
-            pipes.getOrNull(streaming.size)?.let { microphone?.inject(it) }
+            for ((channel, pipe) in streaming.zip(outputs)) channel.ready?.stream?.read(pipe)
+            input?.let { microphone?.inject(it) }
             val resumption = mediaResumption
             if (resumption != null && !isMediaResumed) {
                 isMediaResumed = true

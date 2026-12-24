@@ -1,5 +1,6 @@
 package io.github.octoclonius.libreauto.projection.input
 
+import io.github.octoclonius.libreauto.privileged.api.TouchPointer
 import io.github.octoclonius.libreauto.protocol.input.parseInputReport
 import io.github.octoclonius.libreauto.protocol.media.CarInsets
 import io.github.octoclonius.libreauto.protocol.media.VideoFormat

@@ -118,9 +118,7 @@ internal class InputChannel(
                 eventTimeNanos,
                 touch.action,
                 touch.actionIndex,
-                IntArray(touch.pointers.size) { index -> touch.pointers[index].id },
-                IntArray(touch.pointers.size) { index -> touch.pointers[index].x },
-                IntArray(touch.pointers.size) { index -> touch.pointers[index].y },
+                touch.pointers.toTypedArray(),
             )
         }
     }

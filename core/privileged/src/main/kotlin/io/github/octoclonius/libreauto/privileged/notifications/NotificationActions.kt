@@ -21,7 +21,7 @@ internal class NotificationActions(private val appUserId: Int) {
 
     fun clear(
         requester: String,
-        pkg: String,
+        packageName: String,
         userId: Int,
         key: String,
         isHeadsUp: Boolean,
@@ -30,7 +30,7 @@ internal class NotificationActions(private val appUserId: Int) {
     ) {
         if (!hasNotificationAccess(requester)) return
         statusBar.onNotificationClear(
-            pkg,
+            packageName,
             userId,
             key,
             if (isHeadsUp) NotificationStats.DISMISSAL_PEEK else NotificationStats.DISMISSAL_SHADE,

@@ -1,5 +1,6 @@
 package io.github.octoclonius.libreauto.privileged.input
 
+import io.github.octoclonius.libreauto.privileged.api.TouchPointer
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 

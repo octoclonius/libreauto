@@ -1,21 +1,21 @@
 package io.github.octoclonius.libreauto.privileged.api;
 
 interface IPhoneBluetoothService {
-    boolean turnOn() = 2;
+    boolean turnOn();
 
-    @nullable String getAddress() = 3;
+    @nullable String getAddress();
 
-    boolean pair(String address) = 4;
+    boolean pair(String address);
 
-    boolean cancelPairing(String address) = 5;
+    boolean cancelPairing(String address);
 
-    boolean removePairing(String address) = 6;
+    boolean removePairing(String address);
 
-    boolean setPin(String address, String pin) = 7;
+    boolean setPin(String address, String pin);
 
-    boolean confirmPairing(String address, boolean isConfirmed) = 8;
+    boolean confirmPairing(String address, boolean isConfirmed);
 
-    boolean allowHandsFree(String address) = 9;
+    boolean allowHandsFree(String address);
 
-    boolean connectHandsFree(String address) = 10;
+    boolean connectHandsFree(String address);
 }
