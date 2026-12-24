@@ -1,19 +1,22 @@
 package io.github.octoclonius.libreauto.privileged.settings
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.NotificationManager
+import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.location.LocationManager
 import android.net.ConnectivityManager
+import android.net.wifi.WifiManager
 import android.os.Process
 import android.os.UserHandle
 import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
 import android.util.Log
 import io.github.octoclonius.libreauto.car.api.PhoneSetting
-import io.github.octoclonius.libreauto.privileged.SystemServices
 
+@SuppressLint("MissingPermission")
 internal class PhoneSettings(private val context: Context, private val appPackage: String) {
 
     companion object {
@@ -23,8 +26,7 @@ internal class PhoneSettings(private val context: Context, private val appPackag
     fun set(requester: String, setting: Int, isOn: Boolean) {
         val isDone =
             when (setting) {
-                PhoneSetting.WIFI ->
-                    SystemServices.wifiManager().setWifiEnabled(context.packageName, isOn)
+                PhoneSetting.WIFI -> setWifi(isOn)
                 PhoneSetting.BLUETOOTH -> setBluetooth(requester, isOn)
                 PhoneSetting.MOBILE_DATA -> setMobileData(isOn)
                 PhoneSetting.AIRPLANE_MODE -> setAirplaneMode(isOn)
@@ -47,6 +49,11 @@ internal class PhoneSettings(private val context: Context, private val appPackag
 
     fun turnOnBluetooth(): Boolean = setBluetooth(appPackage, true)
 
+    @Suppress("DEPRECATION")
+    private fun setWifi(isOn: Boolean): Boolean =
+        context.getSystemService(WifiManager::class.java).setWifiEnabled(isOn)
+
+    @Suppress("DEPRECATION")
     private fun setBluetooth(requester: String, isOn: Boolean): Boolean {
         if (!isAllowedNearbyDevices(requester)) {
             Log.w(
@@ -55,9 +62,8 @@ internal class PhoneSettings(private val context: Context, private val appPackag
             )
             return false
         }
-        val bluetooth = SystemServices.bluetoothManager()
-        val source = context.attributionSource
-        return if (isOn) bluetooth.enable(source) else bluetooth.disable(source, true)
+        val adapter = context.getSystemService(BluetoothManager::class.java).adapter
+        return if (isOn) adapter.enable() else adapter.disable()
     }
 
     private fun isAllowedNearbyDevices(packageName: String): Boolean =
@@ -67,15 +73,12 @@ internal class PhoneSettings(private val context: Context, private val appPackag
         ) == PackageManager.PERMISSION_GRANTED
 
     private fun setMobileData(isOn: Boolean): Boolean {
-        val subscription = SystemServices.subscriptionService().defaultDataSubId
+        val subscription = SubscriptionManager.getDefaultDataSubscriptionId()
         if (!SubscriptionManager.isValidSubscriptionId(subscription)) return false
-        SystemServices.telephony()
-            .setDataEnabledForReason(
-                subscription,
-                TelephonyManager.DATA_ENABLED_REASON_USER,
-                isOn,
-                context.packageName,
-            )
+        context
+            .getSystemService(TelephonyManager::class.java)
+            .createForSubscriptionId(subscription)
+            .setDataEnabledForReason(TelephonyManager.DATA_ENABLED_REASON_USER, isOn)
         return true
     }
 

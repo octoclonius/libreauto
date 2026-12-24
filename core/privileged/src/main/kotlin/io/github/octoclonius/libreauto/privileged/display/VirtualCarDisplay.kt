@@ -7,7 +7,6 @@ import android.content.Context
 import android.hardware.display.VirtualDisplay
 import android.util.Log
 import android.view.Surface
-import io.github.octoclonius.libreauto.privileged.SystemServices
 import io.github.octoclonius.libreauto.privileged.api.DisplaySize
 import io.github.octoclonius.libreauto.privileged.api.Touch
 import io.github.octoclonius.libreauto.privileged.closeAll
@@ -98,8 +97,11 @@ private constructor(
                     Int::class.javaPrimitiveType,
                     VirtualDeviceParams::class.java,
                 )
-                .invoke(SystemServices.virtualDeviceManager(context), associationId, params)
-                as AutoCloseable
+                .invoke(
+                    context.getSystemService(VirtualDeviceManager::class.java),
+                    associationId,
+                    params,
+                ) as AutoCloseable
         }
     }
 
