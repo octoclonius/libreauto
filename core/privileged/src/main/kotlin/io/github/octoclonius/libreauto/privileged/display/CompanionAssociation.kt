@@ -6,7 +6,6 @@ import android.content.Context
 import android.os.Process
 import android.os.SystemClock
 import android.util.Log
-import io.github.octoclonius.libreauto.privileged.SystemServices
 import io.github.octoclonius.libreauto.privileged.userId
 import java.util.concurrent.TimeUnit
 
@@ -21,7 +20,7 @@ internal class CompanionAssociation(private val context: Context) {
         private const val SELF_MANAGED = "true"
     }
 
-    private val manager: CompanionDeviceManager = SystemServices.companionDeviceManager(context)
+    private val manager = context.getSystemService(CompanionDeviceManager::class.java)
 
     fun acquire(): Int {
         ours()?.let {

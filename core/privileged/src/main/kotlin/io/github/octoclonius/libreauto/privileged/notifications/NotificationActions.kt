@@ -1,18 +1,26 @@
 package io.github.octoclonius.libreauto.privileged.notifications
 
+import android.app.NotificationManager
+import android.content.ComponentName
+import android.content.Context
 import android.service.notification.NotificationStats
 import android.util.Log
 import com.android.internal.statusbar.NotificationVisibility
 import io.github.octoclonius.libreauto.privileged.SystemServices
 
-internal class NotificationActions(private val appUserId: Int) {
+internal class NotificationActions(context: Context, private val appUserId: Int) {
 
     companion object {
         private const val TAG = "NotificationActions"
+        private val getEnabledNotificationListeners by lazy {
+            NotificationManager::class
+                .java
+                .getMethod("getEnabledNotificationListeners", Int::class.javaPrimitiveType)
+        }
     }
 
     private val statusBar by lazy { SystemServices.statusBarService() }
-    private val notifications by lazy { SystemServices.notificationManager() }
+    private val notifications = context.getSystemService(NotificationManager::class.java)
 
     fun click(requester: String, key: String, rank: Int, count: Int) {
         if (!hasNotificationAccess(requester)) return
@@ -46,10 +54,8 @@ internal class NotificationActions(private val appUserId: Int) {
     }
 
     private fun hasNotificationAccess(requester: String): Boolean {
-        val isAllowed =
-            notifications.getEnabledNotificationListeners(appUserId).any {
-                it.packageName == requester
-            }
+        val listeners = getEnabledNotificationListeners.invoke(notifications, appUserId) as List<*>
+        val isAllowed = listeners.any { (it as ComponentName).packageName == requester }
         if (!isAllowed) {
             Log.w(TAG, "$requester has no notification access, so it may not act on notifications")
         }

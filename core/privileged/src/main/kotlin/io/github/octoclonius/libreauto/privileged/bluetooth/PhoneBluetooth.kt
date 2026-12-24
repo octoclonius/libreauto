@@ -44,12 +44,7 @@ internal class PhoneBluetooth(private val context: Context) {
     private var headset: BluetoothHeadset? = null
 
     private val adapter: BluetoothAdapter by lazy {
-        BluetoothManager::class
-            .java
-            .getDeclaredConstructor(Context::class.java)
-            .apply { isAccessible = true }
-            .newInstance(context)
-            .adapter
+        context.getSystemService(BluetoothManager::class.java).adapter
     }
 
     fun address(): String? = adapter.address

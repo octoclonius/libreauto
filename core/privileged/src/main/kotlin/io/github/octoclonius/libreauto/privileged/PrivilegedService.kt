@@ -55,7 +55,7 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
     private val bluetoothService = PhoneBluetoothService(shellContext, settings, appUid)
     private val callAccess = CallAccess(shellContext)
     private val notificationActions =
-        NotificationActions(UserHandle.getUserHandleForUid(appUid).userId)
+        NotificationActions(shellContext, UserHandle.getUserHandleForUid(appUid).userId)
     private val mediaKeyEventSessions = MediaKeyEventSessions(shellContext)
     private val displayLock = Any()
     private val audioLock = Any()
