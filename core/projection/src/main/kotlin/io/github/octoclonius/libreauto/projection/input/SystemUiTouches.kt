@@ -3,6 +3,7 @@ package io.github.octoclonius.libreauto.projection.input
 import android.util.Log
 import android.view.InputDevice
 import android.view.MotionEvent
+import io.github.octoclonius.libreauto.privileged.api.Touch
 import io.github.octoclonius.libreauto.protocol.input.TouchAction
 import java.util.concurrent.TimeUnit
 

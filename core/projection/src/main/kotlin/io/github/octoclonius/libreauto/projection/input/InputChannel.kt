@@ -2,6 +2,7 @@ package io.github.octoclonius.libreauto.projection.input
 
 import android.util.Log
 import android.view.MotionEvent
+import io.github.octoclonius.libreauto.privileged.api.Touch
 import io.github.octoclonius.libreauto.projection.channel.CarChannel
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
 import io.github.octoclonius.libreauto.projection.display.CarDisplays
@@ -83,13 +84,6 @@ internal class InputChannel(
     }
 
     private fun sendToApps(eventTimeNanos: Long, touch: Touch) {
-        displays.car.call("take a touch") {
-            it.sendTouch(
-                eventTimeNanos,
-                touch.action,
-                touch.actionIndex,
-                touch.pointers.toTypedArray(),
-            )
-        }
+        displays.car.call("take a touch") { it.sendTouch(eventTimeNanos, touch) }
     }
 }

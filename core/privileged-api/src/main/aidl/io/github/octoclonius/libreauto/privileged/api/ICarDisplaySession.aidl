@@ -3,12 +3,12 @@ package io.github.octoclonius.libreauto.privileged.api;
 import android.app.PendingIntent;
 import android.view.Surface;
 import io.github.octoclonius.libreauto.privileged.api.DisplaySize;
-import io.github.octoclonius.libreauto.privileged.api.TouchPointer;
+import io.github.octoclonius.libreauto.privileged.api.Touch;
 
 interface ICarDisplaySession {
     void resize(in DisplaySize size);
 
-    oneway void sendTouch(long eventTimeNanos, int action, int actionIndex, in TouchPointer[] pointers);
+    oneway void sendTouch(long eventTimeNanos, in Touch touch);
 
     oneway void sendKey(int keyCode);
 
