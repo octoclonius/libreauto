@@ -1,10 +1,6 @@
 package io.github.octoclonius.libreauto.phone
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -15,6 +11,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import io.github.octoclonius.libreauto.phone.certificate.CertificateProviderRow
 import io.github.octoclonius.libreauto.phone.connection.CarRow
+import io.github.octoclonius.libreauto.phone.designsystem.component.PageColumn
 import io.github.octoclonius.libreauto.phone.designsystem.component.PageScaffold
 import io.github.octoclonius.libreauto.phone.privileged.PrivilegedServiceRow
 import io.github.octoclonius.libreauto.projection.trust.PackageChoice
@@ -47,7 +44,7 @@ fun MainScreen(
             onRefresh = onRefresh,
             modifier = Modifier.padding(innerPadding),
         ) {
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+            PageColumn {
                 CarRow(state = uiState.car)
                 PrivilegedServiceRow(
                     state = uiState.privilegedService,

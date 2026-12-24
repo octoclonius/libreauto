@@ -1,20 +1,16 @@
 package io.github.octoclonius.libreauto.phone.licenses
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mikepenz.aboutlibraries.entity.Library
 import io.github.octoclonius.libreauto.phone.R
+import io.github.octoclonius.libreauto.phone.designsystem.component.CenteredProgressIndicator
+import io.github.octoclonius.libreauto.phone.designsystem.component.PageColumn
 import io.github.octoclonius.libreauto.phone.designsystem.component.PageScaffold
 
 private val LICENSE_TEXT_PADDING = 16.dp
@@ -29,17 +25,8 @@ fun LicenseScreen(uiState: LicensesUiState, uniqueId: String, onBack: () -> Unit
     ) { innerPadding ->
         when {
             uiState is LicensesUiState.Loading ->
-                Box(Modifier.fillMaxSize().padding(innerPadding), Alignment.Center) {
-                    CircularProgressIndicator()
-                }
-            library != null ->
-                Column(
-                    Modifier.fillMaxSize()
-                        .padding(innerPadding)
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    LicenseTexts(library)
-                }
+                CenteredProgressIndicator(Modifier.fillMaxSize().padding(innerPadding))
+            library != null -> PageColumn(Modifier.padding(innerPadding)) { LicenseTexts(library) }
         }
     }
 }

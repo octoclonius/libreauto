@@ -1,13 +1,11 @@
 package io.github.octoclonius.libreauto.phone.trust
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.RadioButton
@@ -18,13 +16,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.octoclonius.libreauto.phone.R
+import io.github.octoclonius.libreauto.phone.designsystem.component.CenteredProgressIndicator
 import io.github.octoclonius.libreauto.projection.trust.PackageChoice
 import io.github.octoclonius.libreauto.projection.trust.PackageOption
 
@@ -59,10 +57,7 @@ fun PackagePickerDialog(
             Column {
                 warning?.let { Text(it, Modifier.padding(bottom = WARNING_SPACING)) }
                 when (picker) {
-                    PackagePicker.Loading ->
-                        Box(Modifier.fillMaxWidth(), Alignment.Center) {
-                            CircularProgressIndicator()
-                        }
+                    PackagePicker.Loading -> CenteredProgressIndicator(Modifier.fillMaxWidth())
                     is PackagePicker.Success ->
                         if (onChooseNone == null && picker.options.isEmpty()) {
                             Text(stringResource(R.string.package_picker_empty))
