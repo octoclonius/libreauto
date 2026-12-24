@@ -97,9 +97,7 @@ internal class NotificationsState(
         val contentIntent = notification.contentIntent ?: return
         hideHeadsUp()
         onContentIntent(contentIntent)
-        withRank(notification.key) { rank, count ->
-            session.onNotificationClick(notification.key, rank, count)
-        }
+        session.onNotificationClick(notification.key)
     }
 
     fun openHeadsUp(item: NotificationUiState) {
@@ -136,22 +134,13 @@ internal class NotificationsState(
     }
 
     private fun clear(notification: PhoneNotification, isHeadsUp: Boolean) {
-        withRank(notification.key) { rank, count ->
-            session.onNotificationClear(
-                notification.packageName,
-                notification.user,
-                notification.key,
-                isHeadsUp,
-                rank,
-                count,
-            )
-        }
-    }
-
-    private inline fun withRank(key: String, block: (rank: Int, count: Int) -> Unit) {
-        val listed = repository.notifications.value
-        val rank = listed.indexOfFirst { it.key == key }
-        if (rank >= 0) block(rank, listed.size)
+        if (repository.notifications.value.none { it.key == notification.key }) return
+        session.onNotificationClear(
+            notification.packageName,
+            notification.user,
+            notification.key,
+            isHeadsUp,
+        )
     }
 
     private fun headsUpMillis(): Long =

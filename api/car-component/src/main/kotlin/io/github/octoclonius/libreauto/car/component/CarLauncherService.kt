@@ -2,16 +2,17 @@ package io.github.octoclonius.libreauto.car.component
 
 import android.app.Service
 import android.content.Intent
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.os.Parcel
 import androidx.annotation.CallSuper
 import androidx.annotation.MainThread
-import io.github.octoclonius.libreauto.car.api.CAR_API_VERSION
 import io.github.octoclonius.libreauto.car.api.ICarLauncherService
 
 abstract class CarLauncherService : Service() {
 
-    private val callbacks = SessionCallbacks { onSessionEnded() }
+    private val main = Handler(Looper.getMainLooper())
 
     private val binder =
         object : ICarLauncherService.Stub() {
@@ -20,18 +21,8 @@ abstract class CarLauncherService : Service() {
                 return super.onTransact(code, data, reply, flags)
             }
 
-            override fun getApiVersion(): Int = CAR_API_VERSION
-
-            override fun startSession(coreApiVersion: Int) {
-                callbacks.post { callbacks.startSession { onSessionStarted(coreApiVersion) } }
-            }
-
             override fun onCarDensityChanged(densityDpi: Int) {
-                callbacks.post { this@CarLauncherService.onCarDensityChanged(densityDpi) }
-            }
-
-            override fun endSession() {
-                callbacks.post(callbacks::endSession)
+                main.post { this@CarLauncherService.onCarDensityChanged(densityDpi) }
             }
         }
 
@@ -39,13 +30,9 @@ abstract class CarLauncherService : Service() {
 
     @CallSuper
     override fun onDestroy() {
-        callbacks.destroy()
+        main.removeCallbacksAndMessages(null)
         super.onDestroy()
     }
 
-    @MainThread open fun onSessionStarted(coreApiVersion: Int) {}
-
     @MainThread open fun onCarDensityChanged(densityDpi: Int) {}
-
-    @MainThread open fun onSessionEnded() {}
 }

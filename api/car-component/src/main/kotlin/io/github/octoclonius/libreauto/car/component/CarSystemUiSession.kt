@@ -53,8 +53,8 @@ class CarSystemUiSession internal constructor(private val session: ICarSystemUiS
         call("set the phone setting $setting") { it.setPhoneSetting(setting, isOn) }
     }
 
-    fun onNotificationClick(key: String, rank: Int, count: Int) {
-        call("take a notification click") { it.onNotificationClick(key, rank, count) }
+    fun onNotificationClick(key: String) {
+        call("take a notification click") { it.onNotificationClick(key) }
     }
 
     fun onNotificationClear(
@@ -62,11 +62,9 @@ class CarSystemUiSession internal constructor(private val session: ICarSystemUiS
         user: UserHandle,
         key: String,
         isHeadsUp: Boolean,
-        rank: Int,
-        count: Int,
     ) {
         call("take a notification clear") {
-            it.onNotificationClear(packageName, user, key, isHeadsUp, rank, count)
+            it.onNotificationClear(packageName, user, key, isHeadsUp)
         }
     }
 

@@ -9,7 +9,6 @@ import android.telecom.TelecomManager
 import android.util.Log
 import android.view.KeyEvent
 import io.github.octoclonius.libreauto.car.api.CarTask
-import io.github.octoclonius.libreauto.car.api.ICarSystemUiService
 import io.github.octoclonius.libreauto.projection.calls.PhoneCalls
 import io.github.octoclonius.libreauto.projection.display.CarDisplay
 import io.github.octoclonius.libreauto.projection.media.pressMediaKey
@@ -64,7 +63,7 @@ internal class CarButtons(
             CarButton.TEL -> showPhone()
             CarButton.HOME ->
                 show {
-                    systemUi.closeSystemDialogs(ICarSystemUiService.SYSTEM_DIALOG_REASON_HOME_KEY)
+                    systemUi.closeSystemDialogs()
                     carDisplay.showHome()
                 }
             CarButton.BACK ->
@@ -134,7 +133,7 @@ internal class CarButtons(
             return
         }
         show {
-            systemUi.closeSystemDialogs(reason = null)
+            systemUi.closeSystemDialogs()
             val task = taskOf(packageName)
             if (task != null) {
                 Log.i(TAG, "The car's $button button shows $packageName's task ${task.taskId}")

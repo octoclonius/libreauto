@@ -77,7 +77,7 @@ class SystemUiService : CarSystemUiService() {
         if (keyCode == KeyEvent.KEYCODE_BACK) navigation.onBackButton()
     }
 
-    override fun onCloseSystemDialogs(reason: String?) {
+    override fun onCloseSystemDialogs() {
         carUi.value?.navigation?.onCloseSystemDialogs()
     }
 
