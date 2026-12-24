@@ -63,7 +63,7 @@ internal class CarConnection(
             Log.i(TAG, "Handshake done with a car on protocol $version")
             CarLink(FrameWriter(transport.output, tls::encrypt)).use { link ->
                 link.start()
-                val control = link.sender(CONTROL_CHANNEL, SendPriority.DEFAULT)
+                val control = link.sender(CONTROL_CHANNEL, SendPriority.Default)
                 control.send(
                     MessageType.SERVICE_DISCOVERY_REQUEST,
                     serviceDiscoveryRequest("${Build.MANUFACTURER} ${Build.MODEL}"),

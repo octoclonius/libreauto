@@ -27,8 +27,8 @@ class PhoneCalls(
     private val externalScope: CoroutineScope,
 ) {
 
-    private companion object {
-        const val TAG = "PhoneCalls"
+    companion object {
+        private const val TAG = "PhoneCalls"
     }
 
     private val appPackage = context.packageName

@@ -13,8 +13,8 @@ import kotlin.concurrent.thread
 
 internal class CarLink(private val writer: FrameWriter) : Closeable {
 
-    private companion object {
-        const val TAG = "CarLink"
+    companion object {
+        private const val TAG = "CarLink"
     }
 
     private val queue = SendQueue()

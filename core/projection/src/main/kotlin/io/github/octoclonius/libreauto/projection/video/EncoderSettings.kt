@@ -21,9 +21,9 @@ internal object EncoderSettings {
         val scaled =
             when (codec) {
                 VideoCodec.H264 -> visiblePixels * H264_BITS_PER_PIXEL_SECOND + H264_BASE_BIT_RATE
-                VideoCodec.VP9,
+                VideoCodec.Vp9,
                 VideoCodec.H265,
-                VideoCodec.AV1 -> visiblePixels * H265_BITS_PER_PIXEL_SECOND + H265_BASE_BIT_RATE
+                VideoCodec.Av1 -> visiblePixels * H265_BITS_PER_PIXEL_SECOND + H265_BASE_BIT_RATE
             }.toInt()
         return maxOf(scaled, MIN_BIT_RATE) * framesPerSecond / REFERENCE_FRAMES_PER_SECOND
     }
@@ -31,7 +31,7 @@ internal object EncoderSettings {
     fun encoderKind(mode: VideoMode): EncoderKind? {
         val bitRate = bitRate(mode.codec, mode.width * mode.height, mode.framesPerSecond)
         val encoder = findEncoder(format(mode, bitRate)) ?: return null
-        return if (encoder.isHardware) EncoderKind.HARDWARE else EncoderKind.SOFTWARE
+        return if (encoder.isHardware) EncoderKind.Hardware else EncoderKind.Software
     }
 
     fun format(mode: VideoMode, bitRate: Int): MediaFormat =
@@ -54,17 +54,17 @@ internal object EncoderSettings {
     private fun mimeType(codec: VideoCodec): String =
         when (codec) {
             VideoCodec.H264 -> MediaFormat.MIMETYPE_VIDEO_AVC
-            VideoCodec.VP9 -> MediaFormat.MIMETYPE_VIDEO_VP9
+            VideoCodec.Vp9 -> MediaFormat.MIMETYPE_VIDEO_VP9
             VideoCodec.H265 -> MediaFormat.MIMETYPE_VIDEO_HEVC
-            VideoCodec.AV1 -> MediaFormat.MIMETYPE_VIDEO_AV1
+            VideoCodec.Av1 -> MediaFormat.MIMETYPE_VIDEO_AV1
         }
 
     private fun profile(codec: VideoCodec): Int =
         when (codec) {
             VideoCodec.H264 -> CodecProfileLevel.AVCProfileBaseline
-            VideoCodec.VP9 -> CodecProfileLevel.VP9Profile0
+            VideoCodec.Vp9 -> CodecProfileLevel.VP9Profile0
             VideoCodec.H265 -> CodecProfileLevel.HEVCProfileMain
-            VideoCodec.AV1 -> CodecProfileLevel.AV1ProfileMain8
+            VideoCodec.Av1 -> CodecProfileLevel.AV1ProfileMain8
         }
 
     private fun hevcLevel(mode: VideoMode): Int {

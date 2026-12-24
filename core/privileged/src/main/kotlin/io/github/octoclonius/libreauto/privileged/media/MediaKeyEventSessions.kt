@@ -11,9 +11,11 @@ import io.github.octoclonius.libreauto.privileged.listenerCall
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
 
-private const val TAG = "MediaKeyEventSessions"
-
 internal class MediaKeyEventSessions(private val context: Context) {
+
+    companion object {
+        private const val TAG = "MediaKeyEventSessions"
+    }
 
     private val manager by lazy { context.getSystemService(MediaSessionManager::class.java) }
     private val executor: Executor = Executors.newSingleThreadExecutor {
@@ -58,6 +60,15 @@ internal class MediaKeyEventSessions(private val context: Context) {
         Log.i(TAG, "Stopped reporting the media key event session to the app")
     }
 
+    private fun IOnMediaKeyEventSessionChangedListener.report(
+        packageName: String,
+        sessionToken: MediaSession.Token?,
+    ) {
+        listenerCall(TAG, "the media key event session of $packageName") {
+            onMediaKeyEventSessionChanged(packageName, sessionToken)
+        }
+    }
+
     private inner class Registration(private val listener: IOnMediaKeyEventSessionChangedListener) :
         MediaSessionManager.OnMediaKeyEventSessionChangedListener, IBinder.DeathRecipient {
 
@@ -83,14 +94,5 @@ internal class MediaKeyEventSessions(private val context: Context) {
                 manager.removeOnMediaKeyEventSessionChangedListener(this)
             }
         }
-    }
-}
-
-private fun IOnMediaKeyEventSessionChangedListener.report(
-    packageName: String,
-    sessionToken: MediaSession.Token?,
-) {
-    listenerCall(TAG, "the media key event session of $packageName") {
-        onMediaKeyEventSessionChanged(packageName, sessionToken)
     }
 }

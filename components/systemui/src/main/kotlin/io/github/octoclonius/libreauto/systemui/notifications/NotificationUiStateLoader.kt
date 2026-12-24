@@ -13,8 +13,6 @@ import android.util.Log
 import io.github.octoclonius.libreauto.car.designsystem.icon.loadCarAppIcon
 import io.github.octoclonius.libreauto.car.designsystem.icon.withAppResources
 
-private const val TAG = "NotificationUiStateLoader"
-
 private val ICON_APP_FLAGS =
     PackageManager.ApplicationInfoFlags.of(
         (PackageManager.MATCH_UNINSTALLED_PACKAGES or PackageManager.GET_SHARED_LIBRARY_FILES)
@@ -22,6 +20,10 @@ private val ICON_APP_FLAGS =
     )
 
 internal class NotificationUiStateLoader(private val context: Context) {
+
+    companion object {
+        private const val TAG = "NotificationUiStateLoader"
+    }
 
     private data class AppKey(
         val packageName: String,

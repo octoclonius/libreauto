@@ -16,8 +16,8 @@ internal class MediaPlaybackStatusChannel(
     scope: CoroutineScope,
 ) : CarChannel(sender, "media playback status") {
 
-    private companion object {
-        const val TAG = "MediaPlaybackStatusChannel"
+    companion object {
+        private const val TAG = "MediaPlaybackStatusChannel"
     }
 
     private val nowPlaying = NowPlaying(context, sender, scope)

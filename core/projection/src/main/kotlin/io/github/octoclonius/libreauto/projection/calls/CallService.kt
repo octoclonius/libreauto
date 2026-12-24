@@ -8,8 +8,8 @@ import io.github.octoclonius.libreauto.projection.projectionContainer
 
 class CallService : InCallService() {
 
-    private companion object {
-        const val TAG = "CallService"
+    companion object {
+        private const val TAG = "CallService"
     }
 
     private val calls: PhoneCalls

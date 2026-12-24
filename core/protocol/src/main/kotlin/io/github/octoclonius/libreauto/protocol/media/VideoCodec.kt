@@ -7,25 +7,25 @@ private const val VIDEO_H265 = 7
 
 enum class VideoCodec(internal val type: Int) {
     H264(VIDEO_H264_BP),
-    VP9(VIDEO_VP9),
+    Vp9(VIDEO_VP9),
     H265(VIDEO_H265),
-    AV1(VIDEO_AV1),
+    Av1(VIDEO_AV1),
 }
 
 internal fun videoCodec(type: Int?): VideoCodec? =
     when (type) {
         null,
         VIDEO_H264_BP -> VideoCodec.H264
-        VIDEO_VP9 -> VideoCodec.VP9
+        VIDEO_VP9 -> VideoCodec.Vp9
         VIDEO_H265 -> VideoCodec.H265
-        VIDEO_AV1 -> VideoCodec.AV1
+        VIDEO_AV1 -> VideoCodec.Av1
         else -> null
     }
 
 internal fun efficiency(codec: VideoCodec): Int =
     when (codec) {
         VideoCodec.H264 -> 0
-        VideoCodec.VP9 -> 1
+        VideoCodec.Vp9 -> 1
         VideoCodec.H265 -> 2
-        VideoCodec.AV1 -> 3
+        VideoCodec.Av1 -> 3
     }

@@ -30,8 +30,8 @@ private const val EXTRA_SUBSTITUTE_APP_NAME = "android.substName"
 
 class NotificationRepository(context: Context, externalScope: CoroutineScope) {
 
-    private companion object {
-        const val TAG = "NotificationRepository"
+    companion object {
+        private const val TAG = "NotificationRepository"
     }
 
     private val notificationManager = context.getSystemService(NotificationManager::class.java)

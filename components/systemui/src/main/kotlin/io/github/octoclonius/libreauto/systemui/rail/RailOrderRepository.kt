@@ -12,8 +12,8 @@ import kotlinx.serialization.builtins.serializer
 
 class RailOrderRepository(context: Context, private val externalScope: CoroutineScope) {
 
-    private companion object {
-        const val NAME = "car_rail"
+    companion object {
+        private const val NAME = "car_rail"
     }
 
     private val dataStore =

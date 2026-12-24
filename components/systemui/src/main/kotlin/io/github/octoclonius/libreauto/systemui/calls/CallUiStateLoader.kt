@@ -24,8 +24,8 @@ import kotlinx.coroutines.flow.mapLatest
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class CallUiStateLoader(context: Context, private val carDensities: Flow<Int>) {
 
-    private companion object {
-        const val TAG = "CallUiStateLoader"
+    companion object {
+        private const val TAG = "CallUiStateLoader"
     }
 
     private class CallApp(val label: String, val icon: Drawable)

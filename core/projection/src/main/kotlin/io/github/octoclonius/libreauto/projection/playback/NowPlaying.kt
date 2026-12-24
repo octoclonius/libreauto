@@ -28,9 +28,9 @@ internal class NowPlaying(
     private val scope: CoroutineScope,
 ) : Closeable {
 
-    private companion object {
-        const val TAG = "NowPlaying"
-        const val SHUFFLE_MODE = "shuffle_mode"
+    companion object {
+        private const val TAG = "NowPlaying"
+        private const val SHUFFLE_MODE = "shuffle_mode"
     }
 
     private val mainHandler = Handler(Looper.getMainLooper())

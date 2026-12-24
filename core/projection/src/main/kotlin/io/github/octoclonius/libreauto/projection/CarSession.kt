@@ -76,8 +76,8 @@ internal class CarSession(
     private val dispatcher: CoroutineDispatcher,
 ) : Closeable {
 
-    private companion object {
-        const val TAG = "CarSession"
+    companion object {
+        private const val TAG = "CarSession"
     }
 
     private val scope = CoroutineScope(SupervisorJob() + dispatcher)
@@ -190,7 +190,7 @@ internal class CarSession(
             )
         open(
             InputChannel(
-                link.sender(source.channel, SendPriority.DEFAULT),
+                link.sender(source.channel, SendPriority.Default),
                 source.keycodes,
                 video::layout,
                 buttons,
@@ -221,7 +221,7 @@ internal class CarSession(
         profiler: VideoProfiler,
     ): VideoChannel =
         VideoChannel(
-            link.sender(sink.channel, SendPriority.VIDEO),
+            link.sender(sink.channel, SendPriority.Video),
             sink.configs,
             version,
             car.isDriverOnRight,
@@ -245,7 +245,7 @@ internal class CarSession(
         val audioChannels = sinks.map { (type, sink) ->
             AudioChannel(
                 type,
-                link.sender(sink.channel, SendPriority.AUDIO),
+                link.sender(sink.channel, SendPriority.Audio),
                 sink.codec,
                 sink.configs,
                 carAudio::onChannelSettled,
@@ -254,7 +254,7 @@ internal class CarSession(
         }
         val microphone = source?.let {
             MicrophoneChannel(
-                link.sender(it.channel, SendPriority.DEFAULT),
+                link.sender(it.channel, SendPriority.Default),
                 it.config,
                 carAudio::onChannelSettled,
             )
@@ -274,7 +274,7 @@ internal class CarSession(
         open(
             BluetoothChannel(
                 context,
-                link.sender(bluetooth.channel, SendPriority.DEFAULT),
+                link.sender(bluetooth.channel, SendPriority.Default),
                 bluetooth,
                 version,
                 privileged,
@@ -293,7 +293,7 @@ internal class CarSession(
         open(
             MediaPlaybackStatusChannel(
                 context,
-                link.sender(channel, SendPriority.DEFAULT),
+                link.sender(channel, SendPriority.Default),
                 privileged,
                 scope,
             )
@@ -309,7 +309,7 @@ internal class CarSession(
         open(
             PhoneStatusChannel(
                 context,
-                link.sender(channel, SendPriority.DEFAULT),
+                link.sender(channel, SendPriority.Default),
                 calls,
                 permissions,
                 scope,

@@ -29,8 +29,8 @@ internal class PhoneStatusChannel(
     private val scope: CoroutineScope,
 ) : CarChannel(sender, "phone status") {
 
-    private companion object {
-        const val TAG = "PhoneStatusChannel"
+    companion object {
+        private const val TAG = "PhoneStatusChannel"
     }
 
     private var callerDetails = CallerDetails(context)

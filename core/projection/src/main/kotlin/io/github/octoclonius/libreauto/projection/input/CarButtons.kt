@@ -34,10 +34,10 @@ internal class CarButtons(
     private val video: VideoChannel,
 ) {
 
-    private companion object {
-        const val TAG = "CarButtons"
+    companion object {
+        private const val TAG = "CarButtons"
 
-        val MEDIA_KEYS =
+        private val MEDIA_KEYS =
             mapOf(
                 CarButton.PLAY_PAUSE to KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
                 CarButton.STOP to KeyEvent.KEYCODE_MEDIA_STOP,

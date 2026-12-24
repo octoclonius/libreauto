@@ -16,10 +16,10 @@ class SendQueueTest {
 
     private val queue =
         SendQueue().apply {
-            addChannel(CONTROL, SendPriority.DEFAULT)
-            addChannel(INPUT, SendPriority.DEFAULT)
-            addChannel(MEDIA, SendPriority.AUDIO)
-            addChannel(VIDEO, SendPriority.VIDEO)
+            addChannel(CONTROL, SendPriority.Default)
+            addChannel(INPUT, SendPriority.Default)
+            addChannel(MEDIA, SendPriority.Audio)
+            addChannel(VIDEO, SendPriority.Video)
         }
 
     @Test
@@ -138,14 +138,14 @@ class SendQueueTest {
     private val OutgoingFrame.type: Int
         get() = ByteBuffer.wrap(plaintext).short.toInt()
 
-    private companion object {
-        const val CONTROL = 0
-        const val INPUT = 1
-        const val MEDIA = 2
-        const val VIDEO = 3
-        const val UNKNOWN = 9
-        const val FIRST = 0x01
-        const val LAST = 0x02
-        const val BYE_BYE_RESPONSE = 0x0010
+    companion object {
+        private const val CONTROL = 0
+        private const val INPUT = 1
+        private const val MEDIA = 2
+        private const val VIDEO = 3
+        private const val UNKNOWN = 9
+        private const val FIRST = 0x01
+        private const val LAST = 0x02
+        private const val BYE_BYE_RESPONSE = 0x0010
     }
 }

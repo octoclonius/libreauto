@@ -24,8 +24,8 @@ class CarSystemUiCallAccess(
     private val externalScope: CoroutineScope,
 ) {
 
-    private companion object {
-        const val NAME = "car_system_ui_call_access"
+    companion object {
+        private const val NAME = "car_system_ui_call_access"
     }
 
     private val dataStore =

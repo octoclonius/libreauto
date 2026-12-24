@@ -107,12 +107,12 @@ class HandshakeTest {
             write(OutgoingMessage(0, isControl = false, type, body))
     }
 
-    private companion object {
-        val CAR_VERSION = ProtocolVersion(1, 7)
-        const val PIPE_SIZE = 64 * 1024
-        const val VERSION_REQUEST = 0x0001
-        const val VERSION_RESPONSE = 0x0002
-        const val TLS_HANDSHAKE = 0x0003
-        const val AUTH_COMPLETE = 0x0004
+    companion object {
+        private val CAR_VERSION = ProtocolVersion(1, 7)
+        private const val PIPE_SIZE = 64 * 1024
+        private const val VERSION_REQUEST = 0x0001
+        private const val VERSION_RESPONSE = 0x0002
+        private const val TLS_HANDSHAKE = 0x0003
+        private const val AUTH_COMPLETE = 0x0004
     }
 }

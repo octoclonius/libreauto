@@ -12,8 +12,8 @@ internal fun isUriNumber(number: String): Boolean = number.contains("@") || numb
 
 internal class CallerLookup(context: Context) {
 
-    private companion object {
-        const val TAG = "CallerLookup"
+    companion object {
+        private const val TAG = "CallerLookup"
     }
 
     private val resolver = context.contentResolver

@@ -8,12 +8,12 @@ import org.junit.jupiter.api.Test
 
 class CarLauncherDeclarationTest {
 
-    private companion object {
-        const val STANDARD = 0
-        const val SINGLE_TOP = 1
-        const val SINGLE_TASK = 2
-        const val SINGLE_INSTANCE = 3
-        const val SINGLE_INSTANCE_PER_TASK = 4
+    companion object {
+        private const val STANDARD = 0
+        private const val SINGLE_TOP = 1
+        private const val SINGLE_TASK = 2
+        private const val SINGLE_INSTANCE = 3
+        private const val SINGLE_INSTANCE_PER_TASK = 4
     }
 
     private val home = DeclaredComponent(isExported = true, START_CAR_HOME)

@@ -6,9 +6,9 @@ import android.util.Log
 
 internal class CallAccess(context: Context) {
 
-    private companion object {
-        const val TAG = "CallAccess"
-        const val OP_MANAGE_ONGOING_CALLS = "android:manage_ongoing_calls"
+    companion object {
+        private const val TAG = "CallAccess"
+        private const val OP_MANAGE_ONGOING_CALLS = "android:manage_ongoing_calls"
     }
 
     private val appOps = context.getSystemService(AppOpsManager::class.java)

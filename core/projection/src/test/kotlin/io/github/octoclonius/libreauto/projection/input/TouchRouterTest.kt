@@ -14,8 +14,8 @@ import org.junit.jupiter.api.Test
 
 class TouchRouterTest {
 
-    private companion object {
-        const val SYSTEM_UI_WIDTH = 80
+    companion object {
+        private const val SYSTEM_UI_WIDTH = 80
     }
 
     private val layout =

@@ -26,9 +26,9 @@ class HomeAppsRepository(
     private val externalScope: CoroutineScope,
 ) {
 
-    private companion object {
-        const val TAG = "HomeAppsRepository"
-        const val NAME = "car_home"
+    companion object {
+        private const val TAG = "HomeAppsRepository"
+        private const val NAME = "car_home"
     }
 
     private val dataStore =
