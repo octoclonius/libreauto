@@ -75,6 +75,13 @@ class CarTasksTest {
     }
 
     @Test
+    fun theHomeIsStartedOnceItsTaskIsThere() {
+        val restored = listOf(DisplayTask(1, "maps"), DisplayTask(2, home))
+        assertEquals(true, carTasks(restored, home, systemUi).isHomeStarted)
+        assertEquals(false, carTasks(listOf(DisplayTask(1, "maps")), home, systemUi).isHomeStarted)
+    }
+
+    @Test
     fun aTaskExcludedFromRecentsIsInFrontButNotListed() {
         val state =
             carTasks(

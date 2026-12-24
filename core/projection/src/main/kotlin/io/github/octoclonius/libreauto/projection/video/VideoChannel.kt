@@ -19,7 +19,6 @@ import io.github.octoclonius.libreauto.protocol.control.VideoConfig
 import io.github.octoclonius.libreauto.protocol.media.CarInsets
 import io.github.octoclonius.libreauto.protocol.media.MediaMessageType
 import io.github.octoclonius.libreauto.protocol.media.VideoCodec
-import io.github.octoclonius.libreauto.protocol.media.VideoFocusNotification
 import io.github.octoclonius.libreauto.protocol.media.VideoFormat
 import io.github.octoclonius.libreauto.protocol.media.decoderDepth
 import io.github.octoclonius.libreauto.protocol.media.isProjected
@@ -40,6 +39,8 @@ import io.github.octoclonius.libreauto.protocol.media.videoSetupRequest
 import io.github.octoclonius.libreauto.protocol.media.withUiConfig
 import java.io.IOException
 import java.net.ProtocolException
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.first
 
 internal class VideoChannel(
     private val sender: ChannelSender,
@@ -54,6 +55,8 @@ internal class VideoChannel(
         private const val TAG = "VideoChannel"
     }
 
+    private val focusChanges = MutableSharedFlow<Boolean>(extraBufferCapacity = 1)
+
     private var state: VideoChannelState? = VideoChannelState.Opening(configs)
         set(value) {
             val wasProjecting = isProjecting(field)
@@ -66,6 +69,9 @@ internal class VideoChannel(
 
     val layout: CarLayout?
         get() = (state as? VideoChannelState.Started)?.layout
+
+    val isProjected: Boolean
+        get() = state?.isProjected == true
 
     override fun open() {
         Log.i(TAG, "Opening the video channel $channel")
@@ -118,12 +124,7 @@ internal class VideoChannel(
                 )
         sender.send(MediaMessageType.SETUP_REQUEST, videoSetupRequest(codec))
         Log.i(TAG, "Requested the video setup on channel $channel in $codec")
-        return VideoChannelState.SettingUp(
-            configs,
-            codec,
-            pendingFocus = null,
-            pendingUiConfigs = emptyList(),
-        )
+        return VideoChannelState.SettingUp(configs, codec)
     }
 
     private fun onSetupResponse(
@@ -181,11 +182,15 @@ internal class VideoChannel(
                 decoderDepth,
                 maxUnacked,
             )
-        if (current.pendingFocus?.isProjected == true) return start(ready)
+        if (current.isProjected) return start(ready)
         if (!screen.requestsVideoFocus) return ready
+        requestProjectedFocus()
+        return ready
+    }
+
+    private fun requestProjectedFocus() {
         sender.send(MediaMessageType.VIDEO_FOCUS_REQUEST, projectedVideoFocusRequest())
         Log.i(TAG, "Requested projected video focus on channel $channel")
-        return ready
     }
 
     private fun onUiConfigUpdate(
@@ -214,6 +219,15 @@ internal class VideoChannel(
             }
             else -> current
         }
+    }
+
+    suspend fun requestFocus(): Boolean {
+        val current = state ?: return false
+        if (current.isProjected) return true
+        if (current is VideoChannelState.Ready || current is VideoChannelState.Started) {
+            requestProjectedFocus()
+        }
+        return focusChanges.first()
     }
 
     fun relayout() {
@@ -333,8 +347,9 @@ internal class VideoChannel(
             "Video focus on channel $channel: mode ${notification.mode}, " +
                 "unsolicited ${notification.unsolicited}",
         )
+        focusChanges.tryEmit(notification.isProjected)
         return when (current) {
-            is VideoChannelState.SettingUp -> current.copy(pendingFocus = notification)
+            is VideoChannelState.SettingUp -> current.copy(isProjected = notification.isProjected)
             is VideoChannelState.Ready ->
                 if (notification.isProjected) start(current) else current.copy(isProjected = false)
             is VideoChannelState.Started -> onFocusChanged(current, notification.isProjected)
@@ -383,13 +398,17 @@ private fun isProjecting(state: VideoChannelState?): Boolean =
 
 private sealed interface VideoChannelState {
 
-    data class Opening(val configs: List<VideoConfig>) : VideoChannelState
+    val isProjected: Boolean
+
+    data class Opening(val configs: List<VideoConfig>) : VideoChannelState {
+        override val isProjected = false
+    }
 
     data class SettingUp(
         val configs: List<VideoConfig>,
         val codec: VideoCodec,
-        val pendingFocus: VideoFocusNotification?,
-        val pendingUiConfigs: List<UiConfig>,
+        override val isProjected: Boolean = false,
+        val pendingUiConfigs: List<UiConfig> = emptyList(),
     ) : VideoChannelState
 
     data class Ready(
@@ -399,14 +418,14 @@ private sealed interface VideoChannelState {
         val uiConfig: UiConfig,
         val decoderDepth: Int,
         val maxUnacked: Int,
-        val isProjected: Boolean = false,
+        override val isProjected: Boolean = false,
     ) : VideoChannelState
 
     data class Started(
         val layout: CarLayout,
         val uiConfig: UiConfig,
         val stream: VideoStream,
-        val isProjected: Boolean,
+        override val isProjected: Boolean,
         val pendingUpdates: List<Pair<VideoFormat, UiConfig>> = emptyList(),
     ) : VideoChannelState
 }
