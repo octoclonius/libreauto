@@ -1,17 +1,55 @@
 package io.github.octoclonius.libreauto.car.component
 
 import android.app.PendingIntent
+import android.content.Context
 import android.os.RemoteException
 import android.os.UserHandle
 import android.util.Log
+import android.view.MotionEvent
+import android.view.Surface
+import android.view.View
+import androidx.annotation.MainThread
+import io.github.octoclonius.libreauto.car.api.CarGeometry
+import io.github.octoclonius.libreauto.car.api.CarStatusBar
+import io.github.octoclonius.libreauto.car.api.CarTask
 import io.github.octoclonius.libreauto.car.api.ICarSystemUiSession
 import io.github.octoclonius.libreauto.car.api.ScreenRect
 
-class CarSystemUiSession internal constructor(private val session: ICarSystemUiSession) {
+class CarSystemUiSessionParameters
+internal constructor(
+    internal val session: ICarSystemUiSession,
+    internal val statusBar: CarStatusBar,
+)
+
+abstract class CarSystemUiSession(parameters: CarSystemUiSessionParameters) {
 
     companion object {
         private const val TAG = "CarSystemUiSession"
     }
+
+    val statusBar: CarStatusBar = parameters.statusBar
+
+    private val session = parameters.session
+    private var presentation: CarPresentation? = null
+    private var geometry: CarGeometry? = null
+
+    @MainThread open fun onLayoutChanged(geometry: CarGeometry, apps: ScreenRect) {}
+
+    @MainThread abstract fun onCreateView(context: Context): View
+
+    @MainThread open fun onDestroyView() {}
+
+    @MainThread open fun onBack() {}
+
+    @MainThread open fun onTasksChanged(tasks: List<CarTask>, isAppInFront: Boolean) {}
+
+    @MainThread open fun onClusterProjectionChanged(isProjected: Boolean) {}
+
+    @MainThread open fun onCloseSystemDialogs() {}
+
+    @MainThread open fun onShowInCallScreen() {}
+
+    @MainThread open fun onDestroy() {}
 
     fun setTouchableRegions(regions: List<ScreenRect>) {
         call("take the touchable regions") { it.setTouchableRegions(regions) }
@@ -78,5 +116,40 @@ class CarSystemUiSession internal constructor(private val session: ICarSystemUiS
         } catch (e: RemoteException) {
             Log.w(TAG, "LibreAuto didn't $action", e)
         }
+    }
+
+    internal fun setLayout(geometry: CarGeometry, apps: ScreenRect) {
+        this.geometry = geometry
+        presentation?.setGeometry(geometry)
+        onLayoutChanged(geometry, apps)
+    }
+
+    internal fun attach(
+        context: Context,
+        surface: Surface,
+        width: Int,
+        height: Int,
+        densityDpi: Int,
+    ) {
+        detach()
+        presentation =
+            CarPresentation.show(context, surface, width, height, densityDpi, ::onCreateView)
+        geometry?.let { presentation?.setGeometry(it) }
+    }
+
+    internal fun detach() {
+        val shown = presentation ?: return
+        presentation = null
+        shown.close()
+        onDestroyView()
+    }
+
+    internal fun dispatchTouchEvent(event: MotionEvent) {
+        presentation?.dispatchTouchEvent(event)
+    }
+
+    internal fun end() {
+        detach()
+        onDestroy()
     }
 }

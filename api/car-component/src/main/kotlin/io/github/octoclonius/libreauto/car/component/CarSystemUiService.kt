@@ -1,13 +1,13 @@
 package io.github.octoclonius.libreauto.car.component
 
 import android.app.Service
-import android.content.Context
 import android.content.Intent
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.os.Parcel
 import android.view.MotionEvent
 import android.view.Surface
-import android.view.View
 import androidx.annotation.BinderThread
 import androidx.annotation.CallSuper
 import androidx.annotation.MainThread
@@ -21,9 +21,9 @@ import io.github.octoclonius.libreauto.car.api.ScreenRect
 
 abstract class CarSystemUiService : Service() {
 
-    private val callbacks = SessionCallbacks { onSessionEnded() }
-    private var presentation: CarPresentation? = null
-    private var geometry: CarGeometry? = null
+    private val main = Handler(Looper.getMainLooper())
+    private var session: CarSystemUiSession? = null
+    private var isDestroyed = false
 
     private val binder =
         object : ICarSystemUiService.Stub() {
@@ -32,73 +32,59 @@ abstract class CarSystemUiService : Service() {
                 return super.onTransact(code, data, reply, flags)
             }
 
-            override fun startSession(
-                coreApiVersion: Int,
-                session: ICarSystemUiSession,
-                statusBar: CarStatusBar,
-            ) {
-                callbacks.post {
-                    detach()
-                    geometry = null
-                    callbacks.startSession {
-                        onSessionStarted(coreApiVersion, CarSystemUiSession(session), statusBar)
-                    }
+            override fun startSession(session: ICarSystemUiSession, statusBar: CarStatusBar) {
+                main.post {
+                    if (isDestroyed) return@post
+                    end()
+                    this@CarSystemUiService.session =
+                        onCreateSession(CarSystemUiSessionParameters(session, statusBar))
                 }
+            }
+
+            override fun endSession() {
+                main.post(::end)
             }
 
             override fun getProvidedInsets(geometry: CarGeometry): ScreenInsets =
                 this@CarSystemUiService.getProvidedInsets(geometry)
 
             override fun onLayoutChanged(geometry: CarGeometry, apps: ScreenRect) {
-                callbacks.post {
-                    this@CarSystemUiService.geometry = geometry
-                    presentation?.setGeometry(geometry)
-                    this@CarSystemUiService.onLayoutChanged(geometry, apps)
-                }
+                post { it.setLayout(geometry, apps) }
             }
 
             override fun attachSurface(surface: Surface, width: Int, height: Int, densityDpi: Int) {
-                callbacks.post { attach(surface, width, height, densityDpi) }
+                post { it.attach(this@CarSystemUiService, surface, width, height, densityDpi) }
             }
 
             override fun detachSurface() {
-                callbacks.post(::detach)
-            }
-
-            override fun onTasksChanged(tasks: List<CarTask>, isAppInFront: Boolean) {
-                callbacks.post { this@CarSystemUiService.onTasksChanged(tasks, isAppInFront) }
-            }
-
-            override fun onBack() {
-                callbacks.post { this@CarSystemUiService.onBack() }
-            }
-
-            override fun closeSystemDialogs() {
-                callbacks.post(::onCloseSystemDialogs)
-            }
-
-            override fun showInCallScreen() {
-                callbacks.post { onShowInCallScreen() }
-            }
-
-            override fun onClusterProjectionChanged(isProjected: Boolean) {
-                callbacks.post {
-                    this@CarSystemUiService.onClusterProjectionChanged(isProjected)
-                }
+                post { it.detach() }
             }
 
             override fun onTouchEvent(event: MotionEvent) {
-                callbacks.post {
-                    presentation?.dispatchTouchEvent(event)
+                post {
+                    it.dispatchTouchEvent(event)
                     event.recycle()
                 }
             }
 
-            override fun endSession() {
-                callbacks.post {
-                    detach()
-                    callbacks.endSession()
-                }
+            override fun onBack() {
+                post { it.onBack() }
+            }
+
+            override fun onTasksChanged(tasks: List<CarTask>, isAppInFront: Boolean) {
+                post { it.onTasksChanged(tasks, isAppInFront) }
+            }
+
+            override fun onClusterProjectionChanged(isProjected: Boolean) {
+                post { it.onClusterProjectionChanged(isProjected) }
+            }
+
+            override fun closeSystemDialogs() {
+                post { it.onCloseSystemDialogs() }
+            }
+
+            override fun showInCallScreen() {
+                post { it.onShowInCallScreen() }
             }
         }
 
@@ -106,49 +92,23 @@ abstract class CarSystemUiService : Service() {
 
     @CallSuper
     override fun onDestroy() {
-        detach()
-        callbacks.destroy()
+        isDestroyed = true
+        end()
         super.onDestroy()
     }
 
     @BinderThread abstract fun getProvidedInsets(geometry: CarGeometry): ScreenInsets
 
     @MainThread
-    open fun onSessionStarted(
-        coreApiVersion: Int,
-        session: CarSystemUiSession,
-        statusBar: CarStatusBar,
-    ) {}
+    abstract fun onCreateSession(parameters: CarSystemUiSessionParameters): CarSystemUiSession
 
-    @MainThread open fun onLayoutChanged(geometry: CarGeometry, apps: ScreenRect) {}
-
-    @MainThread abstract fun onCreateView(context: Context): View
-
-    @MainThread open fun onDestroyView() {}
-
-    @MainThread open fun onTasksChanged(tasks: List<CarTask>, isAppInFront: Boolean) {}
-
-    @MainThread open fun onBack() {}
-
-    @MainThread open fun onCloseSystemDialogs() {}
-
-    @MainThread open fun onShowInCallScreen() {}
-
-    @MainThread open fun onClusterProjectionChanged(isProjected: Boolean) {}
-
-    @MainThread open fun onSessionEnded() {}
-
-    private fun attach(surface: Surface, width: Int, height: Int, densityDpi: Int) {
-        detach()
-        presentation =
-            CarPresentation.show(this, surface, width, height, densityDpi, ::onCreateView)
-        geometry?.let { presentation?.setGeometry(it) }
+    private fun post(block: (CarSystemUiSession) -> Unit) {
+        main.post { session?.let(block) }
     }
 
-    private fun detach() {
-        val shown = presentation ?: return
-        presentation = null
-        shown.close()
-        onDestroyView()
+    private fun end() {
+        val ended = session ?: return
+        session = null
+        ended.end()
     }
 }

@@ -10,7 +10,7 @@ import io.github.octoclonius.libreauto.car.api.ScreenInsets;
 import io.github.octoclonius.libreauto.car.api.ScreenRect;
 
 interface ICarSystemUiService {
-    oneway void startSession(int coreApiVersion, ICarSystemUiSession session, in CarStatusBar statusBar) = 1;
+    oneway void startSession(ICarSystemUiSession session, in CarStatusBar statusBar) = 1;
 
     oneway void endSession() = 2;
 

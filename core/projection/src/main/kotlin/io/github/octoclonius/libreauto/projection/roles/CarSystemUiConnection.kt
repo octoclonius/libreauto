@@ -4,7 +4,6 @@ import android.content.Context
 import android.os.IBinder
 import android.util.Log
 import android.view.MotionEvent
-import io.github.octoclonius.libreauto.car.api.CAR_API_VERSION
 import io.github.octoclonius.libreauto.car.api.CarGeometry
 import io.github.octoclonius.libreauto.car.api.CarStatusBar
 import io.github.octoclonius.libreauto.car.api.ICarSystemUiService
@@ -132,7 +131,7 @@ internal class CarSystemUiConnection(
         ICarSystemUiService.Stub.asInterface(binder)
 
     override fun startSession(service: ICarSystemUiService) {
-        service.startSession(CAR_API_VERSION, session, statusBar)
+        service.startSession(session, statusBar)
     }
 
     override fun endSession(service: ICarSystemUiService) {
