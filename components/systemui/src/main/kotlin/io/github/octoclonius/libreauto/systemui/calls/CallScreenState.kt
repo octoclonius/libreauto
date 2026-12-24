@@ -3,6 +3,7 @@ package io.github.octoclonius.libreauto.systemui.calls
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
@@ -10,6 +11,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -29,6 +32,7 @@ internal sealed interface CallScreenUiState {
 }
 
 internal class CallScreenState(
+    private val scope: CoroutineScope,
     private val repository: CallRepository,
     private val uiStateLoader: CallUiStateLoader,
     private val popUpCall: StateFlow<PhoneCall?>,
@@ -44,16 +48,13 @@ internal class CallScreenState(
     private val _shown = MutableStateFlow<CallScreenEntry?>(null)
     val shown: StateFlow<CallScreenEntry?> = _shown.asStateFlow()
 
-    private val _isShown = MutableStateFlow(false)
-    val isShown: StateFlow<Boolean> = _isShown.asStateFlow()
+    val inCallScreen: StateFlow<CallScreenUiState?> =
+        screen(combine(repository.calls, keypad, isAudioOutputsShown, ::inCallView))
 
-    private val _inCallScreen = MutableStateFlow<CallScreenUiState?>(null)
-    val inCallScreen: StateFlow<CallScreenUiState?> = _inCallScreen.asStateFlow()
+    val ringingScreen: StateFlow<CallScreenUiState?> =
+        screen(combine(repository.calls, ringingCallId, ::ringingView))
 
-    private val _ringingScreen = MutableStateFlow<CallScreenUiState?>(null)
-    val ringingScreen: StateFlow<CallScreenUiState?> = _ringingScreen.asStateFlow()
-
-    fun start(scope: CoroutineScope) {
+    init {
         scope.launch {
             var previous = emptyList<PhoneCall>()
             repository.calls.collect { calls ->
@@ -65,16 +66,6 @@ internal class CallScreenState(
             }
         }
         scope.launch { popUpCall.collect { updateShown() } }
-        collectScreen(
-            scope,
-            combine(repository.calls, keypad, isAudioOutputsShown, ::inCallView),
-            _inCallScreen,
-        )
-        collectScreen(
-            scope,
-            combine(repository.calls, ringingCallId, ::ringingView),
-            _ringingScreen,
-        )
     }
 
     fun open(entry: CallScreenEntry) {
@@ -141,27 +132,19 @@ internal class CallScreenState(
         val top = reconciledCallScreen(stack.value, calls).lastOrNull()
         ringingCallId.value = shownRingingCallId(top, popUpCall.value, calls)
         _shown.value = top
-        _isShown.value = top != null
     }
 
-    private fun collectScreen(
-        scope: CoroutineScope,
-        view: Flow<CallScreenView?>,
-        screen: MutableStateFlow<CallScreenUiState?>,
-    ) {
+    private fun screen(view: Flow<CallScreenView?>): StateFlow<CallScreenUiState?> {
         val distinctView = view.distinctUntilChanged()
         val shownCall =
             uiStateLoader.of(
                 distinctView.map { it?.shownCall }.distinctUntilChanged(),
                 CALL_SCREEN_AVATAR_SIZE,
             )
-        scope.launch {
-            combine(shownCall, distinctView, repository.audio, ::Triple)
-                .filter { (call, shown, _) -> call?.call?.id == shown?.shownCall?.id }
-                .collect { (call, shown, audio) ->
-                    uiState(call, shown, audio)?.let { screen.value = it }
-                }
-        }
+        return combine(shownCall, distinctView, repository.audio, ::Triple)
+            .filter { (call, shown, _) -> call?.call?.id == shown?.shownCall?.id }
+            .mapNotNull { (call, shown, audio) -> uiState(call, shown, audio) }
+            .stateIn(scope, SharingStarted.Eagerly, null)
     }
 
     private fun uiState(

@@ -15,8 +15,8 @@ import io.github.octoclonius.libreauto.car.api.width
 import io.github.octoclonius.libreauto.car.component.CarSystemUiSession
 import io.github.octoclonius.libreauto.car.designsystem.component.RetainedVisibility
 import io.github.octoclonius.libreauto.car.designsystem.component.dismissOnTouchDown
-import io.github.octoclonius.libreauto.systemui.calls.CallScreenHost
 import io.github.octoclonius.libreauto.systemui.calls.CallScreenState
+import io.github.octoclonius.libreauto.systemui.calls.CallScreens
 import io.github.octoclonius.libreauto.systemui.overlay.PopUpHost
 import io.github.octoclonius.libreauto.systemui.quicksettings.QuickSettingsHost
 import io.github.octoclonius.libreauto.systemui.quicksettings.QuickSettingsState
@@ -29,33 +29,33 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 
 internal class SystemUiHost(
-    private val session: CarSystemUiSession,
-    private val isOnScreen: StateFlow<Boolean>,
+    scope: CoroutineScope,
+    session: CarSystemUiSession,
+    isOnScreen: StateFlow<Boolean>,
     private val screen: StateFlow<SystemUiScreen?>,
     private val rail: RailHost,
     private val railState: RailState,
     private val quickSettings: QuickSettingsHost,
     private val quickSettingsState: QuickSettingsState,
     private val popUp: PopUpHost,
-    private val callScreen: CallScreenHost,
-    private val callScreenState: CallScreenState,
+    private val callScreen: CallScreenState,
 ) {
 
-    fun start(scope: CoroutineScope) {
+    init {
         scope.launch {
             val regions =
                 combine(
                     screen.filterNotNull(),
                     railState.closingTaskId,
                     quickSettingsState.isOpen,
-                    callScreenState.isShown,
+                    callScreen.shown,
                     popUp.touchArea,
-                ) { shown, closingTaskId, isQuickSettingsOpen, isCallScreenShown, popUpArea ->
+                ) { shown, closingTaskId, isQuickSettingsOpen, shownCallScreen, popUpArea ->
                     touchableRegions(
                         layoutOf(shown),
                         closingTaskId != null,
                         isQuickSettingsOpen,
-                        isCallScreenShown,
+                        shownCallScreen != null,
                         popUpArea,
                     )
                 }
@@ -77,7 +77,7 @@ internal class SystemUiHost(
         val isQuickSettingsOpen by quickSettingsState.isOpen.collectAsStateWithLifecycle()
         val closingTaskId by railState.closingTaskId.collectAsStateWithLifecycle()
         Box(Modifier.fillMaxSize()) {
-            Box(Modifier.at(layout.apps)) { callScreen.Content() }
+            Box(Modifier.at(layout.apps)) { CallScreens(callScreen) }
             if (isQuickSettingsOpen) {
                 Box(Modifier.at(layout.apps).dismissOnTouchDown(quickSettingsState::close))
             }

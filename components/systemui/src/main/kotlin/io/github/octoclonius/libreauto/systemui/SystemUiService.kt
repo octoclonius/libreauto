@@ -36,19 +36,18 @@ class SystemUiService : CarSystemUiService() {
         container.notificationRepository.startListening()
         carUi.value =
             CarUi(
-                    applicationContext,
-                    session,
-                    statusBar,
-                    isOnScreen,
-                    screen,
-                    tasks,
-                    isClusterProjected,
-                    container.phoneSettingsRepository,
-                    container.railOrderRepository,
-                    container.notificationRepository,
-                    container.callRepository,
-                )
-                .also(CarUi::start)
+                applicationContext,
+                session,
+                statusBar,
+                isOnScreen,
+                screen,
+                tasks,
+                isClusterProjected,
+                container.phoneSettingsRepository,
+                container.railOrderRepository,
+                container.notificationRepository,
+                container.callRepository,
+            )
     }
 
     override fun onLayoutChanged(geometry: CarGeometry, apps: ScreenRect) {

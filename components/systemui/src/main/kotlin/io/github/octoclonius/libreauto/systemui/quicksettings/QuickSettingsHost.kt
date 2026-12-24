@@ -24,8 +24,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 internal class QuickSettingsHost(
+    scope: CoroutineScope,
     private val session: CarSystemUiSession,
-    private val isOnScreen: StateFlow<Boolean>,
+    isOnScreen: StateFlow<Boolean>,
     private val state: QuickSettingsState,
     private val phoneSettings: PhoneSettingsRepository,
     private val notifications: NotificationsState,
@@ -34,58 +35,35 @@ internal class QuickSettingsHost(
     private val onShowPage: (PendingIntent) -> Unit,
 ) {
 
-    fun start(scope: CoroutineScope) {
+    init {
         scope.launch { isOnScreen.collect { if (!it) state.close() } }
     }
 
     @Composable
     fun Content(layout: SystemUiLayout) {
-        QuickSettingsContent(
-            layout,
-            state,
-            phoneSettings,
-            notifications,
-            callCard,
-            onCallCardClick,
-            session::setPhoneSetting,
-            onShowPage,
-        )
-    }
-}
-
-@Composable
-private fun QuickSettingsContent(
-    layout: SystemUiLayout,
-    state: QuickSettingsState,
-    phoneSettings: PhoneSettingsRepository,
-    notifications: NotificationsState,
-    callCard: CallCardState,
-    onCallCardClick: (PhoneCall) -> Unit,
-    onToggle: (setting: Int, isOn: Boolean) -> Unit,
-    onShowPage: (PendingIntent) -> Unit,
-) {
-    val settings by remember { phoneSettings.settings }.collectAsStateWithLifecycle(null)
-    val isOpen by state.isOpen.collectAsStateWithLifecycle()
-    val list by notifications.notifications.collectAsStateWithLifecycle()
-    val call by callCard.card.collectAsStateWithLifecycle()
-    val listState = rememberLazyListState()
-    LaunchedEffect(isOpen) { if (!isOpen) listState.scrollToItem(0) }
-    QuickSettingsPanel(
-        settings = settings,
-        railSide = layout.railSide,
-        isDriverOnRight = layout.isDriverOnRight,
-        onToggle = onToggle,
-        onShowPage = onShowPage,
-        hasNotifications = list.isNotEmpty() || call != null,
-    ) { contentPadding ->
-        NotificationList(
-            list,
-            onClick = notifications::open,
-            onDismiss = notifications::dismiss,
-            state = listState,
-            contentPadding = contentPadding,
-            header = call?.let { shown -> { CallEntry(shown, callCard, onCallCardClick) } },
-        )
+        val settings by remember { phoneSettings.settings }.collectAsStateWithLifecycle(null)
+        val isOpen by state.isOpen.collectAsStateWithLifecycle()
+        val list by notifications.notifications.collectAsStateWithLifecycle()
+        val call by callCard.card.collectAsStateWithLifecycle()
+        val listState = rememberLazyListState()
+        LaunchedEffect(isOpen) { if (!isOpen) listState.scrollToItem(0) }
+        QuickSettingsPanel(
+            settings = settings,
+            railSide = layout.railSide,
+            isDriverOnRight = layout.isDriverOnRight,
+            onToggle = session::setPhoneSetting,
+            onShowPage = onShowPage,
+            hasNotifications = list.isNotEmpty() || call != null,
+        ) { contentPadding ->
+            NotificationList(
+                list,
+                onClick = notifications::open,
+                onDismiss = notifications::dismiss,
+                state = listState,
+                contentPadding = contentPadding,
+                header = call?.let { shown -> { CallEntry(shown, callCard, onCallCardClick) } },
+            )
+        }
     }
 }
 

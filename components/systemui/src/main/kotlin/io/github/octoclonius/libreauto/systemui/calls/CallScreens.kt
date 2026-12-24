@@ -8,22 +8,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.octoclonius.libreauto.car.designsystem.component.RetainedVisibility
 import kotlinx.coroutines.flow.StateFlow
 
-internal class CallScreenHost(private val state: CallScreenState) {
-
-    @Composable
-    fun Content() {
-        val shown by state.shown.collectAsStateWithLifecycle()
-        RetainedCallScreen(
-            shown == CallScreenEntry.InCall,
-            state.inCallScreen,
-            state::perform,
-        )
-        RetainedCallScreen(
-            shown is CallScreenEntry.Ringing,
-            state.ringingScreen,
-            state::perform,
-        )
-    }
+@Composable
+internal fun CallScreens(state: CallScreenState) {
+    val shown by state.shown.collectAsStateWithLifecycle()
+    RetainedCallScreen(shown == CallScreenEntry.InCall, state.inCallScreen, state::perform)
+    RetainedCallScreen(shown is CallScreenEntry.Ringing, state.ringingScreen, state::perform)
 }
 
 @Composable

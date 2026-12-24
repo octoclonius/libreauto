@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityManager
 import io.github.octoclonius.libreauto.car.component.CarSystemUiSession
+import io.github.octoclonius.libreauto.systemui.calls.PhoneCall
 import io.github.octoclonius.libreauto.systemui.isInLockTaskMode
 import io.github.octoclonius.libreauto.systemui.overlay.isTouchAccepted
 import kotlinx.coroutines.CoroutineScope
@@ -12,12 +13,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 private const val HUN_DEFAULT_HEADS_UP_TIMEOUT_MILLIS = 8_000
@@ -25,48 +27,41 @@ private const val HUN_DEFAULT_HEADS_UP_TIMEOUT_MILLIS = 8_000
 private class HeadsUpAlert(val key: String, val shownAtMillis: Long)
 
 internal class NotificationsState(
+    scope: CoroutineScope,
     private val context: Context,
     private val repository: NotificationRepository,
-    private val carDensities: Flow<Int>,
+    carDensities: Flow<Int>,
     private val session: CarSystemUiSession,
-    private val isCallShown: StateFlow<Boolean>,
+    private val incomingCall: StateFlow<PhoneCall?>,
     private val onContentIntent: (PendingIntent) -> Unit,
 ) {
     private val uiStateLoader = NotificationUiStateLoader(context)
     private val accessibility = context.getSystemService(AccessibilityManager::class.java)
 
-    private val uiStates = MutableStateFlow<List<NotificationUiState>>(emptyList())
-
-    private val _notifications = MutableStateFlow<List<NotificationUiState>>(emptyList())
-    val notifications: StateFlow<List<NotificationUiState>> = _notifications.asStateFlow()
+    private val uiStates: StateFlow<List<NotificationUiState>> =
+        combine(repository.notifications, carDensities) { list, carDensity ->
+                uiStateLoader.uiStates(list, carDensity)
+            }
+            .flowOn(Dispatchers.IO)
+            .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     private val alert = MutableStateFlow<HeadsUpAlert?>(null)
     private val heldAlert = MutableStateFlow<HeadsUpAlert?>(null)
     private var waitingAlertKey: String? = null
 
-    private val _headsUp = MutableStateFlow<NotificationUiState?>(null)
-    val headsUp: StateFlow<NotificationUiState?> = _headsUp.asStateFlow()
+    val notifications: StateFlow<List<NotificationUiState>> =
+        combine(uiStates, alert) { list, shown ->
+                list.filterNot { it.notification.key == shown?.key }
+            }
+            .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
-    fun start(scope: CoroutineScope) {
-        scope.launch {
-            combine(repository.notifications, carDensities) { list, carDensity ->
-                    uiStateLoader.uiStates(list, carDensity)
-                }
-                .flowOn(Dispatchers.IO)
-                .collect { uiStates.value = it }
-        }
-        scope.launch {
-            combine(alert, uiStates) { shown, list ->
-                    shown?.let { list.firstOrNull { item -> item.notification.key == it.key } }
-                }
-                .collect { _headsUp.value = it }
-        }
-        scope.launch {
-            combine(uiStates, alert) { list, shown ->
-                    list.filterNot { it.notification.key == shown?.key }
-                }
-                .collect { _notifications.value = it }
-        }
+    val headsUp: StateFlow<NotificationUiState?> =
+        combine(alert, uiStates) { shown, list ->
+                shown?.let { list.firstOrNull { item -> item.notification.key == it.key } }
+            }
+            .stateIn(scope, SharingStarted.Eagerly, null)
+
+    init {
         scope.launch { repository.alerts.collect { showHeadsUp(it.key) } }
         scope.launch {
             combine(alert, heldAlert) { shown, held -> shown?.takeUnless { it === held } }
@@ -84,8 +79,8 @@ internal class NotificationsState(
             }
         }
         scope.launch {
-            isCallShown.collect { isShown ->
-                if (isShown) {
+            incomingCall.collect { call ->
+                if (call != null) {
                     hideHeadsUp()
                 } else {
                     val key = waitingAlertKey ?: return@collect
@@ -132,7 +127,7 @@ internal class NotificationsState(
     }
 
     private fun showHeadsUp(key: String) {
-        if (isCallShown.value) {
+        if (incomingCall.value != null) {
             waitingAlertKey = key
             return
         }
