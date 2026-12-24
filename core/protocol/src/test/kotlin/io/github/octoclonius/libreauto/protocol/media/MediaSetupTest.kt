@@ -35,4 +35,16 @@ class MediaSetupTest {
     fun aTruncatedResponseIsRefused() {
         assertThrows<IOException> { parseMediaSetupResponse(bytes(0x10, 0x80)) }
     }
+
+    @Test
+    fun theMaxUnackedFramesAreTheCars() {
+        assertEquals(4, maxUnacked(MediaSetupResponse(max_unacked = 4)))
+    }
+
+    @Test
+    fun aResponseThatAllowsNoUnackedFramesIsRefused() {
+        assertThrows<IOException> { maxUnacked(MediaSetupResponse()) }
+        assertThrows<IOException> { maxUnacked(MediaSetupResponse(max_unacked = 0)) }
+        assertThrows<IOException> { maxUnacked(MediaSetupResponse(max_unacked = -1)) }
+    }
 }

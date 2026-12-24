@@ -6,7 +6,6 @@ import io.github.octoclonius.libreauto.projection.calls.PhoneCalls
 import io.github.octoclonius.libreauto.projection.calls.PhoneCallsSnapshot
 import io.github.octoclonius.libreauto.projection.channel.CarChannel
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
-import io.github.octoclonius.libreauto.projection.channel.isChannelOpened
 import io.github.octoclonius.libreauto.projection.permissions.PermissionsRepository
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
 import io.github.octoclonius.libreauto.protocol.control.MessageType
@@ -24,11 +23,11 @@ import kotlinx.coroutines.withContext
 
 internal class PhoneStatusChannel(
     private val context: Context,
-    private val sender: ChannelSender,
+    sender: ChannelSender,
     private val calls: PhoneCalls,
     private val permissions: PermissionsRepository,
     private val scope: CoroutineScope,
-) : CarChannel {
+) : CarChannel(sender, "phone status") {
 
     private companion object {
         const val TAG = "PhoneStatusChannel"
@@ -38,17 +37,9 @@ internal class PhoneStatusChannel(
     private val callerPhotos = CallerPhotos(context, scope, calls::reportAgain)
     private var reportJob: Job? = null
 
-    override val channel: Int
-        get() = sender.channel
-
-    override fun open() {
-        Log.i(TAG, "Opening the phone status channel $channel")
-        sender.sendOpenRequest()
-    }
-
     override fun onMessage(message: ChannelMessage): Boolean {
         if (message.type != MessageType.CHANNEL_OPEN_RESPONSE) return false
-        if (isChannelOpened(TAG, message, "phone status") && reportJob == null) {
+        if (isOpenedBy(message) && reportJob == null) {
             reportJob = scope.launch {
                 launch { followContacts() }
                 calls.statusChanges.onSubscription { emit(calls.snapshot()) }.collect(::send)

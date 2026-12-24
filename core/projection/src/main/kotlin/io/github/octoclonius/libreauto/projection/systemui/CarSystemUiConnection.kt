@@ -17,7 +17,6 @@ import io.github.octoclonius.libreauto.projection.roles.CarSystemUiRepository.Ca
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.filterNotNull
@@ -47,8 +46,7 @@ internal class CarSystemUiConnection(
     fun start(scope: CoroutineScope) {
         scope.launch(Dispatchers.Main.immediate) { bind() }
         scope.launch {
-            started.collectLatest { service ->
-                if (service == null) return@collectLatest
+            whileStarted { service ->
                 displays.systemUi.state
                     .distinctUntilChangedBy { it?.surface }
                     .collect { state ->
@@ -68,8 +66,7 @@ internal class CarSystemUiConnection(
             }
         }
         scope.launch {
-            started.collectLatest { service ->
-                if (service == null) return@collectLatest
+            whileStarted { service ->
                 onStarted()
                 displays.systemUi.state
                     .filterNotNull()
@@ -81,8 +78,7 @@ internal class CarSystemUiConnection(
             }
         }
         scope.launch {
-            started.collectLatest { service ->
-                if (service == null) return@collectLatest
+            whileStarted { service ->
                 tasks.state.collect { state ->
                     service.call(peer, "take the car's tasks") {
                         it.onTasksChanged(state.tasks, state.frontTaskId ?: CarTask.NO_TASK)
@@ -91,8 +87,7 @@ internal class CarSystemUiConnection(
             }
         }
         scope.launch {
-            started.collectLatest { service ->
-                if (service == null) return@collectLatest
+            whileStarted { service ->
                 displays.clusterVideoFocus.isProjected.collect { isProjected ->
                     service.call(peer, "take the cluster's video focus") {
                         it.onClusterVideoFocusChanged(isProjected)

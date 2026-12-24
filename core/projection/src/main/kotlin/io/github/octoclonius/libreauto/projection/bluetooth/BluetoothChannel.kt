@@ -5,7 +5,6 @@ import android.content.Context
 import android.util.Log
 import io.github.octoclonius.libreauto.projection.channel.CarChannel
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
-import io.github.octoclonius.libreauto.projection.channel.isChannelOpened
 import io.github.octoclonius.libreauto.projection.permissions.PermissionsRepository
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
@@ -25,13 +24,13 @@ import kotlinx.coroutines.launch
 
 internal class BluetoothChannel(
     private val context: Context,
-    private val sender: ChannelSender,
+    sender: ChannelSender,
     private val car: CarBluetooth,
     private val version: ProtocolVersion,
     private val privileged: PrivilegedServiceConnection,
     private val permissions: PermissionsRepository,
     private val scope: CoroutineScope,
-) : CarChannel {
+) : CarChannel(sender, "Bluetooth") {
 
     companion object {
         private const val TAG = "BluetoothChannel"
@@ -39,14 +38,6 @@ internal class BluetoothChannel(
 
     private var handsFreeJob: Job? = null
     private var handsFree: CarHandsFree? = null
-
-    override val channel: Int
-        get() = sender.channel
-
-    override fun open() {
-        Log.i(TAG, "Opening the Bluetooth channel $channel")
-        sender.sendOpenRequest()
-    }
 
     override fun onMessage(message: ChannelMessage): Boolean {
         when (message.type) {
@@ -68,7 +59,7 @@ internal class BluetoothChannel(
     }
 
     private fun onOpenResponse(message: ChannelMessage) {
-        if (!isChannelOpened(TAG, message, "Bluetooth") || handsFreeJob != null) return
+        if (!isOpenedBy(message) || handsFreeJob != null) return
         val address = car.carAddress.uppercase()
         if (!BluetoothAdapter.checkBluetoothAddress(address)) {
             Log.w(TAG, "The car's Bluetooth address \"${car.carAddress}\" isn't one")
