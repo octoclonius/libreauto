@@ -6,11 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,7 +15,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import io.github.octoclonius.libreauto.phone.designsystem.component.PageColumn
 import io.github.octoclonius.libreauto.phone.designsystem.component.PageScaffold
 import io.github.octoclonius.libreauto.phone.designsystem.component.PermissionRow
 import io.github.octoclonius.libreauto.phone.designsystem.component.RuntimePermissionRow
@@ -40,12 +38,9 @@ internal fun SettingsScreen() {
     val listener = context.systemUiContainer.notificationRepository.notificationListener
     var uiState by remember { mutableStateOf(settingsUiState(context, listener)) }
     val refresh = { uiState = settingsUiState(context, listener) }
-    LifecycleResumeEffect(Unit) {
-        refresh()
-        onPauseOrDispose {}
-    }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { refresh() }
     PageScaffold(title = stringResource(R.string.app_name), onBack = null) { innerPadding ->
-        Column(Modifier.fillMaxSize().padding(innerPadding).verticalScroll(rememberScrollState())) {
+        PageColumn(Modifier.padding(innerPadding)) {
             PermissionRow(
                 title = stringResource(R.string.notification_access_title),
                 summary = stringResource(R.string.notification_access_summary),
