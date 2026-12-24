@@ -9,8 +9,8 @@ import java.io.Closeable
 internal abstract class CarChannel(protected val sender: ChannelSender, private val name: String) :
     Closeable {
 
-    private companion object {
-        const val TAG = "CarChannel"
+    companion object {
+        private const val TAG = "CarChannel"
     }
 
     val channel: Int

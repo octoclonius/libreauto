@@ -28,8 +28,8 @@ internal class CarNavigation(
     private val incomingCall: IncomingCallState,
 ) : RailActions {
 
-    private companion object {
-        const val TAG = "CarNavigation"
+    companion object {
+        private const val TAG = "CarNavigation"
     }
 
     override fun onAppsButton() {

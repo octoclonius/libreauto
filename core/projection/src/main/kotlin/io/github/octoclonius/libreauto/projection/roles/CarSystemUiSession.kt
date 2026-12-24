@@ -22,8 +22,8 @@ internal class CarSystemUiSession(
     private val systemUi: CarSystemUi,
 ) : ICarSystemUiSession.Stub(), Closeable {
 
-    private companion object {
-        const val TAG = "CarSystemUiSession"
+    companion object {
+        private const val TAG = "CarSystemUiSession"
     }
 
     private val systemUiPackage = systemUi.service.packageName

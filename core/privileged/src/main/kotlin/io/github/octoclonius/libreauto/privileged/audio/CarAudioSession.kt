@@ -25,8 +25,8 @@ internal class CarAudioSession(
     private val appUid: Int,
 ) : ICarAudioSession.Stub(), Closeable {
 
-    private companion object {
-        const val TAG = "CarAudioSession"
+    companion object {
+        private const val TAG = "CarAudioSession"
     }
 
     private val lock = Any()

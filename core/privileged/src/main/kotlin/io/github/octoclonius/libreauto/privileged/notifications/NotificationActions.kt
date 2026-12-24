@@ -7,8 +7,8 @@ import io.github.octoclonius.libreauto.privileged.SystemServices
 
 internal class NotificationActions(private val appUserId: Int) {
 
-    private companion object {
-        const val TAG = "NotificationActions"
+    companion object {
+        private const val TAG = "NotificationActions"
     }
 
     private val statusBar by lazy { SystemServices.statusBarService() }

@@ -44,11 +44,11 @@ fun CarComponentRow(
                         is CarComponentState.Success -> component.name
                         is CarComponentState.Error ->
                             when (component.error) {
-                                CarComponentError.NOT_INSTALLED ->
+                                CarComponentError.NotInstalled ->
                                     stringResource(R.string.car_component_not_installed)
-                                CarComponentError.SIGNED_WITH_ANOTHER_KEY ->
+                                CarComponentError.SignedWithAnotherKey ->
                                     stringResource(R.string.car_component_signed_with_another_key)
-                                CarComponentError.INVALID -> invalid
+                                CarComponentError.Invalid -> invalid
                             }
                     }
             },

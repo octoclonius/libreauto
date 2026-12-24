@@ -179,14 +179,14 @@ class FrameReaderTest {
         return channelMessages
     }
 
-    private companion object {
-        const val FIRST = 0x01
-        const val LAST = 0x02
-        const val ENCRYPTED = 0x08
-        const val HEADER_BYTES = 4
-        const val TOTAL_SIZE_BYTES = 4
-        const val TYPE_BYTES = 2
-        const val MAX_FRAME_DATA = 0xFFFF
-        const val ACCESSORY_READ_BYTES = 16384
+    companion object {
+        private const val FIRST = 0x01
+        private const val LAST = 0x02
+        private const val ENCRYPTED = 0x08
+        private const val HEADER_BYTES = 4
+        private const val TOTAL_SIZE_BYTES = 4
+        private const val TYPE_BYTES = 2
+        private const val MAX_FRAME_DATA = 0xFFFF
+        private const val ACCESSORY_READ_BYTES = 16384
     }
 }

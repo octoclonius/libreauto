@@ -4,9 +4,9 @@ import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
 enum class SendPriority {
-    DEFAULT,
-    AUDIO,
-    VIDEO,
+    Default,
+    Audio,
+    Video,
 }
 
 class SendQueue {

@@ -24,8 +24,8 @@ internal abstract class CarComponentConnection<S : IInterface>(
     private val signer: ByteArray,
 ) : Closeable {
 
-    private companion object {
-        const val TAG = "CarComponentConnection"
+    companion object {
+        private const val TAG = "CarComponentConnection"
     }
 
     protected val peer = "The $role"

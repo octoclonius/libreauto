@@ -578,7 +578,7 @@ class VideoFormatTest {
     @Test
     fun codec5IsVp9() {
         assertEquals(
-            VideoCodec.VP9,
+            VideoCodec.Vp9,
             videoMode(VideoConfig(resolution = 3, video_codec_type = 5))?.codec,
         )
     }
@@ -590,7 +590,7 @@ class VideoFormatTest {
                 VideoConfig(resolution = 3, frame_rate = 1, video_codec_type = 3),
                 VideoConfig(resolution = 3, frame_rate = 2, video_codec_type = 5),
             )
-        assertEquals(VideoCodec.VP9, preferredVideoCodec(configs, ::any))
+        assertEquals(VideoCodec.Vp9, preferredVideoCodec(configs, ::any))
     }
 
     @Test
@@ -607,7 +607,7 @@ class VideoFormatTest {
     @Test
     fun codec6IsAv1() {
         assertEquals(
-            VideoCodec.AV1,
+            VideoCodec.Av1,
             videoMode(VideoConfig(resolution = 3, video_codec_type = 6))?.codec,
         )
     }
@@ -619,8 +619,8 @@ class VideoFormatTest {
                 VideoConfig(resolution = 3, frame_rate = 1, video_codec_type = 7),
                 VideoConfig(resolution = 3, frame_rate = 2, video_codec_type = 6),
             )
-        assertEquals(VideoCodec.AV1, preferredVideoCodec(configs, ::any))
-        assertEquals(VideoCodec.AV1, preferredVideoCodec(configs.reversed(), ::any))
+        assertEquals(VideoCodec.Av1, preferredVideoCodec(configs, ::any))
+        assertEquals(VideoCodec.Av1, preferredVideoCodec(configs.reversed(), ::any))
     }
 
     @Test
@@ -646,7 +646,7 @@ class VideoFormatTest {
     @Test
     fun softwareIsUsedWhenNothingElseCanEncode() {
         val configs = listOf(VideoConfig(resolution = 3, video_codec_type = 6))
-        assertEquals(VideoCodec.AV1, preferredVideoCodec(configs, ::softwareAv1))
+        assertEquals(VideoCodec.Av1, preferredVideoCodec(configs, ::softwareAv1))
     }
 
     @Test
@@ -655,7 +655,7 @@ class VideoFormatTest {
         assertEquals(
             1,
             preferredConfigIndex(configs, listOf(0, 1), VideoCodec.H264) {
-                if (it.width > 1920) EncoderKind.SOFTWARE else EncoderKind.HARDWARE
+                if (it.width > 1920) EncoderKind.Software else EncoderKind.Hardware
             },
         )
     }
@@ -788,13 +788,13 @@ class VideoFormatTest {
         assertEquals(0, depth(ProtocolVersion(6, 1), varint(1, 1)))
     }
 
-    private fun any(mode: VideoMode): EncoderKind = EncoderKind.HARDWARE
+    private fun any(mode: VideoMode): EncoderKind = EncoderKind.Hardware
 
     private fun softwareAv1(mode: VideoMode): EncoderKind =
-        if (mode.codec == VideoCodec.AV1) EncoderKind.SOFTWARE else EncoderKind.HARDWARE
+        if (mode.codec == VideoCodec.Av1) EncoderKind.Software else EncoderKind.Hardware
 
     private fun hardwareIf(isEncodable: (VideoMode) -> Boolean): (VideoMode) -> EncoderKind? = {
-        if (isEncodable(it)) EncoderKind.HARDWARE else null
+        if (isEncodable(it)) EncoderKind.Hardware else null
     }
 
     private fun format(vararg fields: ByteArray): VideoFormat? = config(*fields)?.let(::videoFormat)

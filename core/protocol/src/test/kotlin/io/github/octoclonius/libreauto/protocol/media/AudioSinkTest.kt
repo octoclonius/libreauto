@@ -35,7 +35,7 @@ class AudioSinkTest {
     @Test
     fun theCodecIsField1() {
         assertEquals(
-            AudioCodec.PCM,
+            AudioCodec.Pcm,
             audioSink(
                     discovery(sink(5, varint(1, pcm), varint(2, media), config(48000, 16, 2))),
                     media,
@@ -48,7 +48,7 @@ class AudioSinkTest {
     @Test
     fun codec2IsAacLc() {
         assertEquals(
-            AudioCodec.AAC_LC,
+            AudioCodec.AacLc,
             audioSink(
                     discovery(sink(5, varint(1, 2), varint(2, media), config(48000, 16, 2))),
                     media,
@@ -61,7 +61,7 @@ class AudioSinkTest {
     @Test
     fun codec4IsAacLcAdts() {
         assertEquals(
-            AudioCodec.AAC_LC_ADTS,
+            AudioCodec.AacLcAdts,
             audioSink(
                     discovery(sink(5, varint(1, 4), varint(2, media), config(48000, 16, 2))),
                     media,
@@ -74,7 +74,7 @@ class AudioSinkTest {
     @Test
     fun aMissingCodecIsPcm() {
         assertEquals(
-            AudioCodec.PCM,
+            AudioCodec.Pcm,
             audioSink(discovery(sink(5, varint(2, media), config(48000, 16, 2))), media, anyConfig)
                 ?.codec,
         )
@@ -150,9 +150,9 @@ class AudioSinkTest {
 
     @Test
     fun theSetupRequestHasTheCodecAsField1() {
-        assertEquals(listOf<Byte>(0x08, 0x01), audioSetupRequest(AudioCodec.PCM).toList())
-        assertEquals(listOf<Byte>(0x08, 0x02), audioSetupRequest(AudioCodec.AAC_LC).toList())
-        assertEquals(listOf<Byte>(0x08, 0x04), audioSetupRequest(AudioCodec.AAC_LC_ADTS).toList())
+        assertEquals(listOf<Byte>(0x08, 0x01), audioSetupRequest(AudioCodec.Pcm).toList())
+        assertEquals(listOf<Byte>(0x08, 0x02), audioSetupRequest(AudioCodec.AacLc).toList())
+        assertEquals(listOf<Byte>(0x08, 0x04), audioSetupRequest(AudioCodec.AacLcAdts).toList())
     }
 
     @Test

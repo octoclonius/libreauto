@@ -9,7 +9,7 @@ fun audioSource(response: ServiceDiscoveryResponse): AudioSource? {
     for (service in response.services) {
         val source = service.media_source_service ?: continue
         val channel = service.id ?: continue
-        if (audioCodec(source.codec) != AudioCodec.PCM) continue
+        if (audioCodec(source.codec) != AudioCodec.Pcm) continue
         val config = source.audio_config?.let { pcmConfig(0, it) } ?: continue
         return AudioSource(channel, config)
     }

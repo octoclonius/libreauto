@@ -38,8 +38,8 @@ internal class CarSystemUiConnection(
         systemUi.signer,
     ) {
 
-    private companion object {
-        const val TAG = "CarSystemUiConnection"
+    companion object {
+        private const val TAG = "CarSystemUiConnection"
     }
 
     fun start(scope: CoroutineScope) {

@@ -190,7 +190,7 @@ private constructor(
 
 internal fun isEncodable(codec: AudioCodec, config: PcmConfig): Boolean =
     when (codec) {
-        AudioCodec.PCM -> true
-        AudioCodec.AAC_LC -> AacEncoder.isEncodable(config)
-        AudioCodec.AAC_LC_ADTS -> AacEncoder.isAdtsEncodable(config)
+        AudioCodec.Pcm -> true
+        AudioCodec.AacLc -> AacEncoder.isEncodable(config)
+        AudioCodec.AacLcAdts -> AacEncoder.isAdtsEncodable(config)
     }

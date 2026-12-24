@@ -127,14 +127,14 @@ data class VideoMode(
 )
 
 enum class EncoderKind {
-    SOFTWARE,
-    HARDWARE,
+    Software,
+    Hardware,
 }
 
 private class Candidate(val index: Int, val mode: VideoMode, val encoder: EncoderKind)
 
 private val BEST_FIRST: Comparator<Candidate> =
-    compareByDescending<Candidate> { it.encoder == EncoderKind.HARDWARE }
+    compareByDescending<Candidate> { it.encoder == EncoderKind.Hardware }
         .thenByDescending { it.mode.width.toLong() * it.mode.height }
         .thenByDescending { efficiency(it.mode.codec) }
         .thenByDescending { it.mode.framesPerSecond }

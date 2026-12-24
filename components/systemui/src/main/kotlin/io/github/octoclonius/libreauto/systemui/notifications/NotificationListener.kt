@@ -7,8 +7,8 @@ import io.github.octoclonius.libreauto.systemui.systemUiContainer
 
 class NotificationListener : NotificationListenerService() {
 
-    private companion object {
-        const val TAG = "NotificationListener"
+    companion object {
+        private const val TAG = "NotificationListener"
     }
 
     private val notifications: NotificationRepository

@@ -28,10 +28,10 @@ import kotlinx.coroutines.launch
 
 class CallRepository(private val context: Context, private val externalScope: CoroutineScope) {
 
-    private companion object {
-        const val TAG = "CallRepository"
-        const val ANSWER_VIDEO_STATE = VideoProfile.STATE_AUDIO_ONLY
-        val NO_CALL_AUDIO = CallAudio(isMuted = false, output = null, outputs = emptyList())
+    companion object {
+        private const val TAG = "CallRepository"
+        private const val ANSWER_VIDEO_STATE = VideoProfile.STATE_AUDIO_ONLY
+        private val NO_CALL_AUDIO = CallAudio(isMuted = false, output = null, outputs = emptyList())
     }
 
     private class PendingAnswer(val released: Call, val ringing: Call)

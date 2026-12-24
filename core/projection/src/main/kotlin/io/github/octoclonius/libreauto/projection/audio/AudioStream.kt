@@ -115,10 +115,10 @@ internal class AudioStream(
         val frameBytes = pcmFrameBytes(config, frameSamples)
         val encoder =
             when (codec) {
-                AudioCodec.PCM -> null
-                AudioCodec.AAC_LC,
-                AudioCodec.AAC_LC_ADTS ->
-                    AacEncoder.create(config, isAdts = codec == AudioCodec.AAC_LC_ADTS)
+                AudioCodec.Pcm -> null
+                AudioCodec.AacLc,
+                AudioCodec.AacLcAdts ->
+                    AacEncoder.create(config, isAdts = codec == AudioCodec.AacLcAdts)
                         ?: run {
                             input.close()
                             return

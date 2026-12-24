@@ -16,8 +16,8 @@ internal class MainScreen(
     private val systemUiInsets: (CarGeometry) -> ScreenInsets?,
 ) : CarScreen {
 
-    private companion object {
-        const val TAG = "MainScreen"
+    companion object {
+        private const val TAG = "MainScreen"
     }
 
     private var systemUiSurface: Surface? = null

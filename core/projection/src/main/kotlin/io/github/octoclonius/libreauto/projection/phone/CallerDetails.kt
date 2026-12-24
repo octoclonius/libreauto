@@ -17,8 +17,8 @@ import java.util.Locale
 
 internal class CallerDetails(private val context: Context) {
 
-    private companion object {
-        const val TAG = "CallerDetails"
+    companion object {
+        private const val TAG = "CallerDetails"
     }
 
     private val resolver = context.contentResolver

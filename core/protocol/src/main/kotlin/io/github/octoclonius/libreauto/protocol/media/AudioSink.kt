@@ -23,7 +23,7 @@ private val BEST_CONFIG_FIRST: Comparator<PcmConfig> =
     compareByDescending<PcmConfig> { it.sampleRate }.thenByDescending { it.channelCount }
 
 private val BEST_FIRST: Comparator<AudioCandidate> =
-    compareByDescending<AudioCandidate> { it.sink.codec == AudioCodec.PCM }
+    compareByDescending<AudioCandidate> { it.sink.codec == AudioCodec.Pcm }
         .thenBy(BEST_CONFIG_FIRST) { it.config }
 
 fun audioSink(

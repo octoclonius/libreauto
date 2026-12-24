@@ -26,8 +26,6 @@ import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-private const val TAG = "PrivilegedServiceConnection"
-
 internal fun <B : IInterface, T> B.call(action: String, block: (B) -> T): T? =
     call("The privileged service", action, block)
 
@@ -37,8 +35,9 @@ class PrivilegedServiceConnection(
     private val externalScope: CoroutineScope,
 ) {
 
-    private companion object {
-        const val PROCESS_NAME_SUFFIX = "privileged"
+    companion object {
+        private const val TAG = "PrivilegedServiceConnection"
+        private const val PROCESS_NAME_SUFFIX = "privileged"
     }
 
     private val _state = MutableStateFlow<PrivilegedServiceState>(PrivilegedServiceState.Stopped)

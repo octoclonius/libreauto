@@ -71,18 +71,18 @@ private data class Transition(
 
 internal class HandsFreeMachine {
 
-    private companion object {
-        const val ENABLED_CHECK_DELAY_MILLIS = 1_000L
-        const val ENABLING_RETRY_MILLIS = 10_000L
-        const val PAIRING_REFUSED_RETRY_MILLIS = 1_000L
-        const val PAIRING_DELAYED_RETRY_MILLIS = 120_000L
-        const val RECHECK_DELAY_MILLIS = 5_000L
-        const val PROFILE_ATTEMPTS = 3
-        const val CHECK_ATTEMPTS = 2
-        const val CONNECT_ATTEMPTS = 2
-        const val CANCEL_ATTEMPTS = 2
-        const val IMMEDIATE_CANCELS = 2
-        const val CANCEL_BACKOFF_MILLIS = 1_000L
+    companion object {
+        private const val ENABLED_CHECK_DELAY_MILLIS = 1_000L
+        private const val ENABLING_RETRY_MILLIS = 10_000L
+        private const val PAIRING_REFUSED_RETRY_MILLIS = 1_000L
+        private const val PAIRING_DELAYED_RETRY_MILLIS = 120_000L
+        private const val RECHECK_DELAY_MILLIS = 5_000L
+        private const val PROFILE_ATTEMPTS = 3
+        private const val CHECK_ATTEMPTS = 2
+        private const val CONNECT_ATTEMPTS = 2
+        private const val CANCEL_ATTEMPTS = 2
+        private const val IMMEDIATE_CANCELS = 2
+        private const val CANCEL_BACKOFF_MILLIS = 1_000L
     }
 
     var state: HandsFreeState? = null

@@ -7,20 +7,20 @@ class HomeIntentTest {
 
     @Test
     fun theHomeIntentShowsTheHome() {
-        assertEquals(HomeIntentAction.SHOW_HOME, homeIntentAction("android.intent.action.MAIN"))
+        assertEquals(HomeIntentAction.ShowHome, homeIntentAction("android.intent.action.MAIN"))
     }
 
     @Test
     fun theAllAppsIntentTogglesAllApps() {
         assertEquals(
-            HomeIntentAction.TOGGLE_ALL_APPS,
+            HomeIntentAction.ToggleAllApps,
             homeIntentAction("android.intent.action.ALL_APPS"),
         )
     }
 
     @Test
     fun anyOtherIntentShowsTheHome() {
-        assertEquals(HomeIntentAction.SHOW_HOME, homeIntentAction(null))
-        assertEquals(HomeIntentAction.SHOW_HOME, homeIntentAction("com.example.action.OTHER"))
+        assertEquals(HomeIntentAction.ShowHome, homeIntentAction(null))
+        assertEquals(HomeIntentAction.ShowHome, homeIntentAction("com.example.action.OTHER"))
     }
 }

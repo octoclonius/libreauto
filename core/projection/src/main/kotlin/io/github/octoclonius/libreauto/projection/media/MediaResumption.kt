@@ -11,9 +11,9 @@ import kotlinx.serialization.builtins.serializer
 
 internal class MediaResumption(context: Context, private val externalScope: CoroutineScope) {
 
-    private companion object {
-        const val TAG = "MediaResumption"
-        const val NAME = "media_resumption"
+    companion object {
+        private const val TAG = "MediaResumption"
+        private const val NAME = "media_resumption"
     }
 
     private val audioManager = context.getSystemService(AudioManager::class.java)

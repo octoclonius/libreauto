@@ -18,8 +18,8 @@ internal class FocusNegotiation {
         data object AbandonAndroidFocus : Action
     }
 
-    private companion object {
-        val LOSSES =
+    companion object {
+        private val LOSSES =
             setOf(
                 AudioFocusState.LOSS,
                 AudioFocusState.LOSS_TRANSIENT,

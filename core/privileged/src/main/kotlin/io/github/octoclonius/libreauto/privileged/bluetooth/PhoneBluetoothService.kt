@@ -13,8 +13,8 @@ internal class PhoneBluetoothService(
     private val appUid: Int,
 ) : IPhoneBluetoothService.Stub() {
 
-    private companion object {
-        const val TAG = "PhoneBluetoothService"
+    companion object {
+        private const val TAG = "PhoneBluetoothService"
     }
 
     private val bluetooth = PhoneBluetooth(context)

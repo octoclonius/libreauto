@@ -25,8 +25,8 @@ class PermissionsRepository(
     private val externalScope: CoroutineScope,
 ) {
 
-    private companion object {
-        const val TAG = "PermissionsRepository"
+    companion object {
+        private const val TAG = "PermissionsRepository"
     }
 
     private val _state = MutableStateFlow(read())

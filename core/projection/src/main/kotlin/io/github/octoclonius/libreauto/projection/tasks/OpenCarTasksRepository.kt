@@ -22,8 +22,8 @@ internal class OpenCarTasksRepository(
     private val externalScope: CoroutineScope,
 ) {
 
-    private companion object {
-        const val NAME = "car_tasks"
+    companion object {
+        private const val NAME = "car_tasks"
     }
 
     private val dataStore =

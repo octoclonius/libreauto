@@ -69,11 +69,11 @@ class CarHomeActivity : ComponentActivity() {
 
     private fun onHomeIntent(intent: Intent) {
         when (homeIntentAction(intent.action)) {
-            HomeIntentAction.SHOW_HOME -> {
+            HomeIntentAction.ShowHome -> {
                 home.closeAllApps()
                 home.showFirstPage()
             }
-            HomeIntentAction.TOGGLE_ALL_APPS -> home.toggleAllApps()
+            HomeIntentAction.ToggleAllApps -> home.toggleAllApps()
         }
     }
 

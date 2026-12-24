@@ -36,8 +36,8 @@ internal constructor(
     private val externalScope: CoroutineScope,
 ) {
 
-    private companion object {
-        const val TAG = "CarComponentRepository"
+    companion object {
+        private const val TAG = "CarComponentRepository"
     }
 
     sealed interface ResolveResult<out T> {
@@ -112,7 +112,7 @@ internal constructor(
     internal abstract fun component(choice: PackageChoice, service: ServiceInfo): T
 
     internal fun invalid(message: String): Nothing =
-        throw UnusableComponentException(CarComponentError.INVALID, message)
+        throw UnusableComponentException(CarComponentError.Invalid, message)
 
     private fun settings(choice: PackageChoice): ComponentName? =
         packageManager
@@ -149,11 +149,11 @@ internal constructor(
     private fun service(choice: PackageChoice): ServiceInfo {
         val packageName = choice.packageName
         if (!packageManager.isInstalled(packageName)) {
-            throw UnusableComponentException(CarComponentError.NOT_INSTALLED, "Not installed")
+            throw UnusableComponentException(CarComponentError.NotInstalled, "Not installed")
         }
         if (!packageManager.isSignedWith(packageName, choice.signer)) {
             throw UnusableComponentException(
-                CarComponentError.SIGNED_WITH_ANOTHER_KEY,
+                CarComponentError.SignedWithAnotherKey,
                 "Signed with another key",
             )
         }

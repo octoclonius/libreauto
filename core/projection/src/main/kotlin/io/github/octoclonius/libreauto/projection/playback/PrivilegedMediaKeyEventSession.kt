@@ -16,8 +16,8 @@ internal class PrivilegedMediaKeyEventSession(
     private val onChanged: (packageName: String, sessionToken: MediaSession.Token?) -> Unit,
 ) {
 
-    private companion object {
-        const val TAG = "PrivilegedMediaKeyEventSession"
+    companion object {
+        private const val TAG = "PrivilegedMediaKeyEventSession"
     }
 
     private var followJob: Job? = null

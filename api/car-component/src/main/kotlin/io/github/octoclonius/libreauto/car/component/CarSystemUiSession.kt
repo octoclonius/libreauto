@@ -9,8 +9,8 @@ import io.github.octoclonius.libreauto.car.api.ScreenRect
 
 class CarSystemUiSession internal constructor(private val session: ICarSystemUiSession) {
 
-    private companion object {
-        const val TAG = "CarSystemUiSession"
+    companion object {
+        private const val TAG = "CarSystemUiSession"
     }
 
     fun setTouchableRegions(regions: List<ScreenRect>) {

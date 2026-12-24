@@ -75,14 +75,14 @@ class FrameWriterTest {
             }
         }
 
-    private companion object {
-        const val FIRST = 0x01
-        const val LAST = 0x02
-        const val CONTROL = 0x04
-        const val ENCRYPTED = 0x08
-        const val HEADER_BYTES = 4
-        const val TOTAL_SIZE_BYTES = 4
-        const val TYPE_BYTES = 2
-        const val CIPHER_OVERHEAD_BYTES = 1
+    companion object {
+        private const val FIRST = 0x01
+        private const val LAST = 0x02
+        private const val CONTROL = 0x04
+        private const val ENCRYPTED = 0x08
+        private const val HEADER_BYTES = 4
+        private const val TOTAL_SIZE_BYTES = 4
+        private const val TYPE_BYTES = 2
+        private const val CIPHER_OVERHEAD_BYTES = 1
     }
 }
