@@ -8,6 +8,8 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.MutatePriority
+import androidx.compose.foundation.gestures.stopScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -90,7 +92,10 @@ internal class CarHomeActivity : ComponentActivity() {
             CarTheme {
                 val allAppsGrid = rememberLazyGridState()
                 LaunchedEffect(isAllAppsOpen) {
-                    if (!isAllAppsOpen) allAppsGrid.scrollToItem(0)
+                    if (!isAllAppsOpen) {
+                        allAppsGrid.stopScroll(MutatePriority.PreventUserInput)
+                        allAppsGrid.scrollToItem(0)
+                    }
                 }
                 val drag = remember { HomeDrag() }
                 val tiles = remember(apps, homeComponents) { homeTiles(apps, homeComponents) }
