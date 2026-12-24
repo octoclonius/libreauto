@@ -28,14 +28,14 @@ import io.github.octoclonius.libreauto.projection.trust.PackageOption
 
 private val WARNING_SPACING = 16.dp
 
-sealed interface PackagePicker {
+internal sealed interface PackagePicker {
     data object Loading : PackagePicker
 
     data class Success(val options: List<PackageOption>) : PackagePicker
 }
 
 @Composable
-fun PackagePickerDialog(
+internal fun PackagePickerDialog(
     title: String,
     picker: PackagePicker,
     onChoose: (PackageChoice) -> Unit,

@@ -10,7 +10,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 
-class RailOrderRepository(context: Context, private val externalScope: CoroutineScope) {
+internal class RailOrderRepository(context: Context, private val externalScope: CoroutineScope) {
 
     companion object {
         private const val NAME = "rail_order"

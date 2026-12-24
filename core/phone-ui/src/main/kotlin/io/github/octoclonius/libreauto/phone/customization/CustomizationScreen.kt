@@ -12,7 +12,7 @@ import io.github.octoclonius.libreauto.phone.designsystem.component.PageScaffold
 import io.github.octoclonius.libreauto.phone.trust.PackageSelector
 
 @Composable
-fun CustomizationScreen(
+internal fun CustomizationScreen(
     uiState: CustomizationUiState,
     carLauncher: PackageSelector<CarComponentState>,
     carSystemUi: PackageSelector<CarComponentState>,

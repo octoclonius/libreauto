@@ -26,7 +26,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class CallRepository(private val context: Context, private val externalScope: CoroutineScope) {
+internal class CallRepository(
+    private val context: Context,
+    private val externalScope: CoroutineScope,
+) {
 
     companion object {
         private const val TAG = "CallRepository"

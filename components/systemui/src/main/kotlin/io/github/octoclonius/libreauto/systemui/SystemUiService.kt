@@ -6,7 +6,7 @@ import io.github.octoclonius.libreauto.car.component.CarSystemUiService
 import io.github.octoclonius.libreauto.car.component.CarSystemUiSession
 import io.github.octoclonius.libreauto.car.component.CarSystemUiSessionParameters
 
-class SystemUiService : CarSystemUiService() {
+internal class SystemUiService : CarSystemUiService() {
 
     override fun getProvidedInsets(geometry: CarGeometry): ScreenInsets = providedInsets(geometry)
 

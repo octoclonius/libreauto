@@ -22,7 +22,7 @@ import io.github.octoclonius.libreauto.projection.trust.PackageChoice
 private const val TAG = "CarComponentRow"
 
 @Composable
-fun CarComponentRow(
+internal fun CarComponentRow(
     title: String,
     warning: String,
     invalid: String,

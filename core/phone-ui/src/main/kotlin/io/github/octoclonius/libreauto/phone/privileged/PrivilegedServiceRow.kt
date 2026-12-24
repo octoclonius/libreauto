@@ -8,7 +8,7 @@ import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceSt
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceState.Failed
 
 @Composable
-fun PrivilegedServiceRow(
+internal fun PrivilegedServiceRow(
     state: PrivilegedServiceState,
     onRequestPermission: () -> Unit,
 ) {

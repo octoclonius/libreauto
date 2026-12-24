@@ -6,7 +6,7 @@ import android.telecom.InCallService
 import android.util.Log
 import io.github.octoclonius.libreauto.systemui.systemUiContainer
 
-class CallService : InCallService() {
+internal class CallService : InCallService() {
 
     companion object {
         private const val TAG = "CallService"

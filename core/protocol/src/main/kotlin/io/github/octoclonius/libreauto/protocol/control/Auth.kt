@@ -4,6 +4,6 @@ import java.io.IOException
 import java.net.ProtocolException
 
 @Throws(IOException::class)
-fun parseAuthComplete(body: ByteArray): Int =
+internal fun parseAuthComplete(body: ByteArray): Int =
     AuthComplete.ADAPTER.decode(body).status
         ?: throw ProtocolException("Auth complete without a status")

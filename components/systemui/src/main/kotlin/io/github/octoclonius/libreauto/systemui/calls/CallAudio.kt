@@ -1,15 +1,15 @@
 package io.github.octoclonius.libreauto.systemui.calls
 
-enum class AudioOutputType {
+internal enum class AudioOutputType {
     Bluetooth,
     Speaker,
     WiredHeadset,
     Earpiece,
 }
 
-data class AudioOutput(val id: String, val type: AudioOutputType, val name: String)
+internal data class AudioOutput(val id: String, val type: AudioOutputType, val name: String)
 
-data class CallAudio(
+internal data class CallAudio(
     val isMuted: Boolean,
     val output: AudioOutput?,
     val outputs: List<AudioOutput>,

@@ -14,7 +14,7 @@ import io.github.octoclonius.libreauto.phone.designsystem.component.RuntimePermi
 import io.github.octoclonius.libreauto.projection.permissions.PermissionsState
 
 @Composable
-fun PermissionsScreen(
+internal fun PermissionsScreen(
     uiState: PermissionsState,
     onBack: () -> Unit,
     onRefresh: () -> Unit,

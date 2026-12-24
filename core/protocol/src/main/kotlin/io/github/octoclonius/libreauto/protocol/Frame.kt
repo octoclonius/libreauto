@@ -1,6 +1,6 @@
 package io.github.octoclonius.libreauto.protocol
 
-object FrameFlags {
+internal object FrameFlags {
     const val FIRST = 0x01
     const val LAST = 0x02
     const val CONTROL = 0x04
@@ -13,4 +13,4 @@ internal const val TOTAL_SIZE_FIELD_SIZE = 4
 
 internal const val MAX_FRAME_SIZE = 16128
 
-const val MAX_RECORD_PLAINTEXT_SIZE = 16384
+internal const val MAX_RECORD_PLAINTEXT_SIZE = 16384

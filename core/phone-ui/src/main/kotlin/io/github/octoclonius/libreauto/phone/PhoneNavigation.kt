@@ -42,7 +42,7 @@ import kotlinx.serialization.Serializable
 @Serializable private data class License(val uniqueId: String) : NavKey
 
 @Composable
-fun PhoneNavigation(mainViewModel: MainViewModel) {
+internal fun PhoneNavigation(mainViewModel: MainViewModel) {
     val backStack = rememberNavBackStack(Main)
     val onBack: () -> Unit = { backStack.removeLastOrNull() }
     val forward = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1 else -1

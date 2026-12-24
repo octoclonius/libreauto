@@ -4,7 +4,7 @@ import java.text.CharacterIterator
 import java.text.DateFormat
 import java.util.Date
 
-fun clockText(format: DateFormat, date: Date): String {
+internal fun clockText(format: DateFormat, date: Date): String {
     val iterator = format.formatToCharacterIterator(date)
     val text = StringBuilder()
     var char = iterator.first()

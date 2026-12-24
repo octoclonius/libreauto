@@ -8,7 +8,7 @@ import java.util.Date
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-fun phoneClock(context: Context): Flow<String> =
+internal fun phoneClock(context: Context): Flow<String> =
     broadcastTriggers(
             context,
             Intent.ACTION_TIME_TICK,

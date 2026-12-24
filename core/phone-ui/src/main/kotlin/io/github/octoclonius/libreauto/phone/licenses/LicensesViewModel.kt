@@ -17,13 +17,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-sealed interface LicensesUiState {
+internal sealed interface LicensesUiState {
     data object Loading : LicensesUiState
 
     data class Success(val libraries: List<Library>) : LicensesUiState
 }
 
-class LicensesViewModel(context: Context) : ViewModel() {
+internal class LicensesViewModel(context: Context) : ViewModel() {
 
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {

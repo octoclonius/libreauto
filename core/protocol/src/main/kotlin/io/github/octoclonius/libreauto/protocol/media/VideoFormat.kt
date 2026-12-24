@@ -148,7 +148,7 @@ private fun candidate(
     return encoderKind(mode)?.let { Candidate(index, mode, it) }
 }
 
-fun videoMode(config: VideoConfig): VideoMode? {
+internal fun videoMode(config: VideoConfig): VideoMode? {
     val codec = videoCodec(config.video_codec_type) ?: return null
     val (width, height) = frameSize(config)
     return VideoMode(codec, width, height, framesPerSecond(config))

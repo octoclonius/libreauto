@@ -10,7 +10,7 @@ import io.github.octoclonius.libreauto.projection.permissions.PermissionsState
 import io.github.octoclonius.libreauto.projection.projectionContainer
 import kotlinx.coroutines.flow.StateFlow
 
-class PermissionsViewModel(private val permissions: PermissionsRepository) : ViewModel() {
+internal class PermissionsViewModel(private val permissions: PermissionsRepository) : ViewModel() {
 
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {

@@ -28,7 +28,7 @@ private const val FLAG_SILENT = 0x00020000
 private const val EXTRA_BUILDER_APPLICATION_INFO = "android.appInfo"
 private const val EXTRA_SUBSTITUTE_APP_NAME = "android.substName"
 
-class NotificationRepository(context: Context, externalScope: CoroutineScope) {
+internal class NotificationRepository(context: Context, externalScope: CoroutineScope) {
 
     companion object {
         private const val TAG = "NotificationRepository"

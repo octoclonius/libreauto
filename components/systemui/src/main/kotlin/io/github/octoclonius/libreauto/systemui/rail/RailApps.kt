@@ -14,9 +14,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 
-const val MAX_RAIL_APPS = 4
+internal const val MAX_RAIL_APPS = 4
 
-class RailApp(val task: CarTask, val label: String, val icon: Drawable)
+internal class RailApp(val task: CarTask, val label: String, val icon: Drawable)
 
 internal fun withoutClosed(state: CarTasksState, closed: Set<Int>): CarTasksState =
     if (closed.isEmpty()) state else state.copy(tasks = state.tasks.filter { it.taskId !in closed })

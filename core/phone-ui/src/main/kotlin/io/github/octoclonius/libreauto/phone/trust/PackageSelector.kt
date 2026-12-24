@@ -12,12 +12,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-data class PackageSelectorUiState<out T>(
+internal data class PackageSelectorUiState<out T>(
     val selection: PackageSelection<T> = PackageSelection.Loading,
     val picker: PackagePicker? = null,
 )
 
-sealed interface PackageSelection<out T> {
+internal sealed interface PackageSelection<out T> {
     data object Loading : PackageSelection<Nothing>
 
     data object None : PackageSelection<Nothing>
@@ -25,7 +25,7 @@ sealed interface PackageSelection<out T> {
     data class Selected<T>(val choice: PackageChoice, val state: T) : PackageSelection<T>
 }
 
-class PackageSelector<T>(
+internal class PackageSelector<T>(
     private val scope: CoroutineScope,
     private val choice: Flow<PackageChoice?>,
     private val options: suspend () -> List<PackageOption>,

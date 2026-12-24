@@ -16,7 +16,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import io.github.octoclonius.libreauto.launcher.apps.PhoneApp
 
 @Stable
-class HomeDrag {
+internal class HomeDrag {
     var app by mutableStateOf<PhoneApp?>(null)
         private set
 
@@ -68,7 +68,7 @@ private fun distanceSquared(rect: Rect, point: Offset): Float {
     return dx * dx + dy * dy
 }
 
-fun Modifier.homeDrag(
+internal fun Modifier.homeDrag(
     drag: HomeDrag,
     onDrop: (app: PhoneApp, from: Int?, cell: Int?) -> Unit,
 ): Modifier =

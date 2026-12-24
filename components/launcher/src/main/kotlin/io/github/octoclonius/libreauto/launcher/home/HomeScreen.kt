@@ -87,9 +87,12 @@ private const val GHOST_SCALE = 1.1f
 private const val LABEL_SHADOW_BLUR = 6f
 private const val LABEL_LINES = 2
 
-class HomeTile(val app: PhoneApp, val index: Int)
+internal class HomeTile(val app: PhoneApp, val index: Int)
 
-fun homeTiles(sections: List<AppSection>, components: List<ComponentName>): List<HomeTile> {
+internal fun homeTiles(
+    sections: List<AppSection>,
+    components: List<ComponentName>,
+): List<HomeTile> {
     val apps = sections.flatMap { it.apps }.associateBy { it.component }
     return components.mapIndexedNotNull { index, component ->
         apps[component]?.let { HomeTile(it, index) }
@@ -97,7 +100,7 @@ fun homeTiles(sections: List<AppSection>, components: List<ComponentName>): List
 }
 
 @Composable
-fun HomeScreen(
+internal fun HomeScreen(
     tiles: List<HomeTile>,
     drag: HomeDrag,
     firstPageRequests: Flow<Unit>,
@@ -174,7 +177,7 @@ fun HomeScreen(
 }
 
 @Composable
-fun HomeDragGhost(drag: HomeDrag) {
+internal fun HomeDragGhost(drag: HomeDrag) {
     val app = drag.app ?: return
     val center = drag.removeCenter?.takeIf { drag.isOverRemove() }
     val iconSize = if (center != null) REMOVE_CIRCLE * REMOVED_ICON_FRACTION else HOME_TILE.icon

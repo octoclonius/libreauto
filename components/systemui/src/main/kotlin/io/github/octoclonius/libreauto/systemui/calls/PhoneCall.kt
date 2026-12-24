@@ -3,7 +3,7 @@ package io.github.octoclonius.libreauto.systemui.calls
 import android.net.Uri
 import android.os.UserHandle
 
-enum class CallStatus {
+internal enum class CallStatus {
     Ringing,
     Dialing,
     Active,
@@ -15,9 +15,9 @@ enum class CallStatus {
         get() = this != Disconnecting && this != Disconnected
 }
 
-data class CallerNumber(val number: String, val formatted: String, val countryIso: String)
+internal data class CallerNumber(val number: String, val formatted: String, val countryIso: String)
 
-sealed interface Caller {
+internal sealed interface Caller {
     data class Contact(val name: String, val number: CallerNumber?) : Caller
 
     data class Named(val name: String, val number: CallerNumber?) : Caller
@@ -33,9 +33,13 @@ sealed interface Caller {
     data object Unknown : Caller
 }
 
-data class CallingApp(val packageName: String, val user: UserHandle, val isSelfManaged: Boolean)
+internal data class CallingApp(
+    val packageName: String,
+    val user: UserHandle,
+    val isSelfManaged: Boolean,
+)
 
-data class PhoneCall(
+internal data class PhoneCall(
     val id: Int,
     val status: CallStatus,
     val connectTimeMillis: Long,

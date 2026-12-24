@@ -23,7 +23,7 @@ import java.util.Date
 import java.util.Locale
 
 @Composable
-fun CertificateProviderRow(
+internal fun CertificateProviderRow(
     state: PackageSelectorUiState<CertificateState>,
     onClick: () -> Unit,
     onChoose: (PackageChoice?) -> Unit,

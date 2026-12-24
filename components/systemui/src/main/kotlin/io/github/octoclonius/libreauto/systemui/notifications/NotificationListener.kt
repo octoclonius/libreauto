@@ -5,7 +5,7 @@ import android.service.notification.StatusBarNotification
 import android.util.Log
 import io.github.octoclonius.libreauto.systemui.systemUiContainer
 
-class NotificationListener : NotificationListenerService() {
+internal class NotificationListener : NotificationListenerService() {
 
     companion object {
         private const val TAG = "NotificationListener"

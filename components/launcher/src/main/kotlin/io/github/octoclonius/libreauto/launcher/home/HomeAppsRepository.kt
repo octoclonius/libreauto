@@ -20,7 +20,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 
-class HomeAppsRepository(
+internal class HomeAppsRepository(
     private val context: Context,
     phoneApps: PhoneAppsRepository,
     private val externalScope: CoroutineScope,

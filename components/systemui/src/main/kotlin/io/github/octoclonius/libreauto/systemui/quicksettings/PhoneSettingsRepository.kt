@@ -27,7 +27,7 @@ import kotlinx.coroutines.flow.merge
 
 private const val BLUETOOTH_ON = 1
 
-data class PhoneSettingsState(
+internal data class PhoneSettingsState(
     val isWifiOn: Boolean,
     val isBluetoothOn: Boolean,
     val isBluetoothToggleAllowed: Boolean,
@@ -38,7 +38,7 @@ data class PhoneSettingsState(
     val isLocationOn: Boolean,
 )
 
-class PhoneSettingsRepository(private val context: Context) {
+internal class PhoneSettingsRepository(private val context: Context) {
 
     private val wifi = context.getSystemService(WifiManager::class.java)
     private val notifications = context.getSystemService(NotificationManager::class.java)
@@ -109,5 +109,5 @@ class PhoneSettingsRepository(private val context: Context) {
         )
 }
 
-fun isAirplaneModeOn(context: Context): Boolean =
+internal fun isAirplaneModeOn(context: Context): Boolean =
     Settings.Global.getInt(context.contentResolver, Settings.Global.AIRPLANE_MODE_ON, 0) != 0

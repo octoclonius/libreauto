@@ -4,7 +4,7 @@ import android.app.Activity
 import android.os.Bundle
 import android.util.Log
 
-class UsbAccessoryActivity : Activity() {
+internal class UsbAccessoryActivity : Activity() {
 
     companion object {
         private const val TAG = "UsbAccessoryActivity"

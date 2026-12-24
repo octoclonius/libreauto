@@ -3,7 +3,7 @@ package io.github.octoclonius.libreauto
 import android.app.Application
 import io.github.octoclonius.libreauto.projection.ProjectionContainer
 
-open class LibreAutoApplication : Application(), ProjectionContainer.Provider {
+internal open class LibreAutoApplication : Application(), ProjectionContainer.Provider {
 
     lateinit var container: AppContainer
         private set

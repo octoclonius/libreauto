@@ -18,7 +18,7 @@ import io.github.octoclonius.libreauto.projection.trust.PackageChoice
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(
+internal fun MainScreen(
     uiState: MainUiState,
     onRefresh: () -> Unit,
     onOpenCertificatePicker: () -> Unit,

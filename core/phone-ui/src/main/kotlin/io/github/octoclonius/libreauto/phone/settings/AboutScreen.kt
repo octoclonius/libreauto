@@ -13,7 +13,7 @@ import io.github.octoclonius.libreauto.phone.designsystem.component.PageScaffold
 import io.github.octoclonius.libreauto.phone.designsystem.component.StatusRow
 
 @Composable
-fun AboutScreen(onBack: () -> Unit, onLicensesClick: () -> Unit) {
+internal fun AboutScreen(onBack: () -> Unit, onLicensesClick: () -> Unit) {
     val context = LocalContext.current
     val versionName =
         remember(context) {

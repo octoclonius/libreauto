@@ -23,9 +23,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.launch
 
-data class Connectivity(val wifiLevel: Int?, val cellular: Cellular?)
+internal data class Connectivity(val wifiLevel: Int?, val cellular: Cellular?)
 
-sealed interface Cellular {
+internal sealed interface Cellular {
     data object AirplaneMode : Cellular
 
     data object NoService : Cellular
@@ -33,7 +33,7 @@ sealed interface Cellular {
     data class Signal(val level: Int) : Cellular
 }
 
-fun phoneConnectivity(context: Context): Flow<Connectivity> = callbackFlow {
+internal fun phoneConnectivity(context: Context): Flow<Connectivity> = callbackFlow {
     val handler = Handler(Looper.getMainLooper())
     val connectivity = context.getSystemService(ConnectivityManager::class.java)
     val wifi = context.getSystemService(WifiManager::class.java)

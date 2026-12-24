@@ -29,11 +29,11 @@ import kotlinx.coroutines.flow.stateIn
 
 private const val UNDERFLOW_LABEL = "#"
 
-class PhoneApp(val component: ComponentName, val label: String, val icon: Drawable)
+internal class PhoneApp(val component: ComponentName, val label: String, val icon: Drawable)
 
-class AppSection(val label: String, val apps: List<PhoneApp>)
+internal class AppSection(val label: String, val apps: List<PhoneApp>)
 
-class PhoneAppsRepository(
+internal class PhoneAppsRepository(
     context: Context,
     carDensity: StateFlow<Int?>,
     externalScope: CoroutineScope,

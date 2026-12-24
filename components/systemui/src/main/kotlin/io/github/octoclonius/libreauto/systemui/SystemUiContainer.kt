@@ -9,7 +9,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 
-class SystemUiContainer(context: Context) {
+internal class SystemUiContainer(context: Context) {
 
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val callRepository = CallRepository(context, applicationScope)
@@ -22,5 +22,5 @@ class SystemUiContainer(context: Context) {
     }
 }
 
-val Context.systemUiContainer: SystemUiContainer
+internal val Context.systemUiContainer: SystemUiContainer
     get() = (applicationContext as SystemUiContainer.Provider).systemUiContainer
