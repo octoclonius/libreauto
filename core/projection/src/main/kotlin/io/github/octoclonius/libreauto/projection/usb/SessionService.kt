@@ -20,12 +20,19 @@ import io.github.octoclonius.libreauto.projection.CarTransport
 import io.github.octoclonius.libreauto.projection.R
 import io.github.octoclonius.libreauto.projection.closeAll
 import io.github.octoclonius.libreauto.projection.projectionContainer
-import io.github.octoclonius.libreauto.projection.singleThreadExecutor
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.InputStream
 import java.io.OutputStream
-import java.util.concurrent.ExecutorService
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 internal class SessionService : Service() {
 
@@ -42,28 +49,28 @@ internal class SessionService : Service() {
         }
     }
 
-    private lateinit var executor: ExecutorService
-    private lateinit var sessions: AccessorySessions<UsbAccessory>
+    private data class Attachment(val startId: Int, val accessory: UsbAccessory?)
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val attachment = MutableStateFlow<Attachment?>(null)
 
     private val detachReceiver =
         object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
                 val accessory = intent.accessory() ?: return
                 Log.i(TAG, "Car detached: ${accessory.model}")
-                sessions.detach()
+                attachment.update { it?.copy(accessory = null) }
             }
         }
 
     override fun onCreate() {
         super.onCreate()
-        executor = singleThreadExecutor("usb-car")
-        sessions =
-            AccessorySessions(
-                executor,
-                projectionContainer.carConnection()::run,
-                ::stopSelf,
-                ::leaveAccessoryMode,
-            )
+        scope.launch {
+            attachment.filterNotNull().collectLatest { (startId, accessory) ->
+                if (accessory != null) serve(accessory)
+                stopSelf(startId)
+            }
+        }
         registerReceiver(
             detachReceiver,
             IntentFilter(UsbManager.ACTION_USB_ACCESSORY_DETACHED),
@@ -94,7 +101,7 @@ internal class SessionService : Service() {
             return START_NOT_STICKY
         }
         Log.i(TAG, "Car attached: ${accessory.model}")
-        sessions.start(startId, accessory, ::open)
+        attachment.value = Attachment(startId, accessory)
         return START_NOT_STICKY
     }
 
@@ -102,9 +109,14 @@ internal class SessionService : Service() {
 
     override fun onDestroy() {
         unregisterReceiver(detachReceiver)
-        sessions.close()
-        executor.shutdown()
+        scope.cancel()
         super.onDestroy()
+    }
+
+    private suspend fun serve(accessory: UsbAccessory) {
+        val transport = open(accessory) ?: return
+        val isLost = projectionContainer.carConnection().run(transport)
+        if (isLost) leaveAccessoryMode()
     }
 
     private fun leaveAccessoryMode() {

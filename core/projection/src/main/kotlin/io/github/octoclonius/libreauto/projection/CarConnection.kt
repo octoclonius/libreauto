@@ -36,14 +36,12 @@ import java.io.EOFException
 import java.io.IOException
 import java.net.ProtocolException
 import javax.net.ssl.SSLException
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 
 internal class CarConnection(
     private val holder: CarSessionHolder,
@@ -64,18 +62,22 @@ internal class CarConnection(
             else CarComponents(launcher.component, systemUi.component)
         }
 
-    fun run(transport: CarTransport): Boolean {
+    suspend fun run(transport: CarTransport): Boolean {
         holder.onState(CarConnectionState.Connecting)
-        var changeJob: Job? = null
         try {
-            val components = runBlocking { components.first() }
+            val components = components.first()
             if (components == null) {
                 Log.w(TAG, "No session without a car launcher and a car system UI")
                 return false
             }
-            changeJob = closeWhenChanged(transport, components)
-            val credentials = runBlocking { credentials() } ?: return false
-            connect(transport, components, TlsServer(credentials.certificate, credentials.key))
+            withContext(Dispatchers.IO) {
+                val changeJob = launch { closeWhenChanged(transport, components) }
+                credentials()?.let {
+                    val tls = TlsServer(it.certificate, it.key)
+                    transport.runCancellable { connect(transport, components, tls) }
+                }
+                changeJob.cancel()
+            }
             return false
         } catch (e: EOFException) {
             Log.i(TAG, "The connection or a message from the car ended early", e)
@@ -90,7 +92,6 @@ internal class CarConnection(
             Log.w(TAG, "Connection to the car failed", e)
             return true
         } finally {
-            changeJob?.cancel()
             holder.onState(
                 if (holder.state.value is CarConnectionState.Connected) {
                     CarConnectionState.Disconnected
@@ -225,12 +226,11 @@ internal class CarConnection(
         return session
     }
 
-    private fun closeWhenChanged(transport: CarTransport, current: CarComponents): Job =
-        CoroutineScope(Dispatchers.IO).launch {
-            val next = components.first { it != current }
-            Log.i(TAG, "Ending the session of $current; the components are now $next")
-            transport.close()
-        }
+    private suspend fun closeWhenChanged(transport: CarTransport, current: CarComponents) {
+        val next = components.first { it != current }
+        Log.i(TAG, "Ending the session of $current; the components are now $next")
+        transport.close()
+    }
 
     private suspend fun credentials(): FetchResult.Success? {
         val choice = certificates.choice.first()

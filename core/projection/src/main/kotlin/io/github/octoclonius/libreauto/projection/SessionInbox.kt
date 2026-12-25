@@ -4,11 +4,8 @@ import io.github.octoclonius.libreauto.protocol.ChannelMessage
 import java.io.Closeable
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 
 internal class SessionInbox(
     private val scope: CoroutineScope,
@@ -16,14 +13,13 @@ internal class SessionInbox(
 ) : Closeable {
 
     private val queue = Channel<ChannelMessage>(Channel.UNLIMITED)
-    private var job: Job? = null
 
     @Volatile
     var failure: IOException? = null
         private set
 
-    fun start(first: suspend () -> Unit) {
-        job = scope.launch {
+    fun start(first: () -> Unit) {
+        scope.launch {
             try {
                 first()
                 for (message in queue) handle(message)
@@ -38,8 +34,6 @@ internal class SessionInbox(
     }
 
     override fun close() {
-        queue.close()
-        val running = job ?: return
-        runBlocking { running.cancelAndJoin() }
+        queue.cancel()
     }
 }
