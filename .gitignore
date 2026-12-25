@@ -1,7 +1,7 @@
 *.iml
 .gradle
 .DS_Store
-/build
+build/
 /captures
 local.properties
 .kotlin/
