@@ -1,5 +1,5 @@
 <resources>
-    <style name="Theme.LibreAuto.SystemUi" parent="android:Theme.DeviceDefault.DayNight">
+    <style name="Theme.LibreAuto.Phone" parent="android:Theme.DeviceDefault.DayNight">
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
     </style>
