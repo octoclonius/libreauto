@@ -36,7 +36,13 @@ import java.io.EOFException
 import java.io.IOException
 import java.net.ProtocolException
 import javax.net.ssl.SSLException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 internal class CarConnection(
@@ -52,10 +58,22 @@ internal class CarConnection(
         private const val TAG = "CarConnection"
     }
 
+    private val components: Flow<CarComponents?> =
+        combine(launchers.holder, systemUis.holder) { launcher, systemUi ->
+            if (launcher == null || systemUi == null) null
+            else CarComponents(launcher.component, systemUi.component)
+        }
+
     fun run(transport: CarTransport): Boolean {
         holder.onState(CarConnectionState.Connecting)
+        var changeJob: Job? = null
         try {
-            val components = runBlocking { components() } ?: return false
+            val components = runBlocking { components.first() }
+            if (components == null) {
+                Log.w(TAG, "No session without a car launcher and a car system UI")
+                return false
+            }
+            changeJob = closeWhenChanged(transport, components)
             val credentials = runBlocking { credentials() } ?: return false
             val tls = TlsServer(credentials.certificate, credentials.key)
             val reader = FrameReader(transport.input, tls::decrypt, SystemClock::uptimeNanos)
@@ -84,6 +102,7 @@ internal class CarConnection(
             Log.w(TAG, "Connection to the car failed", e)
             return true
         } finally {
+            changeJob?.cancel()
             holder.onState(
                 if (holder.state.value is CarConnectionState.Connected) {
                     CarConnectionState.Disconnected
@@ -195,15 +214,12 @@ internal class CarConnection(
         return session
     }
 
-    private suspend fun components(): CarComponents? {
-        val launcher = launchers.holder.first()?.component
-        val systemUi = systemUis.holder.first()?.component
-        if (launcher == null || systemUi == null) {
-            Log.w(TAG, "No session without a car launcher and a car system UI")
-            return null
+    private fun closeWhenChanged(transport: CarTransport, current: CarComponents): Job =
+        CoroutineScope(Dispatchers.IO).launch {
+            val next = components.first { it != current }
+            Log.i(TAG, "Ending the session of $current; the components are now $next")
+            transport.close()
         }
-        return CarComponents(launcher, systemUi)
-    }
 
     private suspend fun credentials(): FetchResult.Success? {
         val choice = certificates.choice.first()
