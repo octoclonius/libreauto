@@ -14,6 +14,7 @@ import io.github.octoclonius.libreauto.projection.roles.CarSystemUiRepository.Ca
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.filterNotNull
@@ -43,51 +44,14 @@ internal class CarSystemUiConnection(
         scope.launch(Dispatchers.Main.immediate) { bind() }
         scope.launch {
             whileStarted { service ->
-                displays.systemUi.state
-                    .distinctUntilChangedBy { it?.surface }
-                    .collect { state ->
-                        if (state == null) {
-                            service.call(peer, "detach its surface") { it.detachSurface() }
-                        } else {
-                            service.call(peer, "attach its surface") {
-                                it.attachSurface(
-                                    state.surface,
-                                    state.width,
-                                    state.height,
-                                    state.densityDpi,
-                                )
-                            }
-                        }
+                coroutineScope {
+                    launch { sendSurface(service) }
+                    launch {
+                        onStarted()
+                        sendLayout(service)
                     }
-            }
-        }
-        scope.launch {
-            whileStarted { service ->
-                onStarted()
-                displays.systemUi.state
-                    .filterNotNull()
-                    .map { it.geometry to it.apps }
-                    .distinctUntilChanged()
-                    .collect { (geometry, apps) ->
-                        service.call(peer, "take the layout") { it.onLayoutChanged(geometry, apps) }
-                    }
-            }
-        }
-        scope.launch {
-            whileStarted { service ->
-                tasks.state.collect { state ->
-                    service.call(peer, "take the car's tasks") {
-                        it.onTasksChanged(state.tasks, state.isAppInFront)
-                    }
-                }
-            }
-        }
-        scope.launch {
-            whileStarted { service ->
-                displays.clusterVideoFocus.isProjected.collect { isProjected ->
-                    service.call(peer, "take the cluster's projection") {
-                        it.onClusterProjectionChanged(isProjected)
-                    }
+                    launch { sendTasks(service) }
+                    launch { sendClusterProjection(service) }
                 }
             }
         }
@@ -140,5 +104,45 @@ internal class CarSystemUiConnection(
     override fun onStopped() {
         displays.systemUi.setTouchableRegions(emptyList())
         displays.systemUi.clearPicture()
+    }
+
+    private suspend fun sendSurface(service: ICarSystemUiService) {
+        displays.systemUi.state
+            .distinctUntilChangedBy { it?.surface }
+            .collect { state ->
+                if (state == null) {
+                    service.call(peer, "detach its surface") { it.detachSurface() }
+                } else {
+                    service.call(peer, "attach its surface") {
+                        it.attachSurface(state.surface, state.width, state.height, state.densityDpi)
+                    }
+                }
+            }
+    }
+
+    private suspend fun sendLayout(service: ICarSystemUiService) {
+        displays.systemUi.state
+            .filterNotNull()
+            .map { it.geometry to it.apps }
+            .distinctUntilChanged()
+            .collect { (geometry, apps) ->
+                service.call(peer, "take the layout") { it.onLayoutChanged(geometry, apps) }
+            }
+    }
+
+    private suspend fun sendTasks(service: ICarSystemUiService) {
+        tasks.state.collect { state ->
+            service.call(peer, "take the car's tasks") {
+                it.onTasksChanged(state.tasks, state.isAppInFront)
+            }
+        }
+    }
+
+    private suspend fun sendClusterProjection(service: ICarSystemUiService) {
+        displays.clusterVideoFocus.isProjected.collect { isProjected ->
+            service.call(peer, "take the cluster's projection") {
+                it.onClusterProjectionChanged(isProjected)
+            }
+        }
     }
 }

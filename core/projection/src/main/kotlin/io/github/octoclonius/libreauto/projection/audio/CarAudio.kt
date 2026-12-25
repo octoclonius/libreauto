@@ -45,10 +45,8 @@ internal class CarAudio(
     private var microphone: MicrophoneChannel? = null
     private var privilegedAudioJob: Job? = null
     private var isMediaDiverted = false
-    private var isMediaResumed = false
     private var isMediaPlaying = false
     private var isClosing = false
-    private var isClosed = false
 
     fun start(channels: List<AudioChannel>, microphone: MicrophoneChannel?) {
         this.channels = channels
@@ -57,7 +55,7 @@ internal class CarAudio(
     }
 
     fun onStreamStartedOrStopped() {
-        post { act(negotiation.onIdle(isIdle())) }
+        scope.launch { act(negotiation.onIdle(isIdle())) }
     }
 
     private fun onCall(isInCall: Boolean) {
@@ -82,7 +80,6 @@ internal class CarAudio(
     suspend fun close() {
         if (isClosing) return
         if (pauseMedia()) delay(BECOMING_NOISY_DELAY_MILLIS)
-        isClosed = true
         closeAll(TAG) {
             step("Stopping the diverted audio") { privilegedAudioJob?.cancelAndJoin() }
             for (channel in channels) {
@@ -93,12 +90,8 @@ internal class CarAudio(
         }
     }
 
-    private fun post(block: () -> Unit) {
-        scope.launch { if (!isClosed) block() }
-    }
-
     fun onChannelSettled() {
-        if (privilegedAudioJob != null || !channels.all(AudioChannel::isSettled)) return
+        if (!channels.all(AudioChannel::isSettled)) return
         if (microphone?.isOpening == true) return
         streaming = channels.filter { it.ready != null }
         if (streaming.isEmpty()) {
@@ -142,19 +135,16 @@ internal class CarAudio(
         scope.launch {
             for ((channel, pipe) in streaming.zip(outputs)) channel.ready?.stream?.read(pipe)
             input?.let { microphone?.inject(it) }
-            if (isMediaDiverted && !isMediaResumed && !isClosing) {
-                isMediaResumed = true
-                mediaResumption.resume()
-            }
+            if (isMediaDiverted && !isClosing) mediaResumption.resume()
         }
     }
 
     private fun onMicrophoneActivity(isRecording: Boolean) {
-        post { microphone?.setRecording(isRecording) }
+        scope.launch { microphone?.setRecording(isRecording) }
     }
 
     private fun onActivity(players: List<AudioPlayer>, focusHolders: List<AudioFocusHolder>) {
-        post {
+        scope.launch {
             val divertedPlayers = players.filter { isDiverted(it.usage) }
             isMediaPlaying = isMediaPlaying(divertedPlayers)
             for (channel in streaming) {
