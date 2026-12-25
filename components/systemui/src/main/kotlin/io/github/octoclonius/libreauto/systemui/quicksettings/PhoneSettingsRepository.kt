@@ -16,13 +16,13 @@ import io.github.octoclonius.libreauto.triggers.broadcastTriggers
 import io.github.octoclonius.libreauto.triggers.globalSettingTriggers
 import io.github.octoclonius.libreauto.triggers.isGranted
 import io.github.octoclonius.libreauto.triggers.permissionTriggers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 
@@ -37,24 +37,28 @@ internal data class PhoneSettingsState(
     val isLocationOn: Boolean,
 )
 
+@OptIn(ExperimentalCoroutinesApi::class)
 internal class PhoneSettingsRepository(private val context: Context) {
 
     companion object {
         private const val BLUETOOTH_ON = 1
+        private const val ACTION_DEFAULT_DATA_SUBSCRIPTION_CHANGED =
+            "android.intent.action.ACTION_DEFAULT_DATA_SUBSCRIPTION_CHANGED"
     }
 
     private val wifi = context.getSystemService(WifiManager::class.java)
     private val notifications = context.getSystemService(NotificationManager::class.java)
     private val location = context.getSystemService(LocationManager::class.java)
 
-    val settings: Flow<PhoneSettingsState> = flow {
-        val telephony = mobileDataTelephony()
-        emitAll(triggers(telephony).map { state(telephony) })
-    }
-        .distinctUntilChanged()
+    val settings: Flow<PhoneSettingsState> =
+        broadcastTriggers(context, ACTION_DEFAULT_DATA_SUBSCRIPTION_CHANGED)
+            .map { SubscriptionManager.getDefaultDataSubscriptionId() }
+            .distinctUntilChanged()
+            .map(::mobileDataTelephony)
+            .flatMapLatest { telephony -> triggers(telephony).map { state(telephony) } }
+            .distinctUntilChanged()
 
-    private fun mobileDataTelephony(): TelephonyManager? {
-        val subscription = SubscriptionManager.getDefaultDataSubscriptionId()
+    private fun mobileDataTelephony(subscription: Int): TelephonyManager? {
         val hasMobileData =
             context.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY_DATA) &&
                 SubscriptionManager.isValidSubscriptionId(subscription)
