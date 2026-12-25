@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
 import io.github.octoclonius.libreauto.launcher.apps.PhoneApp
 
@@ -75,19 +76,22 @@ internal fun Modifier.homeDrag(
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             drag.position = down.position
-            while (true) {
-                val change =
-                    awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull {
-                        it.id == down.id
-                    } ?: break
-                drag.position = change.position
-                val app = drag.app
-                if (app != null) change.consume()
-                if (!change.pressed) {
-                    if (app != null) onDrop(app, drag.from, drag.targetCell())
-                    break
+            try {
+                while (true) {
+                    val change =
+                        awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull {
+                            it.id == down.id
+                        } ?: break
+                    drag.position = change.position
+                    val app = drag.app
+                    if (app != null) {
+                        if (change.changedToUp()) onDrop(app, drag.from, drag.targetCell())
+                        change.consume()
+                    }
+                    if (!change.pressed) break
                 }
+            } finally {
+                drag.reset()
             }
-            drag.reset()
         }
     }
