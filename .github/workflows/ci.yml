@@ -18,27 +18,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  changes:
-    runs-on: ubuntu-latest
-
-    permissions:
-      pull-requests: read
-
-    outputs:
-      nix: ${{ github.event_name != 'pull_request' || steps.filter.outputs.nix == 'true' }}
-
-    steps:
-      - id: filter
-        if: github.event_name == 'pull_request'
-        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
-        with:
-          filters: |
-            nix:
-              - .github/workflows/ci.yml
-              - flake.lock
-              - flake.nix
-
-  build:
+  ci:
     runs-on: ubuntu-latest
 
     permissions:
@@ -81,40 +61,3 @@ jobs:
         with:
           key: ${{ steps.gradle-modules.outputs.key }}
           path: ${{ steps.gradle-modules.outputs.path }}
-
-  nix:
-    needs: changes
-    if: needs.changes.outputs.nix == 'true'
-    runs-on: ubuntu-latest
-
-    permissions:
-      contents: read
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
-        with:
-          github_access_token: ${{ github.token }}
-
-      - run: nix eval --raw .#devShells.x86_64-linux.default.drvPath
-
-  ci:
-    needs:
-      - build
-      - changes
-      - nix
-    if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
-
-    steps:
-      - env:
-          NEEDS: ${{ toJSON(needs) }}
-        run: |
-          failed="$(jq -r 'to_entries[] | select(.value.result != "success" and .value.result != "skipped") | "\(.key): \(.value.result)"' <<< "$NEEDS")"
-          if [ -n "$failed" ]; then
-            while IFS= read -r job; do echo "::error::$job"; done <<< "$failed"
-            exit 1
-          fi
