@@ -39,19 +39,21 @@ class DivertedAudioTest {
 
     @Test
     fun anotherAppsFocusWithAnUnknownUsageCountsAsMedia() {
-        assertTrue(isCountedFocus(AudioFocusHolder("vlc", otherApp, 0, gain), app) { it == media })
+        assertTrue(
+            isCountedFocus(AudioFocusHolder("vlc", otherApp, 0, gain, 0), app) { it == media }
+        )
     }
 
     @Test
     fun focusWithAnUndivertedUsageDoesntCount() {
         assertFalse(
-            isCountedFocus(AudioFocusHolder("phone", otherApp, 6, gain), app) { it == media }
+            isCountedFocus(AudioFocusHolder("phone", otherApp, 6, gain, 0), app) { it == media }
         )
     }
 
     @Test
     fun libreAutosOwnFocusNeverCounts() {
-        assertFalse(isCountedFocus(AudioFocusHolder("libreauto", app, 0, gain), app) { true })
+        assertFalse(isCountedFocus(AudioFocusHolder("libreauto", app, 0, gain, 0), app) { true })
     }
 
     @Test
@@ -60,6 +62,28 @@ class DivertedAudioTest {
         assertTrue(isMediaPlaying(listOf(player(app, media))))
         assertFalse(isMediaPlaying(listOf(player(app, game), player(otherApp, navigation))))
         assertTrue(isMediaPlaying(listOf(player(app, game), player(otherApp, media))))
+    }
+
+    @Test
+    fun mediaWaitsWhileAnotherSoundHasItsFocusForAMoment() {
+        val lossTransient = -2
+        val lossTransientCanDuck = -3
+        assertTrue(waiting(media, lossTransient))
+        assertTrue(waiting(media, lossTransientCanDuck))
+        assertTrue(waiting(usage = 0, lossTransient))
+    }
+
+    @Test
+    fun mediaThatHoldsOrLostItsFocusDoesNotWait() {
+        val loss = -1
+        assertFalse(waiting(media, lossReceived = 0))
+        assertFalse(waiting(media, loss))
+    }
+
+    @Test
+    fun otherSoundsAreNotWaitingMedia() {
+        assertFalse(waiting(navigation, lossReceived = -2))
+        assertFalse(waiting(game, lossReceived = -2))
     }
 
     @Test
@@ -116,5 +140,8 @@ class DivertedAudioTest {
     private fun player(uid: Int, usage: Int) = AudioPlayer(uid, uid, usage)
 
     private fun holder(uid: Int, gain: Int) =
-        AudioFocusHolder("client $uid $gain", uid, media, gain)
+        AudioFocusHolder("client $uid $gain", uid, media, gain, 0)
+
+    private fun waiting(usage: Int, lossReceived: Int) =
+        isMediaWaiting(listOf(AudioFocusHolder("client", app, usage, gain, lossReceived)))
 }

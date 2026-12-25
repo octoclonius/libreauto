@@ -1,6 +1,7 @@
 package io.github.octoclonius.libreauto.projection.audio
 
 import android.content.Context
+import android.media.AudioManager
 import android.os.ParcelFileDescriptor
 import android.os.Process
 import android.util.Log
@@ -45,7 +46,8 @@ internal class CarAudio(
     private var microphone: MicrophoneChannel? = null
     private var privilegedAudioJob: Job? = null
     private var isMediaDiverted = false
-    private var isMediaPlaying = false
+    private var isMediaWaiting = false
+    private var isResumeOwed = false
     private var isClosing = false
 
     fun start(channels: List<AudioChannel>, microphone: MicrophoneChannel?) {
@@ -122,10 +124,11 @@ internal class CarAudio(
     private fun pauseMedia(): Boolean {
         isClosing = true
         if (!isMediaDiverted) return false
-        if (!isMediaPlaying) {
+        if (!isResumeOwed) {
             mediaResumption.forget()
             return false
         }
+        if (isMediaWaiting) androidFocus.request(AudioManager.AUDIOFOCUS_GAIN)
         mediaResumption.pause()
         return true
     }
@@ -146,17 +149,16 @@ internal class CarAudio(
     private fun onActivity(players: List<AudioPlayer>, focusHolders: List<AudioFocusHolder>) {
         scope.launch {
             val divertedPlayers = players.filter { isDiverted(it.usage) }
-            isMediaPlaying = isMediaPlaying(divertedPlayers)
+            val divertedHolders = focusHolders.filter {
+                isCountedFocus(it, Process.myUid(), ::isDiverted)
+            }
+            isMediaWaiting = isMediaWaiting(divertedHolders)
+            isResumeOwed = isMediaPlaying(divertedPlayers) || isResumeOwed && isMediaWaiting
             for (channel in streaming) {
                 channel.ready?.stream?.setActive(divertedPlayers.any { it.usage in channel.usages })
             }
             act(negotiation.onIdle(isIdle()))
-            act(
-                negotiation.onActivity(
-                    divertedPlayers,
-                    focusHolders.filter { isCountedFocus(it, Process.myUid(), ::isDiverted) },
-                )
-            )
+            act(negotiation.onActivity(divertedPlayers, divertedHolders))
         }
     }
 

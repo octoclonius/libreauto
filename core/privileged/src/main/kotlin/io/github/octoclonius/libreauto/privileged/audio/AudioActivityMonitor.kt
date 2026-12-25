@@ -81,7 +81,13 @@ internal class AudioActivityMonitor(
                 }
         val focusHolders =
             focusStack().map {
-                AudioFocusHolder(it.clientId, it.clientUid, it.attributes.usage, it.gainRequest)
+                AudioFocusHolder(
+                    it.clientId,
+                    it.clientUid,
+                    it.attributes.usage,
+                    it.gainRequest,
+                    it.lossReceived,
+                )
             }
         listenerCall(TAG, "the audio activity") {
             listener.onAudioActivity(players.toTypedArray(), focusHolders.toTypedArray())

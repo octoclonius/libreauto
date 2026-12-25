@@ -40,6 +40,12 @@ internal fun isMediaPlaying(players: List<AudioPlayer>): Boolean = players.any {
     it.usage == AudioAttributes.USAGE_MEDIA
 }
 
+internal fun isMediaWaiting(focusHolders: List<AudioFocusHolder>): Boolean = focusHolders.any {
+    (it.usage == AudioAttributes.USAGE_MEDIA || it.usage == AudioAttributes.USAGE_UNKNOWN) &&
+        (it.lossReceived == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT ||
+            it.lossReceived == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK)
+}
+
 internal fun carFocusRequest(
     players: List<AudioPlayer>,
     focusHolders: List<AudioFocusHolder>,
