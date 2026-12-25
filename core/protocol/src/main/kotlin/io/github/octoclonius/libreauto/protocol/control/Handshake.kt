@@ -1,7 +1,7 @@
 package io.github.octoclonius.libreauto.protocol.control
 
 import io.github.octoclonius.libreauto.protocol.CONTROL_CHANNEL
-import io.github.octoclonius.libreauto.protocol.FrameReader
+import io.github.octoclonius.libreauto.protocol.ChannelMessage
 import io.github.octoclonius.libreauto.protocol.FrameWriter
 import io.github.octoclonius.libreauto.protocol.MessageStatus
 import io.github.octoclonius.libreauto.protocol.OutgoingMessage
@@ -10,7 +10,7 @@ import java.io.IOException
 import java.net.ProtocolException
 
 class Handshake(
-    private val reader: FrameReader,
+    private val readMessage: () -> ChannelMessage,
     private val writer: FrameWriter,
     private val tls: TlsServer,
 ) {
@@ -33,7 +33,7 @@ class Handshake(
     }
 
     private fun receive(type: Int): ByteArray {
-        val message = reader.readMessage()
+        val message = readMessage()
         if (message.channel != CONTROL_CHANNEL || message.type != type || message.isEncrypted) {
             val encryption = if (message.isEncrypted) "encrypted" else "plaintext"
             throw ProtocolException(
