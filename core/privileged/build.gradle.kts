@@ -13,8 +13,4 @@ dependencies {
     framework(libs.android.all)
     implementation(project(":api:car-api"))
     implementation(libs.porter.protocol)
-
-    testImplementation(platform(libs.junit.bom))
-    testImplementation(libs.junit.jupiter)
-    testRuntimeOnly(libs.junit.platform.launcher)
 }
