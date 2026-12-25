@@ -15,8 +15,8 @@ import android.telecom.VideoProfile
 import android.telephony.PhoneNumberUtils
 import android.telephony.TelephonyManager
 import android.util.Log
-import io.github.octoclonius.libreauto.permissions.isGranted
 import io.github.octoclonius.libreauto.telecom.DoNotDisturbCalls
+import io.github.octoclonius.libreauto.triggers.isGranted
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay

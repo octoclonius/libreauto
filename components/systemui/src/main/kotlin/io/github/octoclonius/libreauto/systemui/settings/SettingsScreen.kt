@@ -17,13 +17,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
-import io.github.octoclonius.libreauto.permissions.isGranted
 import io.github.octoclonius.libreauto.phone.designsystem.component.PageColumn
 import io.github.octoclonius.libreauto.phone.designsystem.component.PageScaffold
 import io.github.octoclonius.libreauto.phone.designsystem.component.PermissionRow
 import io.github.octoclonius.libreauto.phone.designsystem.component.RuntimePermissionRow
 import io.github.octoclonius.libreauto.systemui.R
 import io.github.octoclonius.libreauto.systemui.systemUiContainer
+import io.github.octoclonius.libreauto.triggers.isGranted
 
 private data class SettingsUiState(
     val isNotificationAccessAllowed: Boolean,

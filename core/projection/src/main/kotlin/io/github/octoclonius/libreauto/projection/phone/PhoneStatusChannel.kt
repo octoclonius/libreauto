@@ -1,6 +1,7 @@
 package io.github.octoclonius.libreauto.projection.phone
 
 import android.content.Context
+import android.provider.ContactsContract
 import android.util.Log
 import io.github.octoclonius.libreauto.projection.calls.PhoneCalls
 import io.github.octoclonius.libreauto.projection.calls.PhoneCallsSnapshot
@@ -11,6 +12,7 @@ import io.github.octoclonius.libreauto.protocol.phone.PhoneStatusMessageType
 import io.github.octoclonius.libreauto.protocol.phone.phoneStatus
 import io.github.octoclonius.libreauto.protocol.phone.phoneStatusCall
 import io.github.octoclonius.libreauto.telecom.callDurationSeconds
+import io.github.octoclonius.libreauto.triggers.contentTriggers
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
@@ -42,9 +44,12 @@ internal class PhoneStatusChannel(
 
     private suspend fun followContacts() {
         permissions.state.collectLatest { state ->
-            onContactsChanged()
             if (state.isContactsAllowed) {
-                contactChanges(context.contentResolver).collect { onContactsChanged() }
+                contentTriggers(context.contentResolver, ContactsContract.AUTHORITY_URI).collect {
+                    onContactsChanged()
+                }
+            } else {
+                onContactsChanged()
             }
         }
     }

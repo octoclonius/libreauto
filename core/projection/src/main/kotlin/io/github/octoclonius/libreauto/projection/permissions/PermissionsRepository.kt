@@ -3,8 +3,8 @@ package io.github.octoclonius.libreauto.projection.permissions
 import android.Manifest
 import android.content.Context
 import android.util.Log
-import io.github.octoclonius.libreauto.permissions.isGranted
-import io.github.octoclonius.libreauto.permissions.permissionTriggers
+import io.github.octoclonius.libreauto.triggers.isGranted
+import io.github.octoclonius.libreauto.triggers.permissionTriggers
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

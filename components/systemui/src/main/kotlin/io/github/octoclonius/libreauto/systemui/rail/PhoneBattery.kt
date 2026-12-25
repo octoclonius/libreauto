@@ -5,7 +5,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.PowerManager
-import io.github.octoclonius.libreauto.systemui.broadcastTriggers
+import io.github.octoclonius.libreauto.triggers.broadcastTriggers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.mapNotNull
 

@@ -20,9 +20,8 @@ private val CORE_DEPENDENCIES =
                 ":core:privileged-api",
                 ":core:protocol",
                 ":shared:datastore",
-                ":shared:packages",
-                ":shared:permissions",
                 ":shared:telecom",
+                ":shared:triggers",
             ),
         ":core:privileged" to setOf(":api:car-api", ":core:privileged-api"),
     )

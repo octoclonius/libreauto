@@ -3,7 +3,7 @@ package io.github.octoclonius.libreauto.systemui.rail
 import android.content.Context
 import android.content.Intent
 import android.text.format.DateFormat
-import io.github.octoclonius.libreauto.systemui.broadcastTriggers
+import io.github.octoclonius.libreauto.triggers.broadcastTriggers
 import java.util.Date
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map

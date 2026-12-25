@@ -12,10 +12,10 @@ import android.provider.Settings
 import android.telephony.SubscriptionManager
 import android.telephony.TelephonyCallback
 import android.telephony.TelephonyManager
-import io.github.octoclonius.libreauto.permissions.isGranted
-import io.github.octoclonius.libreauto.permissions.permissionTriggers
-import io.github.octoclonius.libreauto.systemui.broadcastTriggers
-import io.github.octoclonius.libreauto.systemui.globalSettingTriggers
+import io.github.octoclonius.libreauto.triggers.broadcastTriggers
+import io.github.octoclonius.libreauto.triggers.globalSettingTriggers
+import io.github.octoclonius.libreauto.triggers.isGranted
+import io.github.octoclonius.libreauto.triggers.permissionTriggers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow

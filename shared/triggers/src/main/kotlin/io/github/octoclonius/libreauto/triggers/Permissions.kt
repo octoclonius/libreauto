@@ -1,4 +1,4 @@
-package io.github.octoclonius.libreauto.permissions
+package io.github.octoclonius.libreauto.triggers
 
 import android.app.AppOpsManager
 import android.content.Context

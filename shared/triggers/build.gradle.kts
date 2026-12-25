@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "io.github.octoclonius.libreauto.packages"
+    namespace = "io.github.octoclonius.libreauto.triggers"
 }
 
 dependencies {
