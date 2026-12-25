@@ -29,7 +29,6 @@ internal class AudioActivityMonitor(
     private val handler = Handler(looper)
     @Volatile private var isClosed = false
     private var focusStack: () -> List<AudioFocusInfo> = { emptyList() }
-    private var isMicrophoneWatched = false
     private val callback =
         object : AudioManager.AudioPlaybackCallback() {
             override fun onPlaybackConfigChanged(configs: List<AudioPlaybackConfiguration>) {
@@ -43,15 +42,12 @@ internal class AudioActivityMonitor(
             }
         }
 
-    fun start(focusStack: () -> List<AudioFocusInfo>, isMicrophoneWatched: Boolean) {
+    fun start(focusStack: () -> List<AudioFocusInfo>) {
         this.focusStack = focusStack
         audioManager.registerAudioPlaybackCallback(callback, handler)
         handler.post(::report)
-        this.isMicrophoneWatched = isMicrophoneWatched
-        if (isMicrophoneWatched) {
-            audioManager.registerAudioRecordingCallback(recordingCallback, handler)
-            handler.post(::reportRecording)
-        }
+        audioManager.registerAudioRecordingCallback(recordingCallback, handler)
+        handler.post(::reportRecording)
     }
 
     fun onFocusChanged() {
@@ -60,7 +56,7 @@ internal class AudioActivityMonitor(
 
     override fun close() {
         audioManager.unregisterAudioPlaybackCallback(callback)
-        if (isMicrophoneWatched) audioManager.unregisterAudioRecordingCallback(recordingCallback)
+        audioManager.unregisterAudioRecordingCallback(recordingCallback)
         isClosed = true
         val reported = CountDownLatch(1)
         handler.post(reported::countDown)

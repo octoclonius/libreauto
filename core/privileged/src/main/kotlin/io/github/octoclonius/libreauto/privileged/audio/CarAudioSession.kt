@@ -57,7 +57,7 @@ internal class CarAudioSession(
                     )
                 closer.register("Unregistering the car audio policy", registered::close)
                 policy = registered
-                activity.start(registered::focusStack, input != null)
+                activity.start(registered::focusStack)
                 val app = listener.asBinder()
                 app.linkToDeath(appDeath, 0)
                 closer.register("Stopping watching the app") { app.unlinkToDeath(appDeath, 0) }
