@@ -1,6 +1,6 @@
 package io.github.octoclonius.libreauto.protocol.media
 
-import io.github.octoclonius.libreauto.protocol.control.parseServiceDiscoveryResponse
+import io.github.octoclonius.libreauto.protocol.control.discovery
 import io.github.octoclonius.libreauto.protocol.message
 import io.github.octoclonius.libreauto.protocol.varint
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -54,9 +54,7 @@ class VideoSinkTest {
     fun theSinkKeepsItsConfigsInOrder() {
         val sink =
             videoSink(
-                parseServiceDiscoveryResponse(
-                    message(1, sink(3, message(4, varint(1, 1)), message(4, varint(1, 2))))
-                ),
+                discovery(sink(3, message(4, varint(1, 1)), message(4, varint(1, 2)))),
                 mainDisplay,
             )
         assertEquals(listOf(1, 2), sink?.configs?.map { it.resolution })
@@ -85,7 +83,7 @@ class VideoSinkTest {
 
     private fun sinkOf(vararg services: ByteArray, displayType: Int = mainDisplay) =
         videoSink(
-            parseServiceDiscoveryResponse(services.map { message(1, it) }.reduce(ByteArray::plus)),
+            discovery(*services),
             displayType,
         )
 

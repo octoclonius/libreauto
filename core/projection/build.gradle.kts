@@ -20,4 +20,5 @@ dependencies {
 
     testImplementation(testFixtures(project(":core:protocol")))
     testImplementation(testFixtures(project(":shared:datastore")))
+    testImplementation(testFixtures(project(":shared:telecom")))
 }

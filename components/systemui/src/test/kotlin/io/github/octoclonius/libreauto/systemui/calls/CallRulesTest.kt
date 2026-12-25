@@ -1,23 +1,11 @@
 package io.github.octoclonius.libreauto.systemui.calls
 
+import io.github.octoclonius.libreauto.telecom.TestCallState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
 class CallRulesTest {
-
-    private val stateNew = 0
-    private val stateDialing = 1
-    private val stateRinging = 2
-    private val stateHolding = 3
-    private val stateActive = 4
-    private val stateDisconnected = 7
-    private val stateSelectPhoneAccount = 8
-    private val stateConnecting = 9
-    private val stateDisconnecting = 10
-    private val statePulling = 11
-    private val stateAudioProcessing = 12
-    private val stateSimulatedRinging = 13
 
     private val causeUnknown = 0
     private val causeError = 1
@@ -42,30 +30,30 @@ class CallRulesTest {
 
     @Test
     fun ringingCallsRing() {
-        assertEquals(CallStatus.Ringing, callStatus(stateRinging))
-        assertEquals(CallStatus.Ringing, callStatus(stateSimulatedRinging))
+        assertEquals(CallStatus.Ringing, callStatus(TestCallState.RINGING))
+        assertEquals(CallStatus.Ringing, callStatus(TestCallState.SIMULATED_RINGING))
     }
 
     @Test
     fun dialingActiveAndHeldCallsKeepTheirStatus() {
-        assertEquals(CallStatus.Dialing, callStatus(stateDialing))
-        assertEquals(CallStatus.Active, callStatus(stateActive))
-        assertEquals(CallStatus.Holding, callStatus(stateHolding))
+        assertEquals(CallStatus.Dialing, callStatus(TestCallState.DIALING))
+        assertEquals(CallStatus.Active, callStatus(TestCallState.ACTIVE))
+        assertEquals(CallStatus.Holding, callStatus(TestCallState.HOLDING))
     }
 
     @Test
     fun aCallBeingPulledToThePhoneShowsAsDialing() {
-        assertEquals(CallStatus.Dialing, callStatus(statePulling))
+        assertEquals(CallStatus.Dialing, callStatus(TestCallState.PULLING_CALL))
     }
 
     @Test
     fun callsTelecomDoesNotCountAreNotListed() {
         for (state in
             listOf(
-                stateNew,
-                stateSelectPhoneAccount,
-                stateConnecting,
-                stateAudioProcessing,
+                TestCallState.NEW,
+                TestCallState.SELECT_PHONE_ACCOUNT,
+                TestCallState.CONNECTING,
+                TestCallState.AUDIO_PROCESSING,
             )) {
             assertNull(callStatus(state))
         }
@@ -73,8 +61,8 @@ class CallRulesTest {
 
     @Test
     fun endingCallsAreListedAsEnding() {
-        assertEquals(CallStatus.Disconnecting, callStatus(stateDisconnecting))
-        assertEquals(CallStatus.Disconnected, callStatus(stateDisconnected))
+        assertEquals(CallStatus.Disconnecting, callStatus(TestCallState.DISCONNECTING))
+        assertEquals(CallStatus.Disconnected, callStatus(TestCallState.DISCONNECTED))
     }
 
     @Test

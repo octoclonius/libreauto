@@ -1,24 +1,12 @@
 package io.github.octoclonius.libreauto.projection.phone
 
 import io.github.octoclonius.libreauto.projection.calls.PhoneCall
+import io.github.octoclonius.libreauto.telecom.TestCallState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
 class PhoneStatusRulesTest {
-
-    private val stateNew = 0
-    private val stateDialing = 1
-    private val stateRinging = 2
-    private val stateHolding = 3
-    private val stateActive = 4
-    private val stateDisconnected = 7
-    private val stateSelectPhoneAccount = 8
-    private val stateConnecting = 9
-    private val stateDisconnecting = 10
-    private val statePulling = 11
-    private val stateAudioProcessing = 12
-    private val stateSimulatedRinging = 13
 
     private val unknown = 0
     private val inCall = 1
@@ -40,7 +28,7 @@ class PhoneStatusRulesTest {
         networkName: String? = null,
     ) =
         PhoneCall(
-            stateActive,
+            TestCallState.ACTIVE,
             isConferenced = false,
             isConference,
             isSelfManaged,
@@ -69,48 +57,54 @@ class PhoneStatusRulesTest {
 
     @Test
     fun ringingCallsAreIncoming() {
-        assertEquals(incoming, state(stateRinging))
+        assertEquals(incoming, state(TestCallState.RINGING))
     }
 
     @Test
     fun heldCallsAreOnHold() {
-        assertEquals(onHold, state(stateHolding))
+        assertEquals(onHold, state(TestCallState.HOLDING))
     }
 
     @Test
     fun callsBeingSetUpOrTalkingAreInACall() {
         for (state in
-            listOf(stateNew, stateDialing, stateActive, stateSelectPhoneAccount, stateConnecting)) {
+            listOf(
+                TestCallState.NEW,
+                TestCallState.DIALING,
+                TestCallState.ACTIVE,
+                TestCallState.SELECT_PHONE_ACCOUNT,
+                TestCallState.CONNECTING,
+            )) {
             assertEquals(inCall, state(state))
         }
     }
 
     @Test
     fun endingCallsAreInactive() {
-        assertEquals(inactive, state(stateDisconnecting))
-        assertEquals(inactive, state(stateDisconnected))
+        assertEquals(inactive, state(TestCallState.DISCONNECTING))
+        assertEquals(inactive, state(TestCallState.DISCONNECTED))
     }
 
     @Test
     fun pullingAudioProcessingAndSimulatedRingingAreUnknown() {
-        assertEquals(unknown, state(statePulling))
-        assertEquals(unknown, state(stateAudioProcessing))
-        assertEquals(unknown, state(stateSimulatedRinging))
+        assertEquals(unknown, state(TestCallState.PULLING_CALL))
+        assertEquals(unknown, state(TestCallState.AUDIO_PROCESSING))
+        assertEquals(unknown, state(TestCallState.SIMULATED_RINGING))
     }
 
     @Test
     fun aConferencesChildIsConferenced() {
-        assertEquals(conferenced, state(stateActive, isConferenced = true))
-        assertEquals(conferenced, state(stateHolding, isConferenced = true))
+        assertEquals(conferenced, state(TestCallState.ACTIVE, isConferenced = true))
+        assertEquals(conferenced, state(TestCallState.HOLDING, isConferenced = true))
     }
 
     @Test
     fun muteShowsOnlyOnACallThatWouldBeInACall() {
-        assertEquals(muted, state(stateActive, isMuted = true))
-        assertEquals(incoming, state(stateRinging, isMuted = true))
-        assertEquals(onHold, state(stateHolding, isMuted = true))
-        assertEquals(inactive, state(stateDisconnected, isMuted = true))
-        assertEquals(conferenced, state(stateActive, isConferenced = true, isMuted = true))
+        assertEquals(muted, state(TestCallState.ACTIVE, isMuted = true))
+        assertEquals(incoming, state(TestCallState.RINGING, isMuted = true))
+        assertEquals(onHold, state(TestCallState.HOLDING, isMuted = true))
+        assertEquals(inactive, state(TestCallState.DISCONNECTED, isMuted = true))
+        assertEquals(conferenced, state(TestCallState.ACTIVE, isConferenced = true, isMuted = true))
     }
 
     @Test

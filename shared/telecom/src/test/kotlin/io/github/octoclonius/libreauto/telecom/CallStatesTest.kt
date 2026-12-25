@@ -6,36 +6,23 @@ import org.junit.jupiter.api.Test
 
 class CallStatesTest {
 
-    private val stateNew = 0
-    private val stateDialing = 1
-    private val stateRinging = 2
-    private val stateHolding = 3
-    private val stateActive = 4
-    private val stateDisconnected = 7
-    private val stateSelectPhoneAccount = 8
-    private val stateConnecting = 9
-    private val stateDisconnecting = 10
-    private val statePulling = 11
-    private val stateAudioProcessing = 12
-    private val stateSimulatedRinging = 13
-
     @Test
     fun ringingAndSimulatedRingingCallsRing() {
-        assertTrue(isRinging(stateRinging))
-        assertTrue(isRinging(stateSimulatedRinging))
-        assertFalse(isRinging(stateActive))
+        assertTrue(isRinging(TestCallState.RINGING))
+        assertTrue(isRinging(TestCallState.SIMULATED_RINGING))
+        assertFalse(isRinging(TestCallState.ACTIVE))
     }
 
     @Test
     fun ringingDialingPullingActiveAndHeldCallsAreInACall() {
         for (state in
             listOf(
-                stateRinging,
-                stateSimulatedRinging,
-                stateDialing,
-                statePulling,
-                stateActive,
-                stateHolding,
+                TestCallState.RINGING,
+                TestCallState.SIMULATED_RINGING,
+                TestCallState.DIALING,
+                TestCallState.PULLING_CALL,
+                TestCallState.ACTIVE,
+                TestCallState.HOLDING,
             )) {
             assertTrue(isInCall(state))
         }
@@ -45,12 +32,12 @@ class CallStatesTest {
     fun callsTelecomDoesNotCountAreNotInACall() {
         for (state in
             listOf(
-                stateNew,
-                stateSelectPhoneAccount,
-                stateConnecting,
-                stateAudioProcessing,
-                stateDisconnecting,
-                stateDisconnected,
+                TestCallState.NEW,
+                TestCallState.SELECT_PHONE_ACCOUNT,
+                TestCallState.CONNECTING,
+                TestCallState.AUDIO_PROCESSING,
+                TestCallState.DISCONNECTING,
+                TestCallState.DISCONNECTED,
             )) {
             assertFalse(isInCall(state))
         }

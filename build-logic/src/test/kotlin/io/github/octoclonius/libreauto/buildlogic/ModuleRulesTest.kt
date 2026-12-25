@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test
 class ModuleRulesTest {
 
     @Test
-    fun `core modules follow the table`() {
+    fun coreModulesFollowTheTable() {
         assertNull(moduleRuleViolation(":core:projection", ":core:protocol"))
         assertNull(moduleRuleViolation(":core:projection", ":core:privileged-api"))
         assertNull(moduleRuleViolation(":core:privileged", ":core:privileged-api"))
@@ -21,7 +21,7 @@ class ModuleRulesTest {
     }
 
     @Test
-    fun `core modules may not depend up or sideways`() {
+    fun coreModulesMayNotDependUpOrSideways() {
         assertEquals(
             ":core:protocol may not depend on :core:projection",
             moduleRuleViolation(":core:protocol", ":core:projection"),
@@ -41,7 +41,7 @@ class ModuleRulesTest {
     }
 
     @Test
-    fun `components reach only the api and shared modules`() {
+    fun componentsReachOnlyTheApiAndSharedModules() {
         assertNull(moduleRuleViolation(":components:launcher", ":api:car-component"))
         assertNull(moduleRuleViolation(":components:launcher", ":shared:car-designsystem"))
         assertNull(moduleRuleViolation(":components:systemui", ":shared:telecom"))
@@ -60,7 +60,7 @@ class ModuleRulesTest {
     }
 
     @Test
-    fun `shared and api modules stay below everything else`() {
+    fun sharedAndApiModulesStayBelowEverythingElse() {
         assertNull(moduleRuleViolation(":shared:car-designsystem", ":shared:datastore"))
         assertNull(moduleRuleViolation(":api:car-component", ":api:car-api"))
         assertEquals(
