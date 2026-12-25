@@ -22,7 +22,6 @@ import io.github.octoclonius.libreauto.privileged.api.AudioInput
 import io.github.octoclonius.libreauto.privileged.api.AudioOutput
 import io.github.octoclonius.libreauto.privileged.closeAll
 import java.io.Closeable
-import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.util.concurrent.TimeUnit
@@ -266,15 +265,16 @@ private constructor(
 
         private fun copy() {
             val buffer = ByteArray(chunkBytes)
-            val out = FileOutputStream(pipe[1].fileDescriptor)
             try {
-                while (!isClosed) {
-                    val count = record.read(buffer, 0, buffer.size)
-                    if (count < 0) {
-                        if (!isClosed) Log.w(TAG, "Reading a mix failed: $count")
-                        break
+                ParcelFileDescriptor.AutoCloseOutputStream(pipe[1]).use { out ->
+                    while (!isClosed) {
+                        val count = record.read(buffer, 0, buffer.size)
+                        if (count < 0) {
+                            if (!isClosed) Log.w(TAG, "Reading a mix failed: $count")
+                            break
+                        }
+                        out.write(buffer, 0, count)
                     }
-                    out.write(buffer, 0, count)
                 }
             } catch (e: IOException) {
                 if (!isClosed) Log.w(TAG, "Nothing reads a mix anymore", e)

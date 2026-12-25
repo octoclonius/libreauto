@@ -2,7 +2,6 @@ package io.github.octoclonius.libreauto.projection.audio
 
 import android.os.ParcelFileDescriptor
 import android.util.Log
-import io.github.octoclonius.libreauto.projection.closeAll
 import io.github.octoclonius.libreauto.protocol.media.AudioCodec
 import io.github.octoclonius.libreauto.protocol.media.MediaMessageType
 import io.github.octoclonius.libreauto.protocol.media.PcmConfig
@@ -12,7 +11,6 @@ import io.github.octoclonius.libreauto.protocol.media.pcmFrameBytes
 import java.io.Closeable
 import java.io.IOException
 import java.io.InputStream
-import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.thread
@@ -37,16 +35,12 @@ internal class AudioStream(
     private val lock = ReentrantLock()
     private val acked = lock.newCondition()
     private var isActive = false
-    private var isTailing = false
     private var isAllowed = false
     private var isStarted = false
     private var session = 0
     private var isCodecConfigSent = false
     private var unacked = 0
     private var carQueueEndNanos = 0L
-    private val drainTimer = Executors.newSingleThreadScheduledExecutor {
-        Thread(it, "audio-stream-drain")
-    }
     private var input: InputStream? = null
     private var reader: Thread? = null
     @Volatile private var isClosed = false
@@ -58,28 +52,16 @@ internal class AudioStream(
         stopReading()
         val stream = ParcelFileDescriptor.AutoCloseInputStream(pipe)
         input = stream
-        reader = thread(isDaemon = true, name = "audio-stream") { readFrames(stream) }
+        reader = thread(isDaemon = true, name = "audio-stream") { stream.use(::readFrames) }
     }
 
     fun setActive(isActive: Boolean) {
-        lock.withLock {
-            this.isActive = isActive
-            isTailing = !isActive && isStarted
-        }
+        lock.withLock { this.isActive = isActive }
     }
 
     fun setAllowed(isAllowed: Boolean) {
-        val stopped = lock.withLock {
-            this.isAllowed = isAllowed
-            if (!isAllowed) isTailing = false
-            if (!isAllowed && isStarted) {
-                stopLocked()
-                true
-            } else {
-                false
-            }
-        }
-        if (stopped) onStartedOrStopped()
+        lock.withLock { this.isAllowed = isAllowed }
+        if (!isAllowed) stop()
     }
 
     fun onAck(ackedSession: Int?, count: Int) {
@@ -91,17 +73,11 @@ internal class AudioStream(
     }
 
     override fun close() {
-        isClosed = true
-        closeAll(TAG) {
-            step("Stopping the drain timer") { drainTimer.shutdownNow() }
-            step("Stopping reading the diverted audio") { stopReading() }
-            step("Stopping the stream") {
-                lock.withLock {
-                    acked.signalAll()
-                    if (isStarted) stopLocked()
-                }
-            }
+        lock.withLock {
+            isClosed = true
+            acked.signalAll()
         }
+        stopReading()
     }
 
     private fun stopReading() {
@@ -118,11 +94,7 @@ internal class AudioStream(
                 AudioCodec.Pcm -> null
                 AudioCodec.AacLc,
                 AudioCodec.AacLcAdts ->
-                    AacEncoder.create(config, isAdts = codec == AudioCodec.AacLcAdts)
-                        ?: run {
-                            input.close()
-                            return
-                        }
+                    AacEncoder.create(config, isAdts = codec == AudioCodec.AacLcAdts) ?: return
             }
         try {
             while (!isClosed) {
@@ -137,27 +109,31 @@ internal class AudioStream(
         } finally {
             encoder?.close()
         }
-        endTail()
+        stop()
     }
 
     private fun onFrame(frame: ByteArray, capturedNanos: Long, encoder: AacEncoder?) {
-        if (isTailingWith(frame)) {
-            endTail()
-            return
-        }
-        val started = lock.withLock {
-            if (!isAllowed || (!isActive && !isTailing)) return
-            val starting = !isStarted
-            if (starting) {
-                startLocked()
-                encoder?.flush()
+        val isChanged = lock.withLock {
+            val wasStarted = isStarted
+            when {
+                !isAllowed -> {}
+                isActive || isStarted && !isSilent(frame) ->
+                    sendFrameLocked(frame, capturedNanos, encoder)
+                isStarted && carQueueEndNanos - System.nanoTime() <= 0 -> stopLocked()
             }
-            val timeUs = TimeUnit.NANOSECONDS.toMicros(capturedNanos)
-            if (encoder == null) sendLocked(timeUs, frame, frameNanos)
-            else encodeLocked(encoder, timeUs, frame)
-            starting
+            isStarted != wasStarted
         }
-        if (started) onStartedOrStopped()
+        if (isChanged) onStartedOrStopped()
+    }
+
+    private fun sendFrameLocked(frame: ByteArray, capturedNanos: Long, encoder: AacEncoder?) {
+        if (!isStarted) {
+            startLocked()
+            encoder?.flush()
+        }
+        val timeUs = TimeUnit.NANOSECONDS.toMicros(capturedNanos)
+        if (encoder == null) sendLocked(timeUs, frame, frameNanos)
+        else encodeLocked(encoder, timeUs, frame)
     }
 
     private fun encodeLocked(encoder: AacEncoder, timeUs: Long, pcm: ByteArray) {
@@ -170,36 +146,9 @@ internal class AudioStream(
         frames.forEach { sendLocked(it.timeUs, it.data, encoder.frameNanos) }
     }
 
-    private fun isTailingWith(frame: ByteArray): Boolean =
-        lock.withLock { isTailing } && frame.all { it == 0.toByte() }
-
-    private fun endTail() {
-        val stopped = lock.withLock {
-            isTailing = false
-            stopWhenCarQueueEmptyLocked()
-        }
-        if (stopped) onStartedOrStopped()
-    }
-
-    private fun stopWhenCarQueueEmptyLocked(): Boolean {
-        if (!isStarted || isActive || isTailing) return false
-        val remainingNanos = carQueueEndNanos - System.nanoTime()
-        if (remainingNanos > 0) {
-            val drainingSession = session
-            drainTimer.schedule(
-                Runnable { onCarQueueEmpty(drainingSession) },
-                remainingNanos,
-                TimeUnit.NANOSECONDS,
-            )
-            return false
-        }
-        stopLocked()
-        return true
-    }
-
-    private fun onCarQueueEmpty(drainingSession: Int) {
-        val stopped = lock.withLock { drainingSession == session && stopWhenCarQueueEmptyLocked() }
-        if (stopped) onStartedOrStopped()
+    private fun stop() {
+        val wasStarted = lock.withLock { isStarted.also { if (it) stopLocked() } }
+        if (wasStarted) onStartedOrStopped()
     }
 
     private fun startLocked() {
@@ -231,3 +180,5 @@ internal class AudioStream(
         carQueueEndNanos = maxOf(carQueueEndNanos, System.nanoTime()) + durationNanos
     }
 }
+
+private fun isSilent(frame: ByteArray): Boolean = frame.all { it == 0.toByte() }
