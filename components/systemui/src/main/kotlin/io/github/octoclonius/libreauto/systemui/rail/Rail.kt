@@ -59,10 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.octoclonius.libreauto.car.api.CarStatusBar
 import io.github.octoclonius.libreauto.car.designsystem.component.AppIcon
-import io.github.octoclonius.libreauto.car.designsystem.component.BatteryBadge
-import io.github.octoclonius.libreauto.car.designsystem.component.BatteryIndicator
 import io.github.octoclonius.libreauto.car.designsystem.component.CloseIcon
-import io.github.octoclonius.libreauto.car.designsystem.component.GlyphText
 import io.github.octoclonius.libreauto.car.designsystem.component.SquircleButton
 import io.github.octoclonius.libreauto.car.designsystem.component.dismissOnTouchDown
 import io.github.octoclonius.libreauto.car.designsystem.layout.fittingCount

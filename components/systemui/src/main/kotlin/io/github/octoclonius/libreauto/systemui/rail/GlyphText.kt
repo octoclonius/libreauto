@@ -1,4 +1,4 @@
-package io.github.octoclonius.libreauto.car.designsystem.component
+package io.github.octoclonius.libreauto.systemui.rail
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
@@ -12,13 +12,13 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
-import io.github.octoclonius.libreauto.car.designsystem.glyph.GLYPH_HEIGHT
-import io.github.octoclonius.libreauto.car.designsystem.glyph.drawGlyphs
-import io.github.octoclonius.libreauto.car.designsystem.glyph.glyphsOf
-import io.github.octoclonius.libreauto.car.designsystem.glyph.width
+import io.github.octoclonius.libreauto.systemui.rail.glyph.GLYPH_HEIGHT
+import io.github.octoclonius.libreauto.systemui.rail.glyph.drawGlyphs
+import io.github.octoclonius.libreauto.systemui.rail.glyph.glyphsOf
+import io.github.octoclonius.libreauto.systemui.rail.glyph.width
 
 @Composable
-fun GlyphText(
+internal fun GlyphText(
     text: String,
     height: Dp,
     modifier: Modifier = Modifier,

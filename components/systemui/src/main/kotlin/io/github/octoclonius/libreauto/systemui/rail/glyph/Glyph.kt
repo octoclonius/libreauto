@@ -1,4 +1,4 @@
-package io.github.octoclonius.libreauto.car.designsystem.glyph
+package io.github.octoclonius.libreauto.systemui.rail.glyph
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect

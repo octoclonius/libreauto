@@ -1,4 +1,4 @@
-package io.github.octoclonius.libreauto.car.designsystem.component
+package io.github.octoclonius.libreauto.systemui.rail
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.padding
@@ -23,13 +23,13 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import io.github.octoclonius.libreauto.car.designsystem.glyph.GLYPH_HEIGHT
-import io.github.octoclonius.libreauto.car.designsystem.glyph.Glyph
-import io.github.octoclonius.libreauto.car.designsystem.glyph.MaterialSymbols
-import io.github.octoclonius.libreauto.car.designsystem.glyph.drawGlyphs
-import io.github.octoclonius.libreauto.car.designsystem.glyph.glyphsOf
-import io.github.octoclonius.libreauto.car.designsystem.glyph.scaledGlyph
-import io.github.octoclonius.libreauto.car.designsystem.glyph.width
+import io.github.octoclonius.libreauto.systemui.rail.glyph.GLYPH_HEIGHT
+import io.github.octoclonius.libreauto.systemui.rail.glyph.Glyph
+import io.github.octoclonius.libreauto.systemui.rail.glyph.MaterialSymbols
+import io.github.octoclonius.libreauto.systemui.rail.glyph.drawGlyphs
+import io.github.octoclonius.libreauto.systemui.rail.glyph.glyphsOf
+import io.github.octoclonius.libreauto.systemui.rail.glyph.scaledGlyph
+import io.github.octoclonius.libreauto.systemui.rail.glyph.width
 import kotlin.math.ceil
 
 private const val BODY_WIDTH = 24f
@@ -74,16 +74,16 @@ private val CAP =
         )
     }
 
-enum class BatteryBadge(pathData: String) {
+internal enum class BatteryBadge(pathData: String) {
     Charging(MaterialSymbols.BOLT_FILLED),
     ChargingPaused(MaterialSymbols.SHIELD_FILLED),
     PowerSave(MaterialSymbols.ADD);
 
-    internal val glyph: Glyph = scaledGlyph(pathData, BADGE_HEIGHT)
+    val glyph: Glyph = scaledGlyph(pathData, BADGE_HEIGHT)
 }
 
 @Composable
-fun BatteryIndicator(
+internal fun BatteryIndicator(
     percent: Int,
     badge: BatteryBadge?,
     height: Dp,
