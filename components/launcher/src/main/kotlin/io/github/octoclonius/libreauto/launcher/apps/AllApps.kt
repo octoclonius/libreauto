@@ -133,6 +133,7 @@ private fun AllAppsGrid(
     state: LazyGridState,
     modifier: Modifier = Modifier,
 ) {
+    if (!state.canScrollBackward) state.requestScrollToItem(0)
     BoxWithConstraints(modifier) {
         val tilesWidth = maxWidth - LETTER_COLUMN_WIDTH - GRID_PADDING
         val columns =
