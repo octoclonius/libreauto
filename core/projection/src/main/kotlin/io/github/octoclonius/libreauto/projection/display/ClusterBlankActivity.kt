@@ -9,7 +9,7 @@ import android.content.Intent
 internal class ClusterBlankActivity : Activity() {
 
     companion object {
-        internal fun pendingIntent(context: Context): PendingIntent =
+        fun pendingIntent(context: Context): PendingIntent =
             PendingIntent.getActivity(
                 context,
                 0,

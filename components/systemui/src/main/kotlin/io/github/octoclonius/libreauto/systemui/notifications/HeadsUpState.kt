@@ -19,8 +19,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-private const val HUN_DEFAULT_HEADS_UP_TIMEOUT_MILLIS = 8_000
-
 private class HeadsUpAlert(val key: String, val shownAtMillis: Long)
 
 internal class HeadsUpState(
@@ -31,6 +29,10 @@ internal class HeadsUpState(
     private val popUpCall: StateFlow<PhoneCall?>,
     private val isQuickSettingsOpen: StateFlow<Boolean>,
 ) {
+
+    companion object {
+        private const val HUN_DEFAULT_HEADS_UP_TIMEOUT_MILLIS = 8_000
+    }
 
     private val accessibility = context.getSystemService(AccessibilityManager::class.java)
     private val alert = MutableStateFlow<HeadsUpAlert?>(null)

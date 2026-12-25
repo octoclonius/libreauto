@@ -23,8 +23,8 @@ private constructor(
 
     companion object {
         private const val TAG = "AacEncoder"
-        internal const val FRAME_SAMPLES = 1024
-        internal const val MAX_BIT_RATE = 512_000
+        const val FRAME_SAMPLES = 1024
+        const val MAX_BIT_RATE = 512_000
         private const val ADTS_HEADER_BYTES = 7
         private const val ADTS_SYNC = 0xFFF
         private const val ADTS_MPEG_2 = 1

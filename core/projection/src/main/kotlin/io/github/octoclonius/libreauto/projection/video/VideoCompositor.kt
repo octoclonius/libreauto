@@ -57,7 +57,7 @@ internal class VideoCompositor(
         private val QUAD = floatArrayOf(-1f, -1f, 1f, -1f, -1f, 1f, 1f, 1f)
         private val TEXTURE_QUAD = floatArrayOf(0f, 0f, 1f, 0f, 0f, 1f, 1f, 1f)
 
-        internal const val MAX_PENDING_FRAMES = 3
+        const val MAX_PENDING_FRAMES = 3
     }
 
     private class Layer(

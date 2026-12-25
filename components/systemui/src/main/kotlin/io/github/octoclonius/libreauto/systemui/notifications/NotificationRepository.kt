@@ -22,12 +22,6 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 
-private const val FLAG_NO_DISMISS = 0x00002000
-private const val FLAG_USER_INITIATED_JOB = 0x00008000
-private const val FLAG_SILENT = 0x00020000
-private const val EXTRA_BUILDER_APPLICATION_INFO = "android.appInfo"
-private const val EXTRA_SUBSTITUTE_APP_NAME = "android.substName"
-
 internal class NotificationRepository(context: Context, externalScope: CoroutineScope) {
 
     companion object {
@@ -77,7 +71,7 @@ internal class NotificationRepository(context: Context, externalScope: Coroutine
         clear()
     }
 
-    internal fun onConnected(listener: NotificationListenerService) {
+    fun onConnected(listener: NotificationListenerService) {
         if (!isListening) {
             Log.i(TAG, "No car session; unbinding the notification listener")
             unbind(listener)
@@ -91,11 +85,11 @@ internal class NotificationRepository(context: Context, externalScope: Coroutine
         publish()
     }
 
-    internal fun onDisconnected(listener: NotificationListenerService) {
+    fun onDisconnected(listener: NotificationListenerService) {
         if (this.listener === listener) clear()
     }
 
-    internal fun onPosted(posted: StatusBarNotification, ranking: RankingMap) {
+    fun onPosted(posted: StatusBarNotification, ranking: RankingMap) {
         val entry = NotificationEntry(posted)
         entry.hasInterrupted = entries.put(posted.key, entry)?.hasInterrupted == true
         this.ranking = ranking
@@ -127,13 +121,13 @@ internal class NotificationRepository(context: Context, externalScope: Coroutine
         _alerts.tryEmit(target.notification)
     }
 
-    internal fun onRemoved(removed: StatusBarNotification, ranking: RankingMap) {
+    fun onRemoved(removed: StatusBarNotification, ranking: RankingMap) {
         entries.remove(removed.key)
         this.ranking = ranking
         publish()
     }
 
-    internal fun onRankingUpdate(ranking: RankingMap) {
+    fun onRankingUpdate(ranking: RankingMap) {
         this.ranking = ranking
         publish()
     }
@@ -186,6 +180,15 @@ internal class NotificationRepository(context: Context, externalScope: Coroutine
 }
 
 private class NotificationEntry(posted: StatusBarNotification) : GroupedNotification {
+
+    companion object {
+        private const val FLAG_NO_DISMISS = 0x00002000
+        private const val FLAG_USER_INITIATED_JOB = 0x00008000
+        private const val FLAG_SILENT = 0x00020000
+        private const val EXTRA_BUILDER_APPLICATION_INFO = "android.appInfo"
+        private const val EXTRA_SUBSTITUTE_APP_NAME = "android.substName"
+    }
+
     private val flags = posted.notification.flags
     val key: String = posted.key
     val notification =

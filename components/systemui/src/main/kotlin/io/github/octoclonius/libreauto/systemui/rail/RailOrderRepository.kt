@@ -19,7 +19,7 @@ internal class RailOrderRepository(context: Context, private val externalScope: 
 
     val taskIds: Flow<List<Int>> = dataStore.data
 
-    internal fun save(taskIds: List<Int>) {
+    fun save(taskIds: List<Int>) {
         externalScope.launch { dataStore.updateData { taskIds } }
     }
 }

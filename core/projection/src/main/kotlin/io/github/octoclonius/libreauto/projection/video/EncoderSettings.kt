@@ -9,12 +9,12 @@ import io.github.octoclonius.libreauto.protocol.media.VideoCodec
 import io.github.octoclonius.libreauto.protocol.media.VideoMode
 
 internal object EncoderSettings {
-    internal const val REFERENCE_FRAMES_PER_SECOND = 30
-    internal const val H264_BITS_PER_PIXEL_SECOND = 2.75
-    internal const val H264_BASE_BIT_RATE = 1_500_000
-    internal const val H265_BITS_PER_PIXEL_SECOND = 0.46
-    internal const val H265_BASE_BIT_RATE = 3_500_000
-    internal const val MIN_BIT_RATE = 2_000_000
+    const val REFERENCE_FRAMES_PER_SECOND = 30
+    const val H264_BITS_PER_PIXEL_SECOND = 2.75
+    const val H264_BASE_BIT_RATE = 1_500_000
+    const val H265_BITS_PER_PIXEL_SECOND = 0.46
+    const val H265_BASE_BIT_RATE = 3_500_000
+    const val MIN_BIT_RATE = 2_000_000
     private const val NO_PERIODIC_KEY_FRAMES = -1
 
     fun bitRate(codec: VideoCodec, visiblePixels: Int, framesPerSecond: Int): Int {

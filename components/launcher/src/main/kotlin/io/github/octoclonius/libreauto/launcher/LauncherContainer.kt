@@ -15,7 +15,7 @@ internal class LauncherContainer(context: Context) {
     val phoneAppsRepository =
         PhoneAppsRepository(context, carDensityRepository.carDensity, applicationScope)
     val homeAppsRepository = HomeAppsRepository(context, phoneAppsRepository, applicationScope)
-    internal val homeState = HomeState()
+    val homeState = HomeState()
 
     interface Provider {
         val launcherContainer: LauncherContainer

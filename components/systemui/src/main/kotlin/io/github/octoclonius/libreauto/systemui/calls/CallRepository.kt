@@ -146,18 +146,18 @@ internal class CallRepository(
         )
     }
 
-    internal fun onBound(service: InCallService) {
+    fun onBound(service: InCallService) {
         this.service = service
     }
 
-    internal fun onCallAdded(call: Call) {
+    fun onCallAdded(call: Call) {
         ids[call] = nextId++
         doNotDisturb.onCallAdded(call)
         recordEnd(call)
         publish()
     }
 
-    internal fun onCallRemoved(call: Call) {
+    fun onCallRemoved(call: Call) {
         recordEnd(call)
         disconnected -= call
         ids -= call
@@ -165,26 +165,26 @@ internal class CallRepository(
         publish()
     }
 
-    internal fun onCallChanged(call: Call) {
+    fun onCallChanged(call: Call) {
         recordEnd(call)
         answerIfReleased(call)
         publish()
     }
 
-    internal fun onMuteChanged(isMuted: Boolean) {
+    fun onMuteChanged(isMuted: Boolean) {
         _audio.update { it.copy(isMuted = isMuted) }
     }
 
-    internal fun onEndpointChanged(endpoint: CallEndpoint) {
+    fun onEndpointChanged(endpoint: CallEndpoint) {
         _audio.update { it.copy(output = audioOutput(endpoint)) }
     }
 
-    internal fun onAvailableEndpointsChanged(endpoints: List<CallEndpoint>) {
+    fun onAvailableEndpointsChanged(endpoints: List<CallEndpoint>) {
         this.endpoints = endpoints
         _audio.update { it.copy(outputs = endpoints.mapNotNull(::audioOutput)) }
     }
 
-    internal fun onUnbound() {
+    fun onUnbound() {
         service = null
         endpoints = emptyList()
         ids.clear()

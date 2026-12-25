@@ -24,6 +24,15 @@ import org.junit.jupiter.api.assertThrows
 @Timeout(10, unit = TimeUnit.SECONDS)
 class HandshakeTest {
 
+    companion object {
+        private val CAR_VERSION = ProtocolVersion(1, 7)
+        private const val PIPE_SIZE = 64 * 1024
+        private const val VERSION_REQUEST = 0x0001
+        private const val VERSION_RESPONSE = 0x0002
+        private const val TLS_HANDSHAKE = 0x0003
+        private const val AUTH_COMPLETE = 0x0004
+    }
+
     @Test
     fun aCarFromTheRootGetsThroughVersionTlsAndAuthComplete() {
         val tls = phoneTlsServer()
@@ -109,14 +118,5 @@ class HandshakeTest {
 
         private fun FrameWriter.send(type: Int, body: ByteArray) =
             write(OutgoingMessage(0, isControl = false, type, body))
-    }
-
-    companion object {
-        private val CAR_VERSION = ProtocolVersion(1, 7)
-        private const val PIPE_SIZE = 64 * 1024
-        private const val VERSION_REQUEST = 0x0001
-        private const val VERSION_RESPONSE = 0x0002
-        private const val TLS_HANDSHAKE = 0x0003
-        private const val AUTH_COMPLETE = 0x0004
     }
 }

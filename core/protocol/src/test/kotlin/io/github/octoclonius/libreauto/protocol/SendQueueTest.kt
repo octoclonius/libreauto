@@ -14,6 +14,17 @@ import org.junit.jupiter.api.assertThrows
 @Timeout(10, unit = TimeUnit.SECONDS)
 class SendQueueTest {
 
+    companion object {
+        private const val CONTROL = 0
+        private const val INPUT = 1
+        private const val MEDIA = 2
+        private const val VIDEO = 3
+        private const val UNKNOWN = 9
+        private const val FIRST = 0x01
+        private const val LAST = 0x02
+        private const val BYE_BYE_RESPONSE = 0x0010
+    }
+
     private val queue =
         SendQueue().apply {
             addChannel(CONTROL, SendPriority.Default)
@@ -137,15 +148,4 @@ class SendQueueTest {
 
     private val OutgoingFrame.type: Int
         get() = ByteBuffer.wrap(plaintext).short.toInt()
-
-    companion object {
-        private const val CONTROL = 0
-        private const val INPUT = 1
-        private const val MEDIA = 2
-        private const val VIDEO = 3
-        private const val UNKNOWN = 9
-        private const val FIRST = 0x01
-        private const val LAST = 0x02
-        private const val BYE_BYE_RESPONSE = 0x0010
-    }
 }

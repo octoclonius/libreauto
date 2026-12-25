@@ -9,6 +9,17 @@ import org.junit.jupiter.api.Test
 
 class FrameWriterTest {
 
+    companion object {
+        private const val FIRST = 0x01
+        private const val LAST = 0x02
+        private const val CONTROL = 0x04
+        private const val ENCRYPTED = 0x08
+        private const val HEADER_BYTES = 4
+        private const val TOTAL_SIZE_BYTES = 4
+        private const val TYPE_BYTES = 2
+        private const val CIPHER_OVERHEAD_BYTES = 1
+    }
+
     @Test
     fun aShortMessageIsOneFrame() {
         val frames = write(3, isControl = true, type = 0x8001, body = byteArrayOf(1, 2, 3))
@@ -74,15 +85,4 @@ class FrameWriterTest {
                 writes += b.copyOfRange(off, off + len)
             }
         }
-
-    companion object {
-        private const val FIRST = 0x01
-        private const val LAST = 0x02
-        private const val CONTROL = 0x04
-        private const val ENCRYPTED = 0x08
-        private const val HEADER_BYTES = 4
-        private const val TOTAL_SIZE_BYTES = 4
-        private const val TYPE_BYTES = 2
-        private const val CIPHER_OVERHEAD_BYTES = 1
-    }
 }

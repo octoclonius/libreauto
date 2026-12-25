@@ -8,27 +8,27 @@ import io.github.octoclonius.libreauto.privileged.api.Touch;
 interface ICarDisplaySession {
     void resize(in DisplaySize size);
 
-    oneway void sendTouch(long eventTimeNanos, in Touch touch);
-
-    oneway void sendKey(int keyCode);
-
-    oneway void showActivity(in PendingIntent activity);
-
-    oneway void showTask(int taskId);
-
-    oneway void closeTask(int taskId);
-
-    void release();
-
-    void moveTasksToPhone();
-
     void createClusterDisplay(in Surface surface, in DisplaySize size, in PendingIntent blankActivity);
 
     void resizeClusterDisplay(in DisplaySize size);
 
     void releaseClusterDisplay();
 
-    oneway void showTaskOnCluster(int taskId);
+    oneway void sendTouch(long eventTimeNanos, in Touch touch);
+
+    oneway void sendKey(int keyCode);
+
+    oneway void showActivity(in PendingIntent activity);
 
     void focus();
+
+    oneway void showTask(int taskId);
+
+    oneway void showTaskOnCluster(int taskId);
+
+    oneway void closeTask(int taskId);
+
+    void moveTasksToPhone();
+
+    void release();
 }

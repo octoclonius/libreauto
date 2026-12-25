@@ -46,7 +46,7 @@ internal class HomeAppsRepository(
         externalScope.launch { removeGoneApps(phoneApps) }
     }
 
-    internal fun drop(component: ComponentName, from: Int?, to: Int?) {
+    fun drop(component: ComponentName, from: Int?, to: Int?) {
         update { withDropped(it, component, from, to) }
     }
 
@@ -90,7 +90,7 @@ private fun goneComponents(
         .filter { it !in shown }
         .filterTo(HashSet()) {
             try {
-                context.packageManager.getActivityInfo(it, PackageManager.ComponentInfoFlags.of(0))
+                context.packageManager.getActivityInfo(it, 0)
                 false
             } catch (e: PackageManager.NameNotFoundException) {
                 true

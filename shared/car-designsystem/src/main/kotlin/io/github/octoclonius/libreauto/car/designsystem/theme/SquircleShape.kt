@@ -12,9 +12,11 @@ import androidx.graphics.shapes.RoundedPolygon
 import androidx.graphics.shapes.rectangle
 import androidx.graphics.shapes.toPath
 
-private const val CORNER_SMOOTHING = 0.6f
-
 class SquircleShape(private val corner: Dp) : Shape {
+
+    companion object {
+        private const val CORNER_SMOOTHING = 0.6f
+    }
 
     override fun createOutline(
         size: Size,

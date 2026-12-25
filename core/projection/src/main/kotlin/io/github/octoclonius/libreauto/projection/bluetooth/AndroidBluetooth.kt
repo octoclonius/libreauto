@@ -23,6 +23,11 @@ internal class AndroidBluetooth(
     private val listener: Listener,
 ) : Closeable {
 
+    companion object {
+        private const val TAG = "AndroidBluetooth"
+        private const val PAIRING_PRIORITY = 999
+    }
+
     interface Listener {
         fun onEnabled()
 
@@ -37,11 +42,6 @@ internal class AndroidBluetooth(
         fun onPairingRequest(variant: Int, key: Int)
 
         fun onKeyMissing()
-    }
-
-    companion object {
-        private const val TAG = "AndroidBluetooth"
-        private const val PAIRING_PRIORITY = 999
     }
 
     private val adapter: BluetoothAdapter? =
