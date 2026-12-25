@@ -31,6 +31,7 @@ internal class PackagePickerState(
     }
 
     fun choose(choice: PackageChoice?) {
+        if (picker.value == null) return
         close()
         scope.launch { select(choice) }
     }

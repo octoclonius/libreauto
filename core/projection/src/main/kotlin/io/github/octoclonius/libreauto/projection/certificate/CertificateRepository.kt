@@ -44,10 +44,10 @@ class CertificateRepository(
     sealed interface FetchResult {
         class Success(val certificate: X509Certificate, val key: PrivateKey) : FetchResult
 
-        class Error(val message: String) : FetchResult
+        class Error(val error: CertificateError) : FetchResult
     }
 
-    private class UnavailableException(override val message: String) : Exception(message)
+    private class UnavailableException(val error: CertificateError) : Exception()
 
     private val packageManager = context.packageManager
     private val dataStore = jsonDataStore(context, NAME, PackageChoice.serializer().nullable, null)
@@ -75,15 +75,15 @@ class CertificateRepository(
             try {
                 request(choice)
             } catch (e: UnavailableException) {
-                FetchResult.Error(e.message)
+                FetchResult.Error(e.error)
             }
         }
 
     private fun request(choice: PackageChoice): FetchResult {
         val packageName = choice.packageName
-        val authority = authority(packageName) ?: unavailable("Doesn't provide a certificate")
+        val authority = authority(packageName) ?: unavailable(CertificateError.NotAProvider)
         if (!packageManager.isSignedWith(packageName, choice.signer)) {
-            unavailable("Signed with another key")
+            unavailable(CertificateError.SignedWithAnotherKey)
         }
         val reply = call(authority)
         val (error, certBytes, keyBytes) =
@@ -94,7 +94,7 @@ class CertificateRepository(
                     reply.getByteArray(KEY_KEY),
                 )
             } catch (e: RuntimeException) {
-                unavailable(describe(e))
+                unavailable(CertificateError.Other(describe(e)))
             }
         return checkAnswer(error, certBytes, keyBytes)
     }
@@ -104,18 +104,18 @@ class CertificateRepository(
             try {
                 context.contentResolver.acquireUnstableContentProviderClient(authority)
             } catch (e: SecurityException) {
-                unavailable(describe(e))
-            } ?: unavailable("Can't be reached")
+                unavailable(CertificateError.Other(describe(e)))
+            } ?: unavailable(CertificateError.Unreachable)
         try {
             val call = FutureTask { client.call(METHOD_GET_CERTIFICATE, null, null) }
             Thread(call, "certificate-provider").apply { isDaemon = true }.start()
             return try {
                 call.get(CALL_TIMEOUT_MILLIS, TimeUnit.MILLISECONDS)
             } catch (_: TimeoutException) {
-                unavailable("Timed out")
+                unavailable(CertificateError.TimedOut)
             } catch (e: ExecutionException) {
-                unavailable(describe(e.cause ?: e))
-            } ?: unavailable("Answered nothing")
+                unavailable(CertificateError.Other(describe(e.cause ?: e)))
+            } ?: unavailable(CertificateError.NoAnswer)
         } finally {
             client.close()
         }
@@ -129,5 +129,5 @@ class CertificateRepository(
             ?.authority
             ?.substringBefore(';')
 
-    private fun unavailable(message: String): Nothing = throw UnavailableException(message)
+    private fun unavailable(error: CertificateError): Nothing = throw UnavailableException(error)
 }

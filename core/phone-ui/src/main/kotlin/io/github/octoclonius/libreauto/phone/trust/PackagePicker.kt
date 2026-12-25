@@ -12,10 +12,6 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -44,12 +40,6 @@ internal fun PackagePickerDialog(
     isNoneSelected: Boolean = false,
     warning: String? = null,
 ) {
-    var picked by remember { mutableStateOf(false) }
-    fun pick(choose: () -> Unit) {
-        if (picked) return
-        picked = true
-        choose()
-    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
@@ -67,16 +57,14 @@ internal fun PackagePickerDialog(
                                     PickerOption(
                                         stringResource(R.string.package_picker_none),
                                         selected = isNoneSelected,
-                                        enabled = !picked,
-                                        onClick = { pick(onChooseNone) },
+                                        onClick = onChooseNone,
                                     )
                                 }
                                 for (option in picker.options) {
                                     PickerOption(
                                         option.name,
                                         selected = option.isSelected,
-                                        enabled = !picked,
-                                        onClick = { pick { onChoose(option.choice) } },
+                                        onClick = { onChoose(option.choice) },
                                     )
                                 }
                             }
@@ -91,16 +79,15 @@ internal fun PackagePickerDialog(
 }
 
 @Composable
-private fun PickerOption(label: String, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
+private fun PickerOption(label: String, selected: Boolean, onClick: () -> Unit) {
     ListItem(
         modifier =
             Modifier.selectable(
                 selected = selected,
-                enabled = enabled,
                 onClick = onClick,
                 role = Role.RadioButton,
             ),
-        leadingContent = { RadioButton(selected = selected, onClick = null, enabled = enabled) },
+        leadingContent = { RadioButton(selected = selected, onClick = null) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     ) {
         Text(label)

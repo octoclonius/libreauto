@@ -14,6 +14,7 @@ import io.github.octoclonius.libreauto.phone.R
 import io.github.octoclonius.libreauto.phone.designsystem.component.StatusRow
 import io.github.octoclonius.libreauto.phone.trust.PackagePicker
 import io.github.octoclonius.libreauto.phone.trust.PackagePickerDialog
+import io.github.octoclonius.libreauto.projection.certificate.CertificateError
 import io.github.octoclonius.libreauto.projection.trust.PackageChoice
 import java.time.Instant
 import java.time.ZoneId
@@ -42,7 +43,26 @@ internal fun CertificateProviderRow(
                 is CertificateState.Success ->
                     validity(resources, certificate, Instant.now(), is24Hour)
                 is CertificateState.Error ->
-                    stringResource(R.string.certificate_error, certificate.message)
+                    when (val error = certificate.error) {
+                        CertificateError.NotAProvider ->
+                            stringResource(R.string.certificate_error_not_a_provider)
+                        CertificateError.SignedWithAnotherKey ->
+                            stringResource(R.string.certificate_error_signed_with_another_key)
+                        CertificateError.Unreachable ->
+                            stringResource(R.string.certificate_error_unreachable)
+                        CertificateError.TimedOut ->
+                            stringResource(R.string.certificate_error_timed_out)
+                        CertificateError.NoAnswer ->
+                            stringResource(R.string.certificate_error_no_answer)
+                        CertificateError.NoCertificate ->
+                            stringResource(R.string.certificate_error_no_certificate)
+                        CertificateError.AnswerTooLarge ->
+                            stringResource(R.string.certificate_error_answer_too_large)
+                        CertificateError.KeyMismatch ->
+                            stringResource(R.string.certificate_error_key_mismatch)
+                        is CertificateError.Other ->
+                            stringResource(R.string.certificate_error_other, error.message)
+                    }
             },
         onClick = onClick,
         enabled = certificate != CertificateState.Loading && picker == null,
