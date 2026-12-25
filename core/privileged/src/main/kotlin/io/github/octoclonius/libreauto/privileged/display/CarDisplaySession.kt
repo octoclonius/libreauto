@@ -114,10 +114,12 @@ private constructor(
         size: DisplaySize,
         blankActivity: PendingIntent,
     ) {
-        whileOpen("Creating the cluster display") {
-            val created = display.createClusterDisplay(surface, size)
-            cluster = created
-            tasks.onClusterCreated(created.id, blankActivity)
+        AutoCloseable(surface::release).use {
+            whileOpen("Creating the cluster display") {
+                val created = display.createClusterDisplay(surface, size)
+                cluster = created
+                tasks.onClusterCreated(created.id, blankActivity)
+            }
         }
     }
 

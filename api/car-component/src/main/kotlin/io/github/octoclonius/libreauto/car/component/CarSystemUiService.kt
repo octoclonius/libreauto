@@ -53,7 +53,10 @@ abstract class CarSystemUiService : Service() {
             }
 
             override fun attachSurface(surface: Surface, width: Int, height: Int, densityDpi: Int) {
-                post { it.attach(this@CarSystemUiService, surface, width, height, densityDpi) }
+                main.post {
+                    session?.attach(this@CarSystemUiService, surface, width, height, densityDpi)
+                    surface.release()
+                }
             }
 
             override fun detachSurface() {

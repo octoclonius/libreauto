@@ -90,30 +90,31 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
         savedTasks: Array<DisplayTask>,
         frontTaskId: Int,
         listener: IDisplayTaskListener,
-    ): ICarDisplaySession {
-        val error = displayRequestError(home.flattenToShortString(), declared(home))
-        if (error != null) throw IllegalArgumentException(error)
-        synchronized(displayLock) {
-            releaseCarDisplay()
-            val created =
-                CarDisplaySession.create(
-                    shellContext,
-                    association,
-                    ambientDisplay,
-                    keys,
-                    appUid,
-                    surface,
-                    size,
-                    home,
-                    systemUiPackage,
-                    savedTasks.toList(),
-                    frontTaskId,
-                    listener,
-                )
-            carDisplay = created
-            return created
+    ): ICarDisplaySession =
+        AutoCloseable(surface::release).use {
+            val error = displayRequestError(home.flattenToShortString(), declared(home))
+            if (error != null) throw IllegalArgumentException(error)
+            synchronized(displayLock) {
+                releaseCarDisplay()
+                val created =
+                    CarDisplaySession.create(
+                        shellContext,
+                        association,
+                        ambientDisplay,
+                        keys,
+                        appUid,
+                        surface,
+                        size,
+                        home,
+                        systemUiPackage,
+                        savedTasks.toList(),
+                        frontTaskId,
+                        listener,
+                    )
+                carDisplay = created
+                created
+            }
         }
-    }
 
     override fun startAudio(
         outputs: Array<AudioOutput>,
