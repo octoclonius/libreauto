@@ -11,8 +11,10 @@ import android.service.notification.NotificationListenerService.Ranking
 import android.service.notification.NotificationListenerService.RankingMap
 import android.service.notification.StatusBarNotification
 import android.util.Log
+import io.github.octoclonius.libreauto.triggers.broadcastTriggers
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -20,16 +22,27 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 internal class NotificationRepository(context: Context, externalScope: CoroutineScope) {
 
     companion object {
         private const val TAG = "NotificationRepository"
+        private const val ACTION_NOTIFICATION_LISTENER_ENABLED_CHANGED =
+            "android.app.action.NOTIFICATION_LISTENER_ENABLED_CHANGED"
     }
 
     private val notificationManager = context.getSystemService(NotificationManager::class.java)
     val notificationListener = ComponentName(context, NotificationListener::class.java)
+
+    private val isAccessGranted: Flow<Boolean> =
+        broadcastTriggers(context, ACTION_NOTIFICATION_LISTENER_ENABLED_CHANGED)
+            .map { notificationManager.isNotificationListenerAccessGranted(notificationListener) }
+            .distinctUntilChanged()
 
     private val _notifications = MutableStateFlow<List<PhoneNotification>>(emptyList())
     val notifications: StateFlow<List<PhoneNotification>> = _notifications.asStateFlow()
@@ -49,30 +62,28 @@ internal class NotificationRepository(context: Context, externalScope: Coroutine
         )
     val alerts: SharedFlow<PhoneNotification> = _alerts.asSharedFlow()
 
-    private var isListening = false
+    private val listening = Mutex()
     private var listener: NotificationListenerService? = null
     private val entries = HashMap<String, NotificationEntry>()
     private var ranking: RankingMap? = null
     private var listed: List<NotificationEntry> = emptyList()
 
-    fun startListening() {
-        isListening = true
-        if (!notificationManager.isNotificationListenerAccessGranted(notificationListener)) {
-            Log.i(TAG, "No notification access; the phone's notifications stay off the car")
-            return
+    suspend fun listen() {
+        listening.withLock {
+            try {
+                isAccessGranted.collect { isGranted ->
+                    if (isGranted) requestRebind()
+                    else Log.i(TAG, "No notification access; no phone notifications on the car")
+                }
+            } finally {
+                listener?.let(::unbind)
+                clear()
+            }
         }
-        requestRebind()
-    }
-
-    fun stopListening() {
-        isListening = false
-        val current = listener ?: return
-        unbind(current)
-        clear()
     }
 
     fun onConnected(listener: NotificationListenerService) {
-        if (!isListening) {
+        if (!listening.isLocked) {
             Log.i(TAG, "No car session; unbinding the notification listener")
             unbind(listener)
             return

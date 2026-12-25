@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 
 internal class SystemUiSession(
     context: Context,
-    private val container: SystemUiContainer,
+    container: SystemUiContainer,
     parameters: CarSystemUiSessionParameters,
 ) : CarSystemUiSession(parameters) {
 
@@ -31,10 +31,6 @@ internal class SystemUiSession(
             tasks,
             isClusterProjected,
         )
-
-    init {
-        container.notificationRepository.startListening()
-    }
 
     override fun onLayoutChanged(geometry: CarGeometry, apps: ScreenRect) {
         screen.value = SystemUiScreen(geometry, apps)
@@ -71,6 +67,5 @@ internal class SystemUiSession(
 
     override fun onDestroy() {
         carUi.close()
-        container.notificationRepository.stopListening()
     }
 }
