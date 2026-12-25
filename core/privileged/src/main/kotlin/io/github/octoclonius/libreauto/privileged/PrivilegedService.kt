@@ -153,11 +153,11 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
     }
 
     override fun resetCallAccess(packageName: String) {
-        if (!isInstalled(packageName)) {
+        val uid = installedUid(packageName)
+        if (uid == null) {
             Log.i(TAG, "$packageName isn't installed: its access to the phone's calls is gone")
             return
         }
-        val uid = callAccessUid(packageName)
         reportingCall(TAG, "Resetting $packageName's access to the phone's calls") {
             callAccess.reset(uid, packageName)
         }
@@ -239,12 +239,11 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
                 ?.let { DeclaredSystemUi(it.exported, it.permission, it.applicationInfo.uid) }
         }
 
-    private fun isInstalled(packageName: String): Boolean =
+    private fun installedUid(packageName: String): Int? =
         try {
             shellContext.packageManager.getPackageUid(packageName, 0)
-            true
         } catch (_: PackageManager.NameNotFoundException) {
-            false
+            null
         }
 
     private fun declared(home: ComponentName): DeclaredHome? =

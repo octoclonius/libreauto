@@ -6,12 +6,12 @@ import android.os.Looper
 import android.os.Parcel
 import android.os.ParcelFileDescriptor
 import android.util.Log
+import io.github.octoclonius.libreauto.privileged.Closer
 import io.github.octoclonius.libreauto.privileged.api.AudioInput
 import io.github.octoclonius.libreauto.privileged.api.AudioOutput
 import io.github.octoclonius.libreauto.privileged.api.IAudioActivityListener
 import io.github.octoclonius.libreauto.privileged.api.ICarAudioSession
 import io.github.octoclonius.libreauto.privileged.checkAppCaller
-import io.github.octoclonius.libreauto.privileged.closeAll
 import io.github.octoclonius.libreauto.privileged.identityCall
 import io.github.octoclonius.libreauto.privileged.reportingCall
 import java.io.Closeable
@@ -30,9 +30,8 @@ internal class CarAudioSession(
     }
 
     private val lock = Any()
-    private var monitor: AudioActivityMonitor? = null
+    private val closer = Closer(TAG)
     private var policy: CarAudioPolicy? = null
-    private var isWatchingApp = false
     private val appDeath = IBinder.DeathRecipient {
         Log.w(TAG, "The app died; stopping the car audio")
         close()
@@ -47,7 +46,7 @@ internal class CarAudioSession(
         synchronized(lock) {
             reportingCall(TAG, "Diverting audio to the car", onFailure = ::closeLocked) {
                 val activity = AudioActivityMonitor(context, listener, looper)
-                monitor = activity
+                closer.register("Stopping the audio activity monitor", activity::close)
                 val registered =
                     CarAudioPolicy.register(
                         context,
@@ -56,10 +55,12 @@ internal class CarAudioSession(
                         looper,
                         activity::onFocusChanged,
                     )
+                closer.register("Unregistering the car audio policy", registered::close)
                 policy = registered
                 activity.start(registered::focusStack, input != null)
-                listener.asBinder().linkToDeath(appDeath, 0)
-                isWatchingApp = true
+                val app = listener.asBinder()
+                app.linkToDeath(appDeath, 0)
+                closer.register("Stopping watching the app") { app.unlinkToDeath(appDeath, 0) }
             }
         }
     }
@@ -78,18 +79,7 @@ internal class CarAudioSession(
     }
 
     private fun closeLocked() {
-        val activity = monitor
-        val registered = policy
-        monitor = null
         policy = null
-        val wasWatchingApp = isWatchingApp
-        isWatchingApp = false
-        closeAll(TAG) {
-            step("Stopping watching the app") {
-                if (wasWatchingApp) listener.asBinder().unlinkToDeath(appDeath, 0)
-            }
-            step("Unregistering the car audio policy") { registered?.close() }
-            step("Stopping the audio activity monitor") { activity?.close() }
-        }
+        closer.close()
     }
 }

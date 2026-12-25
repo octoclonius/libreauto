@@ -8,18 +8,16 @@ import android.content.Context
 import android.hardware.display.VirtualDisplay
 import android.util.Log
 import android.view.Surface
+import io.github.octoclonius.libreauto.privileged.Closer
 import io.github.octoclonius.libreauto.privileged.api.DisplaySize
 import io.github.octoclonius.libreauto.privileged.api.Touch
-import io.github.octoclonius.libreauto.privileged.closeAll
 import io.github.octoclonius.libreauto.privileged.identityCall
 import io.github.octoclonius.libreauto.privileged.input.VirtualCarTouchscreen
 import java.io.Closeable
 
 internal class VirtualCarDisplay
 private constructor(
-    private val association: CompanionAssociation,
-    private val associationId: Int,
-    private val ambientDisplay: AmbientDisplay,
+    private val closer: Closer,
     private val device: VirtualDevice,
     private val display: VirtualDisplay,
     private var touchscreen: VirtualCarTouchscreen?,
@@ -37,47 +35,29 @@ private constructor(
             size: DisplaySize,
             home: ComponentName,
         ): VirtualCarDisplay {
-            val associationId = association.acquire()
-            val device =
-                try {
-                    createDevice(context, associationId, home)
-                } catch (e: Throwable) {
+            val closer = Closer(TAG)
+            try {
+                val associationId = association.acquire()
+                closer.register("Releasing the companion association $associationId") {
                     association.release(associationId)
-                    throw e
                 }
-            val display =
-                try {
+                val device = createDevice(context, associationId, home)
+                closer.register("Closing the virtual device", device::close)
+                closer.register("Allowing the phone's ambient display again", ambientDisplay::allow)
+                val display =
                     createVirtualDisplay(device, NAME, surface, size, isInteractive = true)
-                } catch (e: Throwable) {
-                    device.close()
-                    association.release(associationId)
-                    throw e
+                closer.register("Releasing the display", display::release)
+                val id = display.display.displayId
+                val touchscreen = VirtualCarTouchscreen.create(device, id, size)
+                identityCall(TAG, "Suppressing the phone's ambient display") {
+                    ambientDisplay.suppress()
                 }
-            val touchscreen =
-                try {
-                    VirtualCarTouchscreen.create(device, display.display.displayId, size)
-                } catch (e: Throwable) {
-                    display.release()
-                    device.close()
-                    association.release(associationId)
-                    throw e
-                }
-            identityCall(TAG, "Suppressing the phone's ambient display") {
-                ambientDisplay.suppress()
+                Log.i(TAG, "Created the display $id with a touchscreen: $size, home $home")
+                return VirtualCarDisplay(closer, device, display, touchscreen)
+            } catch (e: Throwable) {
+                closer.close()
+                throw e
             }
-            Log.i(
-                TAG,
-                "Created the display ${display.display.displayId} with a touchscreen: $size, " +
-                    "home $home",
-            )
-            return VirtualCarDisplay(
-                association,
-                associationId,
-                ambientDisplay,
-                device,
-                display,
-                touchscreen,
-            )
         }
 
         private fun createDevice(
@@ -98,6 +78,10 @@ private constructor(
     }
 
     val id: Int = display.display.displayId
+
+    init {
+        closer.register("Closing the touchscreen of the display $id") { touchscreen?.close() }
+    }
 
     fun resize(size: DisplaySize) {
         touchscreen?.close()
@@ -120,15 +104,7 @@ private constructor(
     }
 
     override fun close() {
-        closeAll(TAG) {
-            step("Closing the touchscreen of the display $id") { touchscreen?.close() }
-            step("Releasing the display $id") { display.release() }
-            step("Allowing the phone's ambient display again") { ambientDisplay.allow() }
-            step("Closing the virtual device of the display $id") { device.close() }
-            step("Releasing the companion association $associationId") {
-                association.release(associationId)
-            }
-        }
+        closer.close()
         Log.i(TAG, "Released the display $id")
     }
 }

@@ -40,7 +40,6 @@ internal class CarAudio(
 
     private val negotiation = FocusNegotiation()
     private val androidFocus = AndroidAudioFocus(context)
-    private var callJob: Job? = null
     private var channels: List<AudioChannel> = emptyList()
     private var streaming: List<AudioChannel> = emptyList()
     private var microphone: MicrophoneChannel? = null
@@ -54,7 +53,7 @@ internal class CarAudio(
     fun start(channels: List<AudioChannel>, microphone: MicrophoneChannel?) {
         this.channels = channels
         this.microphone = microphone
-        callJob = scope.launch { calls.isInCall.collect(::onCall) }
+        scope.launch { calls.isInCall.collect(::onCall) }
     }
 
     fun onStreamStartedOrStopped() {
@@ -82,7 +81,6 @@ internal class CarAudio(
 
     suspend fun close() {
         if (isClosing) return
-        callJob?.cancel()
         if (pauseMedia()) delay(BECOMING_NOISY_DELAY_MILLIS)
         isClosed = true
         closeAll(TAG) {
@@ -141,10 +139,10 @@ internal class CarAudio(
     }
 
     private fun onPipes(outputs: List<ParcelFileDescriptor>, input: ParcelFileDescriptor?) {
-        post {
+        scope.launch {
             for ((channel, pipe) in streaming.zip(outputs)) channel.ready?.stream?.read(pipe)
             input?.let { microphone?.inject(it) }
-            if (isMediaDiverted && !isMediaResumed) {
+            if (isMediaDiverted && !isMediaResumed && !isClosing) {
                 isMediaResumed = true
                 mediaResumption.resume()
             }

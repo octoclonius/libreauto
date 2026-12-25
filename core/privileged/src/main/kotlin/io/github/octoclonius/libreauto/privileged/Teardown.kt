@@ -1,6 +1,7 @@
 package io.github.octoclonius.libreauto.privileged
 
 import android.util.Log
+import java.io.Closeable
 
 internal class Teardown(private val onFailure: (action: String, cause: Throwable) -> Unit) {
 
@@ -22,4 +23,22 @@ internal fun closeAll(
     steps: Teardown.() -> Unit,
 ) {
     Teardown(onFailure).steps()
+}
+
+internal class Closer(private val tag: String) : Closeable {
+
+    private val steps = ArrayDeque<Pair<String, () -> Unit>>()
+
+    fun register(action: String, close: () -> Unit) {
+        steps.addLast(action to close)
+    }
+
+    override fun close() {
+        closeAll(tag) {
+            while (steps.isNotEmpty()) {
+                val (action, close) = steps.removeLast()
+                step(action, close)
+            }
+        }
+    }
 }
