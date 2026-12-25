@@ -85,6 +85,16 @@ class PrivilegedServiceConnection(
         return current.call(action, block)
     }
 
+    internal suspend fun whileRunning(
+        use: String,
+        block: suspend (service: IPrivilegedService) -> Unit,
+    ) {
+        service.collectLatest {
+            if (it == null) Log.i(TAG, "No $use while the privileged service isn't running")
+            else block(it)
+        }
+    }
+
     fun retry() {
         if (state.value is Failed) retries.update { it + 1 }
     }

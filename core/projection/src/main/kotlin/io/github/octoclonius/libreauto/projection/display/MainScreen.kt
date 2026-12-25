@@ -38,10 +38,7 @@ internal class MainScreen(
         displays.systemUi.onCreated(systemUiInput, layout) {
             compositor.clearPicture(systemUiInput)
         }
-        display =
-            PrivilegedCarDisplay(appsInput, layout, privileged, displays.car, tasks).also {
-                it.start()
-            }
+        display = PrivilegedCarDisplay(appsInput, layout, privileged, displays.car, tasks)
     }
 
     override fun resize(layout: CarLayout) {

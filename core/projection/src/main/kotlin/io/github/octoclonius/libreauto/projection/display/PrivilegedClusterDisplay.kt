@@ -7,8 +7,9 @@ import io.github.octoclonius.libreauto.projection.privileged.call
 import java.io.Closeable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.job
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
@@ -17,24 +18,19 @@ internal class PrivilegedClusterDisplay(
     private var layout: CarLayout,
     private val carDisplay: CarDisplay,
     private val blankActivity: PendingIntent,
+    private val followTasks: suspend () -> Unit,
 ) : Closeable {
 
-    private val scope = CoroutineScope(Dispatchers.IO)
     private val lock = Any()
     private var isCreated = false
-
-    fun start() {
-        scope.launch { carDisplay.session.collect(::follow) }
-    }
+    private val job =
+        CoroutineScope(Dispatchers.IO).launch {
+            launch { followTasks() }
+            carDisplay.session.collectLatest { if (it != null) show(it) }
+        }
 
     override fun close() {
-        runBlocking { scope.coroutineContext.job.cancelAndJoin() }
-        synchronized(lock) {
-            if (isCreated) {
-                carDisplay.call("release the cluster display") { it.releaseClusterDisplay() }
-            }
-            isCreated = false
-        }
+        runBlocking { job.cancelAndJoin() }
     }
 
     fun resize(layout: CarLayout) {
@@ -47,12 +43,20 @@ internal class PrivilegedClusterDisplay(
         }
     }
 
-    private fun follow(session: ICarDisplaySession?) {
+    private suspend fun show(session: ICarDisplaySession) {
         synchronized(lock) {
-            isCreated =
-                session?.call("create the cluster display") {
-                    it.createClusterDisplay(surface, layout.appsSize, blankActivity)
-                } != null
+            session.call("create the cluster display") {
+                it.createClusterDisplay(surface, layout.appsSize, blankActivity)
+            } ?: return
+            isCreated = true
+        }
+        try {
+            awaitCancellation()
+        } finally {
+            synchronized(lock) {
+                isCreated = false
+                carDisplay.call("release the cluster display") { it.releaseClusterDisplay() }
+            }
         }
     }
 }
