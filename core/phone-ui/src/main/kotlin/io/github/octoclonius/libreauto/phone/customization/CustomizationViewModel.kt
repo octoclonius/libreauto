@@ -12,10 +12,11 @@ import io.github.octoclonius.libreauto.projection.projectionContainer
 import io.github.octoclonius.libreauto.projection.roles.CarComponentRepository
 import io.github.octoclonius.libreauto.projection.roles.CarLauncherRepository
 import io.github.octoclonius.libreauto.projection.roles.CarSystemUiRepository
-import io.github.octoclonius.libreauto.projection.trust.PackageChoice
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 internal data class CustomizationUiState(
@@ -57,22 +58,16 @@ internal class CustomizationViewModel(
     ): PackageSelector<CarComponentState> =
         PackageSelector(
                 viewModelScope,
-                repository.choice,
+                repository.holder.map { it?.component?.choice },
                 repository::options,
                 repository::select,
                 CarComponentState.Loading,
             ) {
-                carComponentState(repository, it)
+                carComponentState(repository)
             }
             .also { it.follow() }
 }
 
-private suspend fun carComponentState(
-    repository: CarComponentRepository<*>,
-    choice: PackageChoice,
-): CarComponentState =
-    when (val result = repository.resolve(choice)) {
-        is CarComponentRepository.ResolveResult.Success ->
-            CarComponentState.Success(result.name, result.settings)
-        is CarComponentRepository.ResolveResult.Error -> CarComponentState.Error(result.error)
-    }
+private suspend fun carComponentState(repository: CarComponentRepository<*>): CarComponentState =
+    repository.holder.first()?.let { CarComponentState.Success(it.name, it.settings) }
+        ?: CarComponentState.Loading

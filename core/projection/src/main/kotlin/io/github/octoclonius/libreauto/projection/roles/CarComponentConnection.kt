@@ -20,8 +20,7 @@ import kotlinx.coroutines.flow.collectLatest
 internal abstract class CarComponentConnection<S : IInterface>(
     private val context: Context,
     private val role: String,
-    private val service: ComponentName,
-    private val signer: ByteArray,
+    private val component: CarComponent,
 ) : Closeable {
 
     companion object {
@@ -37,7 +36,9 @@ internal abstract class CarComponentConnection<S : IInterface>(
     private val connection =
         object : ServiceConnection {
             override fun onServiceConnected(name: ComponentName, binder: IBinder) {
-                if (!context.packageManager.isSignedWith(name.packageName, signer)) {
+                if (
+                    !context.packageManager.isSignedWith(name.packageName, component.choice.signer)
+                ) {
                     Log.w(TAG, "${name.packageName} is now signed with another key")
                     unbind()
                     return
@@ -82,11 +83,11 @@ internal abstract class CarComponentConnection<S : IInterface>(
     protected fun bind() {
         isBound =
             context.bindService(
-                Intent().setComponent(service),
+                Intent().setComponent(component.service),
                 connection,
                 Context.BIND_AUTO_CREATE,
             )
-        if (!isBound) Log.w(TAG, "Couldn't bind the $role $service")
+        if (!isBound) Log.w(TAG, "Couldn't bind the $role ${component.service}")
     }
 
     override fun close() {

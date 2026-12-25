@@ -12,7 +12,10 @@ fun packageChanges(context: Context): Flow<String> = callbackFlow {
     val receiver =
         object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
-                intent.data?.schemeSpecificPart?.let(::trySend)
+                val isUpdating =
+                    intent.action == Intent.ACTION_PACKAGE_REMOVED &&
+                        intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)
+                if (!isUpdating) intent.data?.schemeSpecificPart?.let(::trySend)
             }
         }
     context.registerReceiver(

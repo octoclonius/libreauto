@@ -22,7 +22,11 @@ class CarLauncherRepository(context: Context, externalScope: CoroutineScope) :
         externalScope,
     ) {
 
-    class CarLauncher(val service: ComponentName, val home: ComponentName, val signer: ByteArray)
+    data class CarLauncher(
+        override val choice: PackageChoice,
+        override val service: ComponentName,
+        val home: ComponentName,
+    ) : CarComponent
 
     override fun component(choice: PackageChoice, service: ServiceInfo): CarLauncher {
         val packageName = choice.packageName
@@ -35,9 +39,9 @@ class CarLauncherRepository(context: Context, externalScope: CoroutineScope) :
         carHomeDeclarationError(DeclaredComponent(home.exported, home.permission), home.launchMode)
             ?.let(::invalid)
         return CarLauncher(
+            choice,
             ComponentName(packageName, service.name),
             ComponentName(packageName, home.name),
-            choice.signer,
         )
     }
 
