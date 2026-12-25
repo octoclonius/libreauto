@@ -16,11 +16,8 @@ import io.github.octoclonius.libreauto.protocol.media.mediaDataPayload
 import io.github.octoclonius.libreauto.protocol.media.microphoneRequest
 import io.github.octoclonius.libreauto.protocol.media.parseMicrophoneResponse
 
-internal class MicrophoneChannel(
-    sender: ChannelSender,
-    val config: PcmConfig,
-    private val onSettled: () -> Unit,
-) : CarChannel(sender, "microphone") {
+internal class MicrophoneChannel(sender: ChannelSender, val config: PcmConfig) :
+    CarChannel(sender, "microphone") {
 
     companion object {
         private const val TAG = "MicrophoneChannel"
@@ -32,14 +29,6 @@ internal class MicrophoneChannel(
     private var session = 0
     private var droppedBytes = 0L
     private var output: ParcelFileDescriptor? = null
-
-    override fun onOpened() {
-        onSettled()
-    }
-
-    override fun onRefused() {
-        onSettled()
-    }
 
     override fun handle(message: ChannelMessage): Boolean {
         when (message.type) {
@@ -58,7 +47,7 @@ internal class MicrophoneChannel(
     }
 
     fun setRecording(isRecording: Boolean) {
-        if (!isOpen || isMicrophoneOpen == isRecording) return
+        if (isMicrophoneOpen == isRecording) return
         isMicrophoneOpen = isRecording
         val dropped = droppedBytes
         droppedBytes = 0
