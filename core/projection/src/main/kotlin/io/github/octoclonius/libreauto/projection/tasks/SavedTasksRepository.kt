@@ -4,7 +4,6 @@ import android.content.Context
 import io.github.octoclonius.libreauto.datastore.jsonDataStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
@@ -29,7 +28,7 @@ internal class SavedTasksRepository(
     private val dataStore =
         jsonDataStore(context, NAME, SavedTasks.serializer(), SavedTasks(emptyList(), null))
 
-    val tasks: Flow<SavedTasks> = dataStore.data.map { it.sanitized() }
+    val tasks: Flow<SavedTasks> = dataStore.data
 
     fun save(tasks: SavedTasks) {
         externalScope.launch { dataStore.updateData { tasks } }
@@ -42,9 +41,3 @@ internal fun savedTasks(state: CarTasksState, pendingClusterTaskId: Int?): Saved
         state.tasks.firstOrNull { it.isInFront }?.taskId,
         state.tasks.firstOrNull { it.isOnCluster }?.taskId ?: pendingClusterTaskId,
     )
-
-internal fun SavedTasks.sanitized(): SavedTasks {
-    val distinct = tasks.distinctBy { it.taskId }
-    fun saved(id: Int?): Int? = id?.takeIf { distinct.any { task -> task.taskId == it } }
-    return SavedTasks(distinct, saved(frontTaskId), saved(clusterTaskId))
-}

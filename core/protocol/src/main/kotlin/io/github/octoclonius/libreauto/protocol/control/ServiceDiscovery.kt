@@ -48,7 +48,10 @@ fun isBatteryOnCar(response: ServiceDiscoveryResponse): Boolean = isOnCar(respon
 internal fun serviceChannel(
     response: ServiceDiscoveryResponse,
     isService: (Service) -> Boolean,
-): Int? = response.services.firstOrNull(isService)?.id
+): Int? = response.services.firstOrNull(isService)?.channel
+
+internal val Service.channel: Int
+    get() = checkNotNull(id)
 
 private fun isOnCar(response: ServiceDiscoveryResponse, flag: Int): Boolean =
     (response.native_status_flags ?: 0) and flag != 0

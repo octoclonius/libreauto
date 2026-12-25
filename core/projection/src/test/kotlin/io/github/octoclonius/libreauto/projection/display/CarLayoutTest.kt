@@ -14,6 +14,14 @@ class CarLayoutTest {
     private val format = VideoFormat(800, 480, 30, 160)
     private val geometry = carGeometry(format, isDriverOnRight = false)
 
+    private fun layout(
+        format: VideoFormat,
+        geometry: CarGeometry,
+        apps: ScreenRect,
+        maxAppsDensity: Int = format.density,
+        forcesTabletLayout: Boolean = true,
+    ): CarLayout = carLayout(format, geometry, apps, maxAppsDensity, forcesTabletLayout)
+
     @Test
     fun theGeometryIsTheCarsScreenInDisplayCoordinates() {
         assertEquals(
@@ -150,7 +158,7 @@ class CarLayoutTest {
                 margins = CarInsets(top = 0, bottom = 442, left = 0, right = 538),
             )
         val layout =
-            carLayout(
+            layout(
                 tahoe,
                 carGeometry(tahoe, isDriverOnRight = false),
                 ScreenRect(99, 19, 1184, 617),
@@ -178,40 +186,40 @@ class CarLayoutTest {
 
     @Test
     fun theLayoutPlacesTheAppsWhereTheSystemUiSaid() {
-        val layout = carLayout(format, geometry, ScreenRect(80, 0, 800, 480))
+        val layout = layout(format, geometry, ScreenRect(80, 0, 800, 480))
         assertEquals(ScreenRect(0, 0, 800, 480), layout.systemUi)
         assertEquals(ScreenRect(80, 0, 800, 480), layout.apps)
     }
 
     @Test
     fun newInsetsKeepTheLoweredAppsDensity() {
-        val lowered = carLayout(format, geometry, ScreenRect(80, 100, 800, 480))
+        val lowered = layout(format, geometry, ScreenRect(80, 100, 800, 480))
         val newInsets = format.copy(contentInsets = CarInsets(top = 0, bottom = 20, 0, 0))
         assertEquals(101, maxAppsDensity(lowered, newInsets))
     }
 
     @Test
     fun newMarginsStartFromTheCarsDensityAgain() {
-        val lowered = carLayout(format, geometry, ScreenRect(80, 100, 800, 480))
+        val lowered = layout(format, geometry, ScreenRect(80, 100, 800, 480))
         val newMargins = format.copy(margins = CarInsets(top = 0, bottom = 0, left = 0, right = 40))
         assertEquals(160, maxAppsDensity(lowered, newMargins))
     }
 
     @Test
     fun theAppsDensityMakesTheAppsAreaTabletSized() {
-        assertEquals(128, carLayout(format, geometry, ScreenRect(80, 0, 800, 480)).appsDensity)
+        assertEquals(128, layout(format, geometry, ScreenRect(80, 0, 800, 480)).appsDensity)
     }
 
     @Test
     fun theAppsDensityRoundsDown() {
-        assertEquals(127, carLayout(format, geometry, ScreenRect(80, 0, 800, 479)).appsDensity)
+        assertEquals(127, layout(format, geometry, ScreenRect(80, 0, 800, 479)).appsDensity)
     }
 
     @Test
     fun theAppsDensityFollowsTheShorterSideOfTheAppsArea() {
         val portrait = VideoFormat(720, 1280, 30, 240)
         val layout =
-            carLayout(
+            layout(
                 portrait,
                 carGeometry(portrait, isDriverOnRight = false),
                 ScreenRect(0, 0, 720, 1160),
@@ -223,7 +231,7 @@ class CarLayoutTest {
     fun aTabletSizedCarKeepsItsDensity() {
         val large = VideoFormat(1920, 1080, 30, 160)
         val layout =
-            carLayout(
+            layout(
                 large,
                 carGeometry(large, isDriverOnRight = false),
                 ScreenRect(80, 0, 1920, 1080),
@@ -233,13 +241,13 @@ class CarLayoutTest {
 
     @Test
     fun theAppsDensityStaysAtItsCeilingWhenTheAppsAreaAllowsMore() {
-        val layout = carLayout(format, geometry, ScreenRect(80, 0, 800, 480), maxAppsDensity = 100)
+        val layout = layout(format, geometry, ScreenRect(80, 0, 800, 480), maxAppsDensity = 100)
         assertEquals(100, layout.appsDensity)
     }
 
     @Test
     fun theAppsDensityDropsBelowItsCeilingToKeepTheTabletLayout() {
-        val layout = carLayout(format, geometry, ScreenRect(80, 40, 800, 480), maxAppsDensity = 128)
+        val layout = layout(format, geometry, ScreenRect(80, 40, 800, 480), maxAppsDensity = 128)
         assertEquals(440 * 160 / 600, layout.appsDensity)
     }
 
@@ -258,7 +266,7 @@ class CarLayoutTest {
             )
         val clusterGeometry = carGeometry(cluster, isDriverOnRight = false)
         val layout =
-            carLayout(
+            layout(
                 cluster,
                 clusterGeometry,
                 clusterGeometry.appsArea(NO_INSETS),

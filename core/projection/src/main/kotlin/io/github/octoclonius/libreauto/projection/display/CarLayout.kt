@@ -50,8 +50,8 @@ internal fun carLayout(
     format: VideoFormat,
     geometry: CarGeometry,
     apps: ScreenRect,
-    maxAppsDensity: Int = format.density,
-    forcesTabletLayout: Boolean = true,
+    maxAppsDensity: Int,
+    forcesTabletLayout: Boolean,
 ): CarLayout =
     CarLayout(
         format,

@@ -9,10 +9,11 @@ internal class ChannelSender(private val link: CarLink, val channel: Int) {
     fun send(type: Int, body: ByteArray): Boolean =
         link.send(OutgoingMessage(channel, isControl = false, type, body))
 
-    fun sendLast(type: Int, body: ByteArray): Boolean =
+    fun sendLast(type: Int, body: ByteArray) {
         link.sendLast(OutgoingMessage(channel, isControl = false, type, body))
+    }
 
-    fun sendOpenRequest(): Boolean =
+    fun sendOpenRequest() {
         link.send(
             OutgoingMessage(
                 channel,
@@ -21,4 +22,5 @@ internal class ChannelSender(private val link: CarLink, val channel: Int) {
                 channelOpenRequest(channel),
             )
         )
+    }
 }

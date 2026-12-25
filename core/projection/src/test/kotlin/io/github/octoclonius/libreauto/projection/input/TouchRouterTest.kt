@@ -25,7 +25,13 @@ class TouchRouterTest {
     private val router = TouchRouter()
 
     private fun layout(format: VideoFormat, apps: ScreenRect): CarLayout =
-        carLayout(format, carGeometry(format, isDriverOnRight = false), apps)
+        carLayout(
+            format,
+            carGeometry(format, isDriverOnRight = false),
+            apps,
+            format.density,
+            forcesTabletLayout = true,
+        )
 
     @Test
     fun aDownWhereTheSystemUiTakesTouchesGoesToItInDisplayCoordinates() {

@@ -15,7 +15,7 @@ internal interface CarScreen {
 
     fun areas(layout: CarLayout): List<ScreenRect>
 
-    fun onCarDensity(carDensity: Int?) {}
+    fun onCarDensity(carDensity: Int) {}
 
     fun onVideoFocus(isProjected: Boolean) {}
 

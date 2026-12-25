@@ -51,7 +51,8 @@ internal class CarTasks(
 
     suspend fun savedTasks(): SavedTasks = savedTasks.tasks.first()
 
-    fun listener(homePackage: String): IDisplayTaskListener {
+    fun listener(): IDisplayTaskListener {
+        val homePackage = display.home.component.packageName
         val created =
             object : IDisplayTaskListener.Stub() {
                 override fun onTasks(tasks: Array<DisplayTask>, pendingClusterTaskId: Int) {

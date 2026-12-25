@@ -37,7 +37,7 @@ internal class CarDisplay(val home: CarHome) {
     fun <T> call(action: String, block: (ICarDisplaySession) -> T): T? =
         session.value?.call(action, block)
 
-    fun onCarDensity(carDensity: Int?) {
+    fun onCarDensity(carDensity: Int) {
         _carDensity.value = carDensity
     }
 

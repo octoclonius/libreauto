@@ -5,7 +5,6 @@ import io.github.octoclonius.libreauto.privileged.api.AudioFocusHolder
 import io.github.octoclonius.libreauto.privileged.api.AudioPlayer
 import io.github.octoclonius.libreauto.protocol.control.AudioFocusRequestType
 import io.github.octoclonius.libreauto.protocol.control.AudioFocusState
-import io.github.octoclonius.libreauto.protocol.media.AudioType
 
 internal class FocusNegotiation {
 
@@ -118,13 +117,13 @@ internal class FocusNegotiation {
         }
 }
 
-internal fun isStreamAllowed(audioType: Int, carState: Int?): Boolean =
+internal fun isStreamAllowed(audio: DivertedAudio, carState: Int?): Boolean =
     when (carState) {
         AudioFocusState.GAIN,
         AudioFocusState.GAIN_TRANSIENT,
         AudioFocusState.LOSS_TRANSIENT_CAN_DUCK -> true
-        AudioFocusState.GAIN_MEDIA_ONLY -> audioType == AudioType.MEDIA
-        AudioFocusState.GAIN_TRANSIENT_GUIDANCE_ONLY -> audioType == AudioType.GUIDANCE
+        AudioFocusState.GAIN_MEDIA_ONLY -> audio == DivertedAudio.Media
+        AudioFocusState.GAIN_TRANSIENT_GUIDANCE_ONLY -> audio == DivertedAudio.Guidance
         else -> false
     }
 

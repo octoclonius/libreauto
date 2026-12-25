@@ -2,19 +2,17 @@ package io.github.octoclonius.libreauto.protocol.input
 
 import io.github.octoclonius.libreauto.protocol.control.DEFAULT_DISPLAY_ID
 import io.github.octoclonius.libreauto.protocol.control.ServiceDiscoveryResponse
+import io.github.octoclonius.libreauto.protocol.control.channel
 import java.io.IOException
 
 class InputSource(val channel: Int, val keycodes: List<Int>)
 
-fun inputSource(response: ServiceDiscoveryResponse, displayId: Int): InputSource? {
-    val service =
-        response.services.firstOrNull {
-            val source = it.input_source_service
-            source != null && (source.display_id ?: DEFAULT_DISPLAY_ID) == displayId
-        } ?: return null
-    val channel = service.id ?: return null
-    return InputSource(channel, service.input_source_service?.keycodes.orEmpty())
-}
+fun inputSource(response: ServiceDiscoveryResponse, displayId: Int): InputSource? =
+    response.services.firstNotNullOfOrNull { service ->
+        service.input_source_service
+            ?.takeIf { (it.display_id ?: DEFAULT_DISPLAY_ID) == displayId }
+            ?.let { InputSource(service.channel, it.keycodes) }
+    }
 
 fun inputBindingRequest(keycodes: List<Int>): ByteArray =
     InputBindingRequest(keycodes = keycodes).encode()

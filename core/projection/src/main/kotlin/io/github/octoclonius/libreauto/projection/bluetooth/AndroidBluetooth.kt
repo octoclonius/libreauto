@@ -1,5 +1,6 @@
 package io.github.octoclonius.libreauto.projection.bluetooth
 
+import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothHeadset
@@ -133,25 +134,17 @@ internal class AndroidBluetooth(
         )
     }
 
+    @SuppressLint("MissingPermission")
     fun state(): PhoneBluetoothState {
         val device = adapter?.getRemoteDevice(carAddress)
         val proxy = headset
-        return try {
-            PhoneBluetoothState(
-                isProfileReady = proxy != null,
-                bondState = device?.bondState ?: BluetoothDevice.BOND_NONE,
-                handsFreeState =
-                    if (proxy != null && device != null) proxy.getConnectionState(device)
-                    else BluetoothProfile.STATE_DISCONNECTED,
-            )
-        } catch (e: SecurityException) {
-            Log.w(TAG, "LibreAuto may not read the car's Bluetooth state", e)
-            PhoneBluetoothState(
-                isProfileReady = false,
-                bondState = BluetoothDevice.BOND_NONE,
-                handsFreeState = BluetoothProfile.STATE_DISCONNECTED,
-            )
-        }
+        return PhoneBluetoothState(
+            isProfileReady = proxy != null,
+            bondState = device?.bondState ?: BluetoothDevice.BOND_NONE,
+            handsFreeState =
+                if (proxy != null && device != null) proxy.getConnectionState(device)
+                else BluetoothProfile.STATE_DISCONNECTED,
+        )
     }
 
     fun requestProfile() {

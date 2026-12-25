@@ -10,7 +10,6 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.net.LocalServerSocket
 import android.net.LocalSocket
-import android.net.LocalSocketAddress
 import android.os.IBinder
 import android.os.Process
 import android.util.Log
@@ -37,27 +36,14 @@ class DebugCarService : Service() {
         }
     }
 
-    @Volatile private var server: LocalServerSocket? = null
-
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    override fun onCreate() {
+        super.onCreate()
         startForeground(
             NOTIFICATION_ID,
             notification(),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE,
         )
-        if (server == null) listen()
-        return START_NOT_STICKY
-    }
-
-    override fun onBind(intent: Intent?): IBinder? = null
-
-    override fun onDestroy() {
-        server?.let(::stopListening)
-        super.onDestroy()
-    }
-
-    private fun listen() {
-        val socket =
+        val server =
             try {
                 LocalServerSocket(SOCKET_NAME)
             } catch (e: IOException) {
@@ -65,22 +51,25 @@ class DebugCarService : Service() {
                 stopSelf()
                 return
             }
-        server = socket
-        thread(isDaemon = true, name = "debug-car") { acceptAll(socket) }
+        thread(isDaemon = true, name = "debug-car") { acceptAll(server) }
         Log.i(TAG, "Listening on @$SOCKET_NAME")
     }
 
-    private fun acceptAll(socket: LocalServerSocket) {
-        while (server === socket) {
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_NOT_STICKY
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    private fun acceptAll(server: LocalServerSocket) {
+        while (true) {
             val client =
                 try {
-                    socket.accept()
+                    server.accept()
                 } catch (e: IOException) {
-                    if (server === socket) Log.e(TAG, "Accept on @$SOCKET_NAME failed", e)
-                    break
+                    Log.e(TAG, "Accept on @$SOCKET_NAME failed", e)
+                    return
                 }
             try {
-                client.use { if (server === socket) accept(it) }
+                client.use(::accept)
             } catch (e: IOException) {
                 Log.w(TAG, "Connection on @$SOCKET_NAME failed", e)
             }
@@ -107,17 +96,6 @@ class DebugCarService : Service() {
                 step("Shutting down the output to the car") { socket.shutdownOutput() }
             }
         }
-    }
-
-    private fun stopListening(socket: LocalServerSocket) {
-        server = null
-        closeAll(TAG) {
-            step("Waking the accept loop") {
-                LocalSocket().use { it.connect(LocalSocketAddress(SOCKET_NAME)) }
-            }
-            step("Closing @$SOCKET_NAME") { socket.close() }
-        }
-        Log.i(TAG, "Stopped listening on @$SOCKET_NAME")
     }
 
     private fun notification(): Notification {

@@ -2,6 +2,7 @@ package io.github.octoclonius.libreauto.protocol.bluetooth
 
 import io.github.octoclonius.libreauto.protocol.control.ProtocolVersion
 import io.github.octoclonius.libreauto.protocol.control.ServiceDiscoveryResponse
+import io.github.octoclonius.libreauto.protocol.control.channel
 import java.io.IOException
 
 object BluetoothPairingMethod {
@@ -17,15 +18,14 @@ class CarBluetooth(val channel: Int, val carAddress: String, val pairingMethod: 
 class PairingResponse(val status: Int?, val isAlreadyPaired: Boolean)
 
 fun carBluetooth(response: ServiceDiscoveryResponse): CarBluetooth? {
-    for (service in response.services) {
-        val bluetooth = service.bluetooth_service ?: continue
-        val channel = service.id ?: continue
-        val address = bluetooth.car_address?.takeIf { it.isNotEmpty() && it != SKIPPED_ADDRESS }
-        val method = pairingMethod(bluetooth.supported_pairing_methods)
-        if (address == null || method == null) return null
-        return CarBluetooth(channel, address, method)
-    }
-    return null
+    val (channel, bluetooth) =
+        response.services.firstNotNullOfOrNull { service ->
+            service.bluetooth_service?.let { service.channel to it }
+        } ?: return null
+    val address =
+        bluetooth.car_address?.takeIf { it.isNotEmpty() && it != SKIPPED_ADDRESS } ?: return null
+    val method = pairingMethod(bluetooth.supported_pairing_methods) ?: return null
+    return CarBluetooth(channel, address, method)
 }
 
 private fun pairingMethod(methods: List<Int>): Int? =

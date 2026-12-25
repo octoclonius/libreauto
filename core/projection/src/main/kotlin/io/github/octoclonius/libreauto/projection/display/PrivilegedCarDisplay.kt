@@ -49,7 +49,7 @@ internal class PrivilegedCarDisplay(
 
     private suspend fun show(service: IPrivilegedService) {
         val saved = carTasks.savedTasks()
-        val listener = carTasks.listener(carDisplay.home.component.packageName)
+        val listener = carTasks.listener()
         val session = create(service, saved, listener)
         if (session == null) {
             carTasks.onReleased(listener)

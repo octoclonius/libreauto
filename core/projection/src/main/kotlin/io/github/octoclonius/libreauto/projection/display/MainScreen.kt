@@ -29,7 +29,7 @@ internal class MainScreen(
 
     override fun areas(layout: CarLayout): List<ScreenRect> = listOf(layout.apps, layout.systemUi)
 
-    override fun onCarDensity(carDensity: Int?) {
+    override fun onCarDensity(carDensity: Int) {
         displays.car.onCarDensity(carDensity)
     }
 

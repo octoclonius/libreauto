@@ -26,6 +26,7 @@ internal class AudioChannel(
         private const val TAG = "AudioChannel"
     }
 
+    private val audio = DivertedAudio.entries.first { it.audioType == sink.audioType }
     private val state = MutableStateFlow<AudioChannelState>(AudioChannelState.SettingUp)
 
     suspend fun awaitStream(): AudioStream? =
@@ -35,8 +36,7 @@ internal class AudioChannel(
         sender.send(MediaMessageType.SETUP_REQUEST, audioSetupRequest(sink.codec))
         Log.i(
             TAG,
-            "Requested the setup of audio type ${sink.audioType} on channel $channel in " +
-                "${sink.codec}",
+            "Requested the setup of $audio audio on channel $channel in ${sink.codec}",
         )
     }
 
@@ -87,7 +87,7 @@ internal class AudioChannel(
             AudioChannelState.Ready(
                 AudioStream(
                     channel,
-                    sink.audioType,
+                    audio,
                     sink.codec,
                     config,
                     maxUnacked,

@@ -9,6 +9,8 @@ import io.github.octoclonius.libreauto.car.api.CarGeometry
 import io.github.octoclonius.libreauto.car.api.CarStatusBar
 import io.github.octoclonius.libreauto.car.api.ICarSystemUiService
 import io.github.octoclonius.libreauto.car.api.ScreenInsets
+import io.github.octoclonius.libreauto.car.api.height
+import io.github.octoclonius.libreauto.car.api.width
 import io.github.octoclonius.libreauto.projection.call
 import io.github.octoclonius.libreauto.projection.display.CarDisplays
 import io.github.octoclonius.libreauto.projection.roles.CarSystemUiRepository.CarSystemUi
@@ -109,16 +111,16 @@ internal class CarSystemUiConnection(
                 state == null -> service.call(peer, "detach its surface") { it.detachSurface() }
                 state.surface == attached ->
                     service.call(peer, "take the layout") {
-                        it.onLayoutChanged(state.geometry, state.apps)
+                        it.onLayoutChanged(state.layout.geometry, state.layout.apps)
                     }
                 else ->
                     service.call(peer, "attach its surface") {
                         it.attachSurface(
                             state.surface,
-                            state.width,
-                            state.height,
-                            state.geometry,
-                            state.apps,
+                            state.layout.systemUi.width,
+                            state.layout.systemUi.height,
+                            state.layout.geometry,
+                            state.layout.apps,
                         )
                     }
             }
