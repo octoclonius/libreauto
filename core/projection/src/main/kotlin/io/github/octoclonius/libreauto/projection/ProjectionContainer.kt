@@ -2,13 +2,13 @@ package io.github.octoclonius.libreauto.projection
 
 import android.content.ComponentName
 import android.content.Context
+import io.github.octoclonius.libreauto.projection.calls.CallAccess
 import io.github.octoclonius.libreauto.projection.calls.PhoneCalls
 import io.github.octoclonius.libreauto.projection.certificate.CertificateRepository
 import io.github.octoclonius.libreauto.projection.media.MediaResumption
 import io.github.octoclonius.libreauto.projection.permissions.PermissionsRepository
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.projection.roles.CarLauncherRepository
-import io.github.octoclonius.libreauto.projection.roles.CarSystemUiCallAccess
 import io.github.octoclonius.libreauto.projection.roles.CarSystemUiRepository
 import io.github.octoclonius.libreauto.projection.tasks.SavedTasksRepository
 import kotlinx.coroutines.CoroutineScope
@@ -22,26 +22,18 @@ class ProjectionContainer(
 
     val privilegedServiceConnection =
         PrivilegedServiceConnection(context, privilegedService, applicationScope)
-    val carSessionHolder = CarSessionHolder()
     val permissionsRepository = PermissionsRepository(context, applicationScope)
-    val phoneCalls = PhoneCalls(context, privilegedServiceConnection, applicationScope)
     val certificateRepository = CertificateRepository(context, applicationScope)
     val carLauncherRepository = CarLauncherRepository(context, applicationScope)
     val carSystemUiRepository = CarSystemUiRepository(context, applicationScope)
-    val carSystemUiCallAccess =
-        CarSystemUiCallAccess(
-            context,
-            privilegedServiceConnection,
-            carSystemUiRepository,
-            carSessionHolder,
-            applicationScope,
-        )
+    internal val phoneCalls = PhoneCalls(context, applicationScope)
+    private val callAccess =
+        CallAccess(context, privilegedServiceConnection, carSystemUiRepository, applicationScope)
     private val savedTasksRepository = SavedTasksRepository(context, applicationScope)
     private val mediaResumption = MediaResumption(context, applicationScope)
 
-    internal fun carConnection(): CarConnection =
+    val carConnection =
         CarConnection(
-            carSessionHolder,
             certificateRepository,
             carLauncherRepository,
             carSystemUiRepository,
@@ -61,6 +53,11 @@ class ProjectionContainer(
                 Dispatchers.IO.limitedParallelism(1),
             )
         }
+
+    fun start() {
+        privilegedServiceConnection.start()
+        callAccess.start()
+    }
 
     interface Provider {
         val projectionContainer: ProjectionContainer

@@ -1,5 +1,7 @@
 package io.github.octoclonius.libreauto.projection.privileged
 
+import io.github.octoclonius.libreauto.privileged.api.IPrivilegedService
+
 sealed interface PrivilegedServiceState {
     data object Stopped : PrivilegedServiceState
 
@@ -7,7 +9,8 @@ sealed interface PrivilegedServiceState {
 
     data object Connecting : PrivilegedServiceState
 
-    data object Running : PrivilegedServiceState
+    class Running internal constructor(internal val service: IPrivilegedService) :
+        PrivilegedServiceState
 
     data class Failed(val reason: Reason) : PrivilegedServiceState {
         sealed interface Reason {

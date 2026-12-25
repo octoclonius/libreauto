@@ -20,7 +20,7 @@ internal fun PrivilegedServiceRow(
                 PrivilegedServiceState.PermissionNeeded ->
                     stringResource(R.string.porter_permission_needed)
                 PrivilegedServiceState.Connecting -> stringResource(R.string.porter_connecting)
-                PrivilegedServiceState.Running -> stringResource(R.string.porter_running)
+                is PrivilegedServiceState.Running -> stringResource(R.string.porter_running)
                 is Failed ->
                     when (val reason = state.reason) {
                         Failed.Reason.PermissionDenied ->

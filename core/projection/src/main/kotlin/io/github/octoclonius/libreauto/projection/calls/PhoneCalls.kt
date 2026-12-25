@@ -4,14 +4,11 @@ import android.content.Context
 import android.telecom.Call
 import android.telecom.VideoProfile
 import android.util.Log
-import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
-import io.github.octoclonius.libreauto.projection.privileged.call
 import io.github.octoclonius.libreauto.telecom.DoNotDisturbCalls
 import io.github.octoclonius.libreauto.telecom.ONGOING_CALL_STATES
 import io.github.octoclonius.libreauto.telecom.isInCall
 import io.github.octoclonius.libreauto.telecom.isRinging
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,17 +18,12 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class PhoneCalls(
-    context: Context,
-    private val privileged: PrivilegedServiceConnection,
-    private val externalScope: CoroutineScope,
-) {
+internal class PhoneCalls(context: Context, private val externalScope: CoroutineScope) {
 
     companion object {
         private const val TAG = "PhoneCalls"
     }
 
-    private val appPackage = context.packageName
     private val telecomCalls = LinkedHashSet<Call>()
     private val doNotDisturb = DoNotDisturbCalls(context, TAG)
 
@@ -43,15 +35,7 @@ class PhoneCalls(
 
     private val _statusChanges =
         MutableSharedFlow<PhoneCallsSnapshot>(extraBufferCapacity = Channel.UNLIMITED)
-    internal val statusChanges: SharedFlow<PhoneCallsSnapshot> = _statusChanges.asSharedFlow()
-
-    fun start() {
-        externalScope.launch(Dispatchers.IO) {
-            privileged.service.collect { service ->
-                service?.call("allow the phone's calls") { it.allowCallAccess(appPackage) }
-            }
-        }
-    }
+    val statusChanges: SharedFlow<PhoneCallsSnapshot> = _statusChanges.asSharedFlow()
 
     fun acceptRingingCall() {
         externalScope.launch {
@@ -83,46 +67,46 @@ class PhoneCalls(
         }
     }
 
-    internal fun onCallAdded(call: Call) {
+    fun onCallAdded(call: Call) {
         telecomCalls += call
         doNotDisturb.onCallAdded(call)
         publish()
         reportStatusChange(isHidden(call))
     }
 
-    internal fun onCallRemoved(call: Call) {
+    fun onCallRemoved(call: Call) {
         val isHidden = isHidden(call)
         telecomCalls -= call
         publish()
         reportStatusChange(isHidden)
     }
 
-    internal fun onStateChanged(call: Call) {
+    fun onStateChanged(call: Call) {
         publish()
         reportStatusChange(isHidden(call))
     }
 
-    internal fun onCallChanged() {
+    fun onCallChanged() {
         publish()
     }
 
-    internal fun onMuteChanged(isMuted: Boolean) {
+    fun onMuteChanged(isMuted: Boolean) {
         if (isMuted == this.isMuted) return
         this.isMuted = isMuted
         reportAgain()
     }
 
-    internal fun onUnbound() {
+    fun onUnbound() {
         telecomCalls.clear()
         isMuted = false
         publish()
     }
 
-    internal fun reportAgain() {
+    fun reportAgain() {
         externalScope.launch { if (calls.isNotEmpty()) _statusChanges.tryEmit(snapshot()) }
     }
 
-    internal fun snapshot(): PhoneCallsSnapshot =
+    fun snapshot(): PhoneCallsSnapshot =
         PhoneCallsSnapshot(calls, isMuted, System.currentTimeMillis())
 
     private fun topLevelCall(pick: (List<Int>) -> Int?): Call? {

@@ -19,7 +19,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.nullable
@@ -48,23 +47,16 @@ internal constructor(
 
     protected val packageManager: PackageManager = context.packageManager
     private val dataStore = jsonDataStore(context, name, PackageChoice.serializer().nullable, null)
-    private val selection: Flow<PackageChoice?> = dataStore.data
     private val libreAutoSigner by lazy { packageManager.signer(context.packageName) }
-    private val packageTriggers: Flow<Unit> = packageTriggers(context)
 
     val holder: Flow<Holder<T>?> =
-        combine(selection, packageTriggers) { selected, _ ->
-                selected?.let(::holderOrNull) ?: defaultHolder()
+        combine(dataStore.data, packageTriggers(context)) { selected, _ ->
+                val chosen = selected?.let(::holderOrNull)
+                if (selected != null && chosen == null) forget(selected)
+                chosen ?: defaultHolder()
             }
             .distinctUntilChanged()
             .flowOn(Dispatchers.IO)
-
-    fun start() {
-        externalScope.launch(Dispatchers.IO) {
-            combine(selection, packageTriggers) { selected, _ -> selected }
-                .collect { if (it != null && holderOrNull(it) == null) forget(it) }
-        }
-    }
 
     suspend fun options(): List<PackageOption> {
         val chosen = holder.first()?.component?.choice?.packageName

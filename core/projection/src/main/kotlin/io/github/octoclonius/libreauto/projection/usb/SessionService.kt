@@ -117,7 +117,7 @@ internal class SessionService : Service() {
 
     private suspend fun serve(accessory: UsbAccessory) {
         val transport = open(accessory) ?: return
-        val isLost = projectionContainer.carConnection().run(transport)
+        val isLost = projectionContainer.carConnection.run(transport)
         currentCoroutineContext().ensureActive()
         if (isLost) leaveAccessoryMode()
     }
