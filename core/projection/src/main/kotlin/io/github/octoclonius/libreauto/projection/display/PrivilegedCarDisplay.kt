@@ -14,8 +14,8 @@ import io.github.octoclonius.libreauto.projection.tasks.SavedTasks
 import java.io.Closeable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
@@ -31,76 +31,73 @@ internal class PrivilegedCarDisplay(
         private const val TAG = "PrivilegedCarDisplay"
     }
 
-    private val scope = CoroutineScope(Dispatchers.IO)
     private val lock = Any()
-    private var current: CreatedDisplay? = null
-
-    fun start() {
-        scope.launch { privileged.service.collect(::follow) }
-    }
+    private val job =
+        CoroutineScope(Dispatchers.IO).launch { privileged.whileRunning("car display", ::show) }
 
     override fun close() {
-        runBlocking { scope.coroutineContext.job.cancelAndJoin() }
-        synchronized(lock) { release() }
+        runBlocking { job.cancelAndJoin() }
     }
 
     fun resize(layout: CarLayout) {
         synchronized(lock) {
             this.layout = layout
-            val display = current ?: return
-            display.session.call("resize the car display") { it.resize(layout.appsSize) } ?: return
+            carDisplay.call("resize the car display") { it.resize(layout.appsSize) } ?: return
             Log.i(TAG, "Resized the car display to ${layout.appsSize}")
         }
     }
 
-    private suspend fun follow(service: IPrivilegedService?) {
-        if (service == null) Log.i(TAG, "No car display while the privileged service isn't running")
+    private suspend fun show(service: IPrivilegedService) {
         val saved = carTasks.savedTasks()
-        synchronized(lock) {
-            release()
-            current = service?.let { create(it, saved) }
-        }
-    }
-
-    private fun create(service: IPrivilegedService, saved: SavedTasks): CreatedDisplay? {
-        val home = carDisplay.home.component
-        val listener = carTasks.listener(home.packageName)
-        val savedTasks =
-            saved.tasks.map {
-                DisplayTask(it.taskId, it.packageName, it.taskId == saved.clusterTaskId)
-            }
-        val created =
-            service.call("create the car display") {
-                it.createDisplay(
-                    surface,
-                    layout.appsSize,
-                    home,
-                    carTasks.systemUiPackage,
-                    savedTasks.toTypedArray(),
-                    saved.frontTaskId ?: NO_TASK,
-                    listener,
-                )
-            }
-        if (created == null) {
+        val listener = carTasks.listener(carDisplay.home.component.packageName)
+        val session = create(service, saved, listener)
+        if (session == null) {
             carTasks.onReleased(listener)
-            return null
+            return
         }
-        Log.i(
-            TAG,
-            "The privileged service created the car display; tasks to bring back: $savedTasks",
-        )
-        carDisplay.onCreated(created)
-        return CreatedDisplay(created, listener)
+        try {
+            awaitCancellation()
+        } finally {
+            release(session, listener)
+        }
     }
 
-    private fun release() {
-        val released = current ?: return
-        current = null
-        carDisplay.onReleased()
-        carTasks.onReleased(released.listener)
-        released.session.call("release the car display") { it.release() } ?: return
-        Log.i(TAG, "Released the car display")
+    private fun create(
+        service: IPrivilegedService,
+        saved: SavedTasks,
+        listener: IDisplayTaskListener,
+    ): ICarDisplaySession? =
+        synchronized(lock) {
+            val savedTasks =
+                saved.tasks.map {
+                    DisplayTask(it.taskId, it.packageName, it.taskId == saved.clusterTaskId)
+                }
+            val session =
+                service.call("create the car display") {
+                    it.createDisplay(
+                        surface,
+                        layout.appsSize,
+                        carDisplay.home.component,
+                        carTasks.systemUiPackage,
+                        savedTasks.toTypedArray(),
+                        saved.frontTaskId ?: NO_TASK,
+                        listener,
+                    )
+                } ?: return null
+            Log.i(
+                TAG,
+                "The privileged service created the car display; tasks to bring back: $savedTasks",
+            )
+            carDisplay.onCreated(session)
+            session
+        }
+
+    private fun release(session: ICarDisplaySession, listener: IDisplayTaskListener) {
+        synchronized(lock) {
+            carDisplay.onReleased()
+            carTasks.onReleased(listener)
+            session.call("release the car display") { it.release() } ?: return
+            Log.i(TAG, "Released the car display")
+        }
     }
 }
-
-private class CreatedDisplay(val session: ICarDisplaySession, val listener: IDisplayTaskListener)

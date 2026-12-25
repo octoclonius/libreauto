@@ -6,21 +6,16 @@ import io.github.octoclonius.libreauto.car.api.ScreenInsets
 import io.github.octoclonius.libreauto.car.api.ScreenRect
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
 import io.github.octoclonius.libreauto.projection.video.VideoCompositor
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 
 internal class ClusterScreen(
     private val displays: CarDisplays,
     private val tasks: CarTasks,
-    private val scope: CoroutineScope,
     private val blankActivity: PendingIntent,
 ) : CarScreen {
 
     private var display: PrivilegedClusterDisplay? = null
-    private var showJob: Job? = null
 
     override val requestsVideoFocus = false
 
@@ -36,14 +31,13 @@ internal class ClusterScreen(
 
     override fun attach(compositor: VideoCompositor, layout: CarLayout) {
         val input = compositor.inputs.single()
-        showJob = scope.launch {
-            tasks.state
-                .map { state -> state.tasks.any { it.isOnCluster } }
-                .distinctUntilChanged()
-                .collect { compositor.setShown(input, it) }
-        }
         display =
-            PrivilegedClusterDisplay(input, layout, displays.car, blankActivity).also { it.start() }
+            PrivilegedClusterDisplay(input, layout, displays.car, blankActivity) {
+                tasks.state
+                    .map { state -> state.tasks.any { it.isOnCluster } }
+                    .distinctUntilChanged()
+                    .collect { compositor.setShown(input, it) }
+            }
     }
 
     override fun resize(layout: CarLayout) {
@@ -51,8 +45,6 @@ internal class ClusterScreen(
     }
 
     override fun detach() {
-        showJob?.cancel()
-        showJob = null
         display?.close()
         display = null
     }

@@ -215,8 +215,7 @@ internal class CarSession(
             Log.w(TAG, "The phone can't encode any of the cluster's video configs ${sink.configs}")
             return
         }
-        val screen =
-            ClusterScreen(displays, tasks, scope, ClusterBlankActivity.pendingIntent(context))
+        val screen = ClusterScreen(displays, tasks, ClusterBlankActivity.pendingIntent(context))
         open(videoChannel(sink, codec, screen))
     }
 

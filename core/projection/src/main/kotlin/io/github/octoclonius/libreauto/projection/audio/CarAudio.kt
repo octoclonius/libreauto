@@ -20,6 +20,7 @@ import io.github.octoclonius.libreauto.protocol.control.parseAudioFocusNotificat
 import io.github.octoclonius.libreauto.protocol.media.AudioType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -43,7 +44,7 @@ internal class CarAudio(
     private var channels: List<AudioChannel> = emptyList()
     private var streaming: List<AudioChannel> = emptyList()
     private var microphone: MicrophoneChannel? = null
-    private var privilegedAudio: PrivilegedAudio? = null
+    private var privilegedAudioJob: Job? = null
     private var isMediaDiverted = false
     private var isMediaResumed = false
     private var isMediaPlaying = false
@@ -85,8 +86,7 @@ internal class CarAudio(
         if (pauseMedia()) delay(BECOMING_NOISY_DELAY_MILLIS)
         isClosed = true
         closeAll(TAG) {
-            step("Stopping the diverted audio") { privilegedAudio?.close() }
-            privilegedAudio = null
+            step("Stopping the diverted audio") { privilegedAudioJob?.cancelAndJoin() }
             for (channel in channels) {
                 step("Closing the audio channel ${channel.channel}") { channel.close() }
             }
@@ -100,7 +100,7 @@ internal class CarAudio(
     }
 
     fun onChannelSettled() {
-        if (privilegedAudio != null || !channels.all(AudioChannel::isSettled)) return
+        if (privilegedAudioJob != null || !channels.all(AudioChannel::isSettled)) return
         if (microphone?.isOpening == true) return
         streaming = channels.filter { it.ready != null }
         if (streaming.isEmpty()) {
@@ -117,17 +117,16 @@ internal class CarAudio(
             AudioOutput(channel.usages, config.sampleRate, config.channelCount)
         }
         isMediaDiverted = streaming.any { it.audioType == AudioType.MEDIA }
-        privilegedAudio =
+        val privilegedAudio =
             PrivilegedAudio(
-                    privileged,
-                    scope,
-                    outputs,
-                    input,
-                    ::onPipes,
-                    ::onActivity,
-                    ::onMicrophoneActivity,
-                )
-                .also(PrivilegedAudio::start)
+                privileged,
+                outputs,
+                input,
+                ::onPipes,
+                ::onActivity,
+                ::onMicrophoneActivity,
+            )
+        privilegedAudioJob = scope.launch { privilegedAudio.run() }
     }
 
     private fun pauseMedia(): Boolean {

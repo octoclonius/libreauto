@@ -7,19 +7,15 @@ import io.github.octoclonius.libreauto.privileged.api.AudioInput
 import io.github.octoclonius.libreauto.privileged.api.AudioOutput
 import io.github.octoclonius.libreauto.privileged.api.AudioPlayer
 import io.github.octoclonius.libreauto.privileged.api.IAudioActivityListener
-import io.github.octoclonius.libreauto.privileged.api.ICarAudioSession
 import io.github.octoclonius.libreauto.privileged.api.IPrivilegedService
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.projection.privileged.call
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.withContext
 
 internal class PrivilegedAudio(
     private val privileged: PrivilegedServiceConnection,
-    private val scope: CoroutineScope,
     private val outputs: List<AudioOutput>,
     private val input: AudioInput?,
     private val onPipes:
@@ -32,8 +28,6 @@ internal class PrivilegedAudio(
         private const val TAG = "PrivilegedAudio"
     }
 
-    private var followJob: Job? = null
-    private var session: ICarAudioSession? = null
     private val listener =
         object : IAudioActivityListener.Stub() {
             override fun onAudioActivity(
@@ -48,40 +42,37 @@ internal class PrivilegedAudio(
             }
         }
 
-    fun start() {
-        followJob = scope.launch(Dispatchers.IO) { privileged.service.collect(::follow) }
-    }
-
-    suspend fun close() {
-        followJob?.cancelAndJoin()
-        stop()
-    }
-
-    private fun follow(service: IPrivilegedService?) {
-        stop()
-        onActivity(emptyList(), emptyList())
-        onMicrophoneActivity(false)
-        if (service == null) {
-            Log.i(TAG, "No audio for the car while the privileged service isn't running")
-            return
+    suspend fun run() {
+        withContext(Dispatchers.IO) {
+            privileged.whileRunning("audio for the car") { service ->
+                try {
+                    divert(service)
+                } finally {
+                    onActivity(emptyList(), emptyList())
+                    onMicrophoneActivity(false)
+                }
+            }
         }
-        val started =
+    }
+
+    private suspend fun divert(service: IPrivilegedService) {
+        val session =
             service.call("divert audio to the car") {
                 it.startAudio(outputs.toTypedArray(), input, listener)
             } ?: return
-        session = started
-        val (outputPipes, inputPipe) =
-            started.call("take the car audio's pipes") { it.outputPipes to it.inputPipe } ?: return
-        Log.i(
-            TAG,
-            "The privileged service diverts ${outputs.size} outputs to the car" +
-                if (input != null) " and injects its microphone" else "",
-        )
-        onPipes(outputPipes.toList(), inputPipe)
-    }
-
-    private fun stop() {
-        session?.call("stop the car audio") { it.stop() }
-        session = null
+        try {
+            val (outputPipes, inputPipe) =
+                session.call("take the car audio's pipes") { it.outputPipes to it.inputPipe }
+                    ?: return
+            Log.i(
+                TAG,
+                "The privileged service diverts ${outputs.size} outputs to the car" +
+                    if (input != null) " and injects its microphone" else "",
+            )
+            onPipes(outputPipes.toList(), inputPipe)
+            awaitCancellation()
+        } finally {
+            session.call("stop the car audio") { it.stop() }
+        }
     }
 }
