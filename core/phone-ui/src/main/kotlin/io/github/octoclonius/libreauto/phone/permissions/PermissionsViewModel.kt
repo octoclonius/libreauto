@@ -10,7 +10,7 @@ import io.github.octoclonius.libreauto.projection.permissions.PermissionsState
 import io.github.octoclonius.libreauto.projection.projectionContainer
 import kotlinx.coroutines.flow.StateFlow
 
-internal class PermissionsViewModel(private val permissions: PermissionsRepository) : ViewModel() {
+internal class PermissionsViewModel(permissions: PermissionsRepository) : ViewModel() {
 
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
@@ -23,8 +23,4 @@ internal class PermissionsViewModel(private val permissions: PermissionsReposito
     }
 
     val uiState: StateFlow<PermissionsState> = permissions.state
-
-    fun refresh() {
-        permissions.refresh()
-    }
 }

@@ -12,9 +12,10 @@ import android.provider.Settings
 import android.telephony.SubscriptionManager
 import android.telephony.TelephonyCallback
 import android.telephony.TelephonyManager
+import io.github.octoclonius.libreauto.permissions.isGranted
+import io.github.octoclonius.libreauto.permissions.permissionTriggers
 import io.github.octoclonius.libreauto.systemui.broadcastTriggers
 import io.github.octoclonius.libreauto.systemui.globalSettingTriggers
-import io.github.octoclonius.libreauto.systemui.isGranted
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -72,6 +73,7 @@ internal class PhoneSettingsRepository(private val context: Context) {
                 LocationManager.MODE_CHANGED_ACTION,
             ),
             globalSettingTriggers(context.contentResolver, Settings.Global.BLUETOOTH_ON),
+            permissionTriggers(context, Manifest.permission.BLUETOOTH_CONNECT),
             if (telephony == null) emptyFlow() else mobileDataTriggers(telephony),
         )
 
