@@ -24,15 +24,12 @@ internal class SystemUiSession(
     private val carUi =
         CarUi(
             context,
+            container,
             this,
             isOnScreen,
             screen,
             tasks,
             isClusterProjected,
-            container.phoneSettingsRepository,
-            container.railOrderRepository,
-            container.notificationRepository,
-            container.callRepository,
         )
 
     init {
@@ -45,7 +42,7 @@ internal class SystemUiSession(
 
     override fun onCreateView(context: Context): View {
         isOnScreen.value = true
-        return ComposeView(context).apply { setContent { CarTheme { carUi.Content() } } }
+        return ComposeView(context).apply { setContent { CarTheme { SystemUi(carUi) } } }
     }
 
     override fun onDestroyView() {

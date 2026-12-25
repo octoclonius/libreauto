@@ -70,6 +70,7 @@ import io.github.octoclonius.libreauto.car.designsystem.theme.CarSpacing
 import io.github.octoclonius.libreauto.systemui.R
 import io.github.octoclonius.libreauto.systemui.RAIL_THICKNESS_DP
 import io.github.octoclonius.libreauto.systemui.RailSide
+import io.github.octoclonius.libreauto.systemui.SystemUiLayout
 
 internal val RAIL_ICON_SIZE = 48.dp
 private val RAIL_THICKNESS = RAIL_THICKNESS_DP.dp
@@ -112,18 +113,13 @@ private val CELLULAR_ICONS =
 
 @Composable
 internal fun Rail(
-    side: RailSide,
-    isDriverOnRight: Boolean,
+    state: RailState,
+    layout: SystemUiLayout,
     carStatusBar: CarStatusBar,
-    isCallUnderWay: Boolean,
-    apps: List<RailApp>,
-    closingTaskId: Int?,
-    isAppInFront: Boolean,
     actions: RailActions,
-    onCancelClose: () -> Unit,
-    onShownCount: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val uiState by state.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val clock by remember(context) { phoneClock(context) }.collectAsStateWithLifecycle(null)
     val battery by remember(context) { phoneBattery(context) }.collectAsStateWithLifecycle(null)
@@ -136,16 +132,16 @@ internal fun Rail(
             wifiLevel = connectivity.wifiLevel,
             cellular = connectivity.cellular.takeUnless { carStatusBar.isPhoneSignalShown },
             battery = battery.takeUnless { carStatusBar.isBatteryShown },
-            isCallUnderWay = isCallUnderWay,
+            isCallUnderWay = uiState.isCallUnderWay,
         )
     var railCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var closeBounds by remember { mutableStateOf<Rect?>(null) }
-    val isClosing by rememberUpdatedState(closingTaskId != null)
+    val isClosing by rememberUpdatedState(uiState.closingTaskId != null)
     val slots: @Composable (Int, DpSize) -> Unit = { count, size ->
-        apps.take(count).forEach { app ->
+        uiState.apps.take(count).forEach { app ->
             AppSlot(
                 app,
-                isClosing = app.task.taskId == closingTaskId,
+                isClosing = app.task.taskId == uiState.closingTaskId,
                 size = size,
                 onClick = { actions.onAppClick(app.task) },
                 onLongClick = { actions.onAppLongClick(app.task) },
@@ -155,29 +151,36 @@ internal fun Rail(
         }
     }
     val button: @Composable (Modifier) -> Unit = {
-        RailButton(isAppInFront, actions::onAppsButton, it)
+        RailButton(uiState.isAppInFront, actions::onAppsButton, it)
     }
     Surface(
         modifier
             .onPlaced { railCoordinates = it }
-            .dismissOnTouchDown(onCancelClose) { position ->
+            .dismissOnTouchDown(state::cancelClosing) { position ->
                 val isOnClose =
                     railCoordinates?.let { closeBounds?.contains(it.localToRoot(position)) } == true
                 isClosing && !isOnClose
             }
     ) {
-        if (side == RailSide.Bottom) {
+        if (layout.railSide == RailSide.Bottom) {
             BottomRail(
                 status,
-                isDriverOnRight,
-                apps.size,
+                layout.isDriverOnRight,
+                uiState.apps.size,
                 actions::onStatusClick,
-                onShownCount,
+                state::onShownCount,
                 slots,
                 button,
             )
         } else {
-            SideRail(status, apps.size, actions::onStatusClick, onShownCount, slots, button)
+            SideRail(
+                status,
+                uiState.apps.size,
+                actions::onStatusClick,
+                state::onShownCount,
+                slots,
+                button,
+            )
         }
     }
 }

@@ -1,6 +1,7 @@
 package io.github.octoclonius.libreauto.systemui.calls
 
 import android.os.SystemClock
+import androidx.compose.ui.geometry.Rect
 import io.github.octoclonius.libreauto.systemui.card.CARD_IMAGE_SIZE
 import io.github.octoclonius.libreauto.systemui.overlay.isTouchAccepted
 import kotlinx.coroutines.CoroutineScope
@@ -27,6 +28,9 @@ internal class IncomingCallState(
     val incoming: StateFlow<CallUiState?> =
         uiStateLoader.of(popUpCall, CARD_IMAGE_SIZE).stateIn(scope, SharingStarted.Eagerly, null)
 
+    private val _bounds = MutableStateFlow<Rect?>(null)
+    val bounds: StateFlow<Rect?> = _bounds.asStateFlow()
+
     init {
         scope.launch {
             combine(repository.calls, hiddenIds, ::popUpCall).collect { next ->
@@ -51,5 +55,9 @@ internal class IncomingCallState(
     fun hide() {
         val shown = popUpCall.value ?: return
         hiddenIds.update { it + shown.id }
+    }
+
+    fun onBounds(bounds: Rect?) {
+        _bounds.value = bounds
     }
 }
