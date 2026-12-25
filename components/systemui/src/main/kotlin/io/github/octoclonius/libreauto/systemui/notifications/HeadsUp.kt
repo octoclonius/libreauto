@@ -2,8 +2,6 @@ package io.github.octoclonius.libreauto.systemui.notifications
 
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
@@ -28,18 +26,13 @@ internal fun HeadsUp(
         onBounds = onBounds,
         modifier = Modifier.holdOnTouch(onHold),
     ) { shown ->
-        SwipeToDismissBox(
-            rememberSwipeToDismissBoxState(),
-            backgroundContent = {},
-            onDismiss = { onDismiss(shown) },
-        ) {
-            NotificationCard(
-                shown,
-                PopUpDefaults.color,
-                onClick = { onClick(shown) },
-                border = PopUpDefaults.border,
-            )
-        }
+        DismissibleNotificationCard(
+            shown,
+            PopUpDefaults.color,
+            onClick = onClick,
+            onDismiss = onDismiss,
+            border = PopUpDefaults.border,
+        )
     }
 }
 
