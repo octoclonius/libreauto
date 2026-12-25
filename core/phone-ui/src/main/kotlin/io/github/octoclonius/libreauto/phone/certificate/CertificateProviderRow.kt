@@ -12,9 +12,8 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import io.github.octoclonius.libreauto.phone.R
 import io.github.octoclonius.libreauto.phone.designsystem.component.StatusRow
+import io.github.octoclonius.libreauto.phone.trust.PackagePicker
 import io.github.octoclonius.libreauto.phone.trust.PackagePickerDialog
-import io.github.octoclonius.libreauto.phone.trust.PackageSelection
-import io.github.octoclonius.libreauto.phone.trust.PackageSelectorUiState
 import io.github.octoclonius.libreauto.projection.trust.PackageChoice
 import java.time.Instant
 import java.time.ZoneId
@@ -24,41 +23,39 @@ import java.util.Locale
 
 @Composable
 internal fun CertificateProviderRow(
-    state: PackageSelectorUiState<CertificateState>,
+    certificate: CertificateState,
+    picker: PackagePicker?,
     onClick: () -> Unit,
     onChoose: (PackageChoice?) -> Unit,
     onDismissPicker: () -> Unit,
 ) {
     val resources = LocalResources.current
     val is24Hour = android.text.format.DateFormat.is24HourFormat(LocalContext.current)
-    val selection = state.selection
     StatusRow(
         title = stringResource(R.string.certificate_provider_title),
         status =
-            when (selection) {
-                PackageSelection.Loading -> stringResource(R.string.certificate_provider_loading)
-                PackageSelection.None -> stringResource(R.string.certificate_provider_not_selected)
-                is PackageSelection.Selected ->
-                    when (val certificate = selection.state) {
-                        CertificateState.Loading -> stringResource(R.string.certificate_pending)
-                        is CertificateState.Success ->
-                            validity(resources, certificate, Instant.now(), is24Hour)
-                        is CertificateState.Error ->
-                            stringResource(R.string.certificate_error, certificate.message)
-                    }
+            when (certificate) {
+                CertificateState.Loading -> stringResource(R.string.certificate_provider_loading)
+                CertificateState.NotSelected ->
+                    stringResource(R.string.certificate_provider_not_selected)
+                CertificateState.Pending -> stringResource(R.string.certificate_pending)
+                is CertificateState.Success ->
+                    validity(resources, certificate, Instant.now(), is24Hour)
+                is CertificateState.Error ->
+                    stringResource(R.string.certificate_error, certificate.message)
             },
         onClick = onClick,
-        enabled = selection != PackageSelection.Loading && state.picker == null,
+        enabled = certificate != CertificateState.Loading && picker == null,
     )
 
-    state.picker?.let { picker ->
+    picker?.let {
         PackagePickerDialog(
             title = stringResource(R.string.certificate_provider_title),
-            picker = picker,
+            picker = it,
             onChoose = onChoose,
             onDismiss = onDismissPicker,
             onChooseNone = { onChoose(null) },
-            isNoneSelected = selection == PackageSelection.None,
+            isNoneSelected = certificate == CertificateState.NotSelected,
         )
     }
 }

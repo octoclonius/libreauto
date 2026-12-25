@@ -51,7 +51,8 @@ internal fun MainScreen(
                     onRequestPermission = onRequestPorterPermission,
                 )
                 CertificateProviderRow(
-                    state = uiState.certificateProvider,
+                    certificate = uiState.certificate,
+                    picker = uiState.certificatePicker,
                     onClick = onOpenCertificatePicker,
                     onChoose = onChooseCertificateProvider,
                     onDismissPicker = onCloseCertificatePicker,
