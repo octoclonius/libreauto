@@ -107,7 +107,6 @@ internal class CarAudio(
             val config = checkNotNull(channel.ready).config
             AudioOutput(channel.usages, config.sampleRate, config.channelCount)
         }
-        isMediaDiverted = streaming.any { it.audioType == AudioType.MEDIA }
         val privilegedAudio =
             PrivilegedAudio(
                 privileged,
@@ -135,6 +134,7 @@ internal class CarAudio(
         scope.launch {
             for ((channel, pipe) in streaming.zip(outputs)) channel.ready?.stream?.read(pipe)
             input?.let { microphone?.inject(it) }
+            isMediaDiverted = streaming.any { it.audioType == AudioType.MEDIA }
             if (isMediaDiverted && !isClosing) mediaResumption.resume()
         }
     }
