@@ -4,14 +4,11 @@ import android.app.Application
 
 internal class SystemUiApplication : Application(), SystemUiContainer.Provider {
 
-    lateinit var container: SystemUiContainer
+    override lateinit var systemUiContainer: SystemUiContainer
         private set
-
-    override val systemUiContainer: SystemUiContainer
-        get() = container
 
     override fun onCreate() {
         super.onCreate()
-        container = SystemUiContainer(this)
+        systemUiContainer = SystemUiContainer(this)
     }
 }

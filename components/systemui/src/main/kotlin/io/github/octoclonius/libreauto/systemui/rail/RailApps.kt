@@ -18,21 +18,13 @@ internal const val MAX_RAIL_APPS = 4
 
 internal class RailApp(val task: CarTask, val label: String, val icon: Drawable)
 
+private class AppLook(val label: String, val icon: Drawable)
+
 internal fun withoutClosed(state: CarTasksState, closed: Set<Int>): CarTasksState =
     if (closed.isEmpty()) state else state.copy(tasks = state.tasks.filter { it.taskId !in closed })
 
-internal fun nextRailOrder(
-    order: List<CarTask>,
-    savedTaskIds: List<Int>,
-    state: CarTasksState,
-    shown: Int,
-): List<CarTask> {
-    val saved = savedTaskIds.mapNotNull { id -> state.tasks.find { it.taskId == id } }
-    return railOrder(order.ifEmpty { saved }, state, shown)
-}
-
-internal fun railOrder(order: List<CarTask>, state: CarTasksState, shown: Int): List<CarTask> {
-    val stillOpen = order.mapNotNull { old -> state.tasks.find { it.taskId == old.taskId } }
+internal fun railOrder(taskIds: List<Int>, state: CarTasksState, shown: Int): List<CarTask> {
+    val stillOpen = taskIds.mapNotNull { id -> state.tasks.find { it.taskId == id } }
     val opened = state.tasks.filter { it !in stillOpen }
     val next = opened + stillOpen
     val front = next.indexOfFirst { it.taskId == state.frontTaskId }
@@ -46,15 +38,15 @@ internal fun railApps(
     carDensities: Flow<Int>,
     size: Dp,
 ): Flow<List<RailApp>> = flow {
-    val looks = HashMap<Pair<String, Int>, Pair<String, Drawable>>()
+    val looks = HashMap<Pair<String, Int>, AppLook>()
     combine(order, carDensities, ::Pair).collect { (tasks, carDensity) ->
         emit(
             tasks.map { task ->
-                val (label, icon) =
+                val look =
                     looks.getOrPut(task.packageName to carDensity) {
                         appLook(context, task.packageName, carDensity, size)
                     }
-                RailApp(task, label, icon)
+                RailApp(task, look.label, look.icon)
             }
         )
     }
@@ -66,7 +58,7 @@ private fun appLook(
     packageName: String,
     carDensity: Int,
     size: Dp,
-): Pair<String, Drawable> {
+): AppLook {
     val packageManager = context.packageManager
     val launcher =
         packageManager
@@ -78,8 +70,10 @@ private fun appLook(
             )
             .firstOrNull()
     if (launcher != null) {
-        return launcher.loadLabel(packageManager).toString() to
-            launcher.loadCarIcon(packageManager, carDensity, size)
+        return AppLook(
+            launcher.loadLabel(packageManager).toString(),
+            launcher.loadCarIcon(packageManager, carDensity, size),
+        )
     }
     return try {
         val info =
@@ -87,9 +81,11 @@ private fun appLook(
                 packageName,
                 0,
             )
-        info.loadLabel(packageManager).toString() to
-            info.loadCarIcon(packageManager, carDensity, size)
+        AppLook(
+            info.loadLabel(packageManager).toString(),
+            info.loadCarIcon(packageManager, carDensity, size),
+        )
     } catch (e: PackageManager.NameNotFoundException) {
-        packageName to packageManager.defaultActivityIcon
+        AppLook(packageName, packageManager.defaultActivityIcon)
     }
 }

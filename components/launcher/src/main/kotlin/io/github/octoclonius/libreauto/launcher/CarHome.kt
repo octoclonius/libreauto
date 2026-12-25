@@ -22,14 +22,18 @@ import io.github.octoclonius.libreauto.launcher.apps.PhoneApp
 import io.github.octoclonius.libreauto.launcher.home.HomeDrag
 import io.github.octoclonius.libreauto.launcher.home.HomeDragGhost
 import io.github.octoclonius.libreauto.launcher.home.HomeScreen
+import io.github.octoclonius.libreauto.launcher.home.HomeState
 import io.github.octoclonius.libreauto.launcher.home.dropIndex
 import io.github.octoclonius.libreauto.launcher.home.homeDrag
 import io.github.octoclonius.libreauto.launcher.home.homeTiles
 import kotlinx.coroutines.Dispatchers
 
 @Composable
-internal fun CarHome(container: LauncherContainer, onAppClick: (PhoneApp) -> Unit) {
-    val home = container.homeState
+internal fun CarHome(
+    container: LauncherContainer,
+    home: HomeState,
+    onAppClick: (PhoneApp) -> Unit,
+) {
     val homeApps = container.homeAppsRepository
     val loadedApps by container.phoneAppsRepository.sections.collectAsStateWithLifecycle()
     val apps = loadedApps.orEmpty()

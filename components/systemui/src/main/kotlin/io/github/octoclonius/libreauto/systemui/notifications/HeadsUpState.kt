@@ -45,15 +45,15 @@ internal class HeadsUpState(
     private val hides = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     private val alert: StateFlow<HeadsUpAlert?> =
-        repository.alerts
-            .transformLatest { notification ->
+        repository.alertedKeys
+            .transformLatest { key ->
                 if (incomingCall.value != null) {
                     emit(null)
                     incomingCall.first { it == null }
                 }
                 if (!isQuickSettingsOpen.value && !isInLockTaskMode(context)) {
-                    emit(HeadsUpAlert(notification.key, SystemClock.elapsedRealtime()))
-                    awaitEnd(notification.key)
+                    emit(HeadsUpAlert(key, SystemClock.elapsedRealtime()))
+                    awaitEnd(key)
                 }
                 emit(null)
             }
@@ -98,7 +98,7 @@ internal class HeadsUpState(
                 hides,
                 incomingCall.filterNotNull(),
                 isQuickSettingsOpen.filter { it },
-                repository.isHeadsUpEnabled.filter { !it },
+                headsUpEnabled(context.contentResolver).filter { !it },
                 repository.notifications.filter { list -> list.none { it.key == key } },
             )
             .first()

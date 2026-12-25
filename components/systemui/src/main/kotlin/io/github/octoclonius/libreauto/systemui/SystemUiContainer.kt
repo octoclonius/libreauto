@@ -13,7 +13,7 @@ internal class SystemUiContainer(context: Context) {
 
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val callRepository = CallRepository(context, applicationScope)
-    val notificationRepository = NotificationRepository(context, applicationScope)
+    val notificationRepository = NotificationRepository(context)
     val phoneSettingsRepository = PhoneSettingsRepository(context)
     val railOrderRepository = RailOrderRepository(context, applicationScope)
 

@@ -12,23 +12,20 @@ import android.service.notification.NotificationListenerService.RankingMap
 import android.service.notification.StatusBarNotification
 import android.util.Log
 import io.github.octoclonius.libreauto.triggers.broadcastTriggers
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-internal class NotificationRepository(context: Context, externalScope: CoroutineScope) {
+internal class NotificationRepository(context: Context) {
 
     companion object {
         private const val TAG = "NotificationRepository"
@@ -36,6 +33,7 @@ internal class NotificationRepository(context: Context, externalScope: Coroutine
             "android.app.action.NOTIFICATION_LISTENER_ENABLED_CHANGED"
     }
 
+    private val contentResolver = context.contentResolver
     private val notificationManager = context.getSystemService(NotificationManager::class.java)
     val notificationListener = ComponentName(context, NotificationListener::class.java)
 
@@ -47,20 +45,12 @@ internal class NotificationRepository(context: Context, externalScope: Coroutine
     private val _notifications = MutableStateFlow<List<PhoneNotification>>(emptyList())
     val notifications: StateFlow<List<PhoneNotification>> = _notifications.asStateFlow()
 
-    val isHeadsUpEnabled: StateFlow<Boolean> =
-        headsUpEnabled(context.contentResolver)
-            .stateIn(
-                externalScope,
-                SharingStarted.Eagerly,
-                isHeadsUpEnabled(context.contentResolver),
-            )
-
-    private val _alerts =
-        MutableSharedFlow<PhoneNotification>(
+    private val _alertedKeys =
+        MutableSharedFlow<String>(
             extraBufferCapacity = 1,
             onBufferOverflow = BufferOverflow.DROP_OLDEST,
         )
-    val alerts: SharedFlow<PhoneNotification> = _alerts.asSharedFlow()
+    val alertedKeys: SharedFlow<String> = _alertedKeys.asSharedFlow()
 
     private val listening = Mutex()
     private var listener: NotificationListenerService? = null
@@ -108,7 +98,7 @@ internal class NotificationRepository(context: Context, externalScope: Coroutine
         val postedRanking = ranking.of(posted.key) ?: return
         val isAlert =
             isAlerting(
-                isHeadsUpEnabled = isHeadsUpEnabled.value,
+                isHeadsUpEnabled = isHeadsUpEnabled(contentResolver),
                 importance = postedRanking.importance,
                 isPeekSuppressed =
                     (postedRanking.suppressedVisualEffects and
@@ -129,7 +119,7 @@ internal class NotificationRepository(context: Context, externalScope: Coroutine
         if (!isAlert) return
         val target = headsUpTarget(entry, listed) ?: return
         entry.hasInterrupted = true
-        _alerts.tryEmit(target.notification)
+        _alertedKeys.tryEmit(target.key)
     }
 
     fun onRemoved(removed: StatusBarNotification, ranking: RankingMap) {

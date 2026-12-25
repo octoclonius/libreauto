@@ -37,6 +37,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import io.github.octoclonius.libreauto.car.api.PhoneSetting
+import io.github.octoclonius.libreauto.car.designsystem.layout.fittingCount
+import io.github.octoclonius.libreauto.car.designsystem.layout.spacedLength
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarAlpha
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarShapes
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarSpacing
@@ -84,18 +86,18 @@ internal fun QuickSettingsPanel(
                 .background(MaterialTheme.colorScheme.scrim.copy(alpha = CarAlpha.SCRIM))
         )
         val columns =
-            ((maxWidth - PANEL_MARGIN * 2 - PANEL_PADDING * 2 + TILE_SPACING) /
-                    (TILE_SIZE.width + TILE_SPACING))
-                .toInt()
+            fittingCount(
+                    maxWidth - PANEL_MARGIN * 2 - PANEL_PADDING * 2,
+                    TILE_SIZE.width,
+                    TILE_SPACING,
+                )
                 .coerceIn(1, MAX_COLUMNS)
         val tiles = settings?.let(::tiles) ?: return@BoxWithConstraints
         Column(
             Modifier.fillMaxHeight()
                 .align(alignment)
                 .padding(PANEL_MARGIN)
-                .width(
-                    TILE_SIZE.width * columns + TILE_SPACING * (columns - 1) + PANEL_PADDING * 2
-                ),
+                .width(spacedLength(columns, TILE_SIZE.width, TILE_SPACING) + PANEL_PADDING * 2),
             verticalArrangement = Arrangement.spacedBy(PANEL_SPACING),
         ) {
             if (railSide == RailSide.Bottom) {

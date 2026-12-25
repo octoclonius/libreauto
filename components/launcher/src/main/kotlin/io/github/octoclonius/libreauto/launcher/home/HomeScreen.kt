@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.octoclonius.libreauto.car.designsystem.component.AppIcon
 import io.github.octoclonius.libreauto.car.designsystem.component.CloseIcon
+import io.github.octoclonius.libreauto.car.designsystem.layout.fittingCount
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarAlpha
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarShapes
 import io.github.octoclonius.libreauto.launcher.R
@@ -111,9 +112,9 @@ internal fun HomeScreen(
 ) {
     BoxWithConstraints(modifier) {
         val gridHeight = maxHeight - INDICATOR_HEIGHT * 2
-        val columns = ((maxWidth - TILE_GAP) / (HOME_TILE.tile + TILE_GAP)).toInt().coerceAtLeast(1)
-        val rows =
-            ((gridHeight + TILE_GAP) / (HOME_TILE.tile + TILE_GAP)).toInt().coerceAtLeast(MIN_ROWS)
+        val columns =
+            fittingCount(maxWidth - TILE_GAP * 2, HOME_TILE.tile, TILE_GAP).coerceAtLeast(1)
+        val rows = fittingCount(gridHeight, HOME_TILE.tile, TILE_GAP).coerceAtLeast(MIN_ROWS)
         val fit =
             minOf(
                 1f,
