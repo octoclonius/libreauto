@@ -1,33 +1,16 @@
 package io.github.octoclonius.libreauto.projection.channel
 
 import android.os.Process
-import android.util.Log
+import io.github.octoclonius.libreauto.projection.CarTransport
+import io.github.octoclonius.libreauto.projection.runCancellable
 import io.github.octoclonius.libreauto.protocol.FrameWriter
 import io.github.octoclonius.libreauto.protocol.OutgoingMessage
 import io.github.octoclonius.libreauto.protocol.SendPriority
 import io.github.octoclonius.libreauto.protocol.SendQueue
-import java.io.Closeable
-import java.io.IOException
-import java.util.concurrent.atomic.AtomicBoolean
-import kotlin.concurrent.thread
 
-internal class CarLink(private val writer: FrameWriter) : Closeable {
-
-    companion object {
-        private const val TAG = "CarLink"
-    }
+internal class CarLink(private val transport: CarTransport, private val writer: FrameWriter) {
 
     private val queue = SendQueue()
-    private val lost = AtomicBoolean()
-    private val writerThread =
-        thread(start = false, isDaemon = true, name = "car-writer") { writeFrames() }
-
-    val isLost: Boolean
-        get() = lost.get()
-
-    fun start() {
-        writerThread.start()
-    }
 
     fun sender(channel: Int, priority: SendPriority): ChannelSender {
         queue.addChannel(channel, priority)
@@ -38,23 +21,20 @@ internal class CarLink(private val writer: FrameWriter) : Closeable {
 
     fun sendLast(message: OutgoingMessage): Boolean = queue.endWith(message)
 
-    override fun close() {
-        queue.end()
-        writerThread.join()
-    }
-
-    private fun writeFrames() {
-        Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
-        while (true) {
-            val frame = queue.take() ?: return
+    suspend fun writeFrames() {
+        runCancellable(::cancelWriting) {
+            val priority = Process.getThreadPriority(Process.myTid())
+            Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
             try {
-                writer.write(frame)
-            } catch (e: IOException) {
-                Log.w(TAG, "Sending on channel ${frame.channel} failed", e)
-                lost.set(true)
-                queue.end()
-                return
+                while (true) writer.write(queue.take() ?: break)
+            } finally {
+                Process.setThreadPriority(priority)
             }
         }
+    }
+
+    private fun cancelWriting() {
+        queue.end()
+        transport.close()
     }
 }
