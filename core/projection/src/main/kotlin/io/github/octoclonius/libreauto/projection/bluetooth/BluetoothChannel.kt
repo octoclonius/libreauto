@@ -17,7 +17,6 @@ import io.github.octoclonius.libreauto.protocol.bluetooth.parseAuthenticationDat
 import io.github.octoclonius.libreauto.protocol.bluetooth.parsePairingResponse
 import io.github.octoclonius.libreauto.protocol.control.ProtocolVersion
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -35,7 +34,6 @@ internal class BluetoothChannel(
         private const val TAG = "BluetoothChannel"
     }
 
-    private var handsFreeJob: Job? = null
     private var handsFree: CarHandsFree? = null
 
     override fun onOpened() {
@@ -44,12 +42,12 @@ internal class BluetoothChannel(
             Log.w(TAG, "The car's Bluetooth address \"${car.carAddress}\" isn't one")
             return
         }
-        handsFreeJob = scope.launch {
+        scope.launch {
             if (!permissions.state.value.isNearbyDevicesAllowed) {
                 Log.i(TAG, "Hands-free waits until LibreAuto may connect to nearby devices")
             }
             permissions.state.first { it.isNearbyDevicesAllowed }
-            startHandsFree(address)
+            connectHandsFree(address)
         }
     }
 
@@ -64,30 +62,24 @@ internal class BluetoothChannel(
         return true
     }
 
-    override fun close() {
-        handsFreeJob?.cancel()
-        handsFreeJob = null
-        handsFree?.close()
-        handsFree = null
-    }
-
-    private fun startHandsFree(address: String) {
-        handsFree =
+    private suspend fun connectHandsFree(address: String) {
+        val connecting =
             CarHandsFree(
-                    context,
-                    PrivilegedBluetooth(privileged),
-                    scope,
-                    address,
-                    car.pairingMethod,
-                    { phoneAddress, method ->
-                        sender.send(
-                            BluetoothMessageType.PAIRING_REQUEST,
-                            pairingRequest(phoneAddress, method),
-                        )
-                    },
-                    ::sendAuthenticationResult,
-                )
-                .also(CarHandsFree::start)
+                context,
+                PrivilegedBluetooth(privileged),
+                scope,
+                address,
+                car.pairingMethod,
+                { phoneAddress, method ->
+                    sender.send(
+                        BluetoothMessageType.PAIRING_REQUEST,
+                        pairingRequest(phoneAddress, method),
+                    )
+                },
+                ::sendAuthenticationResult,
+            )
+        handsFree = connecting
+        connecting.run()
     }
 
     private fun sendAuthenticationResult(status: Int) {
