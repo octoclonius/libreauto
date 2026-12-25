@@ -1,12 +1,10 @@
 package io.github.octoclonius.libreauto.privileged.api;
 
-import android.content.ComponentName;
 import android.os.UserHandle;
 import android.view.Surface;
 import io.github.octoclonius.libreauto.privileged.api.AudioInput;
 import io.github.octoclonius.libreauto.privileged.api.AudioOutput;
-import io.github.octoclonius.libreauto.privileged.api.DisplaySize;
-import io.github.octoclonius.libreauto.privileged.api.DisplayTask;
+import io.github.octoclonius.libreauto.privileged.api.CarDisplayConfig;
 import io.github.octoclonius.libreauto.privileged.api.IAudioActivityListener;
 import io.github.octoclonius.libreauto.privileged.api.ICarAudioSession;
 import io.github.octoclonius.libreauto.privileged.api.ICarDisplaySession;
@@ -19,7 +17,7 @@ interface IPrivilegedService {
 
     int getUid() = 1;
 
-    ICarDisplaySession createDisplay(in Surface surface, in DisplaySize size, in ComponentName home, String systemUiPackage, in DisplayTask[] savedTasks, int frontTaskId, IDisplayTaskListener listener) = 2;
+    ICarDisplaySession createDisplay(in Surface surface, in CarDisplayConfig config, IDisplayTaskListener listener) = 2;
 
     oneway void exitAccessoryMode() = 3;
 

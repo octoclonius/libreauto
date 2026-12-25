@@ -37,18 +37,12 @@ internal fun listenerCall(tag: String, update: String, call: () -> Unit) {
     }
 }
 
-internal fun <T> reportingCall(
-    tag: String,
-    action: String,
-    onFailure: () -> Unit = {},
-    call: () -> T,
-): T {
+internal fun <T> reportingCall(tag: String, action: String, call: () -> T): T {
     val identity = Binder.clearCallingIdentity()
     try {
         return call()
     } catch (e: Throwable) {
         val cause = e.containedFailure()
-        onFailure()
         Log.e(tag, "$action failed", cause)
         throw IllegalStateException(
             "$action failed: ${cause.javaClass.simpleName}: ${cause.message}"

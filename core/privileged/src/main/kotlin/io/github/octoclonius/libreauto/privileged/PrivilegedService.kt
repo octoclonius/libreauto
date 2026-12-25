@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.hardware.usb.UsbManager
-import android.os.HandlerThread
 import android.os.Parcel
 import android.os.Process
 import android.os.UserHandle
@@ -14,8 +13,7 @@ import android.view.Surface
 import io.github.octoclonius.libreauto.car.api.CAR_SYSTEM_UI_SERVICE_INTERFACE
 import io.github.octoclonius.libreauto.privileged.api.AudioInput
 import io.github.octoclonius.libreauto.privileged.api.AudioOutput
-import io.github.octoclonius.libreauto.privileged.api.DisplaySize
-import io.github.octoclonius.libreauto.privileged.api.DisplayTask
+import io.github.octoclonius.libreauto.privileged.api.CarDisplayConfig
 import io.github.octoclonius.libreauto.privileged.api.IAudioActivityListener
 import io.github.octoclonius.libreauto.privileged.api.ICarAudioSession
 import io.github.octoclonius.libreauto.privileged.api.ICarDisplaySession
@@ -29,10 +27,8 @@ import io.github.octoclonius.libreauto.privileged.bluetooth.PhoneBluetoothServic
 import io.github.octoclonius.libreauto.privileged.calls.CallAccess
 import io.github.octoclonius.libreauto.privileged.display.AmbientDisplay
 import io.github.octoclonius.libreauto.privileged.display.CarDisplaySession
-import io.github.octoclonius.libreauto.privileged.display.CompanionAssociation
 import io.github.octoclonius.libreauto.privileged.display.DeclaredHome
 import io.github.octoclonius.libreauto.privileged.display.displayRequestError
-import io.github.octoclonius.libreauto.privileged.input.DisplayKeys
 import io.github.octoclonius.libreauto.privileged.media.MediaKeyEventSessions
 import io.github.octoclonius.libreauto.privileged.notifications.NotificationActions
 import io.github.octoclonius.libreauto.privileged.settings.PhoneSettings
@@ -47,9 +43,6 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
     private val appUid = context.applicationInfo.uid
     private val appPackage = context.packageName
     private val shellContext = ShellContext(context)
-    private val association = CompanionAssociation(shellContext)
-    private val ambientDisplay = AmbientDisplay(shellContext)
-    private val keys = DisplayKeys(shellContext)
     private val settings = PhoneSettings(shellContext, appPackage)
     private val bluetoothService = PhoneBluetoothService(shellContext, settings, appUid)
     private val callAccess = CallAccess(shellContext)
@@ -60,12 +53,11 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
     private val audioLock = Any()
     private var carDisplay: CarDisplaySession? = null
     private var carAudio: CarAudioSession? = null
-    private val audioThread = HandlerThread("car-audio").apply { start() }
 
     init {
         MainlineModules.initialize()
-        identityCall(TAG, "Allowing the ambient display an earlier service suppressed") {
-            ambientDisplay.allow()
+        containedCall(TAG, "Allowing the ambient display an earlier service suppressed") {
+            AmbientDisplay(shellContext).allow()
         }
     }
 
@@ -84,33 +76,17 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
 
     override fun createDisplay(
         surface: Surface,
-        size: DisplaySize,
-        home: ComponentName,
-        systemUiPackage: String,
-        savedTasks: Array<DisplayTask>,
-        frontTaskId: Int,
+        config: CarDisplayConfig,
         listener: IDisplayTaskListener,
     ): ICarDisplaySession =
         AutoCloseable(surface::release).use {
+            val home = config.home
             val error = displayRequestError(home.flattenToShortString(), declared(home))
             if (error != null) throw IllegalArgumentException(error)
             synchronized(displayLock) {
                 releaseCarDisplay()
                 val created =
-                    CarDisplaySession.create(
-                        shellContext,
-                        association,
-                        ambientDisplay,
-                        keys,
-                        appUid,
-                        surface,
-                        size,
-                        home,
-                        systemUiPackage,
-                        savedTasks.toList(),
-                        frontTaskId,
-                        listener,
-                    )
+                    CarDisplaySession.create(shellContext, surface, config, listener, appUid)
                 carDisplay = created
                 created
             }
@@ -126,15 +102,7 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
         synchronized(audioLock) {
             releaseCarAudio()
             val started =
-                CarAudioSession(
-                    shellContext,
-                    outputs.toList(),
-                    input,
-                    listener,
-                    audioThread.looper,
-                    appUid,
-                )
-            started.start()
+                CarAudioSession.start(shellContext, outputs.toList(), input, listener, appUid)
             carAudio = started
             return started
         }

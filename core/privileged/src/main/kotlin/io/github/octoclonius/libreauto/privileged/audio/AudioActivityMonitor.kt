@@ -13,7 +13,6 @@ import io.github.octoclonius.libreauto.privileged.api.IAudioActivityListener
 import io.github.octoclonius.libreauto.privileged.containedCall
 import io.github.octoclonius.libreauto.privileged.listenerCall
 import java.io.Closeable
-import java.util.concurrent.CountDownLatch
 
 internal class AudioActivityMonitor(
     context: Context,
@@ -27,7 +26,6 @@ internal class AudioActivityMonitor(
 
     private val audioManager = context.getSystemService(AudioManager::class.java)
     private val handler = Handler(looper)
-    @Volatile private var isClosed = false
     private var focusStack: () -> List<AudioFocusInfo> = { emptyList() }
     private val callback =
         object : AudioManager.AudioPlaybackCallback() {
@@ -51,20 +49,15 @@ internal class AudioActivityMonitor(
     }
 
     fun onFocusChanged() {
-        if (!isClosed) handler.post(::report)
+        handler.post(::report)
     }
 
     override fun close() {
         audioManager.unregisterAudioPlaybackCallback(callback)
         audioManager.unregisterAudioRecordingCallback(recordingCallback)
-        isClosed = true
-        val reported = CountDownLatch(1)
-        handler.post(reported::countDown)
-        reported.await()
     }
 
     private fun report() {
-        if (isClosed) return
         containedCall(TAG, "Reporting the audio activity") { reportActivity() }
     }
 
@@ -95,7 +88,6 @@ internal class AudioActivityMonitor(
     }
 
     private fun reportRecording() {
-        if (isClosed) return
         containedCall(TAG, "Reporting the microphone activity") { reportMicrophone() }
     }
 

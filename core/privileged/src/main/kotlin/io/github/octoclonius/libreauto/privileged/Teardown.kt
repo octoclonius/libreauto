@@ -42,3 +42,13 @@ internal class Closer(private val tag: String) : Closeable {
         }
     }
 }
+
+internal inline fun <T> closingOnFailure(tag: String, create: (Closer) -> T): T {
+    val closer = Closer(tag)
+    try {
+        return create(closer)
+    } catch (e: Throwable) {
+        closer.close()
+        throw e
+    }
+}

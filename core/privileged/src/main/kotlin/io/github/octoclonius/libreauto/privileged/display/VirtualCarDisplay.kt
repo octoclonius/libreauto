@@ -11,7 +11,8 @@ import android.view.Surface
 import io.github.octoclonius.libreauto.privileged.Closer
 import io.github.octoclonius.libreauto.privileged.api.DisplaySize
 import io.github.octoclonius.libreauto.privileged.api.Touch
-import io.github.octoclonius.libreauto.privileged.identityCall
+import io.github.octoclonius.libreauto.privileged.closingOnFailure
+import io.github.octoclonius.libreauto.privileged.containedCall
 import io.github.octoclonius.libreauto.privileged.input.VirtualCarTouchscreen
 import java.io.Closeable
 
@@ -29,36 +30,31 @@ private constructor(
 
         fun create(
             context: Context,
-            association: CompanionAssociation,
-            ambientDisplay: AmbientDisplay,
             surface: Surface,
             size: DisplaySize,
             home: ComponentName,
-        ): VirtualCarDisplay {
-            val closer = Closer(TAG)
-            try {
+        ): VirtualCarDisplay =
+            closingOnFailure(TAG) { closer ->
+                val association = CompanionAssociation(context)
                 val associationId = association.acquire()
                 closer.register("Releasing the companion association $associationId") {
                     association.release(associationId)
                 }
                 val device = createDevice(context, associationId, home)
                 closer.register("Closing the virtual device", device::close)
+                val ambientDisplay = AmbientDisplay(context)
                 closer.register("Allowing the phone's ambient display again", ambientDisplay::allow)
                 val display =
                     createVirtualDisplay(device, NAME, surface, size, isInteractive = true)
                 closer.register("Releasing the display", display::release)
                 val id = display.display.displayId
                 val touchscreen = VirtualCarTouchscreen.create(device, id, size)
-                identityCall(TAG, "Suppressing the phone's ambient display") {
+                containedCall(TAG, "Suppressing the phone's ambient display") {
                     ambientDisplay.suppress()
                 }
                 Log.i(TAG, "Created the display $id with a touchscreen: $size, home $home")
-                return VirtualCarDisplay(closer, device, display, touchscreen)
-            } catch (e: Throwable) {
-                closer.close()
-                throw e
+                VirtualCarDisplay(closer, device, display, touchscreen)
             }
-        }
 
         private fun createDevice(
             context: Context,
@@ -78,9 +74,11 @@ private constructor(
     }
 
     val id: Int = display.display.displayId
+    private var cluster: VirtualClusterDisplay? = null
 
     init {
         closer.register("Closing the touchscreen of the display $id") { touchscreen?.close() }
+        closer.register("Releasing the cluster display", ::releaseCluster)
     }
 
     fun resize(size: DisplaySize) {
@@ -91,8 +89,20 @@ private constructor(
         Log.i(TAG, "Resized the display $id to $size")
     }
 
-    fun createClusterDisplay(surface: Surface, size: DisplaySize): VirtualClusterDisplay =
-        VirtualClusterDisplay.create(device, surface, size)
+    fun createCluster(surface: Surface, size: DisplaySize): Int {
+        val created = VirtualClusterDisplay.create(device, surface, size)
+        cluster = created
+        return created.id
+    }
+
+    fun resizeCluster(size: DisplaySize) {
+        checkNotNull(cluster) { "There's no cluster display" }.resize(size)
+    }
+
+    fun releaseCluster() {
+        cluster?.close()
+        cluster = null
+    }
 
     fun onTouch(eventTimeNanos: Long, touch: Touch) {
         val current = touchscreen
