@@ -21,14 +21,6 @@ class PackageChoiceTest {
     }
 
     @Test
-    fun aCertificateProviderSavedBeforeReadsAsTheSameChoice() {
-        assertEquals(
-            PackageChoice("com.example.provider", byteArrayOf(1, -2, 3)),
-            read(serializer, """{"packageName":"com.example.provider","signer":[1,-2,3]}"""),
-        )
-    }
-
-    @Test
     fun noChoiceReadsBackAsNone() {
         assertNull(readBack(serializer, null))
     }

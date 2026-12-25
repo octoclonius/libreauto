@@ -7,13 +7,6 @@ import org.junit.jupiter.api.Test
 
 class DoNotDisturbTest {
 
-    private val stateDialing = 1
-    private val stateRinging = 2
-    private val stateHolding = 3
-    private val stateActive = 4
-    private val stateDisconnected = 7
-    private val stateDisconnecting = 10
-    private val stateSimulatedRinging = 13
     private val effectFullScreenIntent = 4
     private val effectPeek = 16
     private val effectStatusBar = 32
@@ -49,12 +42,17 @@ class DoNotDisturbTest {
     @Test
     fun selfManagedCallsAndCallsWaitingOnAnActiveOrHeldCallAreNotSilenced() {
         assertFalse(isSilenced(isSelfManaged = true))
-        assertFalse(isSilenced(otherCallStates = listOf(stateActive)))
-        assertFalse(isSilenced(otherCallStates = listOf(stateHolding)))
+        assertFalse(isSilenced(otherCallStates = listOf(TestCallState.ACTIVE)))
+        assertFalse(isSilenced(otherCallStates = listOf(TestCallState.HOLDING)))
         assertTrue(
             isSilenced(
                 otherCallStates =
-                    listOf(stateRinging, stateDialing, stateDisconnecting, stateDisconnected)
+                    listOf(
+                        TestCallState.RINGING,
+                        TestCallState.DIALING,
+                        TestCallState.DISCONNECTING,
+                        TestCallState.DISCONNECTED,
+                    )
             )
         )
     }
@@ -67,47 +65,47 @@ class DoNotDisturbTest {
             asked++
             true
         }
-        assertTrue(calls.isHidden("a", stateRinging, silenced))
-        assertTrue(calls.isHidden("a", stateRinging) { false })
-        assertTrue(calls.isHidden("a", stateDisconnecting) { false })
-        assertTrue(calls.isHidden("a", stateDisconnected) { false })
+        assertTrue(calls.isHidden("a", TestCallState.RINGING, silenced))
+        assertTrue(calls.isHidden("a", TestCallState.RINGING) { false })
+        assertTrue(calls.isHidden("a", TestCallState.DISCONNECTING) { false })
+        assertTrue(calls.isHidden("a", TestCallState.DISCONNECTED) { false })
         assertEquals(1, asked)
     }
 
     @Test
     fun aCallAnsweredOnThePhoneShowsAndStaysShown() {
         val calls = DoNotDisturbVerdicts<String>()
-        assertTrue(calls.isHidden("a", stateRinging) { true })
-        assertFalse(calls.isHidden("a", stateActive) { true })
-        assertFalse(calls.isHidden("a", stateDisconnected) { true })
+        assertTrue(calls.isHidden("a", TestCallState.RINGING) { true })
+        assertFalse(calls.isHidden("a", TestCallState.ACTIVE) { true })
+        assertFalse(calls.isHidden("a", TestCallState.DISCONNECTED) { true })
     }
 
     @Test
     fun onlyRingingCallsAreDecidedAndAShownCallStaysShown() {
         val calls = DoNotDisturbVerdicts<String>()
-        assertFalse(calls.isHidden("a", stateRinging) { false })
-        assertFalse(calls.isHidden("a", stateRinging) { true })
-        assertFalse(calls.isHidden("b", stateSimulatedRinging) { true })
-        assertFalse(calls.isHidden("c", stateDisconnecting) { true })
+        assertFalse(calls.isHidden("a", TestCallState.RINGING) { false })
+        assertFalse(calls.isHidden("a", TestCallState.RINGING) { true })
+        assertFalse(calls.isHidden("b", TestCallState.SIMULATED_RINGING) { true })
+        assertFalse(calls.isHidden("c", TestCallState.DISCONNECTING) { true })
     }
 
     @Test
     fun anActiveOrHeldCallArrivingLateHasTheRingingCallDecidedAgain() {
         val calls = DoNotDisturbVerdicts<String>()
-        assertTrue(calls.isHidden("ringing", stateRinging) { true })
-        calls.onCallAdded(stateRinging)
-        assertTrue(calls.isHidden("ringing", stateRinging) { false })
-        calls.onCallAdded(stateActive)
-        assertFalse(calls.isHidden("ringing", stateRinging) { false })
+        assertTrue(calls.isHidden("ringing", TestCallState.RINGING) { true })
+        calls.onCallAdded(TestCallState.RINGING)
+        assertTrue(calls.isHidden("ringing", TestCallState.RINGING) { false })
+        calls.onCallAdded(TestCallState.ACTIVE)
+        assertFalse(calls.isHidden("ringing", TestCallState.RINGING) { false })
     }
 
     @Test
     fun forgetsCallsThatAreGone() {
         val calls = DoNotDisturbVerdicts<String>()
-        calls.isHidden("a", stateRinging) { true }
-        calls.isHidden("b", stateRinging) { true }
+        calls.isHidden("a", TestCallState.RINGING) { true }
+        calls.isHidden("b", TestCallState.RINGING) { true }
         calls.retainAll(listOf("b"))
-        assertFalse(calls.isHidden("a", stateDisconnected) { true })
-        assertTrue(calls.isHidden("b", stateDisconnected) { false })
+        assertFalse(calls.isHidden("a", TestCallState.DISCONNECTED) { true })
+        assertTrue(calls.isHidden("b", TestCallState.DISCONNECTED) { false })
     }
 }

@@ -4,14 +4,14 @@ import io.github.octoclonius.libreauto.protocol.control.ProtocolVersion
 import io.github.octoclonius.libreauto.protocol.control.UiConfig
 import io.github.octoclonius.libreauto.protocol.control.UiInsets
 import io.github.octoclonius.libreauto.protocol.control.VideoConfig
-import io.github.octoclonius.libreauto.protocol.control.parseServiceDiscoveryResponse
+import io.github.octoclonius.libreauto.protocol.control.discovery
 import io.github.octoclonius.libreauto.protocol.message
 import io.github.octoclonius.libreauto.protocol.varint
 import java.net.ProtocolException
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
-import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 
 class VideoFormatTest {
 
@@ -97,19 +97,19 @@ class VideoFormatTest {
 
     @Test
     fun aMissingDensityIsAProtocolError() {
-        assertThrows(ProtocolException::class.java) { format(varint(1, 1), varint(2, 2)) }
+        assertThrows<ProtocolException> { format(varint(1, 1), varint(2, 2)) }
     }
 
     @Test
     fun aZeroDensityIsAProtocolError() {
-        assertThrows(ProtocolException::class.java) {
+        assertThrows<ProtocolException> {
             format(varint(1, 1), varint(2, 2), varint(5, 0))
         }
     }
 
     @Test
     fun aNegativeDensityIsAProtocolError() {
-        assertThrows(ProtocolException::class.java) {
+        assertThrows<ProtocolException> {
             format(varint(1, 1), varint(2, 2), varint(5, -160))
         }
     }
@@ -272,13 +272,13 @@ class VideoFormatTest {
 
     @Test
     fun marginsThatLeaveNoVisibleAreaAreAProtocolError() {
-        assertThrows(ProtocolException::class.java) {
+        assertThrows<ProtocolException> {
             format(varint(1, 1), varint(3, 800), varint(5, 160))
         }
-        assertThrows(ProtocolException::class.java) {
+        assertThrows<ProtocolException> {
             format(varint(1, 1), varint(4, 480), varint(5, 160))
         }
-        assertThrows(ProtocolException::class.java) {
+        assertThrows<ProtocolException> {
             format(
                 varint(1, 1),
                 varint(5, 160),
@@ -289,10 +289,10 @@ class VideoFormatTest {
 
     @Test
     fun negativeMarginsAreAProtocolError() {
-        assertThrows(ProtocolException::class.java) {
+        assertThrows<ProtocolException> {
             format(varint(1, 1), varint(3, -2), varint(5, 160))
         }
-        assertThrows(ProtocolException::class.java) {
+        assertThrows<ProtocolException> {
             format(
                 varint(1, 1),
                 varint(5, 160),
@@ -320,7 +320,7 @@ class VideoFormatTest {
     @Test
     fun aZeroOrNegativePixelAspectRatioIsAProtocolError() {
         for (value in listOf(0, -10000)) {
-            assertThrows(ProtocolException::class.java) {
+            assertThrows<ProtocolException> {
                 format(varint(1, 2), varint(5, 160), varint(8, value))
             }
         }
@@ -699,7 +699,7 @@ class VideoFormatTest {
 
     @Test
     fun noAcceptedConfigIsAProtocolError() {
-        assertThrows(ProtocolException::class.java) {
+        assertThrows<ProtocolException> {
             preferredConfigIndex(
                 listOf(VideoConfig(resolution = 1)),
                 emptyList(),
@@ -713,7 +713,7 @@ class VideoFormatTest {
     fun anAcceptedIndexWithoutAConfigIsAProtocolError() {
         val configs = listOf(VideoConfig(resolution = 1), VideoConfig(resolution = 3))
         for (indexes in listOf(listOf(2), listOf(1, 2), listOf(-1, 0))) {
-            assertThrows(ProtocolException::class.java) {
+            assertThrows<ProtocolException> {
                 preferredConfigIndex(configs, indexes, VideoCodec.H264, ::any)
             }
         }
@@ -804,9 +804,7 @@ class VideoFormatTest {
 
     private fun config(vararg fields: ByteArray): VideoConfig? =
         videoSink(
-                parseServiceDiscoveryResponse(
-                    message(1, varint(1, 3), message(3, message(4, *fields)))
-                ),
+                discovery(varint(1, 3) + message(3, message(4, *fields))),
                 displayType = 0,
             )
             ?.configs

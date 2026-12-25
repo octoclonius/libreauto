@@ -24,4 +24,6 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.core)
     implementation(libs.libphonenumber.geocoder)
+
+    testImplementation(testFixtures(project(":shared:telecom")))
 }

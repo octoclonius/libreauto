@@ -7,12 +7,12 @@ import org.junit.jupiter.api.Test
 class StableAidlTest {
 
     @Test
-    fun `the newest frozen version is the highest numbered directory`() {
+    fun theNewestFrozenVersionIsTheHighestNumberedDirectory() {
         assertEquals(10, latestAidlApiVersion(listOf("1", "2", "10", ".DS_Store")))
     }
 
     @Test
-    fun `nothing is frozen without a numbered directory`() {
+    fun nothingIsFrozenWithoutANumberedDirectory() {
         assertNull(latestAidlApiVersion(listOf(".DS_Store")))
         assertNull(latestAidlApiVersion(emptyList()))
     }
