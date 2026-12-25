@@ -43,9 +43,10 @@ private constructor(
             surface: Surface,
             width: Int,
             height: Int,
-            densityDpi: Int,
+            geometry: CarGeometry,
             onCreateView: (Context) -> View,
         ): CarPresentation? {
+            val densityDpi = geometry.densityDpi
             val display =
                 context
                     .getSystemService(DisplayManager::class.java)
@@ -56,7 +57,7 @@ private constructor(
             }
             val id = display.display.displayId
             Log.i(TAG, "Created the car system UI display $id: ${width}x$height at $densityDpi dpi")
-            val presentation = ContentPresentation(context, display.display, onCreateView)
+            val presentation = ContentPresentation(context, display.display, geometry, onCreateView)
             presentation.show()
             return CarPresentation(display, presentation)
         }
@@ -81,6 +82,7 @@ private constructor(
 private class ContentPresentation(
     context: Context,
     display: Display,
+    private val firstGeometry: CarGeometry,
     private val onCreateView: (Context) -> View,
 ) :
     Presentation(context, display, android.R.style.Theme_DeviceDefault_NoActionBar),
@@ -103,6 +105,7 @@ private class ContentPresentation(
         registry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
         content = onCreateView(context)
         setContentView(FrameLayout(context).apply { addView(content) })
+        setGeometry(firstGeometry)
         window?.run {
             decorView.setViewTreeLifecycleOwner(this@ContentPresentation)
             decorView.setViewTreeSavedStateRegistryOwner(this@ContentPresentation)

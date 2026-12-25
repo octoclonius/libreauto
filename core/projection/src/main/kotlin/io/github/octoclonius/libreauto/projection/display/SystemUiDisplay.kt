@@ -14,7 +14,6 @@ internal data class SystemUiDisplayState(
     val surface: Surface,
     val width: Int,
     val height: Int,
-    val densityDpi: Int,
     val geometry: CarGeometry,
     val apps: ScreenRect,
 )
@@ -57,7 +56,6 @@ internal class SystemUiDisplay {
             surface,
             layout.systemUi.width,
             layout.systemUi.height,
-            layout.format.density,
             layout.geometry,
             layout.apps,
         )

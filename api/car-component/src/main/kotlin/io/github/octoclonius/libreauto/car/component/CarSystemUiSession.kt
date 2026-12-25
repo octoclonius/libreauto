@@ -31,7 +31,6 @@ abstract class CarSystemUiSession(parameters: CarSystemUiSessionParameters) {
 
     private val session = parameters.session
     private var presentation: CarPresentation? = null
-    private var geometry: CarGeometry? = null
 
     @MainThread open fun onLayoutChanged(geometry: CarGeometry, apps: ScreenRect) {}
 
@@ -119,7 +118,6 @@ abstract class CarSystemUiSession(parameters: CarSystemUiSessionParameters) {
     }
 
     internal fun setLayout(geometry: CarGeometry, apps: ScreenRect) {
-        this.geometry = geometry
         presentation?.setGeometry(geometry)
         onLayoutChanged(geometry, apps)
     }
@@ -129,12 +127,13 @@ abstract class CarSystemUiSession(parameters: CarSystemUiSessionParameters) {
         surface: Surface,
         width: Int,
         height: Int,
-        densityDpi: Int,
+        geometry: CarGeometry,
+        apps: ScreenRect,
     ) {
         detach()
+        onLayoutChanged(geometry, apps)
         presentation =
-            CarPresentation.show(context, surface, width, height, densityDpi, ::onCreateView)
-        geometry?.let { presentation?.setGeometry(it) }
+            CarPresentation.show(context, surface, width, height, geometry, ::onCreateView)
     }
 
     internal fun detach() {

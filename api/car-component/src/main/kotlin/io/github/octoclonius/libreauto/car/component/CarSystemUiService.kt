@@ -52,9 +52,15 @@ abstract class CarSystemUiService : Service() {
                 post { it.setLayout(geometry, apps) }
             }
 
-            override fun attachSurface(surface: Surface, width: Int, height: Int, densityDpi: Int) {
+            override fun attachSurface(
+                surface: Surface,
+                width: Int,
+                height: Int,
+                geometry: CarGeometry,
+                apps: ScreenRect,
+            ) {
                 main.post {
-                    session?.attach(this@CarSystemUiService, surface, width, height, densityDpi)
+                    session?.attach(this@CarSystemUiService, surface, width, height, geometry, apps)
                     surface.release()
                 }
             }

@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.IBinder
 import android.util.Log
 import android.view.MotionEvent
+import android.view.Surface
 import io.github.octoclonius.libreauto.car.api.CarGeometry
 import io.github.octoclonius.libreauto.car.api.CarStatusBar
 import io.github.octoclonius.libreauto.car.api.ICarSystemUiService
@@ -15,10 +16,6 @@ import io.github.octoclonius.libreauto.projection.tasks.CarTasks
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.distinctUntilChangedBy
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 internal class CarSystemUiConnection(
@@ -45,10 +42,9 @@ internal class CarSystemUiConnection(
         scope.launch {
             whileStarted { service ->
                 coroutineScope {
-                    launch { sendSurface(service) }
                     launch {
                         onStarted()
-                        sendLayout(service)
+                        sendDisplay(service)
                     }
                     launch { sendTasks(service) }
                     launch { sendClusterProjection(service) }
@@ -106,28 +102,28 @@ internal class CarSystemUiConnection(
         displays.systemUi.clearPicture()
     }
 
-    private suspend fun sendSurface(service: ICarSystemUiService) {
-        displays.systemUi.state
-            .distinctUntilChangedBy { it?.surface }
-            .collect { state ->
-                if (state == null) {
-                    service.call(peer, "detach its surface") { it.detachSurface() }
-                } else {
-                    service.call(peer, "attach its surface") {
-                        it.attachSurface(state.surface, state.width, state.height, state.densityDpi)
+    private suspend fun sendDisplay(service: ICarSystemUiService) {
+        var attached: Surface? = null
+        displays.systemUi.state.collect { state ->
+            when {
+                state == null -> service.call(peer, "detach its surface") { it.detachSurface() }
+                state.surface == attached ->
+                    service.call(peer, "take the layout") {
+                        it.onLayoutChanged(state.geometry, state.apps)
                     }
-                }
+                else ->
+                    service.call(peer, "attach its surface") {
+                        it.attachSurface(
+                            state.surface,
+                            state.width,
+                            state.height,
+                            state.geometry,
+                            state.apps,
+                        )
+                    }
             }
-    }
-
-    private suspend fun sendLayout(service: ICarSystemUiService) {
-        displays.systemUi.state
-            .filterNotNull()
-            .map { it.geometry to it.apps }
-            .distinctUntilChanged()
-            .collect { (geometry, apps) ->
-                service.call(peer, "take the layout") { it.onLayoutChanged(geometry, apps) }
-            }
+            attached = state?.surface
+        }
     }
 
     private suspend fun sendTasks(service: ICarSystemUiService) {

@@ -22,7 +22,7 @@ interface ICarSystemUiService {
   oneway void endSession() = 2;
   io.github.octoclonius.libreauto.car.api.ScreenInsets getProvidedInsets(in io.github.octoclonius.libreauto.car.api.CarGeometry geometry) = 3;
   oneway void onLayoutChanged(in io.github.octoclonius.libreauto.car.api.CarGeometry geometry, in io.github.octoclonius.libreauto.car.api.ScreenRect apps) = 4;
-  oneway void attachSurface(in android.view.Surface surface, int width, int height, int densityDpi) = 5;
+  oneway void attachSurface(in android.view.Surface surface, int width, int height, in io.github.octoclonius.libreauto.car.api.CarGeometry geometry, in io.github.octoclonius.libreauto.car.api.ScreenRect apps) = 5;
   oneway void detachSurface() = 6;
   oneway void onTouchEvent(in android.view.MotionEvent event) = 7;
   oneway void onBack() = 8;
