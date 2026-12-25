@@ -1,6 +1,8 @@
 package io.github.octoclonius.libreauto.systemui.quicksettings
 
 import android.app.PendingIntent
+import androidx.compose.foundation.MutatePriority
+import androidx.compose.foundation.gestures.stopScroll
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -46,7 +48,12 @@ internal class QuickSettingsHost(
         val list by notifications.notifications.collectAsStateWithLifecycle()
         val call by callCard.card.collectAsStateWithLifecycle()
         val listState = rememberLazyListState()
-        LaunchedEffect(isOpen) { if (!isOpen) listState.scrollToItem(0) }
+        LaunchedEffect(isOpen) {
+            if (!isOpen) {
+                listState.stopScroll(MutatePriority.PreventUserInput)
+                listState.scrollToItem(0)
+            }
+        }
         QuickSettingsPanel(
             settings = settings,
             railSide = layout.railSide,

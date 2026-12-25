@@ -1,9 +1,11 @@
 package io.github.octoclonius.libreauto.launcher.home
 
 import android.content.ComponentName
+import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.stopScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -130,7 +132,12 @@ internal fun HomeScreen(
         var bounds by remember { mutableStateOf(Rect.Zero) }
         val edge = with(LocalDensity.current) { EDGE_WIDTH.toPx() }
         val layoutDirection = LocalLayoutDirection.current
-        LaunchedEffect(pager) { firstPageRequests.collect { pager.scrollToPage(0) } }
+        LaunchedEffect(pager) {
+            firstPageRequests.collectLatest {
+                pager.stopScroll(MutatePriority.PreventUserInput)
+                pager.scrollToPage(0)
+            }
+        }
         LaunchedEffect(drag.isDragging, pageCount, layoutDirection) {
             if (!drag.isDragging) return@LaunchedEffect
             snapshotFlow { edgeDirection(drag.position, bounds, edge, layoutDirection) }
