@@ -5,6 +5,7 @@ import android.app.ActivityTaskManager
 import android.app.PendingIntent
 import android.app.TaskInfo
 import android.app.TaskStackListener
+import android.app.WindowConfiguration
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -289,7 +290,9 @@ private data class Report(val tasks: List<DisplayTask>, val pendingClusterTaskId
 private class PendingRestore(val tasks: List<DisplayTask>, val frontTaskId: Int)
 
 private val TaskInfo.isExcludedFromRecents: Boolean
-    get() = baseIntent.flags and Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS != 0
+    get() =
+        topActivityType == WindowConfiguration.ACTIVITY_TYPE_HOME ||
+            baseIntent.flags and Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS != 0
 
 private val TaskInfo.packageName: String?
     get() = baseActivity?.packageName ?: baseIntent.component?.packageName
