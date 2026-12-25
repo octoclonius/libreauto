@@ -40,6 +40,10 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
         private const val TAG = "PrivilegedService"
     }
 
+    init {
+        MainlineModules.initialize()
+    }
+
     private val appUid = context.applicationInfo.uid
     private val appPackage = context.packageName
     private val shellContext = ShellContext(context)
@@ -55,7 +59,6 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
     private var carAudio: CarAudioSession? = null
 
     init {
-        MainlineModules.initialize()
         containedCall(TAG, "Allowing the ambient display an earlier service suppressed") {
             AmbientDisplay(shellContext).allow()
         }
