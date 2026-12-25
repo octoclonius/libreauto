@@ -2,7 +2,7 @@ package io.github.octoclonius.libreauto.systemui.notifications
 
 import android.content.ContentResolver
 import android.provider.Settings
-import io.github.octoclonius.libreauto.systemui.globalSettingTriggers
+import io.github.octoclonius.libreauto.triggers.globalSettingTriggers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map

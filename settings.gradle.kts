@@ -60,8 +60,7 @@ include(
     ":core:protocol",
     ":shared:car-designsystem",
     ":shared:datastore",
-    ":shared:packages",
-    ":shared:permissions",
     ":shared:phone-designsystem",
     ":shared:telecom",
+    ":shared:triggers",
 )

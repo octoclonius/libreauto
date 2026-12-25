@@ -13,7 +13,7 @@ dependencies {
     implementation(project(":api:car-component"))
     implementation(project(":shared:car-designsystem"))
     implementation(project(":shared:datastore"))
-    implementation(project(":shared:packages"))
+    implementation(project(":shared:triggers"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

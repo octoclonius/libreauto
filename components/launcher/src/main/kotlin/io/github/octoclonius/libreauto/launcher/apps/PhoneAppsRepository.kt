@@ -11,7 +11,7 @@ import android.icu.text.AlphabeticIndex.Bucket.LabelType.UNDERFLOW
 import android.os.LocaleList
 import io.github.octoclonius.libreauto.car.api.LIBREAUTO_PACKAGE
 import io.github.octoclonius.libreauto.car.designsystem.icon.loadCarIcon
-import io.github.octoclonius.libreauto.packages.packageChanges
+import io.github.octoclonius.libreauto.triggers.packageTriggers
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -24,7 +24,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 
 private const val UNDERFLOW_LABEL = "#"
@@ -40,7 +39,7 @@ internal class PhoneAppsRepository(
 ) {
     val sections: StateFlow<List<AppSection>?> =
         combine(
-                packageChanges(context).map {}.onStart { emit(Unit) },
+                packageTriggers(context),
                 carDensity.filterNotNull().distinctUntilChanged(),
             ) { _, density ->
                 density

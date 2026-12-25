@@ -7,11 +7,11 @@ import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.util.Log
 import io.github.octoclonius.libreauto.datastore.jsonDataStore
-import io.github.octoclonius.libreauto.packages.packageChanges
 import io.github.octoclonius.libreauto.projection.trust.PackageChoice
 import io.github.octoclonius.libreauto.projection.trust.PackageOption
 import io.github.octoclonius.libreauto.projection.trust.isSignedWith
 import io.github.octoclonius.libreauto.projection.trust.signer
+import io.github.octoclonius.libreauto.triggers.packageTriggers
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -20,7 +20,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.nullable
@@ -51,10 +50,10 @@ internal constructor(
     private val dataStore = jsonDataStore(context, name, PackageChoice.serializer().nullable, null)
     private val selection: Flow<PackageChoice?> = dataStore.data
     private val libreAutoSigner by lazy { packageManager.signer(context.packageName) }
-    private val packagesChanged: Flow<Unit> = packageChanges(context).map {}.onStart { emit(Unit) }
+    private val packageTriggers: Flow<Unit> = packageTriggers(context)
 
     val holder: Flow<Holder<T>?> =
-        combine(selection, packagesChanged) { selected, _ ->
+        combine(selection, packageTriggers) { selected, _ ->
                 selected?.let(::holderOrNull) ?: defaultHolder()
             }
             .distinctUntilChanged()
@@ -62,7 +61,7 @@ internal constructor(
 
     fun start() {
         externalScope.launch(Dispatchers.IO) {
-            combine(selection, packagesChanged) { selected, _ -> selected }
+            combine(selection, packageTriggers) { selected, _ -> selected }
                 .collect { if (it != null && holderOrNull(it) == null) forget(it) }
         }
     }
