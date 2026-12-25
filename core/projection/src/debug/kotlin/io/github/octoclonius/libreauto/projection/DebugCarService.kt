@@ -18,6 +18,7 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import kotlin.concurrent.thread
+import kotlinx.coroutines.runBlocking
 
 class DebugCarService : Service() {
 
@@ -94,7 +95,7 @@ class DebugCarService : Service() {
             return
         }
         Log.i(TAG, "Car connected on @$SOCKET_NAME (pid ${peer.pid})")
-        connection.run(SocketTransport(client))
+        runBlocking { connection.run(SocketTransport(client)) }
     }
 
     private class SocketTransport(private val socket: LocalSocket) : CarTransport {

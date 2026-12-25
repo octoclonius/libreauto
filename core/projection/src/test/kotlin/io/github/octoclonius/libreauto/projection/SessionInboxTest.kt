@@ -9,6 +9,7 @@ import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExecutorCoroutineDispatcher
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -60,17 +61,41 @@ class SessionInboxTest {
         inbox.send(message(1))
         inbox.send(message(2))
         assertTrue(failing.await(5, TimeUnit.SECONDS))
-        inbox.close()
+        awaitHandling()
         assertSame(broken, inbox.failure)
         assertEquals(listOf("message 1"), handled)
     }
 
     @Test
-    fun closingWithoutStartingReturns() {
+    fun closingDropsTheMessagesThatWait() {
+        val handling = CountDownLatch(1)
+        val closed = CountDownLatch(1)
+        val inbox =
+            SessionInbox(scope) {
+                handling.countDown()
+                closed.await()
+                handled += "message ${it.type}"
+            }
+        inbox.start {}
+        inbox.send(message(1))
+        inbox.send(message(2))
+        assertTrue(handling.await(5, TimeUnit.SECONDS))
+        inbox.close()
+        closed.countDown()
+        awaitHandling()
+        assertEquals(listOf("message 1"), handled)
+    }
+
+    @Test
+    fun closingWithoutStartingHandlesNothing() {
         val inbox = SessionInbox(scope) { handled += "message ${it.type}" }
         inbox.send(message(1))
         inbox.close()
         assertEquals(emptyList<String>(), handled)
+    }
+
+    private fun awaitHandling() {
+        runBlocking(dispatcher) {}
     }
 
     private fun message(type: Int) =
