@@ -74,7 +74,7 @@ private fun appLook(
                 Intent(Intent.ACTION_MAIN)
                     .addCategory(Intent.CATEGORY_LAUNCHER)
                     .setPackage(packageName),
-                PackageManager.ResolveInfoFlags.of(0),
+                0,
             )
             .firstOrNull()
     if (launcher != null) {
@@ -85,7 +85,7 @@ private fun appLook(
         val info =
             packageManager.getApplicationInfo(
                 packageName,
-                PackageManager.ApplicationInfoFlags.of(0),
+                0,
             )
         info.loadLabel(packageManager).toString() to
             info.loadCarIcon(packageManager, carDensity, size)

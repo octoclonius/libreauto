@@ -14,16 +14,12 @@ import io.github.octoclonius.libreauto.car.designsystem.icon.loadCarAppIcon
 import io.github.octoclonius.libreauto.car.designsystem.icon.withAppResources
 import io.github.octoclonius.libreauto.systemui.card.CARD_IMAGE_SIZE
 
-private val ICON_APP_FLAGS =
-    PackageManager.ApplicationInfoFlags.of(
-        (PackageManager.MATCH_UNINSTALLED_PACKAGES or PackageManager.GET_SHARED_LIBRARY_FILES)
-            .toLong()
-    )
-
 internal class NotificationUiStateLoader(private val context: Context) {
 
     companion object {
         private const val TAG = "NotificationUiStateLoader"
+        private const val ICON_APP_FLAGS =
+            PackageManager.MATCH_UNINSTALLED_PACKAGES or PackageManager.GET_SHARED_LIBRARY_FILES
     }
 
     private data class AppKey(

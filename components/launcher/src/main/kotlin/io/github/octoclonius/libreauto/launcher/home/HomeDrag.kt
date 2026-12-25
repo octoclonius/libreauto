@@ -24,7 +24,6 @@ internal class HomeDrag {
         private set
 
     var position by mutableStateOf(Offset.Zero)
-        internal set
 
     var removeCenter by mutableStateOf<Offset?>(null)
     var removeRadius by mutableFloatStateOf(0f)
@@ -38,7 +37,7 @@ internal class HomeDrag {
         this.from = from
     }
 
-    internal fun targetCell(): Int? {
+    fun targetCell(): Int? {
         if (!isDragging || isOverRemove()) return null
         return cells.entries
             .filter { !it.value.isEmpty }
@@ -46,12 +45,12 @@ internal class HomeDrag {
             ?.key
     }
 
-    internal fun isOverRemove(): Boolean {
+    fun isOverRemove(): Boolean {
         val center = removeCenter ?: return false
         return (position - center).getDistance() <= removeRadius
     }
 
-    internal fun reset() {
+    fun reset() {
         app = null
         from = null
     }

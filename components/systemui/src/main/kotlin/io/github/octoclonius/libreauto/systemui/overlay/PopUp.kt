@@ -39,15 +39,16 @@ import kotlin.math.roundToInt
 private const val TOUCH_ACCEPTANCE_DELAY_MILLIS = 700L
 private val MAX_WIDTH = 440.dp
 private val MARGIN = CarSpacing.medium
-private val BORDER_WIDTH = 1.dp
 private val HIDE_DISTANCE = 56.dp
 private val HIDE_VELOCITY = 125.dp
-private const val SURFACE_ALPHA = 0.75f
 
 internal fun isTouchAccepted(shownAtMillis: Long, nowMillis: Long): Boolean =
     nowMillis - shownAtMillis >= TOUCH_ACCEPTANCE_DELAY_MILLIS
 
 internal object PopUpDefaults {
+    private const val SURFACE_ALPHA = 0.75f
+    private val BORDER_WIDTH = 1.dp
+
     val color: Color
         @Composable
         get() = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = SURFACE_ALPHA)

@@ -12,13 +12,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private const val CALLER_PHOTO = "a caller's photo"
-
 internal class CallerPhotos(
     private val context: Context,
     private val scope: CoroutineScope,
     private val onPhotoChanged: () -> Unit,
 ) {
+
+    companion object {
+        private const val CALLER_PHOTO = "a caller's photo"
+    }
 
     private val letterTiles = LetterTiles(context)
     private val photos = HashMap<PhotoSource, ByteArray>()

@@ -12,6 +12,11 @@ class FrameReader(
     private val decrypt: (ByteArray) -> ByteArray?,
     private val uptimeNanos: () -> Long,
 ) {
+
+    companion object {
+        const val MAX_MESSAGE_SIZE = 256 * 1024
+    }
+
     private val input = DataInputStream(BufferedInputStream(input, MAX_RECORD_PLAINTEXT_SIZE))
     private val pendingMessages = HashMap<Int, PendingMessage>()
 
@@ -142,9 +147,5 @@ class FrameReader(
     private class PendingMessage(val type: Int, val body: ByteArray, val receivedNanos: Long) {
         var filled = 0
         var isEncrypted = true
-    }
-
-    companion object {
-        const val MAX_MESSAGE_SIZE = 256 * 1024
     }
 }

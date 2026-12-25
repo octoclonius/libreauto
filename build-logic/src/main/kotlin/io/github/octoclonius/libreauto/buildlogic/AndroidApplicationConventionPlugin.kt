@@ -6,15 +6,18 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 
-private val UNUSED_RELEASE_FILES =
-    listOf(
-        "kotlin/*.kotlin_builtins",
-        "kotlin/**/*.kotlin_builtins",
-        "DebugProbesKt.bin",
-        "META-INF/androidx.*.version",
-    )
-
 class AndroidApplicationConventionPlugin : Plugin<Project> {
+
+    companion object {
+        private val UNUSED_RELEASE_FILES =
+            listOf(
+                "kotlin/*.kotlin_builtins",
+                "kotlin/**/*.kotlin_builtins",
+                "DebugProbesKt.bin",
+                "META-INF/androidx.*.version",
+            )
+    }
+
     override fun apply(target: Project) {
         with(target) {
             pluginManager.apply("com.android.application")

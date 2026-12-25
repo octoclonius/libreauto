@@ -3,7 +3,6 @@ package io.github.octoclonius.libreauto.launcher.apps
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
 import android.icu.text.AlphabeticIndex
 import android.icu.text.AlphabeticIndex.Bucket.LabelType.NORMAL
@@ -55,7 +54,7 @@ private fun launcherApps(context: Context, carDensity: Int): List<AppSection> {
     val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
     val index = appIndex()
     packageManager
-        .queryIntentActivities(launcher, PackageManager.ResolveInfoFlags.of(0))
+        .queryIntentActivities(launcher, 0)
         .filter { it.activityInfo.packageName !in setOf(context.packageName, LIBREAUTO_PACKAGE) }
         .forEach {
             val app =

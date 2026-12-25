@@ -9,15 +9,6 @@ import io.github.octoclonius.libreauto.protocol.media.AudioType
 
 internal class FocusNegotiation {
 
-    sealed interface Action {
-
-        data class RequestCarFocus(val type: Int) : Action
-
-        data class RequestAndroidFocus(val gain: Int) : Action
-
-        data object AbandonAndroidFocus : Action
-    }
-
     companion object {
         private val LOSSES =
             setOf(
@@ -25,6 +16,15 @@ internal class FocusNegotiation {
                 AudioFocusState.LOSS_TRANSIENT,
                 AudioFocusState.LOSS_TRANSIENT_CAN_DUCK,
             )
+    }
+
+    sealed interface Action {
+
+        data class RequestCarFocus(val type: Int) : Action
+
+        data class RequestAndroidFocus(val gain: Int) : Action
+
+        data object AbandonAndroidFocus : Action
     }
 
     var carState: Int? = null

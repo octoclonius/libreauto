@@ -13,6 +13,17 @@ import org.junit.jupiter.api.assertThrows
 
 class FrameReaderTest {
 
+    companion object {
+        private const val FIRST = 0x01
+        private const val LAST = 0x02
+        private const val ENCRYPTED = 0x08
+        private const val HEADER_BYTES = 4
+        private const val TOTAL_SIZE_BYTES = 4
+        private const val TYPE_BYTES = 2
+        private const val MAX_FRAME_DATA = 0xFFFF
+        private const val ACCESSORY_READ_BYTES = 16384
+    }
+
     @Test
     fun writtenMessagesReadBack() {
         val bodies =
@@ -177,16 +188,5 @@ class FrameReaderTest {
             while (true) channelMessages += reader.readMessage()
         } catch (_: EOFException) {}
         return channelMessages
-    }
-
-    companion object {
-        private const val FIRST = 0x01
-        private const val LAST = 0x02
-        private const val ENCRYPTED = 0x08
-        private const val HEADER_BYTES = 4
-        private const val TOTAL_SIZE_BYTES = 4
-        private const val TYPE_BYTES = 2
-        private const val MAX_FRAME_DATA = 0xFFFF
-        private const val ACCESSORY_READ_BYTES = 16384
     }
 }

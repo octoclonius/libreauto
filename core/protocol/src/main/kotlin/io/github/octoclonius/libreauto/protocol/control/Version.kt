@@ -7,14 +7,6 @@ private const val VERSION_REQUEST_SIZE = 4
 private const val VERSION_RESPONSE_SIZE = 6
 
 data class ProtocolVersion(val major: Int, val minor: Int) : Comparable<ProtocolVersion> {
-    init {
-        require(major in 0..0xFFFF && minor in 0..0xFFFF) { "Version $this doesn't fit 2 bytes" }
-    }
-
-    override fun compareTo(other: ProtocolVersion) =
-        compareValuesBy(this, other, { it.major }, { it.minor })
-
-    override fun toString() = "$major.$minor"
 
     companion object {
         private val PHONE_VERSION_OLD = ProtocolVersion(1, 7)
@@ -23,6 +15,15 @@ data class ProtocolVersion(val major: Int, val minor: Int) : Comparable<Protocol
         fun answerTo(car: ProtocolVersion) =
             if (car <= PHONE_VERSION_OLD) PHONE_VERSION_OLD else PHONE_VERSION_NEW
     }
+
+    init {
+        require(major in 0..0xFFFF && minor in 0..0xFFFF) { "Version $this doesn't fit 2 bytes" }
+    }
+
+    override fun compareTo(other: ProtocolVersion) =
+        compareValuesBy(this, other, { it.major }, { it.minor })
+
+    override fun toString() = "$major.$minor"
 }
 
 @Throws(ProtocolException::class)
