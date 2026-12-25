@@ -18,6 +18,7 @@ import android.system.Os
 import android.system.OsConstants
 import android.system.StructPollfd
 import android.util.Log
+import io.github.octoclonius.libreauto.privileged.Closer
 import io.github.octoclonius.libreauto.privileged.api.AudioInput
 import io.github.octoclonius.libreauto.privileged.api.AudioOutput
 import io.github.octoclonius.libreauto.privileged.closeAll
@@ -30,7 +31,7 @@ private const val CHUNK_MILLIS = 20
 
 internal class CarAudioPolicy
 private constructor(
-    private val audioManager: AudioManager,
+    private val closer: Closer,
     private val policy: AudioPolicy,
     private val sinks: List<MixSink>,
     private val source: MixSource?,
@@ -74,9 +75,9 @@ private constructor(
             )
             val policy = builder.build()
             val audioManager = context.getSystemService(AudioManager::class.java)
+            val closer = Closer(TAG)
             val sinks = mutableListOf<MixSink>()
             val placeholders = mutableListOf<AudioTrack>()
-            var isRegistered = false
             val source =
                 try {
                     outputs.mapTo(placeholders) { placeholder(context, it) }
@@ -84,19 +85,28 @@ private constructor(
                     check(status == AudioManager.SUCCESS) {
                         "Registering the audio policy failed: $status"
                     }
-                    isRegistered = true
-                    for ((mix, output) in mixes.zip(outputs)) {
-                        sinks += MixSink(record(context, policy, mix, output))
+                    closer.register("Unregistering the audio policy") {
+                        audioManager.unregisterAudioPolicy(policy)
                     }
-                    inputMix?.let { (input, mix) -> MixSource(inject(context, policy, mix, input)) }
+                    for ((mix, output) in mixes.zip(outputs)) {
+                        val sink = MixSink(record(context, policy, mix, output))
+                        closer.register("Stopping a mix", sink::close)
+                        sinks += sink
+                    }
+                    val microphone = inputMix?.let { (input, mix) ->
+                        MixSource(inject(context, policy, mix, input))
+                    }
+                    if (microphone != null) {
+                        closer.register("Stopping the microphone source", microphone::close)
+                    }
+                    sinks.forEach(MixSink::start)
+                    microphone
                 } catch (e: Throwable) {
-                    sinks.forEach(MixSink::close)
-                    if (isRegistered) audioManager.unregisterAudioPolicy(policy)
-                    placeholders.forEach(AudioTrack::release)
+                    closer.close()
                     throw e
+                } finally {
+                    placeholders.forEach(AudioTrack::release)
                 }
-            sinks.forEach(MixSink::start)
-            placeholders.forEach(AudioTrack::release)
             source?.start()
             if (outputs.isNotEmpty()) {
                 Log.i(
@@ -115,7 +125,7 @@ private constructor(
                         "${MICROPHONE_SOURCES.sorted()} at ${input.sampleRate} Hz, ${input.channelCount} channels",
                 )
             }
-            return CarAudioPolicy(audioManager, policy, sinks, source)
+            return CarAudioPolicy(closer, policy, sinks, source)
         }
 
         private fun mix(output: AudioOutput): AudioMix {
@@ -229,11 +239,7 @@ private constructor(
     fun focusStack(): List<AudioFocusInfo> = policy.focusStack
 
     override fun close() {
-        closeAll(TAG) {
-            for (sink in sinks) step("Stopping a mix") { sink.close() }
-            step("Stopping the microphone source") { source?.close() }
-            step("Unregistering the audio policy") { audioManager.unregisterAudioPolicy(policy) }
-        }
+        closer.close()
         Log.i(TAG, "Stopped the car audio")
     }
 

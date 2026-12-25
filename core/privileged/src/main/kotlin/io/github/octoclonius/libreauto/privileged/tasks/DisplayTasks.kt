@@ -17,6 +17,7 @@ import android.window.WindowOrganizer
 import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener
 import io.github.octoclonius.libreauto.privileged.api.NO_TASK
+import io.github.octoclonius.libreauto.privileged.api.apps
 import io.github.octoclonius.libreauto.privileged.api.frontOnCar
 import io.github.octoclonius.libreauto.privileged.closeAll
 import io.github.octoclonius.libreauto.privileged.containedCall
@@ -182,12 +183,7 @@ internal class DisplayTasks(
     }
 
     fun moveToPhone() {
-        val tasks =
-            rootTasks().filter {
-                it.packageName != homePackage &&
-                    it.packageName != systemUiPackage &&
-                    !it.isExcludedFromRecents
-            }
+        val tasks = rootTasks().apps(homePackage, systemUiPackage)
         for (task in tasks) {
             taskService.moveRootTaskToDisplayOnTopOrBottom(
                 task.taskId,

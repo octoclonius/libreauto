@@ -4,6 +4,7 @@ import io.github.octoclonius.libreauto.car.api.CarTask
 import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener
 import io.github.octoclonius.libreauto.privileged.api.NO_TASK
+import io.github.octoclonius.libreauto.privileged.api.apps
 import io.github.octoclonius.libreauto.privileged.api.frontOnCar
 import io.github.octoclonius.libreauto.projection.display.CarDisplay
 import kotlinx.coroutines.CoroutineScope
@@ -95,13 +96,9 @@ internal fun carTasks(
     val front =
         tasks.frontOnCar(homePackage, systemUiPackage)?.takeIf { it.packageName != homePackage }
     return CarTasksState(
-        tasks
-            .filter {
-                it.packageName != homePackage &&
-                    it.packageName != systemUiPackage &&
-                    !it.isExcludedFromRecents
-            }
-            .map { CarTask(it.taskId, it.packageName, it.isOnCluster, it.taskId == front?.taskId) },
+        tasks.apps(homePackage, systemUiPackage).map {
+            CarTask(it.taskId, it.packageName, it.isOnCluster, it.taskId == front?.taskId)
+        },
         isAppInFront = front != null,
         isHomeStarted = tasks.any { it.packageName == homePackage },
     )

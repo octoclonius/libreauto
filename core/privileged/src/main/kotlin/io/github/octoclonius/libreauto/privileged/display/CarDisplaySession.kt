@@ -7,6 +7,7 @@ import android.os.IBinder
 import android.os.Parcel
 import android.util.Log
 import android.view.Surface
+import io.github.octoclonius.libreauto.privileged.Closer
 import io.github.octoclonius.libreauto.privileged.api.DisplaySize
 import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 import io.github.octoclonius.libreauto.privileged.api.ICarDisplaySession
@@ -14,7 +15,6 @@ import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener
 import io.github.octoclonius.libreauto.privileged.api.Touch
 import io.github.octoclonius.libreauto.privileged.checkAppCaller
 import io.github.octoclonius.libreauto.privileged.checkedCall
-import io.github.octoclonius.libreauto.privileged.closeAll
 import io.github.octoclonius.libreauto.privileged.identityCall
 import io.github.octoclonius.libreauto.privileged.input.DisplayKeys
 import io.github.octoclonius.libreauto.privileged.input.keyRequestError
@@ -84,7 +84,7 @@ private constructor(
 
     private val lock = Any()
     private var isClosed = false
-    private var isWatchingApp = false
+    private val closer = Closer(TAG)
     private var cluster: VirtualClusterDisplay? = null
     private val appDeath = IBinder.DeathRecipient {
         Log.w(TAG, "The app died; releasing the car display $id")
@@ -92,6 +92,13 @@ private constructor(
     }
 
     val id: Int = display.id
+
+    init {
+        closer.register("Releasing the car display $id", display::close)
+        closer.register("Releasing the cluster display", ::releaseCluster)
+        closer.register("Stopping watching the tasks on the car display", tasks::close)
+        closer.register("Moving the car display's tasks to the phone", tasks::moveToPhone)
+    }
 
     override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
         checkAppCaller(TAG, code, appUid)
@@ -189,17 +196,7 @@ private constructor(
         synchronized(lock) {
             if (isClosed) return
             isClosed = true
-            identityCall(TAG, "Releasing the car display $id") {
-                closeAll(TAG) {
-                    step("Stopping watching the app") {
-                        if (isWatchingApp) app.unlinkToDeath(appDeath, 0)
-                    }
-                    step("Moving the car display's tasks to the phone") { tasks.moveToPhone() }
-                    step("Stopping watching the tasks on the car display") { tasks.close() }
-                    step("Releasing the cluster display") { releaseCluster() }
-                    step("Releasing the car display $id") { display.close() }
-                }
-            }
+            identityCall(TAG, "Releasing the car display $id", closer::close)
         }
     }
 
@@ -213,7 +210,7 @@ private constructor(
     private fun watchApp() {
         synchronized(lock) {
             app.linkToDeath(appDeath, 0)
-            isWatchingApp = true
+            closer.register("Stopping watching the app") { app.unlinkToDeath(appDeath, 0) }
         }
     }
 

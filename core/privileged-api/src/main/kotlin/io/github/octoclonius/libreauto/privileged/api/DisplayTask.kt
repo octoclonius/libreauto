@@ -17,3 +17,10 @@ fun List<DisplayTask>.frontOnCar(homePackage: String, systemUiPackage: String): 
     firstOrNull {
         !it.isOnCluster && (it.packageName == homePackage || it.packageName != systemUiPackage)
     }
+
+fun List<DisplayTask>.apps(homePackage: String, systemUiPackage: String): List<DisplayTask> =
+    filter {
+        it.packageName != homePackage &&
+            it.packageName != systemUiPackage &&
+            !it.isExcludedFromRecents
+    }

@@ -17,4 +17,15 @@ class TeardownTest {
         assertEquals(listOf("first", "third"), ran)
         assertEquals(listOf("second"), failed)
     }
+
+    @Test
+    fun aCloserClosesOnceInReverseOrder() {
+        val closed = mutableListOf<String>()
+        val closer = Closer("test")
+        closer.register("first") { closed += "first" }
+        closer.register("second") { closed += "second" }
+        closer.close()
+        closer.close()
+        assertEquals(listOf("second", "first"), closed)
+    }
 }
