@@ -196,8 +196,12 @@ internal class CarConnection(
     }
 
     private suspend fun components(): CarComponents? {
-        val launcher = launchers.resolveChoice() ?: return null
-        val systemUi = systemUis.resolveChoice() ?: return null
+        val launcher = launchers.holder.first()?.component
+        val systemUi = systemUis.holder.first()?.component
+        if (launcher == null || systemUi == null) {
+            Log.w(TAG, "No session without a car launcher and a car system UI")
+            return null
+        }
         return CarComponents(launcher, systemUi)
     }
 

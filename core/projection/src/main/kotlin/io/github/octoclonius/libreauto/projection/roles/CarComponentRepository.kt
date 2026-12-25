@@ -10,14 +10,13 @@ import io.github.octoclonius.libreauto.datastore.jsonDataStore
 import io.github.octoclonius.libreauto.packages.packageChanges
 import io.github.octoclonius.libreauto.projection.trust.PackageChoice
 import io.github.octoclonius.libreauto.projection.trust.PackageOption
-import io.github.octoclonius.libreauto.projection.trust.isInstalled
 import io.github.octoclonius.libreauto.projection.trust.isSignedWith
-import io.github.octoclonius.libreauto.projection.trust.packageOptions
 import io.github.octoclonius.libreauto.projection.trust.signer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -26,7 +25,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.nullable
 
-abstract class CarComponentRepository<T>
+abstract class CarComponentRepository<T : CarComponent>
 internal constructor(
     context: Context,
     name: String,
@@ -40,17 +39,13 @@ internal constructor(
         private const val TAG = "CarComponentRepository"
     }
 
-    sealed interface ResolveResult<out T> {
-        class Success<T>(val component: T, val name: String, val settings: ComponentName?) :
-            ResolveResult<T>
+    data class Holder<out T : CarComponent>(
+        val component: T,
+        val name: String,
+        val settings: ComponentName?,
+    )
 
-        class Error(val error: CarComponentError) : ResolveResult<Nothing>
-    }
-
-    internal class UnusableComponentException(
-        val error: CarComponentError,
-        override val message: String,
-    ) : Exception(message)
+    internal class UnusableComponentException(override val message: String) : Exception(message)
 
     protected val packageManager: PackageManager = context.packageManager
     private val dataStore = jsonDataStore(context, name, PackageChoice.serializer().nullable, null)
@@ -58,23 +53,33 @@ internal constructor(
     private val libreAutoSigner by lazy { packageManager.signer(context.packageName) }
     private val packagesChanged: Flow<Unit> = packageChanges(context).map {}.onStart { emit(Unit) }
 
-    val choice: Flow<PackageChoice?> =
+    val holder: Flow<Holder<T>?> =
         combine(selection, packagesChanged) { selected, _ ->
-                selected?.takeIf { packageManager.isInstalled(it.packageName) } ?: defaultChoice()
+                selected?.let(::holderOrNull) ?: defaultHolder()
             }
+            .distinctUntilChanged()
             .flowOn(Dispatchers.IO)
 
     fun start() {
-        externalScope.launch { packagesChanged.collect { forgetUninstalled() } }
+        externalScope.launch(Dispatchers.IO) {
+            combine(selection, packagesChanged) { selected, _ -> selected }
+                .collect { if (it != null && holderOrNull(it) == null) forget(it) }
+        }
     }
 
     suspend fun options(): List<PackageOption> {
-        val chosen = choice.first()
+        val chosen = holder.first()?.component?.choice?.packageName
         return withContext(Dispatchers.IO) {
-            packageManager.packageOptions(
-                declaringServices().map { it.applicationInfo },
-                chosen,
-            )
+            declaringPackages()
+                .mapNotNull {
+                    packageManager.signer(it)?.let { signer -> PackageChoice(it, signer) }
+                }
+                .mapNotNull(::holderOrNull)
+                .map {
+                    val choice = it.component.choice
+                    PackageOption(it.name, choice, isSelected = choice.packageName == chosen)
+                }
+                .sortedBy { it.name }
         }
     }
 
@@ -82,37 +87,9 @@ internal constructor(
         externalScope.launch { dataStore.updateData { choice } }.join()
     }
 
-    internal suspend fun resolveChoice(): T? {
-        val chosen = choice.first()
-        if (chosen == null) {
-            Log.w(TAG, "No $role chosen, and no single $role is signed with LibreAuto's key")
-            return null
-        }
-        return resolveOrNull(chosen)
-    }
-
-    internal suspend fun resolveOrNull(choice: PackageChoice): T? =
-        when (val result = resolve(choice)) {
-            is ResolveResult.Success -> result.component
-            is ResolveResult.Error -> null
-        }
-
-    suspend fun resolve(choice: PackageChoice): ResolveResult<T> =
-        withContext(Dispatchers.IO) {
-            try {
-                val service = service(choice)
-                val label = packageManager.getApplicationLabel(service.applicationInfo).toString()
-                ResolveResult.Success(component(choice, service), label, settings(choice))
-            } catch (e: UnusableComponentException) {
-                Log.w(TAG, "Can't use ${choice.packageName} as the $role: ${e.message}")
-                ResolveResult.Error(e.error)
-            }
-        }
-
     internal abstract fun component(choice: PackageChoice, service: ServiceInfo): T
 
-    internal fun invalid(message: String): Nothing =
-        throw UnusableComponentException(CarComponentError.Invalid, message)
+    internal fun invalid(message: String): Nothing = throw UnusableComponentException(message)
 
     private fun settings(choice: PackageChoice): ComponentName? =
         packageManager
@@ -124,38 +101,41 @@ internal constructor(
             ?.activityInfo
             ?.let { ComponentName(it.packageName, it.name) }
 
-    private suspend fun forgetUninstalled() {
-        val selected = selection.first() ?: return
-        if (withContext(Dispatchers.IO) { packageManager.isInstalled(selected.packageName) }) return
-        Log.i(
-            TAG,
-            "Forgot the $role ${selected.packageName}: it's no longer installed or no longer a $role",
-        )
+    private suspend fun forget(selected: PackageChoice) {
+        Log.i(TAG, "Forgot the $role ${selected.packageName}: it can't be used anymore")
         dataStore.updateData { saved -> saved.takeUnless { it == selected } }
     }
 
-    private fun defaultChoice(): PackageChoice? {
+    private fun holderOrNull(choice: PackageChoice): Holder<T>? =
+        try {
+            val service = service(choice)
+            Holder(
+                component(choice, service),
+                packageManager.getApplicationLabel(service.applicationInfo).toString(),
+                settings(choice),
+            )
+        } catch (e: UnusableComponentException) {
+            Log.w(TAG, "Can't use ${choice.packageName} as the $role: ${e.message}")
+            null
+        }
+
+    private fun defaultHolder(): Holder<T>? {
         val signer = libreAutoSigner ?: return null
-        return declaringServices()
-            .map { it.packageName }
-            .distinct()
+        return declaringPackages()
             .singleOrNull { packageManager.isSignedWith(it, signer) }
-            ?.let { PackageChoice(it, signer) }
+            ?.let { holderOrNull(PackageChoice(it, signer)) }
     }
 
-    private fun declaringServices(): List<ServiceInfo> =
-        packageManager.queryIntentServices(Intent(serviceAction), 0).map { it.serviceInfo }
+    private fun declaringPackages(): List<String> =
+        packageManager
+            .queryIntentServices(Intent(serviceAction), 0)
+            .map { it.serviceInfo.packageName }
+            .distinct()
 
     private fun service(choice: PackageChoice): ServiceInfo {
         val packageName = choice.packageName
-        if (!packageManager.isInstalled(packageName)) {
-            throw UnusableComponentException(CarComponentError.NotInstalled, "Not installed")
-        }
         if (!packageManager.isSignedWith(packageName, choice.signer)) {
-            throw UnusableComponentException(
-                CarComponentError.SignedWithAnotherKey,
-                "Signed with another key",
-            )
+            invalid("Not installed, or signed with another key")
         }
         val service =
             packageManager

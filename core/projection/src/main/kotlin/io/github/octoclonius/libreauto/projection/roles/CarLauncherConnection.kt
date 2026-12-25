@@ -20,8 +20,7 @@ internal class CarLauncherConnection(
     CarComponentConnection<ICarLauncherService>(
         context,
         "car launcher",
-        launcher.service,
-        launcher.signer,
+        launcher,
     ) {
 
     fun start(scope: CoroutineScope) {

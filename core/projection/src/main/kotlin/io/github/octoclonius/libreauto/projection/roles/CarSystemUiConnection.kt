@@ -32,8 +32,7 @@ internal class CarSystemUiConnection(
     CarComponentConnection<ICarSystemUiService>(
         context,
         "car system UI",
-        systemUi.service,
-        systemUi.signer,
+        systemUi,
     ) {
 
     companion object {

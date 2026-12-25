@@ -26,7 +26,6 @@ internal fun CustomizationScreen(
             CarComponentRow(
                 title = stringResource(R.string.car_launcher_title),
                 warning = stringResource(R.string.car_launcher_warning),
-                invalid = stringResource(R.string.car_launcher_invalid),
                 state = uiState.carLauncher,
                 onClick = carLauncher::openPicker,
                 onChoose = carLauncher::choose,
@@ -35,7 +34,6 @@ internal fun CustomizationScreen(
             CarComponentRow(
                 title = stringResource(R.string.car_system_ui_title),
                 warning = stringResource(R.string.car_system_ui_warning),
-                invalid = stringResource(R.string.car_system_ui_invalid),
                 state = uiState.carSystemUi,
                 onClick = carSystemUi::openPicker,
                 onChoose = carSystemUi::choose,

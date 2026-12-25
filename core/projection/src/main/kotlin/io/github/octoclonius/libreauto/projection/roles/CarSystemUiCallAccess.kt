@@ -6,11 +6,10 @@ import io.github.octoclonius.libreauto.privileged.api.IPrivilegedService
 import io.github.octoclonius.libreauto.projection.CarSessionHolder
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.projection.privileged.call
-import io.github.octoclonius.libreauto.projection.trust.PackageChoice
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.ListSerializer
@@ -35,17 +34,16 @@ class CarSystemUiCallAccess(
         externalScope.launch(Dispatchers.IO) {
             combine(
                     privileged.service,
-                    systemUis.choice.distinctUntilChanged(),
+                    systemUis.holder,
                     carSessionHolder.session,
-                ) { service, choice, _ ->
-                    service to choice
+                ) { service, holder, _ ->
+                    if (service != null) follow(service, holder?.component?.service?.packageName)
                 }
-                .collect { (service, choice) -> if (service != null) follow(service, choice) }
+                .collect()
         }
     }
 
-    private suspend fun follow(service: IPrivilegedService, choice: PackageChoice?) {
-        val chosen = choice?.let { systemUis.resolveOrNull(it) }?.service?.packageName
+    private suspend fun follow(service: IPrivilegedService, chosen: String?) {
         val granted = dataStore.data.first()
         val kept = granted.filter { it == chosen || !reset(service, it) }.toMutableList()
         if (chosen != null) {

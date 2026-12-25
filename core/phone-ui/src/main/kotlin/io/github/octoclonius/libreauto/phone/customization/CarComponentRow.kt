@@ -16,7 +16,6 @@ import io.github.octoclonius.libreauto.phone.designsystem.component.StatusRow
 import io.github.octoclonius.libreauto.phone.trust.PackagePickerDialog
 import io.github.octoclonius.libreauto.phone.trust.PackageSelection
 import io.github.octoclonius.libreauto.phone.trust.PackageSelectorUiState
-import io.github.octoclonius.libreauto.projection.roles.CarComponentError
 import io.github.octoclonius.libreauto.projection.trust.PackageChoice
 
 private const val TAG = "CarComponentRow"
@@ -25,7 +24,6 @@ private const val TAG = "CarComponentRow"
 internal fun CarComponentRow(
     title: String,
     warning: String,
-    invalid: String,
     state: PackageSelectorUiState<CarComponentState>,
     onClick: () -> Unit,
     onChoose: (PackageChoice) -> Unit,
@@ -42,14 +40,6 @@ internal fun CarComponentRow(
                     when (val component = selection.state) {
                         CarComponentState.Loading -> stringResource(R.string.car_component_checking)
                         is CarComponentState.Success -> component.name
-                        is CarComponentState.Error ->
-                            when (component.error) {
-                                CarComponentError.NotInstalled ->
-                                    stringResource(R.string.car_component_not_installed)
-                                CarComponentError.SignedWithAnotherKey ->
-                                    stringResource(R.string.car_component_signed_with_another_key)
-                                CarComponentError.Invalid -> invalid
-                            }
                     }
             },
         onClick = onClick,
