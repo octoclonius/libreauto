@@ -10,24 +10,28 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.octoclonius.libreauto.phone.certificate.CertificateState
-import io.github.octoclonius.libreauto.phone.trust.PackageSelector
-import io.github.octoclonius.libreauto.phone.trust.PackageSelectorUiState
+import io.github.octoclonius.libreauto.phone.trust.PackagePicker
+import io.github.octoclonius.libreauto.phone.trust.PackagePickerState
 import io.github.octoclonius.libreauto.projection.CarConnectionState
 import io.github.octoclonius.libreauto.projection.certificate.CertificateRepository
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceState
 import io.github.octoclonius.libreauto.projection.projectionContainer
 import io.github.octoclonius.libreauto.projection.trust.PackageChoice
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 internal data class MainUiState(
     val car: CarConnectionState = CarConnectionState.Disconnected,
     val privilegedService: PrivilegedServiceState = PrivilegedServiceState.Stopped,
-    val certificateProvider: PackageSelectorUiState<CertificateState> = PackageSelectorUiState(),
+    val certificate: CertificateState = CertificateState.Loading,
+    val certificatePicker: PackagePicker? = null,
     val isRefreshing: Boolean = false,
 )
 
@@ -50,25 +54,22 @@ internal class MainViewModel(
         }
     }
 
-    private val certificateProvider =
-        PackageSelector(
-            viewModelScope,
-            certificates.choice,
-            certificates::options,
-            {
-                certificates.select(it)
-                checkCertificate()
-            },
-            CertificateState.Loading,
-            ::certificateState,
-        )
+    private val certificate = MutableStateFlow<CertificateState>(CertificateState.Loading)
+    private var checkedChoice: PackageChoice? = null
+    private var checkJob: Job? = null
+    private val certificatePicker =
+        PackagePickerState(viewModelScope, certificates::options) {
+            certificates.select(it)
+            checkCertificate()
+        }
     private val isRefreshing = MutableStateFlow(false)
 
     val uiState: StateFlow<MainUiState> =
         combine(
                 carConnectionState,
                 privilegedService.state,
-                certificateProvider.uiState,
+                certificate,
+                certificatePicker.picker,
                 isRefreshing,
                 ::MainUiState,
             )
@@ -100,19 +101,30 @@ internal class MainViewModel(
     }
 
     fun openCertificatePicker() {
-        certificateProvider.openPicker()
+        certificatePicker.open()
     }
 
     fun closeCertificatePicker() {
-        certificateProvider.closePicker()
+        certificatePicker.close()
     }
 
     fun chooseCertificateProvider(choice: PackageChoice?) {
-        certificateProvider.choose(choice)
+        certificatePicker.choose(choice)
     }
 
     private fun checkCertificate() {
-        certificateProvider.refresh { isRefreshing.value = false }
+        checkJob?.cancel()
+        checkJob = viewModelScope.launch {
+            val choice = certificates.choice.first()
+            if (choice == null) {
+                certificate.value = CertificateState.NotSelected
+            } else {
+                if (choice != checkedChoice) certificate.value = CertificateState.Pending
+                certificate.value = certificateState(choice)
+            }
+            checkedChoice = choice
+            isRefreshing.value = false
+        }
     }
 
     private suspend fun certificateState(choice: PackageChoice): CertificateState =

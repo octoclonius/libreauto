@@ -29,7 +29,6 @@
 
     <string name="car_component_loading">Loading…</string>
     <string name="car_component_not_selected">Tap to configure</string>
-    <string name="car_component_checking">Checking…</string>
     <string name="car_launcher_title">Car launcher</string>
     <string name="car_launcher_warning">The car launcher shows the car\'s home screen and opens apps. Only choose one you trust.</string>
     <string name="car_system_ui_title">Car system UI</string>

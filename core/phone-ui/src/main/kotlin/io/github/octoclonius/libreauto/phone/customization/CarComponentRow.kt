@@ -8,54 +8,38 @@ import android.util.Log
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.octoclonius.libreauto.phone.R
 import io.github.octoclonius.libreauto.phone.designsystem.component.StatusRow
 import io.github.octoclonius.libreauto.phone.trust.PackagePickerDialog
-import io.github.octoclonius.libreauto.phone.trust.PackageSelection
-import io.github.octoclonius.libreauto.phone.trust.PackageSelectorUiState
-import io.github.octoclonius.libreauto.projection.trust.PackageChoice
 
 private const val TAG = "CarComponentRow"
 
 @Composable
-internal fun CarComponentRow(
-    title: String,
-    warning: String,
-    state: PackageSelectorUiState<CarComponentState>,
-    onClick: () -> Unit,
-    onChoose: (PackageChoice) -> Unit,
-    onDismissPicker: () -> Unit,
-) {
-    val selection = state.selection
+internal fun CarComponentRow(title: String, warning: String, component: CarComponentState) {
+    val uiState by component.uiState.collectAsStateWithLifecycle()
+    val loaded = uiState as? CarComponentUiState.Success
     StatusRow(
         title = title,
         status =
-            when (selection) {
-                PackageSelection.Loading -> stringResource(R.string.car_component_loading)
-                PackageSelection.None -> stringResource(R.string.car_component_not_selected)
-                is PackageSelection.Selected ->
-                    when (val component = selection.state) {
-                        CarComponentState.Loading -> stringResource(R.string.car_component_checking)
-                        is CarComponentState.Success -> component.name
-                    }
-            },
-        onClick = onClick,
-        enabled = selection != PackageSelection.Loading && state.picker == null,
+            if (loaded == null) stringResource(R.string.car_component_loading)
+            else loaded.holder?.name ?: stringResource(R.string.car_component_not_selected),
+        onClick = component.picker::open,
+        enabled = loaded != null && loaded.picker == null,
         trailingContent =
-            ((selection as? PackageSelection.Selected)?.state as? CarComponentState.Success)
-                ?.settings
-                ?.let { settings -> { SettingsButton(settings) } },
+            loaded?.holder?.settings?.let { settings -> { SettingsButton(settings) } },
     )
 
-    state.picker?.let { picker ->
+    loaded?.picker?.let { picker ->
         PackagePickerDialog(
             title = title,
             picker = picker,
-            onChoose = onChoose,
-            onDismiss = onDismissPicker,
+            onChoose = component.picker::choose,
+            onDismiss = component.picker::close,
             warning = warning,
         )
     }

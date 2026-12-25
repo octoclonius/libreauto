@@ -83,13 +83,10 @@ internal fun PhoneNavigation(mainViewModel: MainViewModel) {
                 entry<Customization> {
                     val viewModel: CustomizationViewModel =
                         viewModel(factory = CustomizationViewModel.Factory)
-                    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
                     CustomizationScreen(
-                        uiState = uiState,
                         carLauncher = viewModel.carLauncher,
                         carSystemUi = viewModel.carSystemUi,
                         onBack = onBack,
-                        onRefresh = viewModel::refresh,
                     )
                 }
                 entry<Permissions> {
