@@ -1,0 +1,77 @@
+package io.github.octoclonius.libreauto.systemui.quicksettings
+
+import android.app.PendingIntent
+import androidx.compose.foundation.MutatePriority
+import androidx.compose.foundation.gestures.stopScroll
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.octoclonius.libreauto.systemui.SystemUiLayout
+import io.github.octoclonius.libreauto.systemui.calls.CallCard
+import io.github.octoclonius.libreauto.systemui.calls.CallCardState
+import io.github.octoclonius.libreauto.systemui.calls.CallStatus
+import io.github.octoclonius.libreauto.systemui.calls.CallUiState
+import io.github.octoclonius.libreauto.systemui.calls.DisconnectButton
+import io.github.octoclonius.libreauto.systemui.calls.PhoneCall
+import io.github.octoclonius.libreauto.systemui.calls.RingingCallButtons
+import io.github.octoclonius.libreauto.systemui.notifications.NotificationList
+import io.github.octoclonius.libreauto.systemui.notifications.NotificationsState
+
+@Composable
+internal fun QuickSettings(
+    state: QuickSettingsState,
+    notifications: NotificationsState,
+    callCard: CallCardState,
+    layout: SystemUiLayout,
+    onCallCardClick: (PhoneCall) -> Unit,
+    onShowPage: (PendingIntent) -> Unit,
+) {
+    val settings by state.settings.collectAsStateWithLifecycle(null)
+    val isOpen by state.isOpen.collectAsStateWithLifecycle()
+    val list by notifications.notifications.collectAsStateWithLifecycle()
+    val call by callCard.card.collectAsStateWithLifecycle()
+    val listState = rememberLazyListState()
+    LaunchedEffect(isOpen) {
+        if (!isOpen) {
+            listState.stopScroll(MutatePriority.PreventUserInput)
+            listState.scrollToItem(0)
+        }
+    }
+    QuickSettingsPanel(
+        settings = settings,
+        railSide = layout.railSide,
+        isDriverOnRight = layout.isDriverOnRight,
+        onToggle = state::setPhoneSetting,
+        onShowPage = onShowPage,
+        hasNotifications = list.isNotEmpty() || call != null,
+    ) { contentPadding ->
+        NotificationList(
+            list,
+            onClick = notifications::open,
+            onDismiss = notifications::dismiss,
+            state = listState,
+            contentPadding = contentPadding,
+            header = call?.let { shown -> { CallEntry(shown, callCard, onCallCardClick) } },
+        )
+    }
+}
+
+@Composable
+private fun CallEntry(uiState: CallUiState, state: CallCardState, onClick: (PhoneCall) -> Unit) {
+    val id = uiState.call.id
+    val isRinging = uiState.call.status == CallStatus.Ringing
+    CallCard(
+        uiState,
+        MaterialTheme.colorScheme.surfaceContainerHighest,
+        onClick = { onClick(uiState.call) },
+    ) {
+        if (isRinging) {
+            RingingCallButtons(onReject = { state.reject(id) }, onAnswer = { state.answer(id) })
+        } else {
+            DisconnectButton({ state.disconnect(id) })
+        }
+    }
+}

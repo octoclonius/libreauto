@@ -1,50 +1,65 @@
 package io.github.octoclonius.libreauto.systemui
 
 import android.content.Context
-import androidx.compose.runtime.Composable
+import io.github.octoclonius.libreauto.car.api.CarStatusBar
 import io.github.octoclonius.libreauto.car.component.CarSystemUiSession
 import io.github.octoclonius.libreauto.systemui.calls.CallCardState
-import io.github.octoclonius.libreauto.systemui.calls.CallRepository
 import io.github.octoclonius.libreauto.systemui.calls.CallScreenState
 import io.github.octoclonius.libreauto.systemui.calls.CallUiStateLoader
 import io.github.octoclonius.libreauto.systemui.calls.IncomingCallState
-import io.github.octoclonius.libreauto.systemui.notifications.NotificationRepository
+import io.github.octoclonius.libreauto.systemui.notifications.HeadsUpState
 import io.github.octoclonius.libreauto.systemui.notifications.NotificationsState
-import io.github.octoclonius.libreauto.systemui.overlay.PopUpHost
-import io.github.octoclonius.libreauto.systemui.quicksettings.PhoneSettingsRepository
-import io.github.octoclonius.libreauto.systemui.quicksettings.QuickSettingsHost
+import io.github.octoclonius.libreauto.systemui.overlay.touchArea
 import io.github.octoclonius.libreauto.systemui.quicksettings.QuickSettingsState
-import io.github.octoclonius.libreauto.systemui.rail.RailHost
-import io.github.octoclonius.libreauto.systemui.rail.RailOrderRepository
 import io.github.octoclonius.libreauto.systemui.rail.RailState
 import java.io.Closeable
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 internal class CarUi(
     context: Context,
+    container: SystemUiContainer,
     session: CarSystemUiSession,
     isOnScreen: StateFlow<Boolean>,
     screen: StateFlow<SystemUiScreen?>,
     tasks: StateFlow<CarTasksState>,
     isClusterProjected: StateFlow<Boolean>,
-    phoneSettings: PhoneSettingsRepository,
-    railOrder: RailOrderRepository,
-    notificationRepository: NotificationRepository,
-    callRepository: CallRepository,
 ) : Closeable {
 
     private val scope = MainScope()
+    private val calls = container.callRepository
     private val carDensities = screen.mapNotNull { it?.geometry?.densityDpi }.distinctUntilChanged()
-    private val rail = RailState()
-    private val quickSettings = QuickSettingsState()
     private val callUiStateLoader = CallUiStateLoader(context, carDensities)
-    private val incomingCall = IncomingCallState(scope, callRepository, callUiStateLoader)
-    private val callScreen =
-        CallScreenState(scope, callRepository, callUiStateLoader, incomingCall.popUpCall)
+
+    val statusBar: CarStatusBar = session.statusBar
+    val layout: StateFlow<SystemUiLayout?> =
+        screen
+            .map { shown -> shown?.let { systemUiLayout(it.geometry, it.apps) } }
+            .stateIn(scope, SharingStarted.Eagerly, null)
+    val incomingCall = IncomingCallState(scope, calls, callUiStateLoader)
+    val callScreen = CallScreenState(scope, calls, callUiStateLoader, incomingCall.popUpCall)
+    val callCard = CallCardState(scope, calls, incomingCall.popUpCall, callUiStateLoader)
+    val rail =
+        RailState(
+            context,
+            scope,
+            tasks,
+            carDensities,
+            container.railOrderRepository,
+            calls.calls,
+            callScreen.shown,
+        )
+    val quickSettings =
+        QuickSettingsState(scope, session, container.phoneSettingsRepository, isOnScreen)
     val navigation =
         CarNavigation(
             context,
@@ -53,66 +68,52 @@ internal class CarUi(
             isClusterProjected,
             rail,
             quickSettings,
-            callRepository.calls,
+            calls.calls,
             callScreen,
             incomingCall,
         )
-
-    private val railHost =
-        RailHost(
-            scope,
-            tasks,
-            session.statusBar,
-            carDensities,
-            rail,
-            railOrder,
-            navigation,
-            callRepository.calls,
-            callScreen.shown,
-        )
-    private val callCard =
-        CallCardState(scope, callRepository, incomingCall.popUpCall, callUiStateLoader)
-    private val notifications =
+    val notifications =
         NotificationsState(
-            scope,
             context,
-            notificationRepository,
-            carDensities,
+            scope,
             session,
+            container.notificationRepository,
+            carDensities,
+            navigation::onPendingIntent,
+        )
+    val headsUp =
+        HeadsUpState(
+            context,
+            scope,
+            container.notificationRepository,
+            notifications,
             incomingCall.popUpCall,
             quickSettings.isOpen,
-            navigation::onPendingIntent,
-        )
-    private val quickSettingsHost =
-        QuickSettingsHost(
-            scope,
-            session,
-            isOnScreen,
-            quickSettings,
-            phoneSettings,
-            notifications,
-            callCard,
-            navigation::onCallCardClick,
-            navigation::onPendingIntent,
-        )
-    private val popUpHost = PopUpHost(notifications, incomingCall, navigation::onIncomingCallClick)
-    private val systemUiHost =
-        SystemUiHost(
-            scope,
-            session,
-            isOnScreen,
-            screen,
-            railHost,
-            rail,
-            quickSettingsHost,
-            quickSettings,
-            popUpHost,
-            callScreen,
         )
 
-    @Composable
-    fun Content() {
-        systemUiHost.Content()
+    init {
+        scope.launch {
+            val regions =
+                combine(
+                    layout.filterNotNull(),
+                    rail.closingTaskId,
+                    quickSettings.isOpen,
+                    callScreen.shown,
+                    combine(headsUp.bounds, incomingCall.bounds, ::touchArea),
+                ) { layout, closingTaskId, isQuickSettingsOpen, shownCallScreen, popUpArea ->
+                    touchableRegions(
+                        layout,
+                        closingTaskId != null,
+                        isQuickSettingsOpen,
+                        shownCallScreen != null,
+                        popUpArea,
+                    )
+                }
+            combine(isOnScreen, regions) { isShown, shownRegions ->
+                    if (isShown) shownRegions else emptyList()
+                }
+                .collect(session::setTouchableRegions)
+        }
     }
 
     override fun close() {
