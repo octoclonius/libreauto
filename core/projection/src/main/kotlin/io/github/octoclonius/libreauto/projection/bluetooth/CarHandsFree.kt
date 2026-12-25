@@ -6,11 +6,10 @@ import android.content.Context
 import android.util.Log
 import io.github.octoclonius.libreauto.protocol.MessageStatus
 import io.github.octoclonius.libreauto.protocol.bluetooth.PairingResponse
-import java.io.Closeable
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.job
@@ -24,7 +23,7 @@ internal class CarHandsFree(
     private val pairingMethod: Int,
     private val sendPairingRequest: (phoneAddress: String, pairingMethod: Int) -> Unit,
     private val sendAuthenticationResult: (status: Int) -> Unit,
-) : Closeable {
+) {
 
     companion object {
         private const val TAG = "CarHandsFree"
@@ -40,7 +39,6 @@ internal class CarHandsFree(
     private val machine = HandsFreeMachine()
     private val timeouts = childScope()
     private val scheduled = childScope()
-    private var isClosed = false
     private var isPairingRequestSent = false
     private var pairingVariant: Int? = null
     private var pairingKey = Int.MIN_VALUE
@@ -86,15 +84,19 @@ internal class CarHandsFree(
             },
         )
 
-    fun start() {
-        if (isClosed) return
+    suspend fun run() {
         Log.i(TAG, "Connecting hands-free to the car $carAddress, pairing method $pairingMethod")
         phone.start()
-        enter(HandsFreeState.Enabling)
+        try {
+            enter(HandsFreeState.Enabling)
+            awaitCancellation()
+        } finally {
+            phone.close()
+            Log.i(TAG, "Stopped connecting hands-free in ${machine.state}")
+        }
     }
 
     fun onPairingResponse(response: PairingResponse) {
-        if (isClosed) return
         if (!isPairingRequestSent) {
             Log.w(TAG, "A pairing response without a pairing request")
             return
@@ -115,7 +117,6 @@ internal class CarHandsFree(
     }
 
     fun onAuthenticationData(data: String?) {
-        if (isClosed) return
         if (data == null) {
             Log.w(TAG, "Authentication data from the car without data")
             return
@@ -125,17 +126,7 @@ internal class CarHandsFree(
         authenticateIfReady()
     }
 
-    override fun close() {
-        if (isClosed) return
-        isClosed = true
-        timeouts.cancel()
-        scheduled.cancel()
-        phone.close()
-        Log.i(TAG, "Stopped connecting hands-free in ${machine.state}")
-    }
-
     private fun onEvent(event: HandsFreeEvent) {
-        if (isClosed) return
         val from = machine.state
         val step = machine.onEvent(event) ?: return
         Log.i(TAG, "$event in $from: ${step.state} after ${step.delayMillis} ms")
@@ -170,7 +161,6 @@ internal class CarHandsFree(
     }
 
     private fun enter(state: HandsFreeState) {
-        if (isClosed) return
         timeouts.coroutineContext.cancelChildren()
         if (state.timeoutMillis > 0) {
             schedule(timeouts, state.timeoutMillis) { onEvent(HandsFreeEvent.Timeout) }
@@ -191,7 +181,6 @@ internal class CarHandsFree(
     }
 
     private fun perform(action: HandsFreeAction) {
-        if (isClosed) return
         when (action) {
             HandsFreeAction.CheckEnabled ->
                 if (phone.isEnabled) {

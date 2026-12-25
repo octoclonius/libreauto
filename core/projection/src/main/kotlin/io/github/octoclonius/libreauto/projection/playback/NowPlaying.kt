@@ -5,8 +5,8 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.media.MediaMetadata
 import android.media.session.MediaController
-import android.media.session.MediaSession
 import android.media.session.PlaybackState
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -16,17 +16,25 @@ import io.github.octoclonius.libreauto.protocol.playback.MediaPlaybackState
 import io.github.octoclonius.libreauto.protocol.playback.MediaPlaybackStatusMessageType
 import io.github.octoclonius.libreauto.protocol.playback.mediaPlaybackMetadata
 import io.github.octoclonius.libreauto.protocol.playback.mediaPlaybackStatus
-import java.io.Closeable
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 internal class NowPlaying(
     private val context: Context,
     private val sender: ChannelSender,
     private val scope: CoroutineScope,
-) : Closeable {
+) {
 
     companion object {
         private const val TAG = "NowPlaying"
@@ -34,136 +42,120 @@ internal class NowPlaying(
     }
 
     private val mainHandler = Handler(Looper.getMainLooper())
-    private var isClosed = false
     private var isReported = false
-    private var packageName = ""
-    private var sessionToken: MediaSession.Token? = null
-    private var followed: Followed? = null
-    private var mediaSource = ""
-    private var isRemote = false
-    private var track: Track? = null
-    private var sentTrack: Track? = null
-    private var sentArt: Bitmap? = null
-    private var reportedState: Int? = null
-    private var statusJob: Job? = null
-    private var artJob: Job? = null
 
-    fun follow(packageName: String, sessionToken: MediaSession.Token?) {
-        if (isClosed) return
-        if (packageName == this.packageName && sessionToken == this.sessionToken) return
-        stopFollowing()
-        this.packageName = packageName
-        this.sessionToken = sessionToken
-        mediaSource = if (packageName.isEmpty()) "" else appLabel(packageName)
-        if (sessionToken == null) {
+    suspend fun follow(session: MediaKeyEventSession) {
+        val packageName = session.packageName
+        val mediaSource = if (packageName.isEmpty()) "" else appLabel(packageName)
+        if (session.token == null) {
             if (packageName.isEmpty()) {
                 Log.i(TAG, "No app receives media keys")
-                if (isReported) sendStopped()
+                if (isReported) sendStopped(mediaSource)
             } else {
                 Log.i(TAG, "$packageName receives media keys without a media session")
-                sendStopped()
+                sendStopped(mediaSource)
             }
             return
         }
-        val controller = MediaController(context, sessionToken)
-        val next = Followed(controller)
-        controller.registerCallback(next, mainHandler)
-        followed = next
-        isRemote = isRemote(controller.playbackInfo)
-        Log.i(TAG, "Following $packageName's media session")
-        report(controller)
-    }
-
-    override fun close() {
-        isClosed = true
-        stopFollowing()
-    }
-
-    private fun stopFollowing() {
-        followed?.let { it.controller.unregisterCallback(it) }
-        followed = null
-        isRemote = false
-        stopReporting()
-    }
-
-    private fun report(controller: MediaController) {
-        if (isRemote) {
-            Log.i(TAG, "$packageName plays on another device; the car gets nothing meanwhile")
-            return
-        }
-        onMetadataChanged(controller.metadata)
-        val state = controller.playbackState
-        if (state == null) sendStopped() else onPlaybackStateChanged(state)
-    }
-
-    private fun stopReporting() {
-        statusJob?.cancel()
-        statusJob = null
-        artJob?.cancel()
-        artJob = null
-        track = null
-        sentTrack = null
-        sentArt = null
-        reportedState = null
-    }
-
-    private fun onMetadataChanged(metadata: MediaMetadata?) {
-        if (metadata == null || isRemote) return
-        val description = metadata.description
-        val next =
-            Track(
-                description.title?.toString(),
-                description.subtitle?.toString(),
-                description.description?.toString(),
-                metadata.getLong(MediaMetadata.METADATA_KEY_DURATION),
-                description.iconUri?.toString(),
-            )
-        if (!next.isReportable) {
-            Log.w(TAG, "Left out $packageName's metadata without a title or subtitle")
-            return
-        }
-        val bitmap = description.iconBitmap
-        if (next == track && bitmap == null) return
-        track = next
-        artJob?.cancel()
-        artJob = scope.launch {
-            val art = albumArt(context, bitmap, description.iconUri)
-            if (next == sentTrack && (art == null || art.sameAs(sentArt))) return@launch
-            val png = art?.let { albumArtPng(it) }
-            sentTrack = next
-            sentArt = art
-            sender.send(
-                MediaPlaybackStatusMessageType.METADATA,
-                mediaPlaybackMetadata(
-                    next.song,
-                    next.artist,
-                    next.album,
-                    png,
-                    next.durationSeconds,
-                ),
-            )
-            Log.i(
-                TAG,
-                "Sent the metadata of $packageName's track: ${next.durationSeconds} s, " +
-                    "album art ${png?.size ?: 0} bytes",
-            )
+        val controller = MediaController(context, session.token)
+        val changes = MediaControllerChanges()
+        controller.registerCallback(changes, mainHandler)
+        try {
+            changes.playbackState.compareAndSet(null, controller.playbackState)
+            Log.i(TAG, "Following $packageName's media session")
+            changes.playbackInfo
+                .map { isRemote(controller.playbackInfo) }
+                .distinctUntilChanged()
+                .collectLatest { isRemote ->
+                    if (isRemote) {
+                        Log.i(
+                            TAG,
+                            "$packageName plays on another device; the car gets nothing meanwhile",
+                        )
+                    } else {
+                        report(packageName, mediaSource, controller, changes)
+                    }
+                }
+        } finally {
+            controller.unregisterCallback(changes)
         }
     }
 
-    private fun onPlaybackStateChanged(state: PlaybackState?) {
-        if (state == null || isRemote) return
-        val carState = mediaPlaybackState(state.state)
-        if (state.state != reportedState) {
-            Log.i(
-                TAG,
-                "Reporting $packageName's playback state ${state.state} as the car's $carState",
-            )
+    private suspend fun report(
+        packageName: String,
+        mediaSource: String,
+        controller: MediaController,
+        changes: MediaControllerChanges,
+    ) {
+        coroutineScope {
+            launch { reportTracks(packageName, changes.metadata.map { controller.metadata }) }
+            launch { reportPlayback(packageName, mediaSource, changes.playbackState) }
         }
-        reportedState = state.state
-        val isShuffle = isShuffle(state)
-        val isPlaying = state.state == PlaybackState.STATE_PLAYING
-        statusJob?.cancel()
-        statusJob = scope.launch {
+    }
+
+    private suspend fun reportTracks(packageName: String, metadata: Flow<MediaMetadata?>) {
+        var sentTrack: Track? = null
+        var sentArt: Bitmap? = null
+        metadata
+            .filterNotNull()
+            .map(::trackUpdate)
+            .filter { update ->
+                update.track.isReportable.also {
+                    if (!it) {
+                        Log.w(
+                            TAG,
+                            "Left out $packageName's metadata without a title or subtitle",
+                        )
+                    }
+                }
+            }
+            .distinctUntilChanged { old, new -> new.track == old.track && new.bitmap == null }
+            .collectLatest { (track, bitmap) ->
+                val art =
+                    scope.async { albumArt(context, bitmap, track.artUri?.let(Uri::parse)) }.await()
+                if (track == sentTrack && (art == null || art.sameAs(sentArt))) return@collectLatest
+                val png = art?.let { albumArtPng(it) }
+                sentTrack = track
+                sentArt = art
+                sender.send(
+                    MediaPlaybackStatusMessageType.METADATA,
+                    mediaPlaybackMetadata(
+                        track.song,
+                        track.artist,
+                        track.album,
+                        png,
+                        track.durationSeconds,
+                    ),
+                )
+                Log.i(
+                    TAG,
+                    "Sent the metadata of $packageName's track: ${track.durationSeconds} s, " +
+                        "album art ${png?.size ?: 0} bytes",
+                )
+            }
+    }
+
+    private suspend fun reportPlayback(
+        packageName: String,
+        mediaSource: String,
+        states: Flow<PlaybackState?>,
+    ) {
+        var reportedState: Int? = null
+        states.collectLatest { state ->
+            if (state == null) {
+                sendStopped(mediaSource)
+                return@collectLatest
+            }
+            val carState = mediaPlaybackState(state.state)
+            if (state.state != reportedState) {
+                Log.i(
+                    TAG,
+                    "Reporting $packageName's playback state ${state.state} as the car's $carState",
+                )
+            }
+            reportedState = state.state
+            val isShuffle = isShuffle(packageName, state)
+            val isPlaying = state.state == PlaybackState.STATE_PLAYING
             do {
                 val nowMillis = SystemClock.elapsedRealtime()
                 val seconds =
@@ -174,7 +166,7 @@ internal class NowPlaying(
                         isPlaying,
                         nowMillis,
                     )
-                sendStatus(carState, seconds, isShuffle)
+                sendStatus(mediaSource, carState, seconds, isShuffle)
                 delay(
                     millisToNextStatus(
                         state.position,
@@ -187,11 +179,21 @@ internal class NowPlaying(
         }
     }
 
-    private fun sendStopped() {
-        sendStatus(MediaPlaybackState.STOPPED, playbackSeconds = 0, isShuffle = false)
+    private fun sendStopped(mediaSource: String) {
+        sendStatus(
+            mediaSource,
+            MediaPlaybackState.STOPPED,
+            playbackSeconds = 0,
+            isShuffle = false,
+        )
     }
 
-    private fun sendStatus(state: Int, playbackSeconds: Int, isShuffle: Boolean) {
+    private fun sendStatus(
+        mediaSource: String,
+        state: Int,
+        playbackSeconds: Int,
+        isShuffle: Boolean,
+    ) {
         isReported = true
         sender.send(
             MediaPlaybackStatusMessageType.STATUS,
@@ -199,22 +201,7 @@ internal class NowPlaying(
         )
     }
 
-    private fun onPlaybackInfoChanged(
-        controller: MediaController,
-        info: MediaController.PlaybackInfo,
-    ) {
-        val isRemote = isRemote(info)
-        if (isRemote == this.isRemote) return
-        this.isRemote = isRemote
-        stopReporting()
-        if (!isRemote) Log.i(TAG, "$packageName plays on the phone again")
-        report(controller)
-    }
-
-    private fun isRemote(info: MediaController.PlaybackInfo?): Boolean =
-        info?.playbackType == MediaController.PlaybackInfo.PLAYBACK_TYPE_REMOTE
-
-    private fun isShuffle(state: PlaybackState): Boolean =
+    private fun isShuffle(packageName: String, state: PlaybackState): Boolean =
         try {
             state.extras?.getBoolean(SHUFFLE_MODE) == true
         } catch (e: RuntimeException) {
@@ -234,23 +221,41 @@ internal class NowPlaying(
             Log.w(TAG, "$packageName isn't visible to LibreAuto; the car shows its package name", e)
             packageName
         }
+}
 
-    private inner class Followed(val controller: MediaController) : MediaController.Callback() {
+private class MediaControllerChanges : MediaController.Callback() {
+    val metadata = MutableStateFlow(0)
+    val playbackInfo = MutableStateFlow(0)
+    val playbackState = MutableStateFlow<PlaybackState?>(null)
 
-        override fun onMetadataChanged(metadata: MediaMetadata?) {
-            onFollowedSession { this@NowPlaying.onMetadataChanged(metadata) }
-        }
+    override fun onMetadataChanged(metadata: MediaMetadata?) {
+        this.metadata.update { it + 1 }
+    }
 
-        override fun onPlaybackStateChanged(state: PlaybackState?) {
-            onFollowedSession { this@NowPlaying.onPlaybackStateChanged(state) }
-        }
+    override fun onPlaybackStateChanged(state: PlaybackState?) {
+        playbackState.value = state
+    }
 
-        override fun onAudioInfoChanged(info: MediaController.PlaybackInfo) {
-            onFollowedSession { onPlaybackInfoChanged(controller, info) }
-        }
-
-        private fun onFollowedSession(action: () -> Unit) {
-            scope.launch { if (followed === this@Followed) action() }
-        }
+    override fun onAudioInfoChanged(info: MediaController.PlaybackInfo) {
+        playbackInfo.update { it + 1 }
     }
 }
+
+private data class TrackUpdate(val track: Track, val bitmap: Bitmap?)
+
+private fun trackUpdate(metadata: MediaMetadata): TrackUpdate {
+    val description = metadata.description
+    return TrackUpdate(
+        Track(
+            description.title?.toString(),
+            description.subtitle?.toString(),
+            description.description?.toString(),
+            metadata.getLong(MediaMetadata.METADATA_KEY_DURATION),
+            description.iconUri?.toString(),
+        ),
+        description.iconBitmap,
+    )
+}
+
+private fun isRemote(info: MediaController.PlaybackInfo?): Boolean =
+    info?.playbackType == MediaController.PlaybackInfo.PLAYBACK_TYPE_REMOTE

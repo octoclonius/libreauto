@@ -13,7 +13,6 @@ import io.github.octoclonius.libreauto.protocol.phone.phoneStatusCall
 import io.github.octoclonius.libreauto.telecom.callDurationSeconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.launch
@@ -33,18 +32,12 @@ internal class PhoneStatusChannel(
 
     private var callerDetails = CallerDetails(context)
     private val callerPhotos = CallerPhotos(context, scope, calls::reportAgain)
-    private var reportJob: Job? = null
 
     override fun onOpened() {
-        reportJob = scope.launch {
+        scope.launch {
             launch { followContacts() }
             calls.statusChanges.onSubscription { emit(calls.snapshot()) }.collect(::send)
         }
-    }
-
-    override fun close() {
-        reportJob?.cancel()
-        reportJob = null
     }
 
     private suspend fun followContacts() {

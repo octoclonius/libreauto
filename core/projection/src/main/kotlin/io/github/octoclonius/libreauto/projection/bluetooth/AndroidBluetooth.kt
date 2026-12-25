@@ -13,6 +13,7 @@ import android.util.Log
 import io.github.octoclonius.libreauto.projection.closeAll
 import java.io.Closeable
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 internal class AndroidBluetooth(
@@ -47,7 +48,6 @@ internal class AndroidBluetooth(
         context.getSystemService(BluetoothManager::class.java)?.adapter
     private var headset: BluetoothHeadset? = null
     private var isProfileRequested = false
-    private var isRegistered = false
 
     val isEnabled: Boolean
         get() = adapter?.isEnabled == true
@@ -131,7 +131,6 @@ internal class AndroidBluetooth(
             },
             Context.RECEIVER_EXPORTED,
         )
-        isRegistered = true
     }
 
     fun state(): PhoneBluetoothState {
@@ -163,12 +162,12 @@ internal class AndroidBluetooth(
                 context,
                 object : BluetoothProfile.ServiceListener {
                     override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
+                        if (!scope.isActive) {
+                            current.closeProfileProxy(BluetoothProfile.HEADSET, proxy)
+                            return
+                        }
                         scope.launch {
                             isProfileRequested = false
-                            if (!isRegistered) {
-                                current.closeProfileProxy(BluetoothProfile.HEADSET, proxy)
-                                return@launch
-                            }
                             headset = proxy as BluetoothHeadset
                             listener.onProfileReady()
                         }
@@ -191,14 +190,11 @@ internal class AndroidBluetooth(
 
     override fun close() {
         closeAll(TAG) {
-            if (isRegistered) {
-                step("Unregistering the Bluetooth state receiver") {
-                    context.unregisterReceiver(stateReceiver)
-                }
-                step("Unregistering the pairing receiver") {
-                    context.unregisterReceiver(pairingReceiver)
-                }
-                isRegistered = false
+            step("Unregistering the Bluetooth state receiver") {
+                context.unregisterReceiver(stateReceiver)
+            }
+            step("Unregistering the pairing receiver") {
+                context.unregisterReceiver(pairingReceiver)
             }
             step("Closing the hands-free profile") { closeProfile() }
         }
