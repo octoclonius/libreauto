@@ -10,6 +10,7 @@ import android.icu.text.AlphabeticIndex.Bucket.LabelType.UNDERFLOW
 import android.os.LocaleList
 import io.github.octoclonius.libreauto.car.api.LIBREAUTO_PACKAGE
 import io.github.octoclonius.libreauto.car.designsystem.icon.loadCarIcon
+import io.github.octoclonius.libreauto.triggers.configurationTriggers
 import io.github.octoclonius.libreauto.triggers.packageTriggers
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
@@ -39,8 +40,11 @@ internal class PhoneAppsRepository(
     val sections: StateFlow<List<AppSection>?> =
         combine(
                 packageTriggers(context),
+                configurationTriggers(context)
+                    .map { context.resources.configuration.locales }
+                    .distinctUntilChanged(),
                 carDensity.filterNotNull().distinctUntilChanged(),
-            ) { _, density ->
+            ) { _, _, density ->
                 density
             }
             .buffer(Channel.CONFLATED)
