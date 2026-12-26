@@ -1,4 +1,4 @@
-package io.github.octoclonius.libreauto.car.designsystem.glyph
+package io.github.octoclonius.libreauto.systemui.rail.glyph
 
 internal object MaterialSymbols {
     const val BOLT_FILLED =

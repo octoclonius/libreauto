@@ -13,9 +13,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import io.github.octoclonius.libreauto.car.designsystem.theme.CALL_NOTIFICATION_ANSWER_COLOR
-import io.github.octoclonius.libreauto.car.designsystem.theme.CALL_NOTIFICATION_DECLINE_COLOR
 import io.github.octoclonius.libreauto.systemui.R
+
+private val CALL_NOTIFICATION_ANSWER_COLOR = Color(0xFF1D873B)
+private val CALL_NOTIFICATION_DECLINE_COLOR = Color(0xFFD93025)
 
 private val MEDIUM_ICON_BUTTON_CONTAINER_HEIGHT = 56.dp
 internal val MEDIUM_ICON_BUTTON_ICON_SIZE = 24.dp
