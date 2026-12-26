@@ -10,42 +10,50 @@ import android.util.DisplayMetrics
 import android.util.Log
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.unit.Dp
 import io.github.octoclonius.libreauto.car.designsystem.icon.loadCarAppIcon
 import java.io.IOException
 import kotlin.math.roundToInt
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.mapLatest
 
-@OptIn(ExperimentalCoroutinesApi::class)
-internal class CallUiStateLoader(context: Context, private val carDensities: Flow<Int>) {
+internal class CallUiStateLoader(context: Context) {
 
     companion object {
         private const val TAG = "CallUiStateLoader"
     }
 
+    private data class AppKey(val app: CallingApp, val carDensity: Int)
+
     private class CallApp(val label: String, val icon: Drawable)
+
+    private data class PhotoKey(val uri: Uri, val carDensity: Int)
 
     private val packageManager = context.packageManager
     private val launcherApps = context.getSystemService(LauncherApps::class.java)
     private val resolver = context.contentResolver
     private val callerLookup = CallerLookup(context)
+    private val apps = HashMap<AppKey, CallApp?>()
+    private val photos = HashMap<PhotoKey, ImageBitmap?>()
 
-    fun of(calls: Flow<PhoneCall?>, avatarSize: Dp): Flow<CallUiState?> =
-        combine(calls, carDensities) { call, carDensity ->
-                call?.let { it to carDensity }
-            }
-            .mapLatest { shown ->
-                shown?.let { (call, carDensity) -> uiState(call, carDensity, avatarSize) }
-            }
-            .flowOn(Dispatchers.IO)
+    fun uiStates(calls: List<PhoneCall>, carDensity: Int): List<CallUiState> {
+        apps.keys.retainAll(calls.mapNotNullTo(HashSet()) { it.appKey(carDensity) })
+        photos.keys.retainAll(calls.mapNotNullTo(HashSet()) { it.photoKey(carDensity) })
+        return calls.map { uiState(it, carDensity) }
+    }
 
-    private fun uiState(call: PhoneCall, carDensity: Int, avatarSize: Dp): CallUiState {
-        val app = call.app?.let { loadApp(it, carDensity, avatarSize) }
+    private fun PhoneCall.appKey(carDensity: Int): AppKey? = app?.let { AppKey(it, carDensity) }
+
+    private fun PhoneCall.photoKey(carDensity: Int): PhotoKey? = photo?.let {
+        PhotoKey(it, carDensity)
+    }
+
+    private fun uiState(call: PhoneCall, carDensity: Int): CallUiState {
+        val app =
+            call.appKey(carDensity)?.let { key ->
+                apps.getOrPut(key) { loadApp(key.app, key.carDensity) }
+            }
+        val photo =
+            call.photoKey(carDensity)?.let { key ->
+                photos.getOrPut(key) { loadPhoto(key.uri, key.carDensity) }
+            }
         return CallUiState(
             call,
             callSubtitle(
@@ -59,11 +67,11 @@ internal class CallUiStateLoader(context: Context, private val carDensities: Flo
                 callerLookup::location,
             ),
             app?.icon,
-            call.photo?.let { loadPhoto(it, carDensity, avatarSize) },
+            photo,
         )
     }
 
-    private fun loadApp(app: CallingApp, carDensity: Int, size: Dp): CallApp? {
+    private fun loadApp(app: CallingApp, carDensity: Int): CallApp? {
         val info =
             try {
                 launcherApps.getApplicationInfo(app.packageName, 0, app.user)
@@ -73,12 +81,12 @@ internal class CallUiStateLoader(context: Context, private val carDensities: Flo
             }
         return CallApp(
             info.loadLabel(packageManager).toString(),
-            loadCarAppIcon(packageManager, info, app.user, carDensity, size),
+            loadCarAppIcon(packageManager, info, app.user, carDensity, CALL_SCREEN_AVATAR_SIZE),
         )
     }
 
-    private fun loadPhoto(uri: Uri, carDensity: Int, avatarSize: Dp): ImageBitmap? {
-        val size = avatarSize.value * carDensity / DisplayMetrics.DENSITY_DEFAULT
+    private fun loadPhoto(uri: Uri, carDensity: Int): ImageBitmap? {
+        val size = CALL_SCREEN_AVATAR_SIZE.value * carDensity / DisplayMetrics.DENSITY_DEFAULT
         return try {
             ImageDecoder.decodeBitmap(ImageDecoder.createSource(resolver, uri)) { decoder, info, _
                     ->

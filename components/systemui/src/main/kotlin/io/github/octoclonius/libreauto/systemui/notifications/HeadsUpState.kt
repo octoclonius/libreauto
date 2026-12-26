@@ -4,7 +4,7 @@ import android.content.Context
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityManager
 import androidx.compose.ui.geometry.Rect
-import io.github.octoclonius.libreauto.systemui.calls.PhoneCall
+import io.github.octoclonius.libreauto.systemui.calls.CallUiState
 import io.github.octoclonius.libreauto.systemui.isInLockTaskMode
 import io.github.octoclonius.libreauto.systemui.overlay.isTouchAccepted
 import kotlinx.coroutines.CoroutineScope
@@ -32,7 +32,7 @@ internal class HeadsUpState(
     scope: CoroutineScope,
     private val repository: NotificationRepository,
     private val notifications: NotificationsState,
-    private val popUpCall: StateFlow<PhoneCall?>,
+    private val incomingCall: StateFlow<CallUiState?>,
     private val isQuickSettingsOpen: StateFlow<Boolean>,
 ) {
 
@@ -47,9 +47,9 @@ internal class HeadsUpState(
     private val alert: StateFlow<HeadsUpAlert?> =
         repository.alerts
             .transformLatest { notification ->
-                if (popUpCall.value != null) {
+                if (incomingCall.value != null) {
                     emit(null)
-                    popUpCall.first { it == null }
+                    incomingCall.first { it == null }
                 }
                 if (!isQuickSettingsOpen.value && !isInLockTaskMode(context)) {
                     emit(HeadsUpAlert(notification.key, SystemClock.elapsedRealtime()))
@@ -96,7 +96,7 @@ internal class HeadsUpState(
         merge(
                 timeouts(),
                 hides,
-                popUpCall.filterNotNull(),
+                incomingCall.filterNotNull(),
                 isQuickSettingsOpen.filter { it },
                 repository.isHeadsUpEnabled.filter { !it },
                 repository.notifications.filter { list -> list.none { it.key == key } },

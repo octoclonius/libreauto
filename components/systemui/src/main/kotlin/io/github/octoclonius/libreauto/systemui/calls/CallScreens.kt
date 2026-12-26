@@ -6,22 +6,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.octoclonius.libreauto.car.designsystem.component.RetainedVisibility
-import kotlinx.coroutines.flow.StateFlow
 
 @Composable
 internal fun CallScreens(state: CallScreenState) {
     val shown by state.shown.collectAsStateWithLifecycle()
-    RetainedCallScreen(shown == CallScreenEntry.InCall, state.inCallScreen, state::perform)
-    RetainedCallScreen(shown is CallScreenEntry.Ringing, state.ringingScreen, state::perform)
-}
-
-@Composable
-private fun RetainedCallScreen(
-    isShown: Boolean,
-    screen: StateFlow<CallScreenUiState?>,
-    onAction: (CallAction) -> Unit,
-) {
-    val uiState by screen.collectAsStateWithLifecycle()
-    val current = uiState ?: return
-    RetainedVisibility(isShown, Modifier.fillMaxSize()) { CallScreen(current, onAction) }
+    val inCall by state.inCallScreen.collectAsStateWithLifecycle()
+    val ringing by state.ringingScreen.collectAsStateWithLifecycle()
+    inCall?.let { screen ->
+        RetainedVisibility(shown == CallScreenEntry.InCall, Modifier.fillMaxSize()) {
+            InCallScreen(screen, state::perform)
+        }
+    }
+    ringing?.let { screen ->
+        RetainedVisibility(shown is CallScreenEntry.Ringing, Modifier.fillMaxSize()) {
+            RingingScreen(screen, state::perform)
+        }
+    }
 }

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -80,31 +81,40 @@ private val AUDIO_OUTPUT_ROW_HEIGHT = 72.dp
 private class ButtonSpot(val width: Dp, val content: @Composable () -> Unit)
 
 @Composable
-internal fun CallScreen(uiState: CallScreenUiState, onAction: (CallAction) -> Unit) {
-    val audioOutputs = (uiState as? CallScreenUiState.InCall)?.audioOutputs
-    if (audioOutputs != null) {
-        AudioOutputs(audioOutputs, onAction)
+internal fun InCallScreen(uiState: InCallUiState, onAction: (CallAction) -> Unit) {
+    if (uiState.audioOutputs != null) {
+        AudioOutputs(uiState.audioOutputs, onAction)
         return
     }
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
-        val inCall = uiState as? CallScreenUiState.InCall
-        HeldCallRow(inCall?.heldCaller)
-        val keypad = inCall?.keypad
-        if (keypad == null) {
+    CallScreen(uiState.heldCaller) {
+        if (uiState.keypad == null) {
             CallerRow(uiState.call, Modifier.weight(1f))
         } else {
-            KeypadPanel(keypad, onAction, Modifier.weight(1f))
+            KeypadPanel(uiState.keypad, onAction, Modifier.weight(1f))
         }
-        when (uiState) {
-            is CallScreenUiState.InCall -> CallButtons(uiState.buttons, onAction)
-            is CallScreenUiState.Ringing -> RingingButtons(uiState, onAction)
-        }
+        CallButtons(uiState.buttons, onAction)
+    }
+}
+
+@Composable
+internal fun RingingScreen(uiState: RingingUiState, onAction: (CallAction) -> Unit) {
+    CallScreen(heldCaller = null) {
+        CallerRow(uiState.call, Modifier.weight(1f))
+        RingingButtons(uiState, onAction)
+    }
+}
+
+@Composable
+private fun CallScreen(heldCaller: Caller?, content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+        HeldCallRow(heldCaller)
+        content()
         Spacer(Modifier.height(SCREEN_MARGIN))
     }
 }
 
 @Composable
-private fun RingingButtons(uiState: CallScreenUiState.Ringing, onAction: (CallAction) -> Unit) {
+private fun RingingButtons(uiState: RingingUiState, onAction: (CallAction) -> Unit) {
     val id = uiState.call.call.id
     Column(
         Modifier.fillMaxWidth().padding(horizontal = SCREEN_MARGIN),
