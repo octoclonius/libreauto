@@ -38,7 +38,7 @@ private fun broadcastTriggers(
                 if (isTrigger(intent)) trySend(Unit)
             }
         }
-    context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+    context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
     trySend(Unit)
     awaitClose { context.unregisterReceiver(receiver) }
 }
