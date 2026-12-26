@@ -17,7 +17,7 @@ import kotlin.concurrent.withLock
 
 internal class AudioStream(
     private val channel: Int,
-    val audioType: Int,
+    val audio: DivertedAudio,
     private val codec: AudioCodec,
     private val config: PcmConfig,
     private val maxUnacked: Int,
@@ -29,13 +29,10 @@ internal class AudioStream(
         private const val TAG = "AudioStream"
     }
 
-    val usages: IntArray = checkNotNull(divertedUsages(audioType)) { "No usages for $audioType" }
+    val output = AudioOutput(audio.usages, config.sampleRate, config.channelCount)
 
-    val output: AudioOutput = AudioOutput(usages, config.sampleRate, config.channelCount)
-
-    private val frameSamples =
-        checkNotNull(audioFrameSamples(audioType)) { "No frame size for $audioType" }
-    private val frameNanos = TimeUnit.SECONDS.toNanos(frameSamples.toLong()) / config.sampleRate
+    private val frameNanos =
+        TimeUnit.SECONDS.toNanos(audio.frameSamples.toLong()) / config.sampleRate
 
     private val lock = ReentrantLock()
     private val acked = lock.newCondition()
@@ -72,7 +69,7 @@ internal class AudioStream(
     }
 
     private fun readFrames(input: InputStream) {
-        val frameBytes = pcmFrameBytes(config, frameSamples)
+        val frameBytes = pcmFrameBytes(config, audio.frameSamples)
         val encoder =
             when (codec) {
                 AudioCodec.Pcm -> null

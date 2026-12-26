@@ -24,17 +24,14 @@ class DivertedAudioTest {
 
     @Test
     fun mediaTakesMediaAndGames() {
-        assertArrayEquals(intArrayOf(media, game), divertedUsages(3))
+        assertEquals(3, DivertedAudio.Media.audioType)
+        assertArrayEquals(intArrayOf(media, game), DivertedAudio.Media.usages)
     }
 
     @Test
     fun guidanceTakesNavigationAndTheAssistant() {
-        assertArrayEquals(intArrayOf(navigation, assistant), divertedUsages(1))
-    }
-
-    @Test
-    fun systemAudioTakesNothing() {
-        assertNull(divertedUsages(2))
+        assertEquals(1, DivertedAudio.Guidance.audioType)
+        assertArrayEquals(intArrayOf(navigation, assistant), DivertedAudio.Guidance.usages)
     }
 
     @Test

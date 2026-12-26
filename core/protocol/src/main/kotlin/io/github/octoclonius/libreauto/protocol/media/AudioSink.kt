@@ -3,6 +3,7 @@ package io.github.octoclonius.libreauto.protocol.media
 import io.github.octoclonius.libreauto.protocol.control.AudioConfig
 import io.github.octoclonius.libreauto.protocol.control.Service
 import io.github.octoclonius.libreauto.protocol.control.ServiceDiscoveryResponse
+import io.github.octoclonius.libreauto.protocol.control.channel
 
 private const val BIT_DEPTH_16 = 16
 private const val MAX_CHANNELS = 2
@@ -51,14 +52,13 @@ private fun audioSinkOf(
     isEncodable: (AudioCodec, PcmConfig) -> Boolean,
 ): AudioSink? {
     val sink = service.media_sink_service ?: return null
-    val channel = service.id ?: return null
     if (sink.audio_type != type) return null
     val codec = audioCodec(sink.codec) ?: return null
     val configs =
         sink.audio_configs.mapIndexedNotNull { index, config ->
             pcmConfig(index, config)?.takeIf { isEncodable(codec, it) }
         }
-    return if (configs.isEmpty()) null else AudioSink(channel, type, codec, configs)
+    return if (configs.isEmpty()) null else AudioSink(service.channel, type, codec, configs)
 }
 
 internal fun pcmConfig(index: Int, config: AudioConfig): PcmConfig? {

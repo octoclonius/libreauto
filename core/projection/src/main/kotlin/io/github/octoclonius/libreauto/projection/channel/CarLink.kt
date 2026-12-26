@@ -19,7 +19,9 @@ internal class CarLink(private val transport: CarTransport, private val writer: 
 
     fun send(message: OutgoingMessage): Boolean = queue.offer(message)
 
-    fun sendLast(message: OutgoingMessage): Boolean = queue.endWith(message)
+    fun sendLast(message: OutgoingMessage) {
+        queue.endWith(message)
+    }
 
     suspend fun writeFrames() {
         runCancellable(::cancelWriting) {

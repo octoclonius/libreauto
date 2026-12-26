@@ -21,8 +21,6 @@ class FocusNegotiationTest {
     private val lossTransient = 5
     private val gainMediaOnly = 6
     private val gainGuidanceOnly = 7
-    private val guidanceType = 1
-    private val mediaType = 3
 
     private val media = 1
     private val navigation = 12
@@ -248,20 +246,20 @@ class FocusNegotiationTest {
     @Test
     fun streamsMayPlayWhileTheCarGrantsTheirTypeOrDucks() {
         for (state in listOf(gain, gainTransient, lossTransientCanDuck)) {
-            assertTrue(isStreamAllowed(mediaType, state))
-            assertTrue(isStreamAllowed(guidanceType, state))
+            assertTrue(isStreamAllowed(DivertedAudio.Media, state))
+            assertTrue(isStreamAllowed(DivertedAudio.Guidance, state))
         }
-        assertTrue(isStreamAllowed(mediaType, gainMediaOnly))
-        assertFalse(isStreamAllowed(guidanceType, gainMediaOnly))
-        assertTrue(isStreamAllowed(guidanceType, gainGuidanceOnly))
-        assertFalse(isStreamAllowed(mediaType, gainGuidanceOnly))
+        assertTrue(isStreamAllowed(DivertedAudio.Media, gainMediaOnly))
+        assertFalse(isStreamAllowed(DivertedAudio.Guidance, gainMediaOnly))
+        assertTrue(isStreamAllowed(DivertedAudio.Guidance, gainGuidanceOnly))
+        assertFalse(isStreamAllowed(DivertedAudio.Media, gainGuidanceOnly))
     }
 
     @Test
     fun streamsStopWithoutCarFocus() {
         for (state in listOf(null, loss, lossTransient)) {
-            assertFalse(isStreamAllowed(mediaType, state))
-            assertFalse(isStreamAllowed(guidanceType, state))
+            assertFalse(isStreamAllowed(DivertedAudio.Media, state))
+            assertFalse(isStreamAllowed(DivertedAudio.Guidance, state))
         }
     }
 

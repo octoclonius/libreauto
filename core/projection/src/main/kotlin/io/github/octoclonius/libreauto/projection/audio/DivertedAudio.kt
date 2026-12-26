@@ -7,16 +7,19 @@ import io.github.octoclonius.libreauto.privileged.api.AudioPlayer
 import io.github.octoclonius.libreauto.protocol.control.AudioFocusRequestType
 import io.github.octoclonius.libreauto.protocol.media.AudioType
 
-internal fun divertedUsages(audioType: Int): IntArray? =
-    when (audioType) {
-        AudioType.MEDIA -> intArrayOf(AudioAttributes.USAGE_MEDIA, AudioAttributes.USAGE_GAME)
-        AudioType.GUIDANCE ->
-            intArrayOf(
-                AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE,
-                AudioAttributes.USAGE_ASSISTANT,
-            )
-        else -> null
-    }
+internal enum class DivertedAudio(
+    val audioType: Int,
+    val frameSamples: Int,
+    vararg val usages: Int,
+) {
+    Media(AudioType.MEDIA, 2048, AudioAttributes.USAGE_MEDIA, AudioAttributes.USAGE_GAME),
+    Guidance(
+        AudioType.GUIDANCE,
+        1024,
+        AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE,
+        AudioAttributes.USAGE_ASSISTANT,
+    ),
+}
 
 internal fun isCountedFocus(
     holder: AudioFocusHolder,
@@ -28,13 +31,6 @@ internal fun isCountedFocus(
             if (holder.usage == AudioAttributes.USAGE_UNKNOWN) AudioAttributes.USAGE_MEDIA
             else holder.usage
         )
-
-internal fun audioFrameSamples(audioType: Int): Int? =
-    when (audioType) {
-        AudioType.MEDIA -> 2048
-        AudioType.GUIDANCE -> 1024
-        else -> null
-    }
 
 internal fun isMediaPlaying(players: List<AudioPlayer>): Boolean = players.any {
     it.usage == AudioAttributes.USAGE_MEDIA

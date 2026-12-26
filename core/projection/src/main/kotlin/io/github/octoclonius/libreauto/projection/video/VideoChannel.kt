@@ -99,7 +99,6 @@ internal class VideoChannel(
     override fun close() {
         (state as? VideoChannelState.Started)?.stream?.close()
         state = null
-        screen.onCarDensity(null)
     }
 
     private fun onSetupResponse(

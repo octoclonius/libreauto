@@ -1,20 +1,19 @@
 package io.github.octoclonius.libreauto.protocol.media
 
 import io.github.octoclonius.libreauto.protocol.control.ServiceDiscoveryResponse
+import io.github.octoclonius.libreauto.protocol.control.channel
 import java.io.IOException
 
 class AudioSource(val channel: Int, val config: PcmConfig)
 
-fun audioSource(response: ServiceDiscoveryResponse): AudioSource? {
-    for (service in response.services) {
-        val source = service.media_source_service ?: continue
-        val channel = service.id ?: continue
-        if (audioCodec(source.codec) != AudioCodec.Pcm) continue
-        val config = source.audio_config?.let { pcmConfig(0, it) } ?: continue
-        return AudioSource(channel, config)
+fun audioSource(response: ServiceDiscoveryResponse): AudioSource? =
+    response.services.firstNotNullOfOrNull { service ->
+        service.media_source_service
+            ?.takeIf { audioCodec(it.codec) == AudioCodec.Pcm }
+            ?.audio_config
+            ?.let { pcmConfig(0, it) }
+            ?.let { AudioSource(service.channel, it) }
     }
-    return null
-}
 
 fun microphoneRequest(isOpen: Boolean, maxUnacked: Int): ByteArray =
     if (isOpen) {

@@ -36,12 +36,13 @@ internal class CarHandsFree(
             )
     }
 
+    private data class PairingRequest(val variant: Int, val key: Int)
+
     private val machine = HandsFreeMachine()
     private val timeouts = childScope()
     private val scheduled = childScope()
     private var isPairingRequestSent = false
-    private var pairingVariant: Int? = null
-    private var pairingKey = Int.MIN_VALUE
+    private var pairingRequest: PairingRequest? = null
     private var authenticationData: String? = null
 
     private val phone =
@@ -72,8 +73,7 @@ internal class CarHandsFree(
 
                 override fun onPairingRequest(variant: Int, key: Int) {
                     Log.i(TAG, "Android asks to authenticate the pairing with variant $variant")
-                    pairingVariant = variant
-                    pairingKey = key
+                    pairingRequest = PairingRequest(variant, key)
                     authenticateIfReady()
                 }
 
@@ -232,7 +232,7 @@ internal class CarHandsFree(
     }
 
     private fun authenticateIfReady() {
-        val variant = pairingVariant ?: return
+        val (variant, key) = pairingRequest ?: return
         val data = authenticationData
         if (variant in CAR_DATA_VARIANTS && data == null) return
         val (isDone, status) =
@@ -240,7 +240,7 @@ internal class CarHandsFree(
                 BluetoothDevice.PAIRING_VARIANT_PIN ->
                     privileged.setPin(carAddress, checkNotNull(data)) to MessageStatus.SUCCESS
                 BluetoothDevice.PAIRING_VARIANT_PASSKEY_CONFIRMATION -> {
-                    val passkey = String.format(Locale.US, "%0${PASSKEY_DIGITS}d", pairingKey)
+                    val passkey = String.format(Locale.US, "%0${PASSKEY_DIGITS}d", key)
                     if (passkey == data) {
                         privileged.confirmPairing(carAddress, true) to MessageStatus.SUCCESS
                     } else {
@@ -264,8 +264,7 @@ internal class CarHandsFree(
     }
 
     private fun clearAuthentication() {
-        pairingVariant = null
-        pairingKey = Int.MIN_VALUE
+        pairingRequest = null
         authenticationData = null
     }
 }

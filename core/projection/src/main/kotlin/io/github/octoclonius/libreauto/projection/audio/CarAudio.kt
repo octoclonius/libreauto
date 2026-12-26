@@ -20,7 +20,6 @@ import io.github.octoclonius.libreauto.protocol.control.audioFocusRequest
 import io.github.octoclonius.libreauto.protocol.control.parseAudioFocusNotification
 import io.github.octoclonius.libreauto.protocol.media.AudioSink
 import io.github.octoclonius.libreauto.protocol.media.AudioSource
-import io.github.octoclonius.libreauto.protocol.media.AudioType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
@@ -113,7 +112,7 @@ internal class CarAudio(
     }
 
     private fun onDiverted() {
-        isMediaDiverted = streams.any { it.audioType == AudioType.MEDIA }
+        isMediaDiverted = streams.any { it.audio == DivertedAudio.Media }
         if (isMediaDiverted && !isClosing) mediaResumption.resume()
     }
 
@@ -125,7 +124,7 @@ internal class CarAudio(
         isMediaWaiting = isMediaWaiting(divertedHolders)
         isResumeOwed = isMediaPlaying(divertedPlayers) || isResumeOwed && isMediaWaiting
         for (stream in streams) {
-            stream.setActive(divertedPlayers.any { it.usage in stream.usages })
+            stream.setActive(divertedPlayers.any { it.usage in stream.audio.usages })
         }
         act(negotiation.onIdle(isIdle()))
         act(negotiation.onActivity(divertedPlayers, divertedHolders))
@@ -137,11 +136,11 @@ internal class CarAudio(
 
     private fun allowStreams() {
         for (stream in streams) {
-            stream.setAllowed(isStreamAllowed(stream.audioType, negotiation.carState))
+            stream.setAllowed(isStreamAllowed(stream.audio, negotiation.carState))
         }
     }
 
-    private fun isDiverted(usage: Int): Boolean = streams.any { usage in it.usages }
+    private fun isDiverted(usage: Int): Boolean = streams.any { usage in it.audio.usages }
 
     private fun isIdle(): Boolean = streams.all(AudioStream::isIdle)
 

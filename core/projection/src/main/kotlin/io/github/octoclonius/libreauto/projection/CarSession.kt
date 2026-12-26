@@ -3,6 +3,7 @@ package io.github.octoclonius.libreauto.projection
 import android.content.Context
 import android.util.Log
 import io.github.octoclonius.libreauto.projection.audio.CarAudio
+import io.github.octoclonius.libreauto.projection.audio.DivertedAudio
 import io.github.octoclonius.libreauto.projection.audio.isEncodable
 import io.github.octoclonius.libreauto.projection.bluetooth.BluetoothChannel
 import io.github.octoclonius.libreauto.projection.calls.PhoneCalls
@@ -35,12 +36,10 @@ import io.github.octoclonius.libreauto.protocol.CONTROL_CHANNEL
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
 import io.github.octoclonius.libreauto.protocol.SendPriority
 import io.github.octoclonius.libreauto.protocol.bluetooth.carBluetooth
-import io.github.octoclonius.libreauto.protocol.control.ControlMessageType
 import io.github.octoclonius.libreauto.protocol.control.DisplayType
 import io.github.octoclonius.libreauto.protocol.control.ProtocolVersion
 import io.github.octoclonius.libreauto.protocol.control.ServiceDiscoveryResponse
 import io.github.octoclonius.libreauto.protocol.input.inputSource
-import io.github.octoclonius.libreauto.protocol.media.AudioType
 import io.github.octoclonius.libreauto.protocol.media.VideoCodec
 import io.github.octoclonius.libreauto.protocol.media.VideoSink
 import io.github.octoclonius.libreauto.protocol.media.audioSink
@@ -145,7 +144,7 @@ internal class CarSession(
     private fun handle(message: ChannelMessage) {
         val isHandled =
             if (message.channel == CONTROL_CHANNEL) {
-                message.type == ControlMessageType.AUDIO_FOCUS_NOTIFICATION && onAudioFocus(message)
+                onAudioFocus(message)
             } else {
                 channels[message.channel]?.onMessage(message) == true
             }
@@ -232,9 +231,7 @@ internal class CarSession(
 
     private fun startAudio(services: ServiceDiscoveryResponse) {
         val sinks =
-            listOf(AudioType.MEDIA, AudioType.GUIDANCE).mapNotNull {
-                audioSink(services, it, ::isEncodable)
-            }
+            DivertedAudio.entries.mapNotNull { audioSink(services, it.audioType, ::isEncodable) }
         if (sinks.isEmpty()) {
             Log.w(TAG, "The car has no media or guidance audio channel LibreAuto can use")
         }
