@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 internal class NotificationsState(
     context: Context,
@@ -29,6 +30,10 @@ internal class NotificationsState(
             }
             .flowOn(Dispatchers.IO)
             .stateIn(scope, SharingStarted.Eagerly, emptyList())
+
+    init {
+        scope.launch { repository.listen() }
+    }
 
     fun open(item: NotificationUiState): Boolean {
         val notification = item.notification
