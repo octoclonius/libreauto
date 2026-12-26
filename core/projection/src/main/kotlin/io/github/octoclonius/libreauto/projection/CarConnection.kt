@@ -21,6 +21,7 @@ import io.github.octoclonius.libreauto.protocol.TlsServer
 import io.github.octoclonius.libreauto.protocol.control.ControlMessageType
 import io.github.octoclonius.libreauto.protocol.control.Handshake
 import io.github.octoclonius.libreauto.protocol.control.ProtocolVersion
+import io.github.octoclonius.libreauto.protocol.control.ServiceDiscoveryResponse
 import io.github.octoclonius.libreauto.protocol.control.byeByeResponse
 import io.github.octoclonius.libreauto.protocol.control.carName
 import io.github.octoclonius.libreauto.protocol.control.isBatteryOnCar
@@ -39,16 +40,20 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-internal class CarConnection(
-    private val holder: CarSessionHolder,
+class CarConnection
+internal constructor(
     private val certificates: CertificateRepository,
-    private val launchers: CarLauncherRepository,
-    private val systemUis: CarSystemUiRepository,
+    launchers: CarLauncherRepository,
+    systemUis: CarSystemUiRepository,
     private val newSession:
         (CarLink, ChannelSender, ProtocolVersion, CarInfo, CarComponents) -> CarSession,
 ) {
@@ -57,14 +62,18 @@ internal class CarConnection(
         private const val TAG = "CarConnection"
     }
 
+    private val _state = MutableStateFlow<CarConnectionState>(CarConnectionState.Disconnected)
+    val state: StateFlow<CarConnectionState> = _state.asStateFlow()
+
     private val components: Flow<CarComponents?> =
         combine(launchers.holder, systemUis.holder) { launcher, systemUi ->
             if (launcher == null || systemUi == null) null
             else CarComponents(launcher.component, systemUi.component)
         }
 
-    suspend fun run(transport: CarTransport): Boolean {
-        holder.onState(CarConnectionState.Connecting)
+    internal suspend fun run(transport: CarTransport): Boolean {
+        _state.value = CarConnectionState.Connecting
+        var session: CarSession? = null
         try {
             val components = components.first()
             if (components == null) {
@@ -74,7 +83,8 @@ internal class CarConnection(
             withContext(Dispatchers.IO) {
                 launch { awaitChange(components) }
                 credentials()?.let {
-                    connect(this, transport, components, TlsServer(it.certificate, it.key))
+                    val tls = TlsServer(it.certificate, it.key)
+                    connect(this, transport, components, tls) { started -> session = started }
                 }
                 coroutineContext.cancelChildren()
             }
@@ -92,17 +102,11 @@ internal class CarConnection(
             Log.w(TAG, "Connection to the car failed", e)
             return true
         } finally {
-            holder.session.value?.let { session ->
-                holder.onSession(null)
-                session.close()
+            session?.close()
+            _state.update {
+                if (it is CarConnectionState.Connected) CarConnectionState.Disconnected
+                else CarConnectionState.Failed
             }
-            holder.onState(
-                if (holder.state.value is CarConnectionState.Connected) {
-                    CarConnectionState.Disconnected
-                } else {
-                    CarConnectionState.Failed
-                }
-            )
             transport.close()
         }
     }
@@ -112,6 +116,7 @@ internal class CarConnection(
         transport: CarTransport,
         components: CarComponents,
         tls: TlsServer,
+        onSession: (CarSession) -> Unit,
     ) {
         val ping = CarPing(SystemClock::uptimeMillis)
         connection.launch { ping.awaitSilence() }
@@ -131,18 +136,22 @@ internal class CarConnection(
         )
         connection.launch { ping.sendPings(control) }
         runCancellable(transport::close) {
-            serve(connection, readMessage, link, control, version, components)
+            serve(readMessage, control) { services ->
+                val car = carInfo(services)
+                val session = newSession(link, control, version, car, components)
+                onSession(session)
+                _state.value = CarConnectionState.Connected(car)
+                session.start(connection, services)
+                session
+            }
         }
         writeJob.join()
     }
 
     private fun serve(
-        connection: CoroutineScope,
         readMessage: () -> ChannelMessage,
-        link: CarLink,
         control: ChannelSender,
-        version: ProtocolVersion,
-        components: CarComponents,
+        startSession: (ServiceDiscoveryResponse) -> CarSession,
     ) {
         var session: CarSession? = null
         while (true) {
@@ -160,7 +169,7 @@ internal class CarConnection(
             when (message.type) {
                 ControlMessageType.SERVICE_DISCOVERY_RESPONSE ->
                     if (session == null) {
-                        session = start(connection, link, control, version, message, components)
+                        session = startSession(parseServiceDiscoveryResponse(message.body))
                     } else {
                         Log.w(TAG, "Ignored another service discovery response")
                     }
@@ -186,15 +195,7 @@ internal class CarConnection(
         if (session == null) logUnhandled(TAG, message) else session.onMessage(message)
     }
 
-    private fun start(
-        connection: CoroutineScope,
-        link: CarLink,
-        control: ChannelSender,
-        version: ProtocolVersion,
-        message: ChannelMessage,
-        components: CarComponents,
-    ): CarSession {
-        val services = parseServiceDiscoveryResponse(message.body)
+    private fun carInfo(services: ServiceDiscoveryResponse): CarInfo {
         services.services.forEach { Log.i(TAG, "Service on channel ${it.id}: $it") }
         val car =
             CarInfo(
@@ -206,11 +207,7 @@ internal class CarConnection(
                 ),
             )
         Log.i(TAG, "The car is $car")
-        val session = newSession(link, control, version, car, components)
-        holder.onSession(session)
-        holder.onState(CarConnectionState.Connected(car))
-        session.start(connection, services)
-        return session
+        return car
     }
 
     private suspend fun awaitChange(current: CarComponents): Nothing {

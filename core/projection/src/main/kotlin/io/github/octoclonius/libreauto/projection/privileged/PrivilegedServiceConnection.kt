@@ -15,6 +15,7 @@ import io.github.octoclonius.libreauto.privileged.api.IPrivilegedService
 import io.github.octoclonius.libreauto.projection.call
 import io.github.octoclonius.libreauto.projection.describe
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceState.Failed
+import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceState.Running
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,6 +23,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -43,9 +46,6 @@ class PrivilegedServiceConnection(
     private val _state = MutableStateFlow<PrivilegedServiceState>(PrivilegedServiceState.Stopped)
     val state: StateFlow<PrivilegedServiceState> = _state.asStateFlow()
 
-    private val _service = MutableStateFlow<IPrivilegedService?>(null)
-    internal val service: StateFlow<IPrivilegedService?> = _service.asStateFlow()
-
     private val args =
         UserServiceArgs(
             componentName = service,
@@ -55,13 +55,14 @@ class PrivilegedServiceConnection(
         )
     private val retries = MutableStateFlow(0)
 
-    fun start() {
+    internal fun start() {
         externalScope.launch {
             Porter.state.collectLatest { porter ->
                 when (porter) {
-                    PorterConnectionState.Disconnected -> publish(PrivilegedServiceState.Stopped)
+                    PorterConnectionState.Disconnected ->
+                        _state.value = PrivilegedServiceState.Stopped
                     is PorterConnectionState.Incompatible ->
-                        publish(
+                        _state.value =
                             Failed(
                                 if (porter.incompatibility.serverTooOld) {
                                     Failed.Reason.PorterOutdated
@@ -69,7 +70,6 @@ class PrivilegedServiceConnection(
                                     Failed.Reason.AppOutdated
                                 }
                             )
-                        )
                     is PorterConnectionState.Connected -> serve(porter.connection)
                 }
             }
@@ -77,22 +77,28 @@ class PrivilegedServiceConnection(
     }
 
     internal fun <T> call(action: String, block: (IPrivilegedService) -> T): T? {
-        val current = service.value
-        if (current == null) {
+        val running = state.value as? Running
+        if (running == null) {
             Log.w(TAG, "Couldn't $action while the privileged service isn't running")
             return null
         }
-        return current.call(action, block)
+        return running.service.call(action, block)
     }
 
     internal suspend fun whileRunning(
         use: String,
         block: suspend (service: IPrivilegedService) -> Unit,
     ) {
-        service.collectLatest {
-            if (it == null) Log.i(TAG, "No $use while the privileged service isn't running")
-            else block(it)
-        }
+        state
+            .map { (it as? Running)?.service }
+            .distinctUntilChanged()
+            .collectLatest { service ->
+                if (service == null) {
+                    Log.i(TAG, "No $use while the privileged service isn't running")
+                } else {
+                    block(service)
+                }
+            }
     }
 
     fun retry() {
@@ -112,19 +118,18 @@ class PrivilegedServiceConnection(
             when (permission) {
                 PermissionState.Granted -> retries.collectLatest { bind(connection) }
                 is PermissionState.Denied ->
-                    publish(
+                    _state.value =
                         if (permission.permanentlyDenied) {
                             Failed(Failed.Reason.PermissionDenied)
                         } else {
                             PrivilegedServiceState.PermissionNeeded
                         }
-                    )
             }
         }
     }
 
     private suspend fun bind(connection: PorterConnection) {
-        publish(PrivilegedServiceState.Connecting)
+        _state.value = PrivilegedServiceState.Connecting
         Log.i(TAG, "Binding the privileged service")
         var isUsable = true
         val failure =
@@ -138,24 +143,18 @@ class PrivilegedServiceConnection(
             porterCall("stop the privileged service") { connection.stopUserService(args) }
         if (Porter.connection.value !== connection) return
         if (failure == null) Log.w(TAG, "The privileged service stopped")
-        publish(
+        _state.value =
             Failed(
                 failure?.let { Failed.Reason.Error(describe(it)) } ?: Failed.Reason.ServiceStopped
             )
-        )
     }
 
     private fun connected(binder: IBinder): Boolean {
         val service = IPrivilegedService.Stub.asInterface(binder)
         val uid = service.call("report its uid") { it.uid } ?: return false
         Log.i(TAG, "Connected to the privileged service running as uid $uid")
-        publish(PrivilegedServiceState.Running, service)
+        _state.value = Running(service)
         return true
-    }
-
-    private fun publish(state: PrivilegedServiceState, service: IPrivilegedService? = null) {
-        _service.value = service
-        _state.value = state
     }
 
     private inline fun porterCall(action: String, block: () -> Unit): RuntimeException? =

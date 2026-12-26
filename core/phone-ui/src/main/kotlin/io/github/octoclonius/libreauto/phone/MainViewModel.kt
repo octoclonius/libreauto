@@ -47,7 +47,7 @@ internal class MainViewModel(
                 val application = checkNotNull(this[APPLICATION_KEY])
                 MainViewModel(
                     application.projectionContainer.certificateRepository,
-                    application.projectionContainer.carSessionHolder.state,
+                    application.projectionContainer.carConnection.state,
                     application.projectionContainer.privilegedServiceConnection,
                 )
             }

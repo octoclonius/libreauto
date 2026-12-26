@@ -66,12 +66,11 @@ class DebugCarService : Service() {
                 return
             }
         server = socket
-        val connection = projectionContainer.carConnection()
-        thread(isDaemon = true, name = "debug-car") { acceptAll(socket, connection) }
+        thread(isDaemon = true, name = "debug-car") { acceptAll(socket) }
         Log.i(TAG, "Listening on @$SOCKET_NAME")
     }
 
-    private fun acceptAll(socket: LocalServerSocket, connection: CarConnection) {
+    private fun acceptAll(socket: LocalServerSocket) {
         while (server === socket) {
             val client =
                 try {
@@ -81,21 +80,21 @@ class DebugCarService : Service() {
                     break
                 }
             try {
-                client.use { if (server === socket) accept(it, connection) }
+                client.use { if (server === socket) accept(it) }
             } catch (e: IOException) {
                 Log.w(TAG, "Connection on @$SOCKET_NAME failed", e)
             }
         }
     }
 
-    private fun accept(client: LocalSocket, connection: CarConnection) {
+    private fun accept(client: LocalSocket) {
         val peer = client.peerCredentials
         if (peer.uid != Process.SHELL_UID) {
             Log.w(TAG, "Refused uid ${peer.uid} (pid ${peer.pid}) on @$SOCKET_NAME")
             return
         }
         Log.i(TAG, "Car connected on @$SOCKET_NAME (pid ${peer.pid})")
-        runBlocking { connection.run(SocketTransport(client)) }
+        runBlocking { projectionContainer.carConnection.run(SocketTransport(client)) }
     }
 
     private class SocketTransport(private val socket: LocalSocket) : CarTransport {

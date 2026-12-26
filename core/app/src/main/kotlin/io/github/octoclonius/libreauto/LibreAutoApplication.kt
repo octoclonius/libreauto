@@ -14,10 +14,6 @@ internal open class LibreAutoApplication : Application(), ProjectionContainer.Pr
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
-        container.projectionContainer.privilegedServiceConnection.start()
-        container.projectionContainer.phoneCalls.start()
-        container.projectionContainer.carLauncherRepository.start()
-        container.projectionContainer.carSystemUiRepository.start()
-        container.projectionContainer.carSystemUiCallAccess.start()
+        projectionContainer.start()
     }
 }
