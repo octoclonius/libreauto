@@ -22,6 +22,7 @@ import io.github.octoclonius.libreauto.privileged.Closer
 import io.github.octoclonius.libreauto.privileged.api.AudioInput
 import io.github.octoclonius.libreauto.privileged.api.AudioOutput
 import io.github.octoclonius.libreauto.privileged.closeAll
+import io.github.octoclonius.libreauto.privileged.closingOnFailure
 import java.io.Closeable
 import java.io.IOException
 import java.io.InterruptedIOException
@@ -75,10 +76,8 @@ private constructor(
             )
             val policy = builder.build()
             val audioManager = context.getSystemService(AudioManager::class.java)
-            val closer = Closer(TAG)
-            val sinks = mutableListOf<MixSink>()
-            val placeholders = mutableListOf<AudioTrack>()
-            val source =
+            return closingOnFailure(TAG) { closer ->
+                val placeholders = mutableListOf<AudioTrack>()
                 try {
                     outputs.mapTo(placeholders) { placeholder(context, it) }
                     val status = audioManager.registerAudioPolicy(policy)
@@ -88,26 +87,28 @@ private constructor(
                     closer.register("Unregistering the audio policy") {
                         audioManager.unregisterAudioPolicy(policy)
                     }
-                    for ((mix, output) in mixes.zip(outputs)) {
-                        val sink = MixSink(record(context, policy, mix, output))
-                        closer.register("Stopping a mix", sink::close)
-                        sinks += sink
-                    }
-                    val microphone = inputMix?.let { (input, mix) ->
-                        MixSource(inject(context, policy, mix, input))
-                    }
-                    if (microphone != null) {
-                        closer.register("Stopping the microphone source", microphone::close)
+                    val sinks =
+                        mixes.zip(outputs) { mix, output ->
+                            MixSink(record(context, policy, mix, output)).also {
+                                closer.register("Stopping a mix", it::close)
+                            }
+                        }
+                    val source = inputMix?.let { (input, mix) ->
+                        MixSource(inject(context, policy, mix, input)).also {
+                            closer.register("Stopping the microphone source", it::close)
+                        }
                     }
                     sinks.forEach(MixSink::start)
-                    microphone
-                } catch (e: Throwable) {
-                    closer.close()
-                    throw e
+                    source?.start()
+                    logStart(outputs, input)
+                    CarAudioPolicy(closer, policy, sinks, source)
                 } finally {
                     placeholders.forEach(AudioTrack::release)
                 }
-            source?.start()
+            }
+        }
+
+        private fun logStart(outputs: List<AudioOutput>, input: AudioInput?) {
             if (outputs.isNotEmpty()) {
                 Log.i(
                     TAG,
@@ -125,7 +126,6 @@ private constructor(
                         "${MICROPHONE_SOURCES.sorted()} at ${input.sampleRate} Hz, ${input.channelCount} channels",
                 )
             }
-            return CarAudioPolicy(closer, policy, sinks, source)
         }
 
         private fun mix(output: AudioOutput): AudioMix {

@@ -1,20 +1,19 @@
 package io.github.octoclonius.libreauto.privileged.display
 
 import android.app.PendingIntent
-import android.content.ComponentName
 import android.content.Context
-import android.os.IBinder
 import android.os.Parcel
 import android.util.Log
 import android.view.Surface
 import io.github.octoclonius.libreauto.privileged.Closer
+import io.github.octoclonius.libreauto.privileged.api.CarDisplayConfig
 import io.github.octoclonius.libreauto.privileged.api.DisplaySize
-import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 import io.github.octoclonius.libreauto.privileged.api.ICarDisplaySession
 import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener
 import io.github.octoclonius.libreauto.privileged.api.Touch
 import io.github.octoclonius.libreauto.privileged.checkAppCaller
 import io.github.octoclonius.libreauto.privileged.checkedCall
+import io.github.octoclonius.libreauto.privileged.closingOnFailure
 import io.github.octoclonius.libreauto.privileged.identityCall
 import io.github.octoclonius.libreauto.privileged.input.DisplayKeys
 import io.github.octoclonius.libreauto.privileged.input.keyRequestError
@@ -27,11 +26,10 @@ import java.io.Closeable
 internal class CarDisplaySession
 private constructor(
     private val context: Context,
+    private val closer: Closer,
     private val display: VirtualCarDisplay,
     private val tasks: DisplayTasks,
-    private val keys: DisplayKeys,
     private val appUid: Int,
-    private val app: IBinder,
 ) : ICarDisplaySession.Stub(), Closeable {
 
     companion object {
@@ -39,66 +37,32 @@ private constructor(
 
         fun create(
             context: Context,
-            association: CompanionAssociation,
-            ambientDisplay: AmbientDisplay,
-            keys: DisplayKeys,
-            appUid: Int,
             surface: Surface,
-            size: DisplaySize,
-            home: ComponentName,
-            systemUiPackage: String,
-            savedTasks: List<DisplayTask>,
-            frontTaskId: Int,
+            config: CarDisplayConfig,
             listener: IDisplayTaskListener,
-        ): CarDisplaySession {
-            val display =
-                reportingCall(TAG, "Creating the car display") {
-                    VirtualCarDisplay.create(
-                        context,
-                        association,
-                        ambientDisplay,
-                        surface,
-                        size,
-                        home,
+            appUid: Int,
+        ): CarDisplaySession =
+            reportingCall(TAG, "Creating the car display") {
+                closingOnFailure(TAG) { closer ->
+                    val display =
+                        VirtualCarDisplay.create(context, surface, config.size, config.home)
+                    closer.register("Releasing the car display ${display.id}", display::close)
+                    val tasks = DisplayTasks(context, display.id, config, listener)
+                    closer.register("Stopping watching the tasks on the car display", tasks::close)
+                    tasks.start()
+                    closer.register(
+                        "Moving the car display's tasks to the phone",
+                        tasks::moveToPhone,
                     )
+                    CarDisplaySession(context, closer, display, tasks, appUid)
                 }
-            val tasks =
-                reportingCall(
-                    TAG,
-                    "Watching the tasks on the car display",
-                    onFailure = display::close,
-                ) {
-                    DisplayTasks(context, display.id, home.packageName, systemUiPackage, listener)
-                        .apply {
-                            start(savedTasks, frontTaskId)
-                        }
-                }
-            val session =
-                CarDisplaySession(context, display, tasks, keys, appUid, listener.asBinder())
-            reportingCall(TAG, "Watching the app", onFailure = session::close) {
-                session.watchApp()
             }
-            return session
-        }
     }
 
+    private val id: Int = display.id
+    private val keys = DisplayKeys(context)
     private val lock = Any()
     private var isClosed = false
-    private val closer = Closer(TAG)
-    private var cluster: VirtualClusterDisplay? = null
-    private val appDeath = IBinder.DeathRecipient {
-        Log.w(TAG, "The app died; releasing the car display $id")
-        close()
-    }
-
-    val id: Int = display.id
-
-    init {
-        closer.register("Releasing the car display $id", display::close)
-        closer.register("Releasing the cluster display", ::releaseCluster)
-        closer.register("Stopping watching the tasks on the car display", tasks::close)
-        closer.register("Moving the car display's tasks to the phone", tasks::moveToPhone)
-    }
 
     override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
         checkAppCaller(TAG, code, appUid)
@@ -116,21 +80,20 @@ private constructor(
     ) {
         AutoCloseable(surface::release).use {
             whileOpen("Creating the cluster display") {
-                val created = display.createClusterDisplay(surface, size)
-                cluster = created
-                tasks.onClusterCreated(created.id, blankActivity)
+                tasks.onClusterCreated(display.createCluster(surface, size), blankActivity)
             }
         }
     }
 
     override fun resizeClusterDisplay(size: DisplaySize) {
-        whileOpen("Resizing the cluster display") {
-            checkNotNull(cluster) { "There's no cluster display" }.resize(size)
-        }
+        whileOpen("Resizing the cluster display") { display.resizeCluster(size) }
     }
 
     override fun releaseClusterDisplay() {
-        call("Releasing the cluster display") { releaseCluster() }
+        call("Releasing the cluster display") {
+            tasks.onClusterReleased()
+            display.releaseCluster()
+        }
     }
 
     override fun sendTouch(eventTimeNanos: Long, touch: Touch) {
@@ -171,7 +134,7 @@ private constructor(
     override fun showTaskOnCluster(taskId: Int) {
         call(
             "Showing the task $taskId on the cluster",
-            { clusterTaskRequestError(taskId, tasks.taskIds, hasClusterDisplay = cluster != null) },
+            { clusterTaskRequestError(taskId, tasks.taskIds, tasks.hasCluster) },
         ) {
             tasks.showOnCluster(taskId)
         }
@@ -202,24 +165,10 @@ private constructor(
         }
     }
 
-    private fun releaseCluster() {
-        val released = cluster ?: return
-        cluster = null
-        tasks.onClusterReleased()
-        released.close()
-    }
-
-    private fun watchApp() {
-        synchronized(lock) {
-            app.linkToDeath(appDeath, 0)
-            closer.register("Stopping watching the app") { app.unlinkToDeath(appDeath, 0) }
-        }
-    }
-
     private fun whileOpen(action: String, block: () -> Unit) {
         synchronized(lock) {
             check(!isClosed) { "$action refused: the car display $id is released" }
-            reportingCall(TAG, action, call = block)
+            reportingCall(TAG, action, block)
         }
     }
 

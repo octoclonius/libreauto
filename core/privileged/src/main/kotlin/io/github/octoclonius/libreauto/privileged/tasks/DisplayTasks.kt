@@ -15,6 +15,7 @@ import android.util.Log
 import android.view.Display
 import android.window.WindowContainerTransaction
 import android.window.WindowOrganizer
+import io.github.octoclonius.libreauto.privileged.api.CarDisplayConfig
 import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener
 import io.github.octoclonius.libreauto.privileged.api.NO_TASK
@@ -30,8 +31,7 @@ import java.io.Closeable
 internal class DisplayTasks(
     private val context: Context,
     private val displayId: Int,
-    private val homePackage: String,
-    private val systemUiPackage: String,
+    private val config: CarDisplayConfig,
     private val listener: IDisplayTaskListener,
 ) : Closeable {
 
@@ -39,16 +39,17 @@ internal class DisplayTasks(
         private const val TAG = "DisplayTasks"
     }
 
+    private val homePackage = config.home.packageName
+    private val systemUiPackage = config.systemUiPackage
     private val taskManager = ActivityTaskManager.getInstance()
     private val taskService = ActivityTaskManager.getService()
     private val activityManager = context.getSystemService(ActivityManager::class.java)
     private val thread = HandlerThread("display-tasks").apply { start() }
     private val handler = Handler(thread.looper)
     private var reported: Report? = null
-    private var pendingRestore: PendingRestore? = null
+    private var isRestorePending = config.savedTasks.isNotEmpty()
     private var pendingClusterTaskId: Int? = null
-    @Volatile private var clusterId: Int? = null
-    @Volatile private var clusterBlankActivity: PendingIntent? = null
+    @Volatile private var cluster: Cluster? = null
     @Volatile private var isClosed = false
 
     @Volatile
@@ -82,22 +83,21 @@ internal class DisplayTasks(
             }
         }
 
-    fun start(savedTasks: List<DisplayTask>, frontTaskId: Int) {
-        if (savedTasks.isNotEmpty()) {
-            handler.post { pendingRestore = PendingRestore(savedTasks, frontTaskId) }
-        }
+    val hasCluster: Boolean
+        get() = cluster != null
+
+    fun start() {
         taskManager.registerTaskStackListener(stackListener)
         handler.post(::report)
     }
 
     fun onClusterCreated(id: Int, blankActivity: PendingIntent) {
-        clusterBlankActivity = blankActivity
-        clusterId = id
+        cluster = Cluster(id, blankActivity)
         refresh()
     }
 
     fun onClusterReleased() {
-        clusterId = null
+        cluster = null
         refresh()
     }
 
@@ -116,15 +116,15 @@ internal class DisplayTasks(
     }
 
     fun showOnCluster(taskId: Int) {
-        val cluster = checkNotNull(clusterId) { "There's no cluster display" }
+        val cluster = checkNotNull(cluster) { "There's no cluster display" }
         for (replaced in replacedOnCluster(rootTasks(), taskId)) show(replaced)
-        if (topTask(cluster) == null) showBlankActivity(cluster)
-        show(taskId, cluster)
+        if (topTask(cluster.displayId) == null) showBlankActivity(cluster)
+        show(taskId, cluster.displayId)
     }
 
-    private fun showBlankActivity(cluster: Int) {
-        showOnDisplay(context, checkNotNull(clusterBlankActivity), cluster)
-        val blank = topTask(cluster) ?: return
+    private fun showBlankActivity(cluster: Cluster) {
+        showOnDisplay(context, cluster.blankActivity, cluster.displayId)
+        val blank = topTask(cluster.displayId) ?: return
         containedCall(TAG, "Leaving the task ${blank.taskId} out of Recents") {
             WindowOrganizer()
                 .applyTransaction(
@@ -152,7 +152,7 @@ internal class DisplayTasks(
         }
     }
 
-    private fun restore(requested: List<DisplayTask>, frontTaskId: Int) {
+    private fun restore(requested: List<DisplayTask>, frontTaskId: Int?) {
         val packages = recentTaskPackages()
         val restorable = restorableTaskIds(requested, packages)
         pendingClusterTaskId =
@@ -175,7 +175,7 @@ internal class DisplayTasks(
             }
         }
         Log.i(TAG, "Brought back $moved tasks behind the home on the display $displayId")
-        if (frontTaskId !in restorable) return
+        if (frontTaskId == null || frontTaskId !in restorable) return
         try {
             show(frontTaskId)
         } catch (e: IllegalArgumentException) {
@@ -231,12 +231,11 @@ internal class DisplayTasks(
 
     private fun report() {
         val tasks = listTasks() ?: return
-        val restoring = pendingRestore
-        if (restoring != null) {
+        if (isRestorePending) {
             if (tasks.none { it.packageName == homePackage }) return
-            pendingRestore = null
+            isRestorePending = false
             containedCall(TAG, "Bringing back the tasks to the display $displayId") {
-                restore(restoring.tasks, restoring.frontTaskId)
+                restore(config.savedTasks, config.frontTaskId)
             }
             report()
             return
@@ -245,7 +244,7 @@ internal class DisplayTasks(
         if (clusterTaskId != null) {
             if (isInFront(tasks, clusterTaskId) || isOnPhone(clusterTaskId)) {
                 pendingClusterTaskId = null
-            } else if (clusterId != null) {
+            } else if (hasCluster) {
                 pendingClusterTaskId = null
                 containedCall(TAG, "Bringing back the task $clusterTaskId to the cluster") {
                     showOnCluster(clusterTaskId)
@@ -267,17 +266,17 @@ internal class DisplayTasks(
         containedCall(TAG, "Listing the tasks on the display $displayId", ::rootTasks)
 
     private fun rootTasks(): List<DisplayTask> {
-        val cluster = clusterId
+        val clusterId = cluster?.displayId
         return taskService.allRootTaskInfos
             .filter { it.isRunning }
             .mapNotNull { task ->
                 val taskDisplayId = task.displayId
-                if (taskDisplayId != displayId && taskDisplayId != cluster) return@mapNotNull null
+                if (taskDisplayId != displayId && taskDisplayId != clusterId) return@mapNotNull null
                 task.packageName?.let {
                     DisplayTask(
                         task.taskId,
                         it,
-                        isOnCluster = taskDisplayId == cluster,
+                        isOnCluster = taskDisplayId == clusterId,
                         isExcludedFromRecents = task.isExcludedFromRecents,
                     )
                 }
@@ -287,7 +286,7 @@ internal class DisplayTasks(
 
 private data class Report(val tasks: List<DisplayTask>, val pendingClusterTaskId: Int?)
 
-private class PendingRestore(val tasks: List<DisplayTask>, val frontTaskId: Int)
+private class Cluster(val displayId: Int, val blankActivity: PendingIntent)
 
 private val TaskInfo.isExcludedFromRecents: Boolean
     get() =

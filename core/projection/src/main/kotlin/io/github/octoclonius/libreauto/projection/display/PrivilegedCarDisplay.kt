@@ -2,11 +2,11 @@ package io.github.octoclonius.libreauto.projection.display
 
 import android.util.Log
 import android.view.Surface
+import io.github.octoclonius.libreauto.privileged.api.CarDisplayConfig
 import io.github.octoclonius.libreauto.privileged.api.DisplayTask
 import io.github.octoclonius.libreauto.privileged.api.ICarDisplaySession
 import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener
 import io.github.octoclonius.libreauto.privileged.api.IPrivilegedService
-import io.github.octoclonius.libreauto.privileged.api.NO_TASK
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.projection.privileged.call
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
@@ -76,11 +76,13 @@ internal class PrivilegedCarDisplay(
                 service.call("create the car display") {
                     it.createDisplay(
                         surface,
-                        layout.appsSize,
-                        carDisplay.home.component,
-                        carTasks.systemUiPackage,
-                        savedTasks.toTypedArray(),
-                        saved.frontTaskId ?: NO_TASK,
+                        CarDisplayConfig(
+                            layout.appsSize,
+                            carDisplay.home.component,
+                            carTasks.systemUiPackage,
+                            savedTasks,
+                            saved.frontTaskId,
+                        ),
                         listener,
                     )
                 } ?: return null
