@@ -51,6 +51,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.github.octoclonius.libreauto.car.designsystem.layout.spacedLength
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarSpacing
 import io.github.octoclonius.libreauto.systemui.R
 import io.github.octoclonius.libreauto.systemui.card.IconCircle
@@ -227,7 +228,7 @@ private fun KeypadPanel(
         val keyHeight = minOf((maxHeight - digitsHeight - KEY_GAP * rows) / rows, KEY_MAX_HEIGHT)
         Column(
             Modifier.align(Alignment.CenterStart)
-                .width(keyWidth * KEYPAD_COLUMNS + KEY_GAP * (KEYPAD_COLUMNS - 1)),
+                .width(spacedLength(KEYPAD_COLUMNS, keyWidth, KEY_GAP)),
             verticalArrangement = Arrangement.spacedBy(KEY_GAP),
         ) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -319,7 +320,7 @@ private fun AudioOutputs(audioOutputs: CallScreenAudioOutputs, onAction: (CallAc
         ) {
             PlainButton(
                 CallButton(CallAction.SetAudioOutputsShown(false), isEnabled = true),
-                R.drawable.ic_arrow_back,
+                R.drawable.ic_call_screen_back,
                 R.string.back,
                 onAction,
             )

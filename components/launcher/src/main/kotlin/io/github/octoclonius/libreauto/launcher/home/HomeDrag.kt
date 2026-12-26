@@ -40,10 +40,7 @@ internal class HomeDrag {
 
     fun targetCell(): Int? {
         if (!isDragging || isOverRemove()) return null
-        return cells.entries
-            .filter { !it.value.isEmpty }
-            .minByOrNull { distanceSquared(it.value, position) }
-            ?.key
+        return nearestCell(cells, position)
     }
 
     fun isOverRemove(): Boolean {
@@ -61,6 +58,9 @@ internal fun dropIndex(indices: List<Int>, from: Int?, hole: Int): Int {
     val rest = indices.filter { it != from }.map { if (from != null && it > from) it - 1 else it }
     return rest.getOrNull(hole) ?: rest.lastOrNull()?.plus(1) ?: 0
 }
+
+internal fun nearestCell(cells: Map<Int, Rect>, point: Offset): Int? =
+    cells.entries.filter { !it.value.isEmpty }.minByOrNull { distanceSquared(it.value, point) }?.key
 
 private fun distanceSquared(rect: Rect, point: Offset): Float {
     val dx = maxOf(rect.left - point.x, 0f, point.x - rect.right)

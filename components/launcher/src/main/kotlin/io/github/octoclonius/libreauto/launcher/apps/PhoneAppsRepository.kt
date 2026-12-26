@@ -43,7 +43,7 @@ internal class PhoneAppsRepository(
                 configurationTriggers(context)
                     .map { context.resources.configuration.locales }
                     .distinctUntilChanged(),
-                carDensity.filterNotNull().distinctUntilChanged(),
+                carDensity.filterNotNull(),
             ) { _, _, density ->
                 density
             }

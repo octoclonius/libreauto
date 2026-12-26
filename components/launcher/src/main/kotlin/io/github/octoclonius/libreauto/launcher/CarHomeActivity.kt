@@ -9,9 +9,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import io.github.octoclonius.libreauto.launcher.apps.PhoneApp
-import io.github.octoclonius.libreauto.launcher.home.HomeIntentAction
 import io.github.octoclonius.libreauto.launcher.home.HomeState
-import io.github.octoclonius.libreauto.launcher.home.homeIntentAction
 
 internal class CarHomeActivity : ComponentActivity() {
 
@@ -19,14 +17,13 @@ internal class CarHomeActivity : ComponentActivity() {
         private const val TAG = "CarHomeActivity"
     }
 
-    private val home: HomeState
-        get() = launcherContainer.homeState
+    private val home = HomeState()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) onHomeIntent(intent)
         onBackPressedDispatcher.addCallback(this) { home.closeAllApps() }
-        setContent { CarHome(launcherContainer, onAppClick = ::launch) }
+        setContent { CarHome(launcherContainer, home, onAppClick = ::launch) }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -40,12 +37,11 @@ internal class CarHomeActivity : ComponentActivity() {
     }
 
     private fun onHomeIntent(intent: Intent) {
-        when (homeIntentAction(intent.action)) {
-            HomeIntentAction.ShowHome -> {
-                home.closeAllApps()
-                home.showFirstPage()
-            }
-            HomeIntentAction.ToggleAllApps -> home.toggleAllApps()
+        if (intent.action == Intent.ACTION_ALL_APPS) {
+            home.toggleAllApps()
+        } else {
+            home.closeAllApps()
+            home.showFirstPage()
         }
     }
 

@@ -65,6 +65,8 @@ import io.github.octoclonius.libreauto.car.designsystem.component.CloseIcon
 import io.github.octoclonius.libreauto.car.designsystem.component.GlyphText
 import io.github.octoclonius.libreauto.car.designsystem.component.SquircleButton
 import io.github.octoclonius.libreauto.car.designsystem.component.dismissOnTouchDown
+import io.github.octoclonius.libreauto.car.designsystem.layout.fittingCount
+import io.github.octoclonius.libreauto.car.designsystem.layout.spacedLength
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarShapes
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarSpacing
 import io.github.octoclonius.libreauto.systemui.R
@@ -206,13 +208,15 @@ private fun SideRail(
         val density = LocalDensity.current
         var statusHeight by remember { mutableStateOf(0.dp) }
         val capacity =
-            ((maxHeight - statusHeight - RAIL_THICKNESS + SIDE_SLOT_GAP) /
-                    (SIDE_SLOT.height + SIDE_SLOT_GAP))
-                .toInt()
+            fittingCount(
+                    maxHeight - statusHeight - RAIL_THICKNESS,
+                    SIDE_SLOT.height,
+                    SIDE_SLOT_GAP,
+                )
                 .coerceIn(0, MAX_RAIL_APPS)
         LaunchedEffect(capacity) { onShownCount(capacity) }
         val count = minOf(capacity, appCount)
-        val slotsHeight = slotsLength(count, SIDE_SLOT.height, SIDE_SLOT_GAP)
+        val slotsHeight = spacedLength(count, SIDE_SLOT.height, SIDE_SLOT_GAP)
         val top =
             centered(maxHeight, slotsHeight, statusHeight, maxHeight - RAIL_THICKNESS - slotsHeight)
         StatusButton(
@@ -259,13 +263,15 @@ private fun BottomRail(
         val density = LocalDensity.current
         var statusWidth by remember { mutableStateOf(0.dp) }
         val capacity =
-            ((maxWidth - statusWidth - RAIL_THICKNESS + BOTTOM_SLOT_GAP) /
-                    (BOTTOM_SLOT.width + BOTTOM_SLOT_GAP))
-                .toInt()
+            fittingCount(
+                    maxWidth - statusWidth - RAIL_THICKNESS,
+                    BOTTOM_SLOT.width,
+                    BOTTOM_SLOT_GAP,
+                )
                 .coerceIn(0, MAX_RAIL_APPS)
         LaunchedEffect(capacity) { onShownCount(capacity) }
         val count = minOf(capacity, appCount)
-        val slotsWidth = slotsLength(count, BOTTOM_SLOT.width, BOTTOM_SLOT_GAP)
+        val slotsWidth = spacedLength(count, BOTTOM_SLOT.width, BOTTOM_SLOT_GAP)
         val leftEdge = if (isDriverOnRight) statusWidth else RAIL_THICKNESS
         val rightEdge = maxWidth - if (isDriverOnRight) RAIL_THICKNESS else statusWidth
         val left = centered(maxWidth, slotsWidth, leftEdge, rightEdge - slotsWidth)
@@ -316,9 +322,6 @@ private fun StatusButton(
         content()
     }
 }
-
-private fun slotsLength(count: Int, slot: Dp, gap: Dp): Dp =
-    if (count == 0) 0.dp else slot * count + gap * (count - 1)
 
 private fun centered(length: Dp, content: Dp, min: Dp, max: Dp): Dp =
     ((length - content) / 2).coerceAtMost(max).coerceAtLeast(min)

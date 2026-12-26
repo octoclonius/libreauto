@@ -28,7 +28,7 @@ fun ApplicationInfo.loadCarIcon(
     size: Dp,
 ): Drawable = loadCarIcon(packageManager, this, icon, carDensity, size) { loadIcon(packageManager) }
 
-fun loadCarAppIcon(
+fun loadBadgedCarIcon(
     packageManager: PackageManager,
     app: ApplicationInfo,
     user: UserHandle,

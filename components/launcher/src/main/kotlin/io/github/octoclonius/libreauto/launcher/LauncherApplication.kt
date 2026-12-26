@@ -4,14 +4,11 @@ import android.app.Application
 
 internal class LauncherApplication : Application(), LauncherContainer.Provider {
 
-    lateinit var container: LauncherContainer
+    override lateinit var launcherContainer: LauncherContainer
         private set
-
-    override val launcherContainer: LauncherContainer
-        get() = container
 
     override fun onCreate() {
         super.onCreate()
-        container = LauncherContainer(this)
+        launcherContainer = LauncherContainer(this)
     }
 }

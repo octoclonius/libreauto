@@ -10,7 +10,7 @@ import android.util.DisplayMetrics
 import android.util.Log
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import io.github.octoclonius.libreauto.car.designsystem.icon.loadCarAppIcon
+import io.github.octoclonius.libreauto.car.designsystem.icon.loadBadgedCarIcon
 import java.io.IOException
 import kotlin.math.roundToInt
 
@@ -81,7 +81,7 @@ internal class CallUiStateLoader(context: Context) {
             }
         return CallApp(
             info.loadLabel(packageManager).toString(),
-            loadCarAppIcon(packageManager, info, app.user, carDensity, CALL_SCREEN_AVATAR_SIZE),
+            loadBadgedCarIcon(packageManager, info, app.user, carDensity, CALL_SCREEN_AVATAR_SIZE),
         )
     }
 

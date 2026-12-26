@@ -61,7 +61,7 @@ internal class RailState(
         scope.launch {
             var saved = railOrder.taskIds.first()
             combine(tasks, closedTaskIds, shownCount, ::Triple).collect { (state, closed, shown) ->
-                val next = nextRailOrder(order.value, saved, withoutClosed(state, closed), shown)
+                val next = railOrder(saved, withoutClosed(state, closed), shown)
                 order.value = next
                 if (next.isNotEmpty()) {
                     saved = next.map { it.taskId }

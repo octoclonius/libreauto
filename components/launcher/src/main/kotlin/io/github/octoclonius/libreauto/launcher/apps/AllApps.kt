@@ -45,6 +45,8 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.octoclonius.libreauto.car.designsystem.layout.fittingCount
+import io.github.octoclonius.libreauto.car.designsystem.layout.spacedLength
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarAlpha
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarSpacing
 import kotlin.math.ceil
@@ -110,7 +112,7 @@ internal fun AllApps(
 
 private class Scrub(val section: Int, val y: Float)
 
-private class SectionedApps(val sections: List<AppSection>) {
+internal class SectionedApps(sections: List<AppSection>) {
     val shownIndices = sections.indices.filter { sections[it].apps.isNotEmpty() }
     val shown = shownIndices.map { sections[it] }
     val starts = shown.runningFold(0) { start, section -> start + section.apps.size }
@@ -136,11 +138,11 @@ private fun AllAppsGrid(
     if (!state.canScrollBackward) state.requestScrollToItem(0)
     BoxWithConstraints(modifier) {
         val tilesWidth = maxWidth - LETTER_COLUMN_WIDTH - GRID_PADDING
-        val columns =
-            ((tilesWidth + TILE_GAP) / (ALL_APPS_TILE.tile + TILE_GAP)).toInt().coerceAtLeast(1)
+        val columns = fittingCount(tilesWidth, ALL_APPS_TILE.tile, TILE_GAP).coerceAtLeast(1)
         val extra =
-            ((tilesWidth - ALL_APPS_TILE.tile * columns - TILE_GAP * (columns - 1)) / 2)
-                .coerceAtLeast(0.dp)
+            ((tilesWidth - spacedLength(columns, ALL_APPS_TILE.tile, TILE_GAP)) / 2).coerceAtLeast(
+                0.dp
+            )
         LazyVerticalGrid(
             state = state,
             columns = GridCells.Fixed(columns),
