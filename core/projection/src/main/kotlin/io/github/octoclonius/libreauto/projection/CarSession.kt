@@ -2,9 +2,7 @@ package io.github.octoclonius.libreauto.projection
 
 import android.content.Context
 import android.util.Log
-import io.github.octoclonius.libreauto.projection.audio.AudioChannel
 import io.github.octoclonius.libreauto.projection.audio.CarAudio
-import io.github.octoclonius.libreauto.projection.audio.MicrophoneChannel
 import io.github.octoclonius.libreauto.projection.audio.isEncodable
 import io.github.octoclonius.libreauto.projection.bluetooth.BluetoothChannel
 import io.github.octoclonius.libreauto.projection.calls.PhoneCalls
@@ -234,8 +232,8 @@ internal class CarSession(
 
     private fun startAudio(services: ServiceDiscoveryResponse) {
         val sinks =
-            listOf(AudioType.MEDIA, AudioType.GUIDANCE).mapNotNull { type ->
-                audioSink(services, type, ::isEncodable)?.let { type to it }
+            listOf(AudioType.MEDIA, AudioType.GUIDANCE).mapNotNull {
+                audioSink(services, it, ::isEncodable)
             }
         if (sinks.isEmpty()) {
             Log.w(TAG, "The car has no media or guidance audio channel LibreAuto can use")
@@ -243,29 +241,20 @@ internal class CarSession(
         val source = audioSource(services)
         if (source == null) Log.w(TAG, "The car has no microphone LibreAuto can use")
         if (sinks.isEmpty() && source == null) return
-        val carAudio = CarAudio(context, control, calls, privileged, mediaResumption, scope)
+        val carAudio =
+            CarAudio(
+                context,
+                link,
+                sinks,
+                source,
+                control,
+                calls,
+                privileged,
+                mediaResumption,
+                scope,
+            )
         audio = carAudio
-        val audioChannels = sinks.map { (type, sink) ->
-            AudioChannel(
-                type,
-                link.sender(sink.channel, SendPriority.Audio),
-                sink.codec,
-                sink.configs,
-                carAudio::onChannelSettled,
-                carAudio::onStreamStartedOrStopped,
-            )
-        }
-        val microphone = source?.let {
-            MicrophoneChannel(
-                link.sender(it.channel, SendPriority.Default),
-                it.config,
-                carAudio::onChannelSettled,
-            )
-        }
-        val all = audioChannels + listOfNotNull(microphone)
-        all.forEach { channels[it.channel] = it }
-        carAudio.start(audioChannels, microphone)
-        all.forEach(CarChannel::open)
+        carAudio.channels.forEach(::open)
     }
 
     private fun startBluetooth(services: ServiceDiscoveryResponse) {

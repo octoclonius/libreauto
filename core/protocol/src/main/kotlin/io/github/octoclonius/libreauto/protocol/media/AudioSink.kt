@@ -15,7 +15,12 @@ object AudioType {
 
 class PcmConfig(val index: Int, val sampleRate: Int, val channelCount: Int)
 
-class AudioSink(val channel: Int, val codec: AudioCodec, val configs: List<PcmConfig>)
+class AudioSink(
+    val channel: Int,
+    val audioType: Int,
+    val codec: AudioCodec,
+    val configs: List<PcmConfig>,
+)
 
 private class AudioCandidate(val sink: AudioSink, val config: PcmConfig)
 
@@ -53,7 +58,7 @@ private fun audioSinkOf(
         sink.audio_configs.mapIndexedNotNull { index, config ->
             pcmConfig(index, config)?.takeIf { isEncodable(codec, it) }
         }
-    return if (configs.isEmpty()) null else AudioSink(channel, codec, configs)
+    return if (configs.isEmpty()) null else AudioSink(channel, type, codec, configs)
 }
 
 internal fun pcmConfig(index: Int, config: AudioConfig): PcmConfig? {

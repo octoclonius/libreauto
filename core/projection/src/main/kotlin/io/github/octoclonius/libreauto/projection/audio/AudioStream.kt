@@ -2,34 +2,39 @@ package io.github.octoclonius.libreauto.projection.audio
 
 import android.os.ParcelFileDescriptor
 import android.util.Log
+import io.github.octoclonius.libreauto.privileged.api.AudioOutput
 import io.github.octoclonius.libreauto.protocol.media.AudioCodec
 import io.github.octoclonius.libreauto.protocol.media.MediaMessageType
 import io.github.octoclonius.libreauto.protocol.media.PcmConfig
 import io.github.octoclonius.libreauto.protocol.media.mediaData
 import io.github.octoclonius.libreauto.protocol.media.mediaStart
 import io.github.octoclonius.libreauto.protocol.media.pcmFrameBytes
-import java.io.Closeable
 import java.io.IOException
 import java.io.InputStream
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
-import kotlin.concurrent.thread
 import kotlin.concurrent.withLock
 
 internal class AudioStream(
     private val channel: Int,
+    val audioType: Int,
     private val codec: AudioCodec,
     private val config: PcmConfig,
-    private val frameSamples: Int,
     private val maxUnacked: Int,
     private val send: (type: Int, body: ByteArray) -> Unit,
     private val onStartedOrStopped: () -> Unit,
-) : Closeable {
+) {
 
     companion object {
         private const val TAG = "AudioStream"
     }
 
+    val usages: IntArray = checkNotNull(divertedUsages(audioType)) { "No usages for $audioType" }
+
+    val output: AudioOutput = AudioOutput(usages, config.sampleRate, config.channelCount)
+
+    private val frameSamples =
+        checkNotNull(audioFrameSamples(audioType)) { "No frame size for $audioType" }
     private val frameNanos = TimeUnit.SECONDS.toNanos(frameSamples.toLong()) / config.sampleRate
 
     private val lock = ReentrantLock()
@@ -41,18 +46,12 @@ internal class AudioStream(
     private var isCodecConfigSent = false
     private var unacked = 0
     private var carQueueEndNanos = 0L
-    private var input: InputStream? = null
-    private var reader: Thread? = null
-    @Volatile private var isClosed = false
 
     val isIdle: Boolean
         get() = lock.withLock { !isStarted }
 
     fun read(pipe: ParcelFileDescriptor) {
-        stopReading()
-        val stream = ParcelFileDescriptor.AutoCloseInputStream(pipe)
-        input = stream
-        reader = thread(isDaemon = true, name = "audio-stream") { stream.use(::readFrames) }
+        ParcelFileDescriptor.AutoCloseInputStream(pipe).use(::readFrames)
     }
 
     fun setActive(isActive: Boolean) {
@@ -72,21 +71,6 @@ internal class AudioStream(
         }
     }
 
-    override fun close() {
-        lock.withLock {
-            isClosed = true
-            acked.signalAll()
-        }
-        stopReading()
-    }
-
-    private fun stopReading() {
-        input?.close()
-        reader?.join()
-        input = null
-        reader = null
-    }
-
     private fun readFrames(input: InputStream) {
         val frameBytes = pcmFrameBytes(config, frameSamples)
         val encoder =
@@ -97,13 +81,13 @@ internal class AudioStream(
                     AacEncoder.create(config, isAdts = codec == AudioCodec.AacLcAdts) ?: return
             }
         try {
-            while (!isClosed) {
+            while (true) {
                 val frame = ByteArray(frameBytes)
                 if (input.readNBytes(frame, 0, frameBytes) < frameBytes) break
                 onFrame(frame, System.nanoTime(), encoder)
             }
         } catch (e: IOException) {
-            if (!isClosed) Log.w(TAG, "Reading the diverted audio of channel $channel failed", e)
+            Log.w(TAG, "Reading the diverted audio of channel $channel failed", e)
         } catch (e: IllegalStateException) {
             Log.w(TAG, "Encoding the diverted audio of channel $channel failed", e)
         } finally {
@@ -170,11 +154,11 @@ internal class AudioStream(
 
     private fun sendLocked(timeUs: Long, data: ByteArray, durationNanos: Long) {
         var remainingNanos = durationNanos
-        while (unacked >= maxUnacked && isStarted && !isClosed) {
+        while (unacked >= maxUnacked && isStarted) {
             if (remainingNanos <= 0) return
             remainingNanos = acked.awaitNanos(remainingNanos)
         }
-        if (!isStarted || isClosed) return
+        if (!isStarted) return
         unacked++
         send(MediaMessageType.DATA, mediaData(timeUs, data))
         carQueueEndNanos = maxOf(carQueueEndNanos, System.nanoTime()) + durationNanos

@@ -4,23 +4,21 @@ import android.util.Log
 import io.github.octoclonius.libreauto.projection.channel.CarChannel
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
-import io.github.octoclonius.libreauto.protocol.media.AudioCodec
+import io.github.octoclonius.libreauto.protocol.media.AudioSink
 import io.github.octoclonius.libreauto.protocol.media.MediaMessageType
 import io.github.octoclonius.libreauto.protocol.media.MediaSetupStatus
-import io.github.octoclonius.libreauto.protocol.media.PcmConfig
 import io.github.octoclonius.libreauto.protocol.media.audioSetupRequest
 import io.github.octoclonius.libreauto.protocol.media.maxUnacked
 import io.github.octoclonius.libreauto.protocol.media.parseMediaAck
 import io.github.octoclonius.libreauto.protocol.media.parseMediaSetupResponse
 import io.github.octoclonius.libreauto.protocol.media.preferredAudioConfig
 import java.net.ProtocolException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 
 internal class AudioChannel(
-    val audioType: Int,
     sender: ChannelSender,
-    private val codec: AudioCodec,
-    private val configs: List<PcmConfig>,
-    private val onSettled: () -> Unit,
+    private val sink: AudioSink,
     private val onStreamStartedOrStopped: () -> Unit,
 ) : CarChannel(sender, "audio") {
 
@@ -28,30 +26,26 @@ internal class AudioChannel(
         private const val TAG = "AudioChannel"
     }
 
-    private var state: AudioChannelState? = AudioChannelState.SettingUp
+    private val state = MutableStateFlow<AudioChannelState>(AudioChannelState.SettingUp)
 
-    val usages: IntArray = checkNotNull(divertedUsages(audioType)) { "No usages for $audioType" }
-
-    private val frameSamples =
-        checkNotNull(audioFrameSamples(audioType)) { "No frame size for $audioType" }
-
-    val ready: AudioChannelState.Ready?
-        get() = state as? AudioChannelState.Ready
-
-    val isSettled: Boolean
-        get() = state == null || state is AudioChannelState.Ready
+    suspend fun awaitStream(): AudioStream? =
+        (state.first { it != AudioChannelState.SettingUp } as? AudioChannelState.Ready)?.stream
 
     override fun onOpened() {
-        sender.send(MediaMessageType.SETUP_REQUEST, audioSetupRequest(codec))
-        Log.i(TAG, "Requested the setup of audio type $audioType on channel $channel in $codec")
+        sender.send(MediaMessageType.SETUP_REQUEST, audioSetupRequest(sink.codec))
+        Log.i(
+            TAG,
+            "Requested the setup of audio type ${sink.audioType} on channel $channel in " +
+                "${sink.codec}",
+        )
     }
 
     override fun onRefused() {
-        settleUnusable()
+        state.value = AudioChannelState.Unusable
     }
 
     override fun handle(message: ChannelMessage): Boolean {
-        val current = state
+        val current = state.value
         when {
             current == AudioChannelState.SettingUp &&
                 message.type == MediaMessageType.SETUP_RESPONSE -> onSetupResponse(message)
@@ -62,11 +56,6 @@ internal class AudioChannel(
             else -> return false
         }
         return true
-    }
-
-    override fun close() {
-        (state as? AudioChannelState.Ready)?.stream?.close()
-        state = null
     }
 
     private fun onSetupResponse(message: ChannelMessage) {
@@ -83,36 +72,29 @@ internal class AudioChannel(
             )
         }
         val maxUnacked = maxUnacked(response)
-        val config = preferredAudioConfig(configs, response.config_indexes)
+        val config = preferredAudioConfig(sink.configs, response.config_indexes)
         if (config == null) {
             Log.w(
                 TAG,
-                "The car accepted none of the audio configs LibreAuto can send in $codec on " +
+                "The car accepted none of the audio configs LibreAuto can send in ${sink.codec} on " +
                     "channel $channel: accepted ${response.config_indexes}, offered " +
-                    "${configs.map { it.index }}",
+                    "${sink.configs.map { it.index }}",
             )
-            settleUnusable()
+            state.value = AudioChannelState.Unusable
             return
         }
-        state =
+        state.value =
             AudioChannelState.Ready(
-                config,
                 AudioStream(
                     channel,
-                    codec,
+                    sink.audioType,
+                    sink.codec,
                     config,
-                    frameSamples,
                     maxUnacked,
                     sender::send,
                     onStreamStartedOrStopped,
-                ),
+                )
             )
-        onSettled()
-    }
-
-    private fun settleUnusable() {
-        state = null
-        onSettled()
     }
 }
 
@@ -120,5 +102,7 @@ internal sealed interface AudioChannelState {
 
     data object SettingUp : AudioChannelState
 
-    data class Ready(val config: PcmConfig, val stream: AudioStream) : AudioChannelState
+    data object Unusable : AudioChannelState
+
+    class Ready(val stream: AudioStream) : AudioChannelState
 }

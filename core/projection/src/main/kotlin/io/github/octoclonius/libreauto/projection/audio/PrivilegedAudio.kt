@@ -1,32 +1,35 @@
 package io.github.octoclonius.libreauto.projection.audio
 
-import android.os.ParcelFileDescriptor
 import android.util.Log
 import io.github.octoclonius.libreauto.privileged.api.AudioFocusHolder
 import io.github.octoclonius.libreauto.privileged.api.AudioInput
-import io.github.octoclonius.libreauto.privileged.api.AudioOutput
 import io.github.octoclonius.libreauto.privileged.api.AudioPlayer
 import io.github.octoclonius.libreauto.privileged.api.IAudioActivityListener
 import io.github.octoclonius.libreauto.privileged.api.IPrivilegedService
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.projection.privileged.call
+import kotlin.concurrent.thread
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 internal class PrivilegedAudio(
     private val privileged: PrivilegedServiceConnection,
-    private val outputs: List<AudioOutput>,
-    private val input: AudioInput?,
-    private val onPipes:
-        (outputs: List<ParcelFileDescriptor>, input: ParcelFileDescriptor?) -> Unit,
+    private val streams: List<AudioStream>,
+    private val microphone: MicrophoneChannel?,
+    private val scope: CoroutineScope,
+    private val onDiverted: () -> Unit,
     private val onActivity: (List<AudioPlayer>, List<AudioFocusHolder>) -> Unit,
-    private val onMicrophoneActivity: (Boolean) -> Unit,
 ) {
 
     companion object {
         private const val TAG = "PrivilegedAudio"
     }
+
+    private val outputs = streams.map(AudioStream::output).toTypedArray()
+    private val input = microphone?.config?.let { AudioInput(it.sampleRate, it.channelCount) }
 
     private val listener =
         object : IAudioActivityListener.Stub() {
@@ -34,11 +37,11 @@ internal class PrivilegedAudio(
                 players: Array<AudioPlayer>,
                 focusHolders: Array<AudioFocusHolder>,
             ) {
-                onActivity(players.toList(), focusHolders.toList())
+                scope.launch { onActivity(players.toList(), focusHolders.toList()) }
             }
 
             override fun onMicrophoneActivity(isRecording: Boolean) {
-                this@PrivilegedAudio.onMicrophoneActivity(isRecording)
+                scope.launch { microphone?.setRecording(isRecording) }
             }
         }
 
@@ -48,8 +51,10 @@ internal class PrivilegedAudio(
                 try {
                     divert(service)
                 } finally {
-                    onActivity(emptyList(), emptyList())
-                    onMicrophoneActivity(false)
+                    scope.launch {
+                        onActivity(emptyList(), emptyList())
+                        microphone?.setRecording(false)
+                    }
                 }
             }
         }
@@ -57,9 +62,9 @@ internal class PrivilegedAudio(
 
     private suspend fun divert(service: IPrivilegedService) {
         val session =
-            service.call("divert audio to the car") {
-                it.startAudio(outputs.toTypedArray(), input, listener)
-            } ?: return
+            service.call("divert audio to the car") { it.startAudio(outputs, input, listener) }
+                ?: return
+        var readers = emptyList<Thread>()
         try {
             val (outputPipes, inputPipe) =
                 session.call("take the car audio's pipes") { it.outputPipes to it.inputPipe }
@@ -69,10 +74,18 @@ internal class PrivilegedAudio(
                 "The privileged service diverts ${outputs.size} outputs to the car" +
                     if (input != null) " and injects its microphone" else "",
             )
-            onPipes(outputPipes.toList(), inputPipe)
+            readers =
+                streams.zip(outputPipes) { stream, pipe ->
+                    thread(isDaemon = true, name = "audio-stream") { stream.read(pipe) }
+                }
+            scope.launch {
+                inputPipe?.let { microphone?.inject(it) }
+                onDiverted()
+            }
             awaitCancellation()
         } finally {
             session.call("stop the car audio") { it.stop() }
+            readers.forEach(Thread::join)
         }
     }
 }

@@ -6,6 +6,8 @@ import io.github.octoclonius.libreauto.protocol.MessageStatus
 import io.github.octoclonius.libreauto.protocol.control.ControlMessageType
 import io.github.octoclonius.libreauto.protocol.control.parseChannelOpenResponse
 import java.io.Closeable
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 
 internal abstract class CarChannel(protected val sender: ChannelSender, private val name: String) :
     Closeable {
@@ -14,31 +16,32 @@ internal abstract class CarChannel(protected val sender: ChannelSender, private 
         private const val TAG = "CarChannel"
     }
 
+    private enum class State {
+        Opening,
+        Open,
+        Refused,
+    }
+
+    private val state = MutableStateFlow(State.Opening)
+
     val channel: Int
         get() = sender.channel
-
-    var isOpening = true
-        private set
-
-    var isOpen = false
-        private set
 
     fun open() {
         Log.i(TAG, "Opening the $name channel $channel")
         sender.sendOpenRequest()
     }
 
+    suspend fun awaitOpen(): Boolean = state.first { it != State.Opening } == State.Open
+
     fun onMessage(message: ChannelMessage): Boolean =
-        when {
-            isOpen -> handle(message)
-            isOpening && message.type == ControlMessageType.CHANNEL_OPEN_RESPONSE -> {
-                onOpenResponse(message)
-                true
-            }
-            else -> false
+        when (state.value) {
+            State.Opening -> onOpenResponse(message)
+            State.Open -> handle(message)
+            State.Refused -> false
         }
 
-    protected abstract fun onOpened()
+    protected open fun onOpened() {}
 
     protected open fun onRefused() {}
 
@@ -46,17 +49,19 @@ internal abstract class CarChannel(protected val sender: ChannelSender, private 
 
     override fun close() {}
 
-    private fun onOpenResponse(message: ChannelMessage) {
+    private fun onOpenResponse(message: ChannelMessage): Boolean {
+        if (message.type != ControlMessageType.CHANNEL_OPEN_RESPONSE) return false
         val status = parseChannelOpenResponse(message.body)
-        isOpening = false
-        isOpen = status == MessageStatus.SUCCESS
-        if (isOpen) {
+        if (status == MessageStatus.SUCCESS) {
             Log.i(TAG, "The car opened the $name channel $channel")
+            state.value = State.Open
             onOpened()
         } else {
             Log.w(TAG, "The car refused the $name channel $channel: status $status")
+            state.value = State.Refused
             onRefused()
         }
+        return true
     }
 }
 
