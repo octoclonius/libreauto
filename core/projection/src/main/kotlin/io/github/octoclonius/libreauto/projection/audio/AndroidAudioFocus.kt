@@ -15,15 +15,15 @@ internal class AndroidAudioFocus(context: Context) {
     private val audioManager = context.getSystemService(AudioManager::class.java)
     private val attributes =
         AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_UNKNOWN).build()
+    private val listener = AudioManager.OnAudioFocusChangeListener {}
     private var request: AudioFocusRequest? = null
 
     fun request(gain: Int) {
-        abandon()
         val created =
             AudioFocusRequest.Builder(gain)
                 .setAudioAttributes(attributes)
                 .setAcceptsDelayedFocusGain(true)
-                .setOnAudioFocusChangeListener {}
+                .setOnAudioFocusChangeListener(listener)
                 .build()
         request = created
         val result = audioManager.requestAudioFocus(created)

@@ -274,5 +274,5 @@ class FocusNegotiationTest {
     private fun player(id: Int, usage: Int) = AudioPlayer(id, 10_000 + id, usage)
 
     private fun holder(clientId: String, gain: Int) =
-        AudioFocusHolder(clientId, 10_100, media, gain)
+        AudioFocusHolder(clientId, 10_100, media, gain, lossReceived = 0)
 }
