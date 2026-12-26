@@ -1,6 +1,7 @@
 package io.github.octoclonius.libreauto.protocol.control
 
 import io.github.octoclonius.libreauto.protocol.message
+import io.github.octoclonius.libreauto.protocol.string
 import io.github.octoclonius.libreauto.protocol.varint
 import java.net.ProtocolException
 import okio.ByteString.Companion.toByteString
@@ -18,7 +19,7 @@ class ServiceDiscoveryTest {
     @Test
     fun theRequestHasTheLabelAsField4AndTheDeviceNameAsField5() {
         assertArrayEquals(
-            message(4, "Android".toByteArray()) + message(5, "Pixel 9".toByteArray()),
+            string(4, "Android") + string(5, "Pixel 9"),
             serviceDiscoveryRequest("Pixel 9"),
         )
     }
@@ -29,9 +30,9 @@ class ServiceDiscoveryTest {
             message(1, varint(1, 1), message(2)) +
                 message(1, varint(1, 2), message(3, varint(1, 1))) +
                 message(1, varint(1, 3), message(4)) +
-                message(1, varint(1, 4), message(6, message(1, "Car".toByteArray()))) +
+                message(1, varint(1, 4), message(6, string(1, "Car"))) +
                 message(1, varint(1, 5), message(15)) +
-                message(2, "Google".toByteArray())
+                string(2, "Google")
 
         val services = parseServiceDiscoveryResponse(body).services
 
@@ -66,17 +67,13 @@ class ServiceDiscoveryTest {
 
     @Test
     fun theCarIsNamedByItsDisplayName() {
-        val body =
-            message(2, "Make".toByteArray()) +
-                message(3, "Model".toByteArray()) +
-                message(14, "My car".toByteArray())
+        val body = string(2, "Make") + string(3, "Model") + string(14, "My car")
         assertEquals("My car", carName(parseServiceDiscoveryResponse(body)))
     }
 
     @Test
     fun aCarWithoutADisplayNameIsNamedByItsMakeAndModel() {
-        val body =
-            message(2, "Make".toByteArray()) + message(3, "Model".toByteArray()) + message(14)
+        val body = string(2, "Make") + string(3, "Model") + message(14)
         assertEquals("Make Model", carName(parseServiceDiscoveryResponse(body)))
     }
 

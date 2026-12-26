@@ -55,6 +55,11 @@ abstract class AidlApiTask : DefaultTask() {
         return if (result.exitValue == 0) null else output.toString()
     }
 
+    protected fun requireCompatible(latest: File, current: File) {
+        val failure = aidl("--checkapi=compatible", latest.path, current.path) ?: return
+        throw GradleException("The AIDL API breaks frozen version ${latest.name}:\n$failure")
+    }
+
     protected fun latestFrozen(frozen: File): File? =
         latestAidlApiVersion(frozen.list().orEmpty().toList())?.let { File(frozen, "$it") }
 }
@@ -99,10 +104,7 @@ abstract class CheckAidlApi : AidlApiTask() {
         val latest =
             latestFrozen(frozen.get().asFile)
                 ?: throw GradleException("No frozen AIDL API in ${frozen.get().asFile}")
-        val failure = aidl("--checkapi=compatible", latest.path, current.get().asFile.path)
-        if (failure != null) {
-            throw GradleException("The AIDL API breaks frozen version ${latest.name}:\n$failure")
-        }
+        requireCompatible(latest, current.get().asFile)
         report.get().asFile.writeText("Compatible with version ${latest.name}\n")
     }
 }
@@ -120,12 +122,7 @@ abstract class FreezeAidlApi : AidlApiTask() {
         val currentDir = current.get().asFile
         val latest = latestFrozen(frozenDir)
         if (latest != null) {
-            val failure = aidl("--checkapi=compatible", latest.path, currentDir.path)
-            if (failure != null) {
-                throw GradleException(
-                    "The AIDL API breaks frozen version ${latest.name}:\n$failure"
-                )
-            }
+            requireCompatible(latest, currentDir)
             if (aidl("--checkapi=equal", latest.path, currentDir.path) == null) {
                 throw GradleException("The AIDL API is unchanged since version ${latest.name}")
             }

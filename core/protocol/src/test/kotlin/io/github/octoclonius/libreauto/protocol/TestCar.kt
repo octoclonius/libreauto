@@ -87,12 +87,9 @@ private fun trusting(root: X509Certificate) =
         .trustManagers
 
 private fun certificate(name: String): X509Certificate =
-    fixture("$name.crt").inputStream().use {
+    testFile("$name.crt").inputStream().use {
         CertificateFactory.getInstance("X.509").generateCertificate(it) as X509Certificate
     }
 
 private fun key(name: String): PrivateKey =
-    KeyFactory.getInstance("RSA").generatePrivate(PKCS8EncodedKeySpec(fixture("$name.key")))
-
-private fun fixture(name: String): ByteArray =
-    checkNotNull(TestCar::class.java.getResourceAsStream(name)) { name }.use { it.readBytes() }
+    KeyFactory.getInstance("RSA").generatePrivate(PKCS8EncodedKeySpec(testFile("$name.key")))

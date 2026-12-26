@@ -1,6 +1,7 @@
 package io.github.octoclonius.libreauto.projection.certificate
 
 import io.github.octoclonius.libreauto.projection.certificate.CertificateRepository.FetchResult
+import io.github.octoclonius.libreauto.protocol.testFile
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertInstanceOf
@@ -10,8 +11,8 @@ class CertificateAnswerTest {
 
     @Test
     fun aCertificateWithItsKeyIsAccepted() {
-        val certificate = fixture("phone.crt")
-        val key = fixture("phone.key")
+        val certificate = testFile("phone.crt")
+        val key = testFile("phone.key")
         val result = checkAnswer(null, certificate, key)
         val success = assertInstanceOf(FetchResult.Success::class.java, result)
         assertArrayEquals(certificate, success.certificate.encoded)
@@ -20,7 +21,7 @@ class CertificateAnswerTest {
 
     @Test
     fun theProvidersErrorIsShownEvenWithACertificate() {
-        val result = checkAnswer("Not set up yet", fixture("phone.crt"), fixture("phone.key"))
+        val result = checkAnswer("Not set up yet", testFile("phone.crt"), testFile("phone.key"))
         assertEquals(CertificateError.Other("Not set up yet"), error(result))
     }
 
@@ -35,23 +36,25 @@ class CertificateAnswerTest {
     @Test
     fun aMissingCertificateOrKeyIsRefused() {
         val missing = CertificateError.NoCertificate
-        assertEquals(missing, error(checkAnswer(null, null, fixture("phone.key"))))
-        assertEquals(missing, error(checkAnswer(null, fixture("phone.crt"), null)))
+        assertEquals(missing, error(checkAnswer(null, null, testFile("phone.key"))))
+        assertEquals(missing, error(checkAnswer(null, testFile("phone.crt"), null)))
     }
 
     @Test
     fun answersOverTheLimitAreRefused() {
         val tooLarge = CertificateError.AnswerTooLarge
         val over = ByteArray(MAX_CERTIFICATE_OR_KEY_BYTES + 1)
-        assertEquals(tooLarge, error(checkAnswer(null, over, fixture("phone.key"))))
-        assertEquals(tooLarge, error(checkAnswer(null, fixture("phone.crt"), over)))
+        assertEquals(tooLarge, error(checkAnswer(null, over, testFile("phone.key"))))
+        assertEquals(tooLarge, error(checkAnswer(null, testFile("phone.crt"), over)))
     }
 
     @Test
     fun answersAtTheLimitAreRead() {
         assertInstanceOf(
             CertificateError.Other::class.java,
-            error(checkAnswer(null, ByteArray(MAX_CERTIFICATE_OR_KEY_BYTES), fixture("phone.key"))),
+            error(
+                checkAnswer(null, ByteArray(MAX_CERTIFICATE_OR_KEY_BYTES), testFile("phone.key"))
+            ),
         )
     }
 
@@ -59,7 +62,7 @@ class CertificateAnswerTest {
     fun aCertificateThatIsNotX509IsRefused() {
         assertInstanceOf(
             CertificateError.Other::class.java,
-            error(checkAnswer(null, fixture("phone.key"), fixture("phone.key"))),
+            error(checkAnswer(null, testFile("phone.key"), testFile("phone.key"))),
         )
     }
 
@@ -67,13 +70,13 @@ class CertificateAnswerTest {
     fun aKeyThatIsNotPkcs8IsRefused() {
         assertInstanceOf(
             CertificateError.Other::class.java,
-            error(checkAnswer(null, fixture("phone.crt"), fixture("phone.crt"))),
+            error(checkAnswer(null, testFile("phone.crt"), testFile("phone.crt"))),
         )
     }
 
     @Test
     fun anotherCertificatesKeyIsRefused() {
-        val result = checkAnswer(null, fixture("phone.crt"), fixture("ca.key"))
+        val result = checkAnswer(null, testFile("phone.crt"), testFile("ca.key"))
         assertEquals(CertificateError.KeyMismatch, error(result))
     }
 
@@ -81,19 +84,16 @@ class CertificateAnswerTest {
     fun anEcKeyIsRefused() {
         assertInstanceOf(
             CertificateError.Other::class.java,
-            error(checkAnswer(null, fixture("ec.crt"), fixture("ec.key"))),
+            error(checkAnswer(null, testFile("ec.crt"), testFile("ec.key"))),
         )
     }
 
     @Test
     fun anEcCertificateIsRefused() {
-        val result = checkAnswer(null, fixture("ec.crt"), fixture("phone.key"))
+        val result = checkAnswer(null, testFile("ec.crt"), testFile("phone.key"))
         assertEquals(CertificateError.KeyMismatch, error(result))
     }
 
     private fun error(result: FetchResult): CertificateError =
         assertInstanceOf(FetchResult.Error::class.java, result).error
-
-    private fun fixture(name: String): ByteArray =
-        checkNotNull(javaClass.getResourceAsStream(name)) { name }.use { it.readBytes() }
 }
