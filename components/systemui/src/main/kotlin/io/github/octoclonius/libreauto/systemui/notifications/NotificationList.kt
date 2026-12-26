@@ -7,8 +7,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarSpacing
@@ -32,18 +30,13 @@ internal fun NotificationList(
     ) {
         if (header != null) item(key = HEADER_KEY) { header() }
         items(notifications, key = { it.notification.key }) { item ->
-            SwipeToDismissBox(
-                rememberSwipeToDismissBoxState(),
-                backgroundContent = {},
+            DismissibleNotificationCard(
+                item,
+                MaterialTheme.colorScheme.surfaceContainerHighest,
+                onClick = onClick,
+                onDismiss = onDismiss,
                 modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null),
-                onDismiss = { onDismiss(item) },
-            ) {
-                NotificationCard(
-                    item,
-                    MaterialTheme.colorScheme.surfaceContainerHighest,
-                    onClick = { onClick(item) },
-                )
-            }
+            )
         }
     }
 }
