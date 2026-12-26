@@ -18,7 +18,7 @@ interface ICarSystemUiService {
 
     oneway void onLayoutChanged(in CarGeometry geometry, in ScreenRect apps) = 4;
 
-    oneway void attachSurface(in Surface surface, int width, int height, int densityDpi) = 5;
+    oneway void attachSurface(in Surface surface, int width, int height, in CarGeometry geometry, in ScreenRect apps) = 5;
 
     oneway void detachSurface() = 6;
 
