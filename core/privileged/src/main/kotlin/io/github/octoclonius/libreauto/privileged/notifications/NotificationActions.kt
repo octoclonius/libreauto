@@ -16,9 +16,8 @@ internal class NotificationActions(context: Context, private val appUserId: Int)
         private const val UNKNOWN_COUNT = -1
     }
 
-    private val statusBar by lazy {
+    private val statusBar =
         IStatusBarService.Stub.asInterface(ServiceManager.getService(Context.STATUS_BAR_SERVICE))
-    }
     private val notifications = context.getSystemService(NotificationManager::class.java)
 
     fun click(requester: String, key: String) {

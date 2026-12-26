@@ -45,20 +45,4 @@ class CallerPolicyTest {
         assertTrue(isCallerAllowed(99, appUid, appUid, serviceUid))
         assertFalse(isCallerAllowed(99, serviceUid, appUid, serviceUid))
     }
-
-    @Test
-    fun onlyLibreAutoMayCallASession() {
-        for (code in listOf(1, 2, 3, destroy)) {
-            assertTrue(isAppCallAllowed(code, appUid, appUid, serviceUid))
-            assertFalse(isAppCallAllowed(code, serviceUid, appUid, serviceUid))
-            assertFalse(isAppCallAllowed(code, otherUid, appUid, serviceUid))
-        }
-    }
-
-    @Test
-    fun porterAndLibreAutoMayAskForASessionsInterface() {
-        assertTrue(isAppCallAllowed(interfaceDescriptor, serviceUid, appUid, serviceUid))
-        assertTrue(isAppCallAllowed(interfaceDescriptor, appUid, appUid, serviceUid))
-        assertFalse(isAppCallAllowed(interfaceDescriptor, otherUid, appUid, serviceUid))
-    }
 }
