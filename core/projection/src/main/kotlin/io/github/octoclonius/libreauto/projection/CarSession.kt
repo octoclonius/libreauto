@@ -57,6 +57,8 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 internal class CarSession(
@@ -101,33 +103,30 @@ internal class CarSession(
     private val launcherConnection =
         CarLauncherConnection(context, components.launcher, displays.car.carDensity)
 
-    private val inbox = SessionInbox(scope, ::handle)
+    private val messages = Channel<ChannelMessage>(Channel.UNLIMITED)
     private val channels = LinkedHashMap<Int, CarChannel>()
     private var audio: CarAudio? = null
 
-    val failure: IOException?
-        get() = inbox.failure
-
-    fun start(services: ServiceDiscoveryResponse) {
+    fun start(connection: CoroutineScope, services: ServiceDiscoveryResponse) {
         launcherConnection.start(scope)
         systemUi.start(scope)
-        inbox.start {
+        connection.launch(dispatcher) {
             startVideo(services)
             startCluster(services)
             startAudio(services)
             startBluetooth(services)
             startMediaPlaybackStatus(services)
             startPhoneStatus(services)
+            for (message in messages) handle(message)
         }
     }
 
     fun onMessage(message: ChannelMessage) {
-        inbox.send(message)
+        messages.trySend(message)
     }
 
     override fun close() {
         closeAll(TAG) {
-            step("Stopping the messages from the car") { inbox.close() }
             step("Closing the channels") { runBlocking(dispatcher) { closeChannels() } }
             step("Ending the car system UI's session") { systemUi.close() }
             step("Disconnecting the car launcher") { launcherConnection.close() }

@@ -1,8 +1,6 @@
 package io.github.octoclonius.libreauto.projection
 
 import java.io.IOException
-import java.io.InputStream
-import java.io.OutputStream
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
@@ -15,43 +13,33 @@ import org.junit.jupiter.api.Timeout
 import org.junit.jupiter.api.assertThrows
 
 @Timeout(10, unit = TimeUnit.SECONDS)
-class CarTransportTest {
+class RunCancellableTest {
 
-    private class FakeTransport : CarTransport {
-        override val input: InputStream = InputStream.nullInputStream()
-        override val output: OutputStream = OutputStream.nullOutputStream()
-        val closed = CountDownLatch(1)
-
-        override fun close() {
-            closed.countDown()
-        }
-    }
-
-    private val transport = FakeTransport()
+    private val canceled = CountDownLatch(1)
 
     @Test
-    fun aBlockThatEndsReturnsItsResultAndLeavesTheTransportOpen() {
-        assertEquals("result", runBlocking { transport.runCancellable { "result" } })
-        assertEquals(1, transport.closed.count)
+    fun aBlockThatEndsReturnsItsResultAndCancelsNothing() {
+        assertEquals("result", runBlocking { runCancellable(canceled::countDown) { "result" } })
+        assertEquals(1, canceled.count)
     }
 
     @Test
     fun aBlockThatFailsThrowsItsFailure() {
         assertThrows<IOException> {
-            runBlocking { transport.runCancellable { throw IOException("broken") } }
+            runBlocking { runCancellable(canceled::countDown) { throw IOException("broken") } }
         }
     }
 
     @Test
-    fun cancelingClosesTheTransportWaitsForTheBlockAndGoesNoFurther() {
+    fun cancelingWaitsForTheBlockAndGoesNoFurther() {
         val steps = mutableListOf<String>()
         val running = CountDownLatch(1)
         runBlocking {
             val job =
                 launch(Dispatchers.IO) {
-                    transport.runCancellable {
+                    runCancellable(canceled::countDown) {
                         running.countDown()
-                        transport.closed.await()
+                        canceled.await()
                         steps += "block ended"
                     }
                     steps += "went on"

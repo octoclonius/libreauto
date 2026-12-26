@@ -1,65 +1,46 @@
 package io.github.octoclonius.libreauto.projection
 
-import java.io.Closeable
+import android.os.SystemClock
+import io.github.octoclonius.libreauto.projection.channel.ChannelSender
+import io.github.octoclonius.libreauto.protocol.control.ControlMessageType
+import io.github.octoclonius.libreauto.protocol.control.pingRequest
 import java.io.IOException
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
-import kotlin.concurrent.thread
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 
-internal class CarPing(
-    private val uptimeNanos: () -> Long,
-    private val onSilent: () -> Unit,
-) : Closeable {
+internal class CarPing(private val uptimeMillis: () -> Long) {
 
     companion object {
         const val PING_INTERVAL_MILLIS = 1_000L
         const val PING_TIMEOUT_MILLIS = 8_000L
-        private val PING_TIMEOUT_NANOS = TimeUnit.MILLISECONDS.toNanos(PING_TIMEOUT_MILLIS)
     }
 
-    @Volatile private var lastHeardNanos = 0L
-    @Volatile private var sendPing: ((timestamp: Long) -> Unit)? = null
-    private var isStarted = false
-    private val closed = CountDownLatch(1)
-    private val pinger =
-        thread(start = false, isDaemon = true, name = "car-ping") { pingUntilSilent() }
-
-    @Volatile
-    var failure: IOException? = null
-        private set
+    private val lastHeardMillis = MutableStateFlow<Long?>(null)
 
     fun onHeard() {
-        lastHeardNanos = uptimeNanos()
-        if (isStarted) return
-        isStarted = true
-        pinger.start()
+        lastHeardMillis.value = uptimeMillis()
     }
 
-    fun sendPings(sendPing: (timestamp: Long) -> Unit) {
-        this.sendPing = sendPing
-    }
-
-    override fun close() {
-        closed.countDown()
-        pinger.join()
-    }
-
-    fun ping(): Boolean {
-        val nowNanos = uptimeNanos()
-        val silenceNanos = nowNanos - lastHeardNanos
-        if (silenceNanos >= PING_TIMEOUT_NANOS) {
-            val silenceMillis = TimeUnit.NANOSECONDS.toMillis(silenceNanos)
-            failure = IOException("Heard nothing from the car for $silenceMillis ms")
-            onSilent()
-            return false
+    suspend fun awaitSilence(): Nothing {
+        while (true) {
+            val heardMillis = lastHeardMillis.filterNotNull().first()
+            val silenceMillis = uptimeMillis() - heardMillis
+            if (silenceMillis >= PING_TIMEOUT_MILLIS) {
+                throw IOException("Heard nothing from the car for $silenceMillis ms")
+            }
+            delay(PING_TIMEOUT_MILLIS - silenceMillis)
         }
-        sendPing?.invoke(nowNanos)
-        return true
     }
 
-    private fun pingUntilSilent() {
-        while (!closed.await(PING_INTERVAL_MILLIS, TimeUnit.MILLISECONDS)) {
-            if (!ping()) return
+    suspend fun sendPings(control: ChannelSender): Nothing {
+        while (true) {
+            delay(PING_INTERVAL_MILLIS)
+            control.send(
+                ControlMessageType.PING_REQUEST,
+                pingRequest(SystemClock.uptimeNanos()),
+            )
         }
     }
 }
