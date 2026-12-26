@@ -41,9 +41,12 @@ private fun Modifier.holdOnTouch(onHold: (Boolean) -> Unit): Modifier =
         awaitEachGesture {
             awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             onHold(true)
-            do {
-                val event = awaitPointerEvent(PointerEventPass.Initial)
-            } while (event.changes.any { it.pressed })
-            onHold(false)
+            try {
+                do {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                } while (event.changes.any { it.pressed })
+            } finally {
+                onHold(false)
+            }
         }
     }

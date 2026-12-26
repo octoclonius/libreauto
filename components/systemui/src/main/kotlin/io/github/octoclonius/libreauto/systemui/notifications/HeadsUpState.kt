@@ -8,19 +8,25 @@ import io.github.octoclonius.libreauto.systemui.calls.PhoneCall
 import io.github.octoclonius.libreauto.systemui.isInLockTaskMode
 import io.github.octoclonius.libreauto.systemui.overlay.isTouchAccepted
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.transformLatest
 
 private class HeadsUpAlert(val key: String, val shownAtMillis: Long)
 
+@OptIn(ExperimentalCoroutinesApi::class)
 internal class HeadsUpState(
     private val context: Context,
     scope: CoroutineScope,
@@ -35,9 +41,23 @@ internal class HeadsUpState(
     }
 
     private val accessibility = context.getSystemService(AccessibilityManager::class.java)
-    private val alert = MutableStateFlow<HeadsUpAlert?>(null)
-    private val heldAlert = MutableStateFlow<HeadsUpAlert?>(null)
-    private var waitingAlertKey: String? = null
+    private val isHeld = MutableStateFlow(false)
+    private val hides = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    private val alert: StateFlow<HeadsUpAlert?> =
+        repository.alerts
+            .transformLatest { notification ->
+                if (popUpCall.value != null) {
+                    emit(null)
+                    popUpCall.first { it == null }
+                }
+                if (!isQuickSettingsOpen.value && !isInLockTaskMode(context)) {
+                    emit(HeadsUpAlert(notification.key, SystemClock.elapsedRealtime()))
+                    awaitEnd(notification.key)
+                }
+                emit(null)
+            }
+            .stateIn(scope, SharingStarted.Eagerly, null)
 
     val headsUp: StateFlow<NotificationUiState?> =
         combine(alert, notifications.notifications) { shown, list ->
@@ -47,38 +67,6 @@ internal class HeadsUpState(
 
     private val _bounds = MutableStateFlow<Rect?>(null)
     val bounds: StateFlow<Rect?> = _bounds.asStateFlow()
-
-    init {
-        scope.launch { repository.alerts.collect { show(it.key) } }
-        scope.launch {
-            combine(alert, heldAlert) { shown, held -> shown?.takeUnless { it === held } }
-                .distinctUntilChanged()
-                .collectLatest { shown ->
-                    if (shown == null) return@collectLatest
-                    delay(headsUpMillis())
-                    alert.compareAndSet(shown, null)
-                }
-        }
-        scope.launch {
-            repository.notifications.collect { list ->
-                val shown = alert.value ?: return@collect
-                if (list.none { it.key == shown.key }) hide()
-            }
-        }
-        scope.launch {
-            popUpCall.collect { call ->
-                if (call != null) {
-                    hide()
-                } else {
-                    val key = waitingAlertKey ?: return@collect
-                    waitingAlertKey = null
-                    if (repository.notifications.value.any { it.key == key }) show(key)
-                }
-            }
-        }
-        scope.launch { repository.isHeadsUpEnabled.collect { if (!it) hide() } }
-        scope.launch { isQuickSettingsOpen.collect { if (it) hide() } }
-    }
 
     fun open(item: NotificationUiState) {
         val shown = alert.value
@@ -93,24 +81,33 @@ internal class HeadsUpState(
     }
 
     fun hide() {
-        alert.value = null
+        hides.tryEmit(Unit)
     }
 
     fun hold(isHeld: Boolean) {
-        heldAlert.value = if (isHeld) alert.value else null
+        this.isHeld.value = isHeld
     }
 
     fun onBounds(bounds: Rect?) {
         _bounds.value = bounds
     }
 
-    private fun show(key: String) {
-        if (popUpCall.value != null) {
-            waitingAlertKey = key
-            return
-        }
-        if (isQuickSettingsOpen.value || isInLockTaskMode(context)) return
-        alert.value = HeadsUpAlert(key, SystemClock.elapsedRealtime())
+    private suspend fun awaitEnd(key: String) {
+        merge(
+                timeouts(),
+                hides,
+                popUpCall.filterNotNull(),
+                isQuickSettingsOpen.filter { it },
+                repository.isHeadsUpEnabled.filter { !it },
+                repository.notifications.filter { list -> list.none { it.key == key } },
+            )
+            .first()
+    }
+
+    private fun timeouts(): Flow<Unit> = isHeld.transformLatest {
+        if (it) return@transformLatest
+        delay(headsUpMillis())
+        emit(Unit)
     }
 
     private fun headsUpMillis(): Long =
