@@ -1,8 +1,5 @@
 package io.github.octoclonius.libreauto.phone
 
-import androidx.lifecycle.DefaultLifecycleObserver
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -75,21 +72,6 @@ internal class MainViewModel(
             )
             .stateIn(viewModelScope, SharingStarted.Eagerly, MainUiState())
 
-    private val foreground =
-        object : DefaultLifecycleObserver {
-            override fun onStart(owner: LifecycleOwner) {
-                checkCertificate()
-            }
-        }
-
-    init {
-        ProcessLifecycleOwner.get().lifecycle.addObserver(foreground)
-    }
-
-    override fun onCleared() {
-        ProcessLifecycleOwner.get().lifecycle.removeObserver(foreground)
-    }
-
     fun refresh() {
         isRefreshing.value = true
         privilegedService.retry()
@@ -112,7 +94,7 @@ internal class MainViewModel(
         certificatePicker.choose(choice)
     }
 
-    private fun checkCertificate() {
+    fun checkCertificate() {
         checkJob?.cancel()
         checkJob = viewModelScope.launch {
             val choice = certificates.choice.first()
@@ -134,6 +116,6 @@ internal class MainViewModel(
                     result.certificate.notBefore.toInstant(),
                     result.certificate.notAfter.toInstant(),
                 )
-            is CertificateRepository.FetchResult.Error -> CertificateState.Error(result.message)
+            is CertificateRepository.FetchResult.Error -> CertificateState.Error(result.error)
         }
 }

@@ -22,7 +22,15 @@
     <string name="certificate_provider_loading">Loading…</string>
     <string name="certificate_provider_not_selected">Tap to configure</string>
     <string name="certificate_pending">Pending…</string>
-    <string name="certificate_error">Error: %1$s</string>
+    <string name="certificate_error_not_a_provider">Error: Doesn\'t provide a certificate</string>
+    <string name="certificate_error_signed_with_another_key">Error: Signed with another key</string>
+    <string name="certificate_error_unreachable">Error: Can\'t be reached</string>
+    <string name="certificate_error_timed_out">Error: Timed out</string>
+    <string name="certificate_error_no_answer">Error: Answered nothing</string>
+    <string name="certificate_error_no_certificate">Error: No certificate in its answer</string>
+    <string name="certificate_error_answer_too_large">Error: Answer too large</string>
+    <string name="certificate_error_key_mismatch">Error: Key doesn\'t match the certificate</string>
+    <string name="certificate_error_other">Error: %1$s</string>
     <string name="certificate_invalid_until">Invalid until %1$s (%2$s)</string>
     <string name="certificate_valid_until">Valid until %1$s (%2$s)</string>
     <string name="certificate_invalid_since">Invalid since %1$s (%2$s)</string>

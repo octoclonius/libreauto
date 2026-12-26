@@ -1,5 +1,6 @@
 package io.github.octoclonius.libreauto.phone.certificate
 
+import io.github.octoclonius.libreauto.projection.certificate.CertificateError
 import java.time.Instant
 
 internal sealed interface CertificateState {
@@ -11,5 +12,5 @@ internal sealed interface CertificateState {
 
     data class Success(val notBefore: Instant, val notAfter: Instant) : CertificateState
 
-    data class Error(val message: String) : CertificateState
+    data class Error(val error: CertificateError) : CertificateState
 }

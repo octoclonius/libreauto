@@ -224,7 +224,7 @@ internal constructor(
         return when (val result = certificates.fetch(choice)) {
             is FetchResult.Success -> result
             is FetchResult.Error -> {
-                Log.w(TAG, "No certificate from ${choice.packageName}: ${result.message}")
+                Log.w(TAG, "No certificate from ${choice.packageName}: ${result.error}")
                 null
             }
         }

@@ -9,6 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
@@ -42,7 +44,7 @@ import kotlinx.serialization.Serializable
 @Serializable private data class License(val uniqueId: String) : NavKey
 
 @Composable
-internal fun PhoneNavigation(mainViewModel: MainViewModel) {
+internal fun PhoneNavigation() {
     val backStack = rememberNavBackStack(Main)
     val onBack: () -> Unit = { backStack.removeLastOrNull() }
     val forward = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1 else -1
@@ -61,14 +63,16 @@ internal fun PhoneNavigation(mainViewModel: MainViewModel) {
         entryProvider =
             entryProvider {
                 entry<Main> {
-                    val uiState by mainViewModel.uiState.collectAsStateWithLifecycle()
+                    val viewModel: MainViewModel = viewModel(factory = MainViewModel.Factory)
+                    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+                    LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.checkCertificate() }
                     MainScreen(
                         uiState = uiState,
-                        onRefresh = mainViewModel::refresh,
-                        onOpenCertificatePicker = mainViewModel::openCertificatePicker,
-                        onChooseCertificateProvider = mainViewModel::chooseCertificateProvider,
-                        onCloseCertificatePicker = mainViewModel::closeCertificatePicker,
-                        onRequestPorterPermission = mainViewModel::requestPorterPermission,
+                        onRefresh = viewModel::refresh,
+                        onOpenCertificatePicker = viewModel::openCertificatePicker,
+                        onChooseCertificateProvider = viewModel::chooseCertificateProvider,
+                        onCloseCertificatePicker = viewModel::closeCertificatePicker,
+                        onRequestPorterPermission = viewModel::requestPorterPermission,
                         onSettingsClick = { backStack.add(Settings) },
                     )
                 }

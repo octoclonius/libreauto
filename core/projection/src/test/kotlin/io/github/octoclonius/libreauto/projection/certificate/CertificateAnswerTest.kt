@@ -21,27 +21,27 @@ class CertificateAnswerTest {
     @Test
     fun theProvidersErrorIsShownEvenWithACertificate() {
         val result = checkAnswer("Not set up yet", fixture("phone.crt"), fixture("phone.key"))
-        assertEquals("Not set up yet", error(result))
+        assertEquals(CertificateError.Other("Not set up yet"), error(result))
     }
 
     @Test
     fun longErrorsAreCut() {
         assertEquals(
-            "x".repeat(MAX_PROVIDER_ERROR_CHARS),
+            CertificateError.Other("x".repeat(MAX_PROVIDER_ERROR_CHARS)),
             error(checkAnswer("x".repeat(MAX_PROVIDER_ERROR_CHARS + 1), null, null)),
         )
     }
 
     @Test
     fun aMissingCertificateOrKeyIsRefused() {
-        val missing = "No certificate in its answer"
+        val missing = CertificateError.NoCertificate
         assertEquals(missing, error(checkAnswer(null, null, fixture("phone.key"))))
         assertEquals(missing, error(checkAnswer(null, fixture("phone.crt"), null)))
     }
 
     @Test
     fun answersOverTheLimitAreRefused() {
-        val tooLarge = "Answer too large"
+        val tooLarge = CertificateError.AnswerTooLarge
         val over = ByteArray(MAX_CERTIFICATE_OR_KEY_BYTES + 1)
         assertEquals(tooLarge, error(checkAnswer(null, over, fixture("phone.key"))))
         assertEquals(tooLarge, error(checkAnswer(null, fixture("phone.crt"), over)))
@@ -49,24 +49,24 @@ class CertificateAnswerTest {
 
     @Test
     fun answersAtTheLimitAreRead() {
-        assertEquals(
-            "CertificateException: Could not parse certificate: java.io.IOException: Empty input",
+        assertInstanceOf(
+            CertificateError.Other::class.java,
             error(checkAnswer(null, ByteArray(MAX_CERTIFICATE_OR_KEY_BYTES), fixture("phone.key"))),
         )
     }
 
     @Test
     fun aCertificateThatIsNotX509IsRefused() {
-        assertEquals(
-            "CertificateParsingException: signed fields invalid",
+        assertInstanceOf(
+            CertificateError.Other::class.java,
             error(checkAnswer(null, fixture("phone.key"), fixture("phone.key"))),
         )
     }
 
     @Test
     fun aKeyThatIsNotPkcs8IsRefused() {
-        assertEquals(
-            "InvalidKeySpecException: java.security.InvalidKeyException: Unable to decode key",
+        assertInstanceOf(
+            CertificateError.Other::class.java,
             error(checkAnswer(null, fixture("phone.crt"), fixture("phone.crt"))),
         )
     }
@@ -74,13 +74,13 @@ class CertificateAnswerTest {
     @Test
     fun anotherCertificatesKeyIsRefused() {
         val result = checkAnswer(null, fixture("phone.crt"), fixture("ca.key"))
-        assertEquals("Key doesn't match the certificate", error(result))
+        assertEquals(CertificateError.KeyMismatch, error(result))
     }
 
     @Test
     fun anEcKeyIsRefused() {
-        assertEquals(
-            "InvalidKeySpecException: java.security.InvalidKeyException: Invalid RSA private key",
+        assertInstanceOf(
+            CertificateError.Other::class.java,
             error(checkAnswer(null, fixture("ec.crt"), fixture("ec.key"))),
         )
     }
@@ -88,11 +88,11 @@ class CertificateAnswerTest {
     @Test
     fun anEcCertificateIsRefused() {
         val result = checkAnswer(null, fixture("ec.crt"), fixture("phone.key"))
-        assertEquals("Key doesn't match the certificate", error(result))
+        assertEquals(CertificateError.KeyMismatch, error(result))
     }
 
-    private fun error(result: FetchResult): String =
-        assertInstanceOf(FetchResult.Error::class.java, result).message
+    private fun error(result: FetchResult): CertificateError =
+        assertInstanceOf(FetchResult.Error::class.java, result).error
 
     private fun fixture(name: String): ByteArray =
         checkNotNull(javaClass.getResourceAsStream(name)) { name }.use { it.readBytes() }
