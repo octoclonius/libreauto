@@ -15,7 +15,7 @@ export OPENSSL_CONF=/dev/null
 dates=(-not_before 20000101000000Z -not_after 99991231235959Z)
 
 rsa_key() {
-    python3 -I "${TESTKEY:-$here/testkey.py}" "$2" "$3" > "$tmp/$1.cnf"
+    python3 -I "$here/testkey.py" "$2" "$3" > "$tmp/$1.cnf"
     openssl asn1parse -genconf "$tmp/$1.cnf" -out "$out/$1.key" > /dev/null
     openssl pkey -inform DER -in "$out/$1.key" -check -noout > /dev/null
 }

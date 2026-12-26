@@ -20,11 +20,3 @@ updates:
       interval: daily
     commit-message:
       prefix: deps
-
-  - package-ecosystem: nix
-    directories:
-      - /
-    schedule:
-      interval: daily
-    commit-message:
-      prefix: ci
