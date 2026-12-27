@@ -4,14 +4,12 @@ import android.app.NotificationManager
 import android.content.Context
 import android.os.ServiceManager
 import android.service.notification.NotificationStats
-import android.util.Log
 import com.android.internal.statusbar.IStatusBarService
 import com.android.internal.statusbar.NotificationVisibility
 
 internal class NotificationActions(context: Context, private val appUserId: Int) {
 
     companion object {
-        private const val TAG = "NotificationActions"
         private const val UNKNOWN_RANK = -1
         private const val UNKNOWN_COUNT = -1
     }
@@ -21,7 +19,7 @@ internal class NotificationActions(context: Context, private val appUserId: Int)
     private val notifications = context.getSystemService(NotificationManager::class.java)
 
     fun click(requester: String, key: String) {
-        if (!hasNotificationAccess(requester)) return
+        enforceNotificationAccess(requester)
         statusBar.onNotificationClick(key, visibility(key))
     }
 
@@ -32,7 +30,7 @@ internal class NotificationActions(context: Context, private val appUserId: Int)
         key: String,
         isHeadsUp: Boolean,
     ) {
-        if (!hasNotificationAccess(requester)) return
+        enforceNotificationAccess(requester)
         statusBar.onNotificationClear(
             packageName,
             userId,
@@ -45,21 +43,18 @@ internal class NotificationActions(context: Context, private val appUserId: Int)
     }
 
     fun directReplied(requester: String, key: String) {
-        if (!hasNotificationAccess(requester)) return
+        enforceNotificationAccess(requester)
         statusBar.onNotificationDirectReplied(key)
     }
 
     private fun visibility(key: String): NotificationVisibility =
         NotificationVisibility.obtain(key, UNKNOWN_RANK, UNKNOWN_COUNT, true)
 
-    private fun hasNotificationAccess(requester: String): Boolean {
+    private fun enforceNotificationAccess(requester: String) {
         val isAllowed =
             notifications.getEnabledNotificationListeners(appUserId).any {
                 it.packageName == requester
             }
-        if (!isAllowed) {
-            Log.w(TAG, "$requester has no notification access, so it may not act on notifications")
-        }
-        return isAllowed
+        if (!isAllowed) throw SecurityException("$requester has no notification access")
     }
 }
