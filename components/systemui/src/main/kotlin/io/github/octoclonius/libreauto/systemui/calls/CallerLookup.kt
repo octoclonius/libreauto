@@ -37,8 +37,8 @@ internal class CallerLookup(context: Context) {
                     if (!cursor.moveToFirst()) return null
                     Phone.getTypeLabel(resources, cursor.getInt(0), cursor.getString(1)).toString()
                 }
-        } catch (e: SecurityException) {
-            Log.i(TAG, "The car system UI may not read the caller's number label", e)
+        } catch (e: RuntimeException) {
+            Log.i(TAG, "The contacts didn't give the caller's number label", e)
             null
         }
     }

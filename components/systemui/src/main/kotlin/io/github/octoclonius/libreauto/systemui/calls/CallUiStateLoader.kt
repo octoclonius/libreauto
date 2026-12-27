@@ -102,8 +102,8 @@ internal class CallUiStateLoader(context: Context) {
         } catch (e: IOException) {
             Log.i(TAG, "Couldn't read the caller's contact photo", e)
             null
-        } catch (e: SecurityException) {
-            Log.i(TAG, "The car system UI may not read the caller's contact photo", e)
+        } catch (e: RuntimeException) {
+            Log.i(TAG, "The contacts didn't give the caller's photo", e)
             null
         }
     }
