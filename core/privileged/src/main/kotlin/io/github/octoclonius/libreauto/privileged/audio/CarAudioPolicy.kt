@@ -262,9 +262,9 @@ private constructor(
             isClosed = true
             closeAll(TAG) {
                 step("Stopping a mix's recording") { record.stop() }
+                step("Closing a mix's read end") { pipe[0].close() }
                 step("Waiting for a mix's copy") { if (thread.isAlive) thread.join() }
                 step("Releasing a mix's recording") { record.release() }
-                step("Closing a mix's read end") { pipe[0].close() }
                 step("Closing a mix's write end") { pipe[1].close() }
             }
         }
