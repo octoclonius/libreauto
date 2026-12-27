@@ -10,24 +10,12 @@ class EncoderSettingsTest {
 
     @Test
     fun theH264BitRateGrowsPerPixelAboveTheBase() {
-        val pixels = 1920 * 1080
-        assertEquals(
-            (pixels * EncoderSettings.H264_BITS_PER_PIXEL_SECOND +
-                    EncoderSettings.H264_BASE_BIT_RATE)
-                .toInt(),
-            EncoderSettings.bitRate(VideoCodec.H264, pixels, reference),
-        )
+        assertEquals(7_202_400, EncoderSettings.bitRate(VideoCodec.H264, 1920 * 1080, 30))
     }
 
     @Test
     fun theH265BitRateGrowsPerPixelAboveItsOwnBase() {
-        val pixels = 1920 * 1080
-        assertEquals(
-            (pixels * EncoderSettings.H265_BITS_PER_PIXEL_SECOND +
-                    EncoderSettings.H265_BASE_BIT_RATE)
-                .toInt(),
-            EncoderSettings.bitRate(VideoCodec.H265, pixels, reference),
-        )
+        assertEquals(4_453_856, EncoderSettings.bitRate(VideoCodec.H265, 1920 * 1080, 30))
     }
 
     @Test
