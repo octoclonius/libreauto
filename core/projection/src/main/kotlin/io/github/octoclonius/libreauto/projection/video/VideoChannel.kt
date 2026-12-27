@@ -336,10 +336,6 @@ internal class VideoChannel(
             Log.i(TAG, "The video on channel $channel can't start yet: it has no apps area")
             return ready.copy(isProjected = true)
         }
-        Log.i(
-            TAG,
-            "Starting video on channel $channel with config ${ready.configIndex} in $codec",
-        )
         val stream =
             VideoStream(
                 channel,

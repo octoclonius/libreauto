@@ -164,17 +164,15 @@ internal class DisplayTasks(
                     ?: "it's gone"
             Log.i(TAG, "Didn't bring back the task ${task.taskId}: $reason")
         }
-        var moved = 0
         for (taskId in restorable) {
             if (taskId == frontTaskId) continue
             try {
                 taskService.moveRootTaskToDisplayOnTopOrBottom(taskId, displayId, false)
-                moved++
+                Log.i(TAG, "Brought back the task $taskId behind the home")
             } catch (e: IllegalArgumentException) {
                 Log.i(TAG, "Didn't bring back the task $taskId: ${e.message}")
             }
         }
-        Log.i(TAG, "Brought back $moved tasks behind the home on the display $displayId")
         if (frontTaskId == null || frontTaskId !in restorable) return
         try {
             show(frontTaskId)
@@ -184,15 +182,14 @@ internal class DisplayTasks(
     }
 
     fun moveToPhone() {
-        val tasks = rootTasks().apps(homePackage, systemUiPackage)
-        for (task in tasks) {
+        for (task in rootTasks().apps(homePackage, systemUiPackage)) {
             taskService.moveRootTaskToDisplayOnTopOrBottom(
                 task.taskId,
                 Display.DEFAULT_DISPLAY,
                 false,
             )
+            Log.i(TAG, "Moved the task ${task.taskId} behind the phone's")
         }
-        Log.i(TAG, "Moved ${tasks.size} tasks behind the phone's")
     }
 
     override fun close() {

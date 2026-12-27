@@ -42,8 +42,7 @@ internal class PrivilegedCarDisplay(
     fun resize(layout: CarLayout) {
         synchronized(lock) {
             this.layout = layout
-            carDisplay.call("resize the car display") { it.resize(layout.appsSize) } ?: return
-            Log.i(TAG, "Resized the car display to ${layout.appsSize}")
+            carDisplay.call("resize the car display") { it.resize(layout.appsSize) }
         }
     }
 
@@ -98,8 +97,7 @@ internal class PrivilegedCarDisplay(
         synchronized(lock) {
             carDisplay.onReleased()
             carTasks.onReleased(listener)
-            session.call("release the car display") { it.release() } ?: return
-            Log.i(TAG, "Released the car display")
+            session.call("release the car display") { it.release() }
         }
     }
 }
