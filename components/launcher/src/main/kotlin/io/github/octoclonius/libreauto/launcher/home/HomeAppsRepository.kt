@@ -92,7 +92,7 @@ private fun goneComponents(
             try {
                 context.packageManager.getActivityInfo(it, 0)
                 false
-            } catch (e: PackageManager.NameNotFoundException) {
+            } catch (_: PackageManager.NameNotFoundException) {
                 true
             }
         }

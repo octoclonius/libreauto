@@ -66,9 +66,9 @@ fun <T> withAppResources(
 ): T? =
     try {
         read(packageManager.getResourcesForApplication(app))
-    } catch (e: PackageManager.NameNotFoundException) {
+    } catch (_: PackageManager.NameNotFoundException) {
         null
-    } catch (e: Resources.NotFoundException) {
+    } catch (_: Resources.NotFoundException) {
         null
     }
 

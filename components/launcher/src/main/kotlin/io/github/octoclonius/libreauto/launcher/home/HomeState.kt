@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 internal class HomeState {
     private val _isAllAppsOpen = MutableStateFlow(false)
@@ -23,6 +24,6 @@ internal class HomeState {
     }
 
     fun toggleAllApps() {
-        _isAllAppsOpen.value = !_isAllAppsOpen.value
+        _isAllAppsOpen.update { !it }
     }
 }
