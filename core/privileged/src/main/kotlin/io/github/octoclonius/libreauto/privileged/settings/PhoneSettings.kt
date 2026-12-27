@@ -52,22 +52,21 @@ internal class PhoneSettings(private val context: Context, private val appPackag
 
     @Suppress("DEPRECATION")
     private fun setBluetooth(requester: String, isOn: Boolean): Boolean {
-        if (!isAllowedNearbyDevices(requester)) {
-            Log.w(
-                TAG,
-                "$requester may not connect to nearby devices, so it may not turn Bluetooth on or off",
-            )
-            return false
-        }
+        enforceNearbyDevicesPermission(requester)
         val adapter = context.getSystemService(BluetoothManager::class.java).adapter
         return if (isOn) adapter.enable() else adapter.disable()
     }
 
-    private fun isAllowedNearbyDevices(packageName: String): Boolean =
-        context.packageManager.checkPermission(
-            Manifest.permission.BLUETOOTH_CONNECT,
-            packageName,
-        ) == PackageManager.PERMISSION_GRANTED
+    private fun enforceNearbyDevicesPermission(requester: String) {
+        val permission =
+            context.packageManager.checkPermission(
+                Manifest.permission.BLUETOOTH_CONNECT,
+                requester,
+            )
+        if (permission != PackageManager.PERMISSION_GRANTED) {
+            throw SecurityException("$requester may not connect to nearby devices")
+        }
+    }
 
     private fun setMobileData(isOn: Boolean): Boolean {
         val subscription = SubscriptionManager.getDefaultDataSubscriptionId()
@@ -87,11 +86,7 @@ internal class PhoneSettings(private val context: Context, private val appPackag
     private fun setDoNotDisturb(requester: String, isOn: Boolean): Boolean {
         val notifications = context.getSystemService(NotificationManager::class.java)
         if (!notifications.isNotificationPolicyAccessGrantedForPackage(requester)) {
-            Log.w(
-                TAG,
-                "$requester has no Do Not Disturb access, so it may not turn Do Not Disturb on or off",
-            )
-            return false
+            throw SecurityException("$requester has no Do Not Disturb access")
         }
         notifications.setInterruptionFilter(
             if (isOn) {
