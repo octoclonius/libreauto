@@ -1,6 +1,5 @@
 package io.github.octoclonius.libreauto.projection.audio
 
-import android.util.Log
 import io.github.octoclonius.libreauto.privileged.api.AudioFocusHolder
 import io.github.octoclonius.libreauto.privileged.api.AudioInput
 import io.github.octoclonius.libreauto.privileged.api.AudioPlayer
@@ -23,10 +22,6 @@ internal class PrivilegedAudio(
     private val onDiverted: () -> Unit,
     private val onActivity: (List<AudioPlayer>, List<AudioFocusHolder>) -> Unit,
 ) {
-
-    companion object {
-        private const val TAG = "PrivilegedAudio"
-    }
 
     private val outputs = streams.map(AudioStream::output).toTypedArray()
     private val input = microphone?.config?.let { AudioInput(it.sampleRate, it.channelCount) }
@@ -69,11 +64,6 @@ internal class PrivilegedAudio(
             val (outputPipes, inputPipe) =
                 session.call("take the car audio's pipes") { it.outputPipes to it.inputPipe }
                     ?: return
-            Log.i(
-                TAG,
-                "The privileged service diverts ${outputs.size} outputs to the car" +
-                    if (input != null) " and injects its microphone" else "",
-            )
             readers =
                 streams.zip(outputPipes) { stream, pipe ->
                     thread(isDaemon = true, name = "audio-stream") { stream.read(pipe) }

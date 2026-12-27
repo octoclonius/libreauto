@@ -60,7 +60,7 @@ internal class CarAudio(
     private val divertingJob = scope.launch { divert() }
 
     init {
-        scope.launch { calls.isInCall.collect(::onCall) }
+        scope.launch { calls.isInCall.collect { act(negotiation.onCall(it)) } }
     }
 
     fun onFocusNotification(message: ChannelMessage) {
@@ -86,17 +86,8 @@ internal class CarAudio(
         streams = outputs.mapNotNull { it.awaitStream() }
         allowStreams()
         val microphone = microphone?.takeIf { it.awaitOpen() }
-        if (streams.isEmpty()) {
-            Log.w(TAG, "No audio channel of the car is usable; audio stays on the phone")
-        }
-        if (microphone == null) Log.i(TAG, "Recordings keep the phone's microphone")
         if (streams.isEmpty() && microphone == null) return
         PrivilegedAudio(privileged, streams, microphone, scope, ::onDiverted, ::onActivity).run()
-    }
-
-    private fun onCall(isInCall: Boolean) {
-        Log.i(TAG, if (isInCall) "In a call" else "Not in a call")
-        act(negotiation.onCall(isInCall))
     }
 
     private fun pauseMedia(): Boolean {

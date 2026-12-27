@@ -116,10 +116,7 @@ class PrivilegedServiceConnection(
     private suspend fun serve(connection: PorterConnection) {
         connection.permission.collectLatest { permission ->
             when (permission) {
-                PermissionState.Granted ->
-                    retries.collectLatest {
-                        while (bind(connection)) Log.i(TAG, "Starting the privileged service again")
-                    }
+                PermissionState.Granted -> retries.collectLatest { bind(connection) }
                 is PermissionState.Denied ->
                     _state.value =
                         if (permission.permanentlyDenied) {
@@ -131,7 +128,7 @@ class PrivilegedServiceConnection(
         }
     }
 
-    private suspend fun bind(connection: PorterConnection): Boolean {
+    private tailrec suspend fun bind(connection: PorterConnection) {
         _state.value = PrivilegedServiceState.Connecting
         Log.i(TAG, "Binding the privileged service")
         var isUsable = true
@@ -144,16 +141,15 @@ class PrivilegedServiceConnection(
             }
         if (!isUsable)
             porterCall("stop the privileged service") { connection.stopUserService(args) }
-        if (Porter.connection.value !== connection) return false
+        if (Porter.connection.value !== connection) return
         if (failure == null) {
             Log.w(TAG, "The privileged service stopped")
-            if (state.value is Running) return true
+            if (state.value is Running) return bind(connection)
         }
         _state.value =
             Failed(
                 failure?.let { Failed.Reason.Error(describe(it)) } ?: Failed.Reason.ServiceStopped
             )
-        return false
     }
 
     private fun connected(binder: IBinder): Boolean {

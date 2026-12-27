@@ -112,7 +112,6 @@ internal class CarHandsFree(
                 onEvent(HandsFreeEvent.CarReadyForPairing)
             }
             MessageStatus.BLUETOOTH_PAIRING_DELAYED -> onEvent(HandsFreeEvent.CarDelayingPairing)
-            else -> Log.w(TAG, "A pairing response with status ${response.status}")
         }
     }
 
@@ -129,7 +128,9 @@ internal class CarHandsFree(
     private fun onEvent(event: HandsFreeEvent) {
         val from = machine.state
         val step = machine.onEvent(event) ?: return
-        Log.i(TAG, "$event in $from: ${step.state} after ${step.delayMillis} ms")
+        if (!isRoutineCheck(step.state)) {
+            Log.i(TAG, "$event in $from: ${step.state} after ${step.delayMillis} ms")
+        }
         cancelScheduled()
         if (step.delayMillis == 0L) {
             enter(step.state)
@@ -139,11 +140,13 @@ internal class CarHandsFree(
     }
 
     private fun switchTo(state: HandsFreeState) {
-        Log.i(TAG, "Switching from ${machine.state} to $state")
         machine.onSwitch()
         cancelScheduled()
         enter(state)
     }
+
+    private fun isRoutineCheck(next: HandsFreeState): Boolean =
+        next == HandsFreeState.Monitoring && machine.state == next
 
     private fun cancelScheduled() {
         scheduled.coroutineContext.cancelChildren()
@@ -166,7 +169,7 @@ internal class CarHandsFree(
             schedule(timeouts, state.timeoutMillis) { onEvent(HandsFreeEvent.Timeout) }
         }
         val phoneState = phone.state()
-        Log.i(TAG, "Entering $state with $phoneState")
+        if (!isRoutineCheck(state)) Log.i(TAG, "Entering $state with $phoneState")
         when (val entry = machine.enter(state, phoneState)) {
             is HandsFreeEntry.SwitchTo -> switchTo(entry.state)
             is HandsFreeEntry.Send -> onEvent(entry.event)

@@ -71,14 +71,8 @@ internal class CarButtons(
                 } else {
                     Log.i(TAG, "Dropped the car's BACK: the car shows its own screen")
                 }
-            CarButton.CALL -> {
-                Log.i(TAG, "The car's call button answers the ringing call, if any")
-                calls.acceptRingingCall()
-            }
-            CarButton.END_CALL -> {
-                Log.i(TAG, "The car's end call button rejects or ends a call, if any")
-                calls.endCall()
-            }
+            CarButton.CALL -> calls.acceptRingingCall()
+            CarButton.END_CALL -> calls.endCall()
         }
     }
 
