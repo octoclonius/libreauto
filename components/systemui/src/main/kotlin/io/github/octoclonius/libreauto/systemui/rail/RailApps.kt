@@ -85,7 +85,7 @@ private fun appLook(
             info.loadLabel(packageManager).toString(),
             info.loadCarIcon(packageManager, carDensity, size),
         )
-    } catch (e: PackageManager.NameNotFoundException) {
+    } catch (_: PackageManager.NameNotFoundException) {
         AppLook(packageName, packageManager.defaultActivityIcon)
     }
 }
