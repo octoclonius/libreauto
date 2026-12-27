@@ -31,4 +31,5 @@ interface ICarSystemUiSession {
   oneway void onNotificationClick(String key) = 11;
   oneway void onNotificationClear(String packageName, in android.os.UserHandle user, String key, boolean isHeadsUp) = 12;
   oneway void onNotificationDirectReplied(String key) = 13;
+  oneway void setProvidedInsets(int requestId, in io.github.octoclonius.libreauto.car.api.ScreenInsets insets) = 14;
 }

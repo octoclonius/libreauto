@@ -12,7 +12,6 @@ internal class MainScreen(
     private val displays: CarDisplays,
     private val tasks: CarTasks,
     private val privileged: PrivilegedServiceConnection,
-    private val systemUiInsets: (CarGeometry) -> ScreenInsets?,
 ) : CarScreen {
 
     companion object {
@@ -25,7 +24,8 @@ internal class MainScreen(
 
     override val forcesTabletLayout = true
 
-    override fun getProvidedInsets(geometry: CarGeometry): ScreenInsets? = systemUiInsets(geometry)
+    override fun getProvidedInsets(geometry: CarGeometry): ScreenInsets? =
+        displays.systemUi.getProvidedInsets(geometry)
 
     override fun areas(layout: CarLayout): List<ScreenRect> = listOf(layout.apps, layout.systemUi)
 

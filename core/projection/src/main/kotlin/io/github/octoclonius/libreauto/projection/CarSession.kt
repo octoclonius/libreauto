@@ -169,7 +169,7 @@ internal class CarSession(
                     "The phone can't encode any of the video configs ${sink.configs} the car " +
                         "offered on channel ${sink.channel}"
                 )
-        val screen = MainScreen(displays, tasks, privileged, systemUi::getProvidedInsets)
+        val screen = MainScreen(displays, tasks, privileged)
         val video = videoChannel(sink, codec, screen)
         open(video)
         val source = inputSource(services, sink.displayId)

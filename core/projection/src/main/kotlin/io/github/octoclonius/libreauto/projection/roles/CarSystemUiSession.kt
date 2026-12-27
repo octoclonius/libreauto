@@ -8,6 +8,7 @@ import android.util.Log
 import android.view.KeyEvent
 import io.github.octoclonius.libreauto.car.api.CarTask
 import io.github.octoclonius.libreauto.car.api.ICarSystemUiSession
+import io.github.octoclonius.libreauto.car.api.ScreenInsets
 import io.github.octoclonius.libreauto.car.api.ScreenRect
 import io.github.octoclonius.libreauto.projection.display.CarDisplays
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
@@ -43,6 +44,10 @@ internal class CarSystemUiSession(
 
     override fun close() {
         isClosed = true
+    }
+
+    override fun setProvidedInsets(requestId: Int, insets: ScreenInsets) {
+        displays.systemUi.setProvidedInsets(requestId, insets)
     }
 
     override fun setTouchableRegions(regions: List<ScreenRect?>) {
