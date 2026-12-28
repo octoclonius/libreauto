@@ -58,6 +58,7 @@ include(
     ":core:privileged",
     ":core:privileged-api",
     ":core:protocol",
+    ":shared:bluetooth",
     ":shared:car-designsystem",
     ":shared:datastore",
     ":shared:phone-designsystem",

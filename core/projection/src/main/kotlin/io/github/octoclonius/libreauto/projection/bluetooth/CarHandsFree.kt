@@ -9,7 +9,6 @@ import io.github.octoclonius.libreauto.protocol.bluetooth.PairingResponse
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.job
@@ -44,6 +43,7 @@ internal class CarHandsFree(
     private var isPairingRequestSent = false
     private var pairingRequest: PairingRequest? = null
     private var authenticationData: String? = null
+    private var isPrivilegedProfileReady = false
 
     private val phone =
         AndroidBluetooth(
@@ -55,7 +55,7 @@ internal class CarHandsFree(
 
                 override fun onDisabled() = onEvent(HandsFreeEvent.Disabled)
 
-                override fun onProfileReady() = onEvent(HandsFreeEvent.ProfileReady)
+                override fun onProfileReady() = onProfileChanged()
 
                 override fun onBondState(state: Int) {
                     when (state) {
@@ -89,7 +89,10 @@ internal class CarHandsFree(
         phone.start()
         try {
             enter(HandsFreeState.Enabling)
-            awaitCancellation()
+            privileged.isHandsFreeProfileReady.collect {
+                isPrivilegedProfileReady = it
+                onProfileChanged()
+            }
         } finally {
             phone.close()
             Log.i(TAG, "Stopped connecting hands-free in ${machine.state}")
@@ -124,6 +127,12 @@ internal class CarHandsFree(
         authenticationData = data
         authenticateIfReady()
     }
+
+    private fun onProfileChanged() {
+        if (phoneState().areProfilesReady) onEvent(HandsFreeEvent.ProfileReady)
+    }
+
+    private fun phoneState(): PhoneBluetoothState = phone.state(isPrivilegedProfileReady)
 
     private fun onEvent(event: HandsFreeEvent) {
         val from = machine.state
@@ -168,7 +177,7 @@ internal class CarHandsFree(
         if (state.timeoutMillis > 0) {
             schedule(timeouts, state.timeoutMillis) { onEvent(HandsFreeEvent.Timeout) }
         }
-        val phoneState = phone.state()
+        val phoneState = phoneState()
         if (!isRoutineCheck(state)) Log.i(TAG, "Entering $state with $phoneState")
         when (val entry = machine.enter(state, phoneState)) {
             is HandsFreeEntry.SwitchTo -> switchTo(entry.state)
@@ -225,7 +234,7 @@ internal class CarHandsFree(
     }
 
     private fun cancelPairing() {
-        if (phone.state().bondState != BluetoothDevice.BOND_BONDING) {
+        if (phoneState().bondState != BluetoothDevice.BOND_BONDING) {
             switchTo(HandsFreeState.RequestingPairing)
             return
         }

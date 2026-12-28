@@ -11,10 +11,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.util.Log
+import io.github.octoclonius.libreauto.bluetooth.HandsFreeProfile
 import io.github.octoclonius.libreauto.teardown.closeAll
 import java.io.Closeable
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 internal class AndroidBluetooth(
@@ -47,8 +47,7 @@ internal class AndroidBluetooth(
 
     private val adapter: BluetoothAdapter? =
         context.getSystemService(BluetoothManager::class.java)?.adapter
-    private var headset: BluetoothHeadset? = null
-    private var isProfileRequested = false
+    private var handsFree: HandsFreeProfile? = null
 
     val isEnabled: Boolean
         get() = adapter?.isEnabled == true
@@ -135,11 +134,12 @@ internal class AndroidBluetooth(
     }
 
     @SuppressLint("MissingPermission")
-    fun state(): PhoneBluetoothState {
+    fun state(isPrivilegedProfileReady: Boolean): PhoneBluetoothState {
         val device = adapter?.getRemoteDevice(carAddress)
-        val proxy = headset
+        val proxy = handsFree?.headset
         return PhoneBluetoothState(
             isProfileReady = proxy != null,
+            isPrivilegedProfileReady = isPrivilegedProfileReady,
             bondState = device?.bondState ?: BluetoothDevice.BOND_NONE,
             handsFreeState =
                 if (proxy != null && device != null) proxy.getConnectionState(device)
@@ -148,37 +148,16 @@ internal class AndroidBluetooth(
     }
 
     fun requestProfile() {
-        if (headset != null || isProfileRequested) return
-        val current = adapter ?: return
-        val requested =
-            current.getProfileProxy(
-                context,
-                object : BluetoothProfile.ServiceListener {
-                    override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
-                        if (!scope.isActive) {
-                            current.closeProfileProxy(BluetoothProfile.HEADSET, proxy)
-                            return
-                        }
-                        scope.launch {
-                            isProfileRequested = false
-                            headset = proxy as BluetoothHeadset
-                            listener.onProfileReady()
-                        }
-                    }
-
-                    override fun onServiceDisconnected(profile: Int) {
-                        scope.launch { headset = null }
-                    }
-                },
-                BluetoothProfile.HEADSET,
-            )
-        isProfileRequested = requested
-        if (!requested) Log.w(TAG, "Android refused the hands-free profile proxy")
+        if (handsFree != null) return
+        handsFree =
+            HandsFreeProfile(context, adapter ?: return) { isReady ->
+                if (isReady) scope.launch { listener.onProfileReady() }
+            }
     }
 
     fun closeProfile() {
-        headset?.let { adapter?.closeProfileProxy(BluetoothProfile.HEADSET, it) }
-        headset = null
+        handsFree?.close()
+        handsFree = null
     }
 
     override fun close() {
