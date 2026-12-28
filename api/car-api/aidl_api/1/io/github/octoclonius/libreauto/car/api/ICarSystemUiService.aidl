@@ -20,7 +20,7 @@ package io.github.octoclonius.libreauto.car.api;
 interface ICarSystemUiService {
   oneway void startSession(io.github.octoclonius.libreauto.car.api.ICarSystemUiSession session, in io.github.octoclonius.libreauto.car.api.CarStatusBar statusBar) = 1;
   oneway void endSession() = 2;
-  io.github.octoclonius.libreauto.car.api.ScreenInsets getProvidedInsets(in io.github.octoclonius.libreauto.car.api.CarGeometry geometry) = 3;
+  oneway void requestProvidedInsets(int requestId, in io.github.octoclonius.libreauto.car.api.CarGeometry geometry) = 3;
   oneway void onLayoutChanged(in io.github.octoclonius.libreauto.car.api.CarGeometry geometry, in io.github.octoclonius.libreauto.car.api.ScreenRect apps) = 4;
   oneway void attachSurface(in android.view.Surface surface, int width, int height, in io.github.octoclonius.libreauto.car.api.CarGeometry geometry, in io.github.octoclonius.libreauto.car.api.ScreenRect apps) = 5;
   oneway void detachSurface() = 6;

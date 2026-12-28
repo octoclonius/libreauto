@@ -333,7 +333,7 @@ internal class VideoChannel(
     private fun start(ready: VideoChannelState.Ready): VideoChannelState {
         val layout = layout(ready.format, ready.format.density)
         if (layout == null) {
-            Log.i(TAG, "The video on channel $channel can't start yet: it has no apps area")
+            Log.i(TAG, "The video on channel $channel waits for the car system UI's insets")
             return ready.copy(isProjected = true)
         }
         val stream =

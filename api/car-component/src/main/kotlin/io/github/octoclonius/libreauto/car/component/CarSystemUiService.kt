@@ -8,7 +8,6 @@ import android.os.Looper
 import android.os.Parcel
 import android.view.MotionEvent
 import android.view.Surface
-import androidx.annotation.BinderThread
 import androidx.annotation.CallSuper
 import androidx.annotation.MainThread
 import io.github.octoclonius.libreauto.car.api.CarGeometry
@@ -45,8 +44,9 @@ abstract class CarSystemUiService : Service() {
                 main.post(::end)
             }
 
-            override fun getProvidedInsets(geometry: CarGeometry): ScreenInsets =
-                this@CarSystemUiService.getProvidedInsets(geometry)
+            override fun requestProvidedInsets(requestId: Int, geometry: CarGeometry) {
+                post { it.setProvidedInsets(requestId, getProvidedInsets(geometry)) }
+            }
 
             override fun onLayoutChanged(geometry: CarGeometry, apps: ScreenRect) {
                 post { it.setLayout(geometry, apps) }
@@ -106,7 +106,7 @@ abstract class CarSystemUiService : Service() {
         super.onDestroy()
     }
 
-    @BinderThread abstract fun getProvidedInsets(geometry: CarGeometry): ScreenInsets
+    @MainThread abstract fun getProvidedInsets(geometry: CarGeometry): ScreenInsets
 
     @MainThread
     abstract fun onCreateSession(parameters: CarSystemUiSessionParameters): CarSystemUiSession

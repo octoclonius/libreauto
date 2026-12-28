@@ -5,10 +5,8 @@ import android.os.IBinder
 import android.util.Log
 import android.view.MotionEvent
 import android.view.Surface
-import io.github.octoclonius.libreauto.car.api.CarGeometry
 import io.github.octoclonius.libreauto.car.api.CarStatusBar
 import io.github.octoclonius.libreauto.car.api.ICarSystemUiService
-import io.github.octoclonius.libreauto.car.api.ScreenInsets
 import io.github.octoclonius.libreauto.car.api.height
 import io.github.octoclonius.libreauto.car.api.width
 import io.github.octoclonius.libreauto.projection.call
@@ -18,6 +16,7 @@ import io.github.octoclonius.libreauto.projection.tasks.CarTasks
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 
 internal class CarSystemUiConnection(
@@ -27,7 +26,7 @@ internal class CarSystemUiConnection(
     private val displays: CarDisplays,
     private val tasks: CarTasks,
     private val statusBar: CarStatusBar,
-    private val onStarted: () -> Unit,
+    private val onInsetsProvided: () -> Unit,
 ) :
     CarComponentConnection<ICarSystemUiService>(
         context,
@@ -42,21 +41,19 @@ internal class CarSystemUiConnection(
     fun start(scope: CoroutineScope) {
         scope.launch(Dispatchers.Main.immediate) { bind() }
         scope.launch {
+            displays.systemUi.providedInsets.filterNotNull().collect { onInsetsProvided() }
+        }
+        scope.launch {
             whileStarted { service ->
                 coroutineScope {
-                    launch {
-                        onStarted()
-                        sendDisplay(service)
-                    }
+                    launch { requestInsets(service) }
+                    launch { sendDisplay(service) }
                     launch { sendTasks(service) }
                     launch { sendClusterProjection(service) }
                 }
             }
         }
     }
-
-    fun getProvidedInsets(geometry: CarGeometry): ScreenInsets? =
-        started.value?.call(peer, "tell its insets") { it.getProvidedInsets(geometry) }
 
     fun onTouchEvent(event: MotionEvent): Boolean =
         started.value?.call(peer, "take a touch") { it.onTouchEvent(event) } != null
@@ -102,6 +99,14 @@ internal class CarSystemUiConnection(
     override fun onStopped() {
         displays.systemUi.setTouchableRegions(emptyList())
         displays.systemUi.clearPicture()
+    }
+
+    private suspend fun requestInsets(service: ICarSystemUiService) {
+        displays.systemUi.insetsRequest.filterNotNull().collect { request ->
+            service.call(peer, "take the request for its insets") {
+                it.requestProvidedInsets(request.id, request.geometry)
+            }
+        }
     }
 
     private suspend fun sendDisplay(service: ICarSystemUiService) {

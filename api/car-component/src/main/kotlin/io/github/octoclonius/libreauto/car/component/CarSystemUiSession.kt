@@ -13,6 +13,7 @@ import io.github.octoclonius.libreauto.car.api.CarGeometry
 import io.github.octoclonius.libreauto.car.api.CarStatusBar
 import io.github.octoclonius.libreauto.car.api.CarTask
 import io.github.octoclonius.libreauto.car.api.ICarSystemUiSession
+import io.github.octoclonius.libreauto.car.api.ScreenInsets
 import io.github.octoclonius.libreauto.car.api.ScreenRect
 
 class CarSystemUiSessionParameters
@@ -107,6 +108,10 @@ abstract class CarSystemUiSession(parameters: CarSystemUiSessionParameters) {
 
     fun onNotificationDirectReplied(key: String) {
         call("take a notification direct reply") { it.onNotificationDirectReplied(key) }
+    }
+
+    internal fun setProvidedInsets(requestId: Int, insets: ScreenInsets) {
+        call("take the provided insets") { it.setProvidedInsets(requestId, insets) }
     }
 
     private fun call(action: String, block: (ICarSystemUiSession) -> Unit) {

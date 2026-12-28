@@ -6,7 +6,6 @@ import io.github.octoclonius.libreauto.car.api.CarGeometry;
 import io.github.octoclonius.libreauto.car.api.CarStatusBar;
 import io.github.octoclonius.libreauto.car.api.CarTask;
 import io.github.octoclonius.libreauto.car.api.ICarSystemUiSession;
-import io.github.octoclonius.libreauto.car.api.ScreenInsets;
 import io.github.octoclonius.libreauto.car.api.ScreenRect;
 
 interface ICarSystemUiService {
@@ -14,7 +13,7 @@ interface ICarSystemUiService {
 
     oneway void endSession() = 2;
 
-    ScreenInsets getProvidedInsets(in CarGeometry geometry) = 3;
+    oneway void requestProvidedInsets(int requestId, in CarGeometry geometry) = 3;
 
     oneway void onLayoutChanged(in CarGeometry geometry, in ScreenRect apps) = 4;
 
