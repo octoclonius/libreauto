@@ -89,6 +89,7 @@ internal class VideoCompositor(
     private var layers: List<Layer> = emptyList()
     private val pendingFrames = PendingFrames(MAX_PENDING_FRAMES)
     private var lastFrameNanos: Long? = null
+    private var onOutputFailed: (RuntimeException) -> Unit = {}
     private var isScheduled = false
     private var isReleased = false
     private var isFailed = false
@@ -146,10 +147,11 @@ internal class VideoCompositor(
         }
     }
 
-    fun attach(output: Surface) {
+    fun attach(output: Surface, onOutputFailed: (RuntimeException) -> Unit) {
         onThread {
             check(!isReleased && !isFailed) { "The compositor stopped" }
             detachOutput()
+            this.onOutputFailed = onOutputFailed
             eglSurface =
                 EGL14.eglCreateWindowSurface(
                     eglDisplay,
@@ -399,7 +401,12 @@ internal class VideoCompositor(
             GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
         }
         EGLExt.eglPresentationTimeANDROID(eglDisplay, eglSurface, presentationNanos)
-        EGL14.eglSwapBuffers(eglDisplay, eglSurface)
+        if (!EGL14.eglSwapBuffers(eglDisplay, eglSurface)) {
+            val failure = eglFailure("eglSwapBuffers")
+            detachOutput()
+            onOutputFailed(failure)
+            return
+        }
         pendingFrames.onDrawn(presentationTimeUs)
         lastFrameNanos = presentationNanos
     }
@@ -444,8 +451,11 @@ internal class VideoCompositor(
     }
 
     private fun checkEgl(isSuccess: Boolean, call: String) {
-        check(isSuccess) { "$call failed with EGL error 0x%x".format(EGL14.eglGetError()) }
+        if (!isSuccess) throw eglFailure(call)
     }
+
+    private fun eglFailure(call: String): IllegalStateException =
+        IllegalStateException("$call failed with EGL error 0x%x".format(EGL14.eglGetError()))
 
     private fun floatBuffer(values: FloatArray): FloatBuffer =
         ByteBuffer.allocateDirect(values.size * Float.SIZE_BYTES)

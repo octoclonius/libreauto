@@ -9,6 +9,7 @@ import io.github.octoclonius.libreauto.projection.certificate.CertificateReposit
 import io.github.octoclonius.libreauto.projection.channel.CarLink
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
 import io.github.octoclonius.libreauto.projection.channel.logUnhandled
+import io.github.octoclonius.libreauto.projection.media.MediaInitializationException
 import io.github.octoclonius.libreauto.projection.roles.CarComponents
 import io.github.octoclonius.libreauto.projection.roles.CarLauncherRepository
 import io.github.octoclonius.libreauto.projection.roles.CarSystemUiRepository
@@ -98,6 +99,9 @@ internal constructor(
             return false
         } catch (e: SSLException) {
             Log.w(TAG, "The TLS connection to the car failed", e)
+            return false
+        } catch (e: MediaInitializationException) {
+            Log.w(TAG, "The phone can't start the car's media", e)
             return false
         } catch (e: IOException) {
             Log.w(TAG, "Connection to the car failed", e)

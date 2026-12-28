@@ -19,6 +19,7 @@ import io.github.octoclonius.libreauto.projection.display.ClusterScreen
 import io.github.octoclonius.libreauto.projection.display.MainScreen
 import io.github.octoclonius.libreauto.projection.input.CarButtons
 import io.github.octoclonius.libreauto.projection.input.InputChannel
+import io.github.octoclonius.libreauto.projection.media.MediaInitializationException
 import io.github.octoclonius.libreauto.projection.media.MediaResumption
 import io.github.octoclonius.libreauto.projection.permissions.PermissionsRepository
 import io.github.octoclonius.libreauto.projection.phone.PhoneStatusChannel
@@ -136,6 +137,10 @@ internal class CarSession(
         }
     }
 
+    private fun onMediaFailed(cause: IOException) {
+        messages.close(cause)
+    }
+
     private fun handle(message: ChannelMessage) {
         val isHandled =
             if (message.channel == CONTROL_CHANNEL) {
@@ -160,7 +165,7 @@ internal class CarSession(
         }
         val codec =
             preferredVideoCodec(sink.configs, EncoderSettings::encoderKind)
-                ?: throw IOException(
+                ?: throw MediaInitializationException(
                     "The phone can't encode any of the video configs ${sink.configs} the car " +
                         "offered on channel ${sink.channel}"
                 )
@@ -222,6 +227,8 @@ internal class CarSession(
             version,
             car.isDriverOnRight,
             screen,
+            scope,
+            ::onMediaFailed,
         )
 
     private fun startAudio(services: ServiceDiscoveryResponse) {
@@ -244,6 +251,7 @@ internal class CarSession(
                 privileged,
                 mediaResumption,
                 scope,
+                ::onMediaFailed,
             )
         audio = carAudio
         carAudio.channels.forEach(::open)

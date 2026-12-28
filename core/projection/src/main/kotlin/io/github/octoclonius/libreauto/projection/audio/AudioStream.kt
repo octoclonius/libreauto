@@ -3,6 +3,7 @@ package io.github.octoclonius.libreauto.projection.audio
 import android.os.ParcelFileDescriptor
 import android.util.Log
 import io.github.octoclonius.libreauto.privileged.api.AudioOutput
+import io.github.octoclonius.libreauto.projection.media.mediaFailure
 import io.github.octoclonius.libreauto.protocol.media.AudioCodec
 import io.github.octoclonius.libreauto.protocol.media.MediaMessageType
 import io.github.octoclonius.libreauto.protocol.media.PcmConfig
@@ -23,6 +24,7 @@ internal class AudioStream(
     private val maxUnacked: Int,
     private val send: (type: Int, body: ByteArray) -> Unit,
     private val onStartedOrStopped: () -> Unit,
+    private val onFailed: (IOException) -> Unit,
 ) {
 
     companion object {
@@ -43,6 +45,8 @@ internal class AudioStream(
     private var isCodecConfigSent = false
     private var unacked = 0
     private var carQueueEndNanos = 0L
+    private var hasSentFrame = false
+    private var hasWorked = false
 
     val isIdle: Boolean
         get() = lock.withLock { !isStarted }
@@ -69,29 +73,39 @@ internal class AudioStream(
     }
 
     private fun readFrames(input: InputStream) {
-        val frameBytes = pcmFrameBytes(config, audio.frameSamples)
-        val encoder =
-            when (codec) {
-                AudioCodec.Pcm -> null
-                AudioCodec.AacLc,
-                AudioCodec.AacLcAdts ->
-                    AacEncoder.create(config, isAdts = codec == AudioCodec.AacLcAdts) ?: return
+        while (true) {
+            hasSentFrame = false
+            try {
+                createEncoder().use { copyFrames(input, it) }
+                return
+            } catch (e: Exception) {
+                if (!hasSentFrame) {
+                    onFailed(mediaFailure(channel, hasWorked, e))
+                    return
+                }
+                Log.w(TAG, "Restarting the encoder of channel $channel", e)
+            } finally {
+                stop()
             }
-        try {
-            while (true) {
-                val frame = ByteArray(frameBytes)
-                if (input.readNBytes(frame, 0, frameBytes) < frameBytes) break
-                onFrame(frame, System.nanoTime(), encoder)
-            }
-        } catch (e: IOException) {
-            Log.w(TAG, "Reading the diverted audio of channel $channel failed", e)
-        } catch (e: IllegalStateException) {
-            Log.w(TAG, "Encoding the diverted audio of channel $channel failed", e)
-        } finally {
-            encoder?.close()
         }
-        stop()
     }
+
+    private fun copyFrames(input: InputStream, encoder: AacEncoder?) {
+        val frameBytes = pcmFrameBytes(config, audio.frameSamples)
+        while (true) {
+            val frame = ByteArray(frameBytes)
+            if (input.readNBytes(frame, 0, frameBytes) < frameBytes) return
+            onFrame(frame, System.nanoTime(), encoder)
+        }
+    }
+
+    private fun createEncoder(): AacEncoder? =
+        when (codec) {
+            AudioCodec.Pcm -> null
+            AudioCodec.AacLc,
+            AudioCodec.AacLcAdts ->
+                AacEncoder.create(config, isAdts = codec == AudioCodec.AacLcAdts)
+        }
 
     private fun onFrame(frame: ByteArray, capturedNanos: Long, encoder: AacEncoder?) {
         val isChanged = lock.withLock {
@@ -158,6 +172,8 @@ internal class AudioStream(
         if (!isStarted) return
         unacked++
         send(MediaMessageType.DATA, mediaData(timeUs, data))
+        hasSentFrame = true
+        hasWorked = true
         carQueueEndNanos = maxOf(carQueueEndNanos, System.nanoTime()) + durationNanos
     }
 }

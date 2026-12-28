@@ -4,13 +4,17 @@ import android.util.Log
 import io.github.octoclonius.libreauto.projection.closeAll
 import io.github.octoclonius.libreauto.projection.display.CarLayout
 import io.github.octoclonius.libreauto.projection.display.CarScreen
+import io.github.octoclonius.libreauto.projection.media.mediaFailure
 import io.github.octoclonius.libreauto.protocol.media.MediaMessageType
 import io.github.octoclonius.libreauto.protocol.media.VideoCodec
 import io.github.octoclonius.libreauto.protocol.media.VideoFormat
 import io.github.octoclonius.libreauto.protocol.media.mediaStart
 import java.io.Closeable
+import java.io.IOException
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 internal class VideoStream(
     private val channel: Int,
@@ -21,6 +25,8 @@ internal class VideoStream(
     private val maxUnacked: Int,
     private val send: (type: Int, body: ByteArray) -> Boolean,
     private val screen: CarScreen,
+    private val scope: CoroutineScope,
+    private val onFailed: (IOException) -> Unit,
 ) : Closeable {
 
     companion object {
@@ -32,6 +38,7 @@ internal class VideoStream(
         Thread(it, "video-stream").apply { isDaemon = true }
     }
     private var session = FIRST_SESSION
+    private var hasWorked = false
     @Volatile private var encoder: VideoEncoder? = null
     private val screenLock = Any()
     private var compositor: VideoCompositor? = null
@@ -54,14 +61,7 @@ internal class VideoStream(
             )
         encoder = started
         executor.execute {
-            val current = compositor
-            if (current == null) {
-                Log.w(
-                    TAG,
-                    "No video session ${started.session} on channel $channel without a compositor",
-                )
-                return@execute
-            }
+            val current = compositor ?: return@execute
             if (!send(MediaMessageType.START, mediaStart(started.session, configIndex))) {
                 return@execute
             }
@@ -69,7 +69,11 @@ internal class VideoStream(
                 TAG,
                 "Started video session ${started.session} on channel $channel with config $configIndex",
             )
-            started.run(current)
+            try {
+                started.run(current)
+            } catch (e: Exception) {
+                scope.launch { onEncoderFailed(started, e) }
+            }
         }
     }
 
@@ -77,6 +81,7 @@ internal class VideoStream(
         val stopped = encoder ?: return
         encoder = null
         stopped.close()
+        if (stopped.hasSentFrame) hasWorked = true
         session++
         executor.execute {
             if (send(MediaMessageType.STOP, ByteArray(0))) {
@@ -125,16 +130,31 @@ internal class VideoStream(
             try {
                 val created =
                     VideoCompositor(layout.format, screen.areas(layout), decoderDepth) {
-                        Log.w(TAG, "Drawing the video of channel $channel failed", it)
-                        encoder?.close()
+                        scope.launch { fail(it) }
                     }
                 compositor = created
                 screen.attach(created, layout)
-            } catch (e: IllegalStateException) {
-                Log.w(TAG, "The compositor of channel $channel failed", e)
-                release()
+            } catch (e: RuntimeException) {
+                scope.launch { fail(e) }
             }
         }
+    }
+
+    private fun onEncoderFailed(failed: VideoEncoder, cause: Exception) {
+        when {
+            encoder !== failed ->
+                Log.w(TAG, "The stopped encoder of channel $channel failed", cause)
+            failed.hasSentFrame -> {
+                Log.w(TAG, "Restarting the encoder of channel $channel", cause)
+                pause()
+                resume()
+            }
+            else -> fail(cause)
+        }
+    }
+
+    private fun fail(cause: Exception) {
+        onFailed(mediaFailure(channel, hasWorked || encoder?.hasSentFrame == true, cause))
     }
 
     private fun bitRate(format: VideoFormat): Int =
