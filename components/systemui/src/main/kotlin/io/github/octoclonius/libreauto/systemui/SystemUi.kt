@@ -44,7 +44,7 @@ private fun SystemUi(ui: CarUi, layout: SystemUiLayout) {
         Box(Modifier.at(layout.apps)) {
             PopUps(ui.headsUp, ui.incomingCall, ui.navigation::onIncomingCallClick)
         }
-        Rail(ui.rail, layout, ui.statusBar, ui.navigation, Modifier.at(layout.rail))
+        Rail(ui.rail, layout, ui.navigation, Modifier.at(layout.rail))
         if (isQuickSettingsOpen) {
             Box(Modifier.at(layout.rail).dismissOnTouchDown(ui.quickSettings::close))
         }
