@@ -475,7 +475,7 @@ class VideoFormatTest {
     }
 
     @Test
-    fun newMarginsThatLeaveNoVisibleAreaAreIgnored() {
+    fun newMarginsThatLeaveNoVisibleAreaAreAProtocolError() {
         val format =
             VideoFormat(1280, 720, 30, 160, CarInsets(top = 0, bottom = 0, left = 40, right = 40))
         for (margins in
@@ -484,7 +484,7 @@ class VideoFormatTest {
                 UiInsets(top = 720),
                 UiInsets(right = -1),
             )) {
-            assertEquals(format.margins, format.withUiConfig(UiConfig(margins = margins)).margins)
+            assertThrows<ProtocolException> { format.withUiConfig(UiConfig(margins = margins)) }
         }
     }
 

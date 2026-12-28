@@ -21,7 +21,6 @@ import io.github.octoclonius.libreauto.protocol.media.VideoCodec
 import io.github.octoclonius.libreauto.protocol.media.VideoFormat
 import io.github.octoclonius.libreauto.protocol.media.decoderDepth
 import io.github.octoclonius.libreauto.protocol.media.isProjected
-import io.github.octoclonius.libreauto.protocol.media.margins
 import io.github.octoclonius.libreauto.protocol.media.maxUnacked
 import io.github.octoclonius.libreauto.protocol.media.parseMediaAck
 import io.github.octoclonius.libreauto.protocol.media.parseMediaSetupResponse
@@ -254,13 +253,6 @@ internal class VideoChannel(
     ): Pair<VideoFormat, UiConfig> {
         val next = updatedUiConfig(uiConfig, update, car)
         val nextFormat = format.withUiConfig(next)
-        if (nextFormat.margins != margins(next)) {
-            Log.w(
-                TAG,
-                "Kept the margins ${format.margins}: the car's new margins ${next.margins} " +
-                    "leave no visible area",
-            )
-        }
         logUnused(nextFormat, "the UI config update")
         return nextFormat to uiConfigInUse(nextFormat, next)
     }

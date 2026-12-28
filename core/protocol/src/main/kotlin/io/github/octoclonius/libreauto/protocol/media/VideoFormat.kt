@@ -128,22 +128,14 @@ fun videoFormat(config: VideoConfig): VideoFormat {
             "The car's video config has pixel aspect ratio $pixelAspectRatioE4 / 10000"
         )
     }
-    val ui = uiConfig(config)
-    val margins = margins(ui)
-    if (!margins.leavesArea(width, height)) {
-        throw ProtocolException(
-            "The car's video config has margins $margins for a ${width}x$height frame"
-        )
-    }
     return VideoFormat(
             width,
             height,
             framesPerSecond(config),
             density,
-            margins,
             pixelAspectRatioE4 = pixelAspectRatioE4,
         )
-        .withUiConfig(ui)
+        .withUiConfig(uiConfig(config))
 }
 
 fun uiConfig(config: VideoConfig): UiConfig =
@@ -158,19 +150,23 @@ private fun splitMargins(width: Int, height: Int): UiInsets =
         right = width - width / 2,
     )
 
+@Throws(ProtocolException::class)
 fun VideoFormat.withUiConfig(ui: UiConfig): VideoFormat {
-    val newMargins = margins(ui)
+    val margins = ui.margins?.let(::insets) ?: CarInsets.NONE
+    if (!margins.leavesArea(frameWidth, frameHeight)) {
+        throw ProtocolException(
+            "The car's margins $margins leave no visible area in a ${frameWidth}x$frameHeight frame"
+        )
+    }
     val content = ui.content_insets?.let(::insets)
     val stable = ui.stable_insets?.let(::insets)
     return copy(
-        margins = if (newMargins.leavesArea(frameWidth, frameHeight)) newMargins else margins,
+        margins = margins,
         contentInsets = content ?: stable ?: CarInsets.NONE,
         stableInsets = stable ?: content ?: CarInsets.NONE,
         cutouts = ui.cutouts.mapNotNull { it.bounds?.let(::rect) },
     )
 }
-
-fun margins(ui: UiConfig): CarInsets = ui.margins?.let(::insets) ?: CarInsets.NONE
 
 internal fun frameSize(config: VideoConfig): Pair<Int, Int> =
     when (config.resolution) {
