@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
-class DisplayRequestTest {
+class DeclaredHomeTest {
 
     private val homeName = "com.example.launcher/.CarHomeActivity"
     private val home = DeclaredHome(isExported = true, START_CAR_HOME)

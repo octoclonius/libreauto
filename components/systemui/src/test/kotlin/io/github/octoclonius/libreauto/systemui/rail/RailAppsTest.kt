@@ -5,7 +5,7 @@ import io.github.octoclonius.libreauto.systemui.CarTasksState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
-class RailOrderTest {
+class RailAppsTest {
 
     private val maps = 1
     private val music = 2

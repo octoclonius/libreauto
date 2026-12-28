@@ -106,4 +106,4 @@ internal fun <T> withDropped(list: List<T>, item: T, from: Int?, to: Int?): List
     }
 }
 
-@Serializable internal data class SavedComponent(val packageName: String, val className: String)
+@Serializable private data class SavedComponent(val packageName: String, val className: String)

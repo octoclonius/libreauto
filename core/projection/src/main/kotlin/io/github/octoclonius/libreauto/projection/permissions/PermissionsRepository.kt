@@ -13,12 +13,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 
-data class PermissionsState(
-    val isNearbyDevicesAllowed: Boolean,
-    val isContactsAllowed: Boolean,
-    val isPhoneAllowed: Boolean,
-)
-
 class PermissionsRepository(private val context: Context, externalScope: CoroutineScope) {
 
     companion object {

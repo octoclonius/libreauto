@@ -1,4 +1,4 @@
-package io.github.octoclonius.libreauto.systemui.overlay
+package io.github.octoclonius.libreauto.systemui
 
 import androidx.compose.ui.geometry.Rect
 import io.github.octoclonius.libreauto.car.api.ScreenRect

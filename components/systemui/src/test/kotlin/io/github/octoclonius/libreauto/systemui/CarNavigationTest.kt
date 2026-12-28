@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-class MovesToClusterTest {
+class CarNavigationTest {
 
     private val video = CarTask(1, "video", false, true)
     private val music = CarTask(2, "music", false, false)

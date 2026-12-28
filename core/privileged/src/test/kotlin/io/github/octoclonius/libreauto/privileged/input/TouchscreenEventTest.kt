@@ -5,7 +5,7 @@ import io.github.octoclonius.libreauto.privileged.api.TouchPointer
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
-class TouchscreenEventsTest {
+class TouchscreenEventTest {
 
     private val down = 0
     private val up = 1

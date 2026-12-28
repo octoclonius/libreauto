@@ -1,4 +1,4 @@
-package io.github.octoclonius.libreauto.systemui.overlay
+package io.github.octoclonius.libreauto.systemui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue

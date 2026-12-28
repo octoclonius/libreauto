@@ -3,7 +3,7 @@ package io.github.octoclonius.libreauto.projection.images
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
-class ImageSizesTest {
+class ImageSizeTest {
 
     @Test
     fun fittingScalesTheLongSideToTheLimit() {

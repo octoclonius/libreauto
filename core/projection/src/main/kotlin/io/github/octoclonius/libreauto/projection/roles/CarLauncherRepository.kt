@@ -8,7 +8,6 @@ import android.content.pm.ServiceInfo
 import io.github.octoclonius.libreauto.car.api.BIND_CAR_LAUNCHER_SERVICE
 import io.github.octoclonius.libreauto.car.api.CAR_HOME_ACTIVITY_META_DATA
 import io.github.octoclonius.libreauto.car.api.CAR_LAUNCHER_SERVICE_INTERFACE
-import io.github.octoclonius.libreauto.projection.roles.CarLauncherRepository.CarLauncher
 import io.github.octoclonius.libreauto.projection.trust.PackageChoice
 import kotlinx.coroutines.CoroutineScope
 
@@ -21,12 +20,6 @@ class CarLauncherRepository(context: Context, externalScope: CoroutineScope) :
         BIND_CAR_LAUNCHER_SERVICE,
         externalScope,
     ) {
-
-    data class CarLauncher(
-        override val choice: PackageChoice,
-        override val service: ComponentName,
-        val home: ComponentName,
-    ) : CarComponent
 
     override fun component(choice: PackageChoice, service: ServiceInfo): CarLauncher {
         val packageName = choice.packageName

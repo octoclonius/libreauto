@@ -10,7 +10,6 @@ import io.github.octoclonius.libreauto.systemui.calls.CallUiStateLoader
 import io.github.octoclonius.libreauto.systemui.calls.IncomingCallState
 import io.github.octoclonius.libreauto.systemui.notifications.HeadsUpState
 import io.github.octoclonius.libreauto.systemui.notifications.NotificationsState
-import io.github.octoclonius.libreauto.systemui.overlay.touchArea
 import io.github.octoclonius.libreauto.systemui.quicksettings.QuickSettingsState
 import io.github.octoclonius.libreauto.systemui.rail.RailState
 import java.io.Closeable

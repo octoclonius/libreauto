@@ -1,4 +1,4 @@
-package io.github.octoclonius.libreauto.car.designsystem.theme
+package io.github.octoclonius.libreauto.launcher
 
 import android.util.DisplayMetrics
 import androidx.compose.runtime.Composable
@@ -10,7 +10,7 @@ import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.unit.Density
 
 @Composable
-fun ProvideCarDensity(carDensity: Int?, content: @Composable () -> Unit) {
+internal fun ProvideCarDensity(carDensity: Int?, content: @Composable () -> Unit) {
     val displayDensity = LocalDensity.current
     val displayViewConfiguration = LocalViewConfiguration.current
     val density =

@@ -16,7 +16,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.octoclonius.libreauto.car.designsystem.component.RetainedVisibility
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarTheme
-import io.github.octoclonius.libreauto.car.designsystem.theme.ProvideCarDensity
 import io.github.octoclonius.libreauto.launcher.apps.AllApps
 import io.github.octoclonius.libreauto.launcher.apps.PhoneApp
 import io.github.octoclonius.libreauto.launcher.home.HomeDrag

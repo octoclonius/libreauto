@@ -12,9 +12,7 @@ import io.github.octoclonius.libreauto.car.api.ScreenRect
 import io.github.octoclonius.libreauto.car.api.height
 import io.github.octoclonius.libreauto.car.api.width
 import io.github.octoclonius.libreauto.car.designsystem.component.RetainedVisibility
-import io.github.octoclonius.libreauto.car.designsystem.component.dismissOnTouchDown
 import io.github.octoclonius.libreauto.systemui.calls.CallScreens
-import io.github.octoclonius.libreauto.systemui.overlay.PopUps
 import io.github.octoclonius.libreauto.systemui.quicksettings.QuickSettings
 import io.github.octoclonius.libreauto.systemui.rail.Rail
 

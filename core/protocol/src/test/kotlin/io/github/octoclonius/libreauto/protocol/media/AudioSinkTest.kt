@@ -143,19 +143,6 @@ class AudioSinkTest {
     }
 
     @Test
-    fun aFrameIsTheSamplesTimesTheChannelsTimesTwoBytes() {
-        assertEquals(8192, pcmFrameBytes(PcmConfig(0, 48000, 2), 2048))
-        assertEquals(2048, pcmFrameBytes(PcmConfig(0, 16000, 1), 1024))
-    }
-
-    @Test
-    fun theSetupRequestHasTheCodecAsField1() {
-        assertEquals(listOf<Byte>(0x08, 0x01), audioSetupRequest(AudioCodec.Pcm).toList())
-        assertEquals(listOf<Byte>(0x08, 0x02), audioSetupRequest(AudioCodec.AacLc).toList())
-        assertEquals(listOf<Byte>(0x08, 0x04), audioSetupRequest(AudioCodec.AacLcAdts).toList())
-    }
-
-    @Test
     fun pcmWinsOverAacWhereverTheCarListsIt() {
         assertEquals(
             6,

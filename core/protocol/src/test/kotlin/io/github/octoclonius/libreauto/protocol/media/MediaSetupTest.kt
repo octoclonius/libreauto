@@ -10,7 +10,14 @@ import org.junit.jupiter.api.assertThrows
 class MediaSetupTest {
 
     @Test
-    fun theRequestHasTheCodecAsField1() {
+    fun theAudioRequestHasTheCodecAsField1() {
+        assertEquals(listOf<Byte>(0x08, 0x01), audioSetupRequest(AudioCodec.Pcm).toList())
+        assertEquals(listOf<Byte>(0x08, 0x02), audioSetupRequest(AudioCodec.AacLc).toList())
+        assertEquals(listOf<Byte>(0x08, 0x04), audioSetupRequest(AudioCodec.AacLcAdts).toList())
+    }
+
+    @Test
+    fun theVideoRequestHasTheCodecAsField1() {
         assertArrayEquals(bytes(0x08, 0x03), videoSetupRequest(VideoCodec.H264))
         assertArrayEquals(bytes(0x08, 0x05), videoSetupRequest(VideoCodec.Vp9))
         assertArrayEquals(bytes(0x08, 0x06), videoSetupRequest(VideoCodec.Av1))
