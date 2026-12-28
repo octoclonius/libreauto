@@ -1,5 +1,7 @@
 package io.github.octoclonius.libreauto.projection.video
 
+import android.os.Handler
+import android.os.HandlerThread
 import android.util.Log
 import io.github.octoclonius.libreauto.projection.closeAll
 import io.github.octoclonius.libreauto.projection.display.CarLayout
@@ -11,8 +13,6 @@ import io.github.octoclonius.libreauto.protocol.media.VideoFormat
 import io.github.octoclonius.libreauto.protocol.media.mediaStart
 import java.io.Closeable
 import java.io.IOException
-import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -34,9 +34,8 @@ internal class VideoStream(
         private const val FIRST_SESSION = 0
     }
 
-    private val executor: ExecutorService = Executors.newSingleThreadExecutor {
-        Thread(it, "video-stream").apply { isDaemon = true }
-    }
+    private val thread = HandlerThread("video-stream").apply { start() }
+    private val handler = Handler(thread.looper)
     private var session = FIRST_SESSION
     private var hasWorked = false
     @Volatile private var encoder: VideoEncoder? = null
@@ -44,7 +43,7 @@ internal class VideoStream(
     private var compositor: VideoCompositor? = null
 
     fun start() {
-        executor.execute(::setUp)
+        handler.post(::setUp)
         resume()
     }
 
@@ -57,23 +56,22 @@ internal class VideoStream(
                 maxUnacked,
                 bitRate(layout.format),
                 session,
+                handler,
                 send,
-            )
+            ) { failed, cause ->
+                scope.launch { onEncoderFailed(failed, cause) }
+            }
         encoder = started
-        executor.execute {
-            val current = compositor ?: return@execute
+        handler.post {
+            val current = compositor ?: return@post
             if (!send(MediaMessageType.START, mediaStart(started.session, configIndex))) {
-                return@execute
+                return@post
             }
             Log.i(
                 TAG,
                 "Started video session ${started.session} on channel $channel with config $configIndex",
             )
-            try {
-                started.run(current)
-            } catch (e: Exception) {
-                scope.launch { onEncoderFailed(started, e) }
-            }
+            started.start(current)
         }
     }
 
@@ -83,7 +81,7 @@ internal class VideoStream(
         stopped.close()
         if (stopped.hasSentFrame) hasWorked = true
         session++
-        executor.execute {
+        handler.post {
             if (send(MediaMessageType.STOP, ByteArray(0))) {
                 Log.i(TAG, "Stopped video session ${stopped.session} on channel $channel")
             }
@@ -121,8 +119,8 @@ internal class VideoStream(
     override fun close() {
         encoder?.close()
         encoder = null
-        executor.execute(::release)
-        executor.shutdown()
+        handler.post(::release)
+        thread.quitSafely()
     }
 
     private fun setUp() {
