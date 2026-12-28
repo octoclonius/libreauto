@@ -60,6 +60,32 @@ class HandsFreeMachineTest {
     }
 
     @Test
+    fun theAppsProfileAloneIsNotEnoughToStart() {
+        assertEquals(
+            Act(HandsFreeAction.RequestProfile),
+            machine.enter(
+                HandsFreeState.WaitingForProfile,
+                phone(isProfileReady = true, isPrivilegedProfileReady = false),
+            ),
+        )
+    }
+
+    @Test
+    fun aConnectedCarIsMonitoredWithoutThePrivilegedProfile() {
+        assertEquals(
+            Wait,
+            machine.enter(
+                HandsFreeState.Monitoring,
+                phone(
+                    isProfileReady = true,
+                    isPrivilegedProfileReady = false,
+                    handsFree = connected,
+                ),
+            ),
+        )
+    }
+
+    @Test
     fun theProfileIsAwaitedThreeTimesThenBluetoothIsEnabledAgain() {
         assertEquals(
             Act(HandsFreeAction.RequestProfile),
@@ -345,5 +371,6 @@ class HandsFreeMachineTest {
         isProfileReady: Boolean = false,
         bond: Int = bondNone,
         handsFree: Int = disconnected,
-    ) = PhoneBluetoothState(isProfileReady, bond, handsFree)
+        isPrivilegedProfileReady: Boolean = isProfileReady,
+    ) = PhoneBluetoothState(isProfileReady, isPrivilegedProfileReady, bond, handsFree)
 }

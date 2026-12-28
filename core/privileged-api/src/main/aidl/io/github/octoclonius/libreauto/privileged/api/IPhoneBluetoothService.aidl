@@ -1,5 +1,7 @@
 package io.github.octoclonius.libreauto.privileged.api;
 
+import io.github.octoclonius.libreauto.privileged.api.IHandsFreeProfileListener;
+
 interface IPhoneBluetoothService {
     boolean turnOn();
 
@@ -18,4 +20,8 @@ interface IPhoneBluetoothService {
     boolean allowHandsFree(String address);
 
     boolean connectHandsFree(String address);
+
+    void openHandsFreeProfile(IHandsFreeProfileListener listener);
+
+    void closeHandsFreeProfile(IHandsFreeProfileListener listener);
 }

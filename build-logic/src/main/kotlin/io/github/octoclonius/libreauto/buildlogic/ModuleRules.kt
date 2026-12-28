@@ -19,12 +19,14 @@ private val CORE_DEPENDENCIES =
                 ":api:car-api",
                 ":core:privileged-api",
                 ":core:protocol",
+                ":shared:bluetooth",
                 ":shared:datastore",
                 ":shared:teardown",
                 ":shared:telecom",
                 ":shared:triggers",
             ),
-        ":core:privileged" to setOf(":api:car-api", ":core:privileged-api", ":shared:teardown"),
+        ":core:privileged" to
+            setOf(":api:car-api", ":core:privileged-api", ":shared:bluetooth", ":shared:teardown"),
     )
 
 internal fun moduleRuleViolation(from: String, to: String): String? {

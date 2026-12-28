@@ -45,9 +45,13 @@ internal enum class HandsFreeAction {
 
 internal data class PhoneBluetoothState(
     val isProfileReady: Boolean,
+    val isPrivilegedProfileReady: Boolean,
     val bondState: Int,
     val handsFreeState: Int,
-)
+) {
+    val areProfilesReady: Boolean
+        get() = isProfileReady && isPrivilegedProfileReady
+}
 
 internal data class HandsFreeStep(val state: HandsFreeState, val delayMillis: Long)
 
@@ -145,7 +149,7 @@ internal class HandsFreeMachine {
             HandsFreeState.Enabling ->
                 HandsFreeEntry.Act(HandsFreeAction.CheckEnabled, ENABLED_CHECK_DELAY_MILLIS)
             HandsFreeState.WaitingForProfile ->
-                if (phone.isProfileReady) HandsFreeEntry.Send(HandsFreeEvent.ProfileReady)
+                if (phone.areProfilesReady) HandsFreeEntry.Send(HandsFreeEvent.ProfileReady)
                 else HandsFreeEntry.Act(HandsFreeAction.RequestProfile)
             HandsFreeState.RequestingPairing -> {
                 isCarPaired = false
