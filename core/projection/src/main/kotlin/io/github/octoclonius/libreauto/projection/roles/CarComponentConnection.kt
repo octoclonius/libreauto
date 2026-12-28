@@ -31,7 +31,7 @@ internal abstract class CarComponentConnection<S : IInterface>(
     private val main = Handler(Looper.getMainLooper())
     private val _started = MutableStateFlow<S?>(null)
     protected val started: StateFlow<S?> = _started.asStateFlow()
-    private var isBound = false
+    private var isRegistered = false
 
     private val connection =
         object : ServiceConnection {
@@ -81,7 +81,8 @@ internal abstract class CarComponentConnection<S : IInterface>(
     }
 
     protected fun bind() {
-        isBound =
+        isRegistered = true
+        val isBound =
             context.bindService(
                 Intent().setComponent(component.service),
                 connection,
@@ -104,7 +105,7 @@ internal abstract class CarComponentConnection<S : IInterface>(
 
     private fun unbind() {
         stop()
-        if (isBound) context.unbindService(connection)
-        isBound = false
+        if (isRegistered) context.unbindService(connection)
+        isRegistered = false
     }
 }
