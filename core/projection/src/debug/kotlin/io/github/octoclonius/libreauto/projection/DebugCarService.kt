@@ -13,6 +13,7 @@ import android.net.LocalSocket
 import android.os.IBinder
 import android.os.Process
 import android.util.Log
+import io.github.octoclonius.libreauto.teardown.closeAll
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream

@@ -3,7 +3,6 @@ package io.github.octoclonius.libreauto.projection.video
 import android.os.Handler
 import android.os.HandlerThread
 import android.util.Log
-import io.github.octoclonius.libreauto.projection.closeAll
 import io.github.octoclonius.libreauto.projection.display.CarLayout
 import io.github.octoclonius.libreauto.projection.display.CarScreen
 import io.github.octoclonius.libreauto.projection.media.mediaFailure
@@ -11,6 +10,7 @@ import io.github.octoclonius.libreauto.protocol.media.MediaMessageType
 import io.github.octoclonius.libreauto.protocol.media.VideoCodec
 import io.github.octoclonius.libreauto.protocol.media.VideoFormat
 import io.github.octoclonius.libreauto.protocol.media.mediaStart
+import io.github.octoclonius.libreauto.teardown.closeAll
 import java.io.Closeable
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope

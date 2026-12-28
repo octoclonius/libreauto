@@ -18,8 +18,8 @@ import android.os.ParcelFileDescriptor
 import android.util.Log
 import io.github.octoclonius.libreauto.projection.CarTransport
 import io.github.octoclonius.libreauto.projection.R
-import io.github.octoclonius.libreauto.projection.closeAll
 import io.github.octoclonius.libreauto.projection.projectionContainer
+import io.github.octoclonius.libreauto.teardown.closeAll
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.InputStream

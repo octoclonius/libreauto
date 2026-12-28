@@ -11,7 +11,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.util.Log
-import io.github.octoclonius.libreauto.projection.closeAll
+import io.github.octoclonius.libreauto.teardown.closeAll
 import java.io.Closeable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.isActive

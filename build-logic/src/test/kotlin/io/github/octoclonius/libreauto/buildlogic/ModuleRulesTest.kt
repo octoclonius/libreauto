@@ -11,11 +11,13 @@ class ModuleRulesTest {
         assertNull(moduleRuleViolation(":core:projection", ":core:protocol"))
         assertNull(moduleRuleViolation(":core:projection", ":core:privileged-api"))
         assertNull(moduleRuleViolation(":core:privileged", ":core:privileged-api"))
+        assertNull(moduleRuleViolation(":core:projection", ":shared:teardown"))
         assertNull(moduleRuleViolation(":core:projection", ":shared:telecom"))
         assertNull(moduleRuleViolation(":core:phone-ui", ":shared:phone-designsystem"))
         assertNull(moduleRuleViolation(":core:projection", ":shared:datastore"))
         assertNull(moduleRuleViolation(":core:projection", ":api:car-api"))
         assertNull(moduleRuleViolation(":core:privileged", ":api:car-api"))
+        assertNull(moduleRuleViolation(":core:privileged", ":shared:teardown"))
         assertNull(moduleRuleViolation(":core:app", ":core:privileged"))
         assertNull(moduleRuleViolation(":core:protocol", ":core:protocol"))
     }

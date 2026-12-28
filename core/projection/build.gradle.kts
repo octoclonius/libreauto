@@ -12,6 +12,7 @@ dependencies {
     implementation(project(":core:privileged-api"))
     implementation(project(":core:protocol"))
     implementation(project(":shared:datastore"))
+    implementation(project(":shared:teardown"))
     implementation(project(":shared:telecom"))
     implementation(project(":shared:triggers"))
     implementation(libs.kotlinx.coroutines.android)

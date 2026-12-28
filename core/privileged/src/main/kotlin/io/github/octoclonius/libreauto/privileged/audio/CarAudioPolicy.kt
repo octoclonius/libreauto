@@ -21,8 +21,8 @@ import android.util.Log
 import io.github.octoclonius.libreauto.privileged.Closer
 import io.github.octoclonius.libreauto.privileged.api.AudioInput
 import io.github.octoclonius.libreauto.privileged.api.AudioOutput
-import io.github.octoclonius.libreauto.privileged.closeAll
 import io.github.octoclonius.libreauto.privileged.closingOnFailure
+import io.github.octoclonius.libreauto.teardown.closeAll
 import java.io.Closeable
 import java.io.IOException
 import java.io.InterruptedIOException
