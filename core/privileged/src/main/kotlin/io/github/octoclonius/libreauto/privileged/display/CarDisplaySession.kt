@@ -20,6 +20,7 @@ import io.github.octoclonius.libreauto.privileged.input.keyRequestError
 import io.github.octoclonius.libreauto.privileged.reportingCall
 import io.github.octoclonius.libreauto.privileged.tasks.DisplayTasks
 import io.github.octoclonius.libreauto.privileged.tasks.clusterTaskRequestError
+import io.github.octoclonius.libreauto.privileged.tasks.showOnDisplay
 import io.github.octoclonius.libreauto.privileged.tasks.taskRequestError
 import java.io.Closeable
 

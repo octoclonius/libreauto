@@ -1,4 +1,4 @@
-package io.github.octoclonius.libreauto.car.designsystem.component
+package io.github.octoclonius.libreauto.systemui.rail
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.indication
@@ -17,7 +17,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 
 @Composable
-fun SquircleButton(
+internal fun SquircleButton(
     onClick: () -> Unit,
     inset: Dp,
     shape: Shape,

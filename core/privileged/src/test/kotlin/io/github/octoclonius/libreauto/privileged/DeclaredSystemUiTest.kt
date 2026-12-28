@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
-class SystemUiRequestTest {
+class DeclaredSystemUiTest {
 
     private val packageName = "com.example.systemui"
     private val uid = 10100

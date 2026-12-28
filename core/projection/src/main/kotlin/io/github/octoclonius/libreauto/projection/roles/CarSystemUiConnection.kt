@@ -11,7 +11,6 @@ import io.github.octoclonius.libreauto.car.api.height
 import io.github.octoclonius.libreauto.car.api.width
 import io.github.octoclonius.libreauto.projection.call
 import io.github.octoclonius.libreauto.projection.display.CarDisplays
-import io.github.octoclonius.libreauto.projection.roles.CarSystemUiRepository.CarSystemUi
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

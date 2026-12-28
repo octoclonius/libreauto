@@ -1,4 +1,4 @@
-package io.github.octoclonius.libreauto.privileged.display
+package io.github.octoclonius.libreauto.privileged.tasks
 
 import android.app.ActivityOptions
 import android.app.PendingIntent

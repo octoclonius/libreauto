@@ -16,7 +16,7 @@ import android.telephony.ServiceState
 import android.telephony.SignalStrength
 import android.telephony.TelephonyCallback
 import android.telephony.TelephonyManager
-import io.github.octoclonius.libreauto.systemui.quicksettings.isAirplaneModeOn
+import io.github.octoclonius.libreauto.systemui.isAirplaneModeOn
 import io.github.octoclonius.libreauto.triggers.broadcastTriggers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow

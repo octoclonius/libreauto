@@ -12,6 +12,7 @@ import android.provider.Settings
 import android.telephony.SubscriptionManager
 import android.telephony.TelephonyCallback
 import android.telephony.TelephonyManager
+import io.github.octoclonius.libreauto.systemui.isAirplaneModeOn
 import io.github.octoclonius.libreauto.triggers.broadcastTriggers
 import io.github.octoclonius.libreauto.triggers.globalSettingTriggers
 import io.github.octoclonius.libreauto.triggers.isGranted
@@ -25,17 +26,6 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
-
-internal data class PhoneSettingsState(
-    val isWifiOn: Boolean,
-    val isBluetoothOn: Boolean,
-    val isBluetoothToggleAllowed: Boolean,
-    val isMobileDataOn: Boolean?,
-    val isAirplaneModeOn: Boolean,
-    val isDoNotDisturbOn: Boolean,
-    val isDoNotDisturbToggleAllowed: Boolean,
-    val isLocationOn: Boolean,
-)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class PhoneSettingsRepository(private val context: Context) {
@@ -116,6 +106,3 @@ internal class PhoneSettingsRepository(private val context: Context) {
             isLocationOn = location.isLocationEnabled,
         )
 }
-
-internal fun isAirplaneModeOn(context: Context): Boolean =
-    Settings.Global.getInt(context.contentResolver, Settings.Global.AIRPLANE_MODE_ON, 0) != 0

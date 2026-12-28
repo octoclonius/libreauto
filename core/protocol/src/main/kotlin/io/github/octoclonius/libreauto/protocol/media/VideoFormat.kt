@@ -1,6 +1,5 @@
 package io.github.octoclonius.libreauto.protocol.media
 
-import io.github.octoclonius.libreauto.protocol.control.ProtocolVersion
 import io.github.octoclonius.libreauto.protocol.control.UiConfig
 import io.github.octoclonius.libreauto.protocol.control.UiInsets
 import io.github.octoclonius.libreauto.protocol.control.UiRect
@@ -20,9 +19,6 @@ private const val VIDEO_2160X3840 = 9
 private const val VIDEO_FPS_30 = 2
 
 private const val SQUARE_PIXEL_ASPECT_RATIO_E4 = 10_000
-
-private const val DEFAULT_DECODER_DEPTH = 4
-private const val FIRST_MAJOR_WITHOUT_DECODER_DEPTH = 6
 
 data class CarInsets(val top: Int, val bottom: Int, val left: Int, val right: Int) {
     companion object {
@@ -119,73 +115,9 @@ data class VideoFormat(
         (displayY.toDouble() * visibleHeight / displayHeight).roundToInt()
 }
 
-data class VideoMode(
-    val codec: VideoCodec,
-    val width: Int,
-    val height: Int,
-    val framesPerSecond: Int,
-)
-
-enum class EncoderKind {
-    Software,
-    Hardware,
-}
-
-private class Candidate(val index: Int, val mode: VideoMode, val encoder: EncoderKind)
-
-private val BEST_FIRST: Comparator<Candidate> =
-    compareByDescending<Candidate> { it.encoder == EncoderKind.Hardware }
-        .thenByDescending { it.mode.width.toLong() * it.mode.height }
-        .thenByDescending { it.mode.codec }
-        .thenByDescending { it.mode.framesPerSecond }
-
-private fun candidate(
-    index: Int,
-    config: VideoConfig,
-    encoderKind: (VideoMode) -> EncoderKind?,
-): Candidate? {
-    val mode = videoMode(config) ?: return null
-    return encoderKind(mode)?.let { Candidate(index, mode, it) }
-}
-
-internal fun videoMode(config: VideoConfig): VideoMode? {
-    val codec = videoCodec(config.video_codec_type) ?: return null
-    val (width, height) = frameSize(config)
-    return VideoMode(codec, width, height, framesPerSecond(config))
-}
-
-fun preferredVideoCodec(
-    configs: List<VideoConfig>,
-    encoderKind: (VideoMode) -> EncoderKind?,
-): VideoCodec? =
-    configs
-        .mapIndexedNotNull { index, config -> candidate(index, config, encoderKind) }
-        .minWithOrNull(BEST_FIRST)
-        ?.mode
-        ?.codec
-
-@Throws(ProtocolException::class)
-fun preferredConfigIndex(
-    configs: List<VideoConfig>,
-    accepted: List<Int>,
-    codec: VideoCodec,
-    encoderKind: (VideoMode) -> EncoderKind?,
-): Int? {
-    if (accepted.isEmpty()) throw ProtocolException("The car accepted no video config")
-    accepted
-        .firstOrNull { it !in configs.indices }
-        ?.let { throw ProtocolException("The car accepted video config $it of ${configs.size}") }
-    return accepted
-        .mapNotNull { index -> candidate(index, configs[index], encoderKind) }
-        .filter { it.mode.codec == codec }
-        .minWithOrNull(BEST_FIRST)
-        ?.index
-}
-
 @Throws(ProtocolException::class)
 fun videoFormat(config: VideoConfig): VideoFormat {
     val (width, height) = frameSize(config)
-    val framesPerSecond = framesPerSecond(config)
     val density = config.density
     if (density == null || density <= 0) {
         throw ProtocolException("The car's video config has density $density")
@@ -196,7 +128,8 @@ fun videoFormat(config: VideoConfig): VideoFormat {
             "The car's video config has pixel aspect ratio $pixelAspectRatioE4 / 10000"
         )
     }
-    val margins = margins(config)
+    val ui = uiConfig(config)
+    val margins = margins(ui)
     if (!margins.leavesArea(width, height)) {
         throw ProtocolException(
             "The car's video config has margins $margins for a ${width}x$height frame"
@@ -205,16 +138,25 @@ fun videoFormat(config: VideoConfig): VideoFormat {
     return VideoFormat(
             width,
             height,
-            framesPerSecond,
+            framesPerSecond(config),
             density,
             margins,
             pixelAspectRatioE4 = pixelAspectRatioE4,
         )
-        .withUiConfig(uiConfig(config))
+        .withUiConfig(ui)
 }
 
 fun uiConfig(config: VideoConfig): UiConfig =
-    config.ui_config ?: UiConfig(margins = uiInsets(margins(config)))
+    config.ui_config
+        ?: UiConfig(margins = splitMargins(config.width_margin ?: 0, config.height_margin ?: 0))
+
+private fun splitMargins(width: Int, height: Int): UiInsets =
+    UiInsets(
+        top = height - height / 2,
+        bottom = height / 2,
+        left = width / 2,
+        right = width - width / 2,
+    )
 
 fun VideoFormat.withUiConfig(ui: UiConfig): VideoFormat {
     val newMargins = margins(ui)
@@ -230,14 +172,7 @@ fun VideoFormat.withUiConfig(ui: UiConfig): VideoFormat {
 
 fun margins(ui: UiConfig): CarInsets = ui.margins?.let(::insets) ?: CarInsets.NONE
 
-fun decoderDepth(config: VideoConfig, car: ProtocolVersion): Int =
-    if (car.major >= FIRST_MAJOR_WITHOUT_DECODER_DEPTH) {
-        0
-    } else {
-        (config.decoder_additional_depth ?: DEFAULT_DECODER_DEPTH).coerceAtLeast(0)
-    }
-
-private fun frameSize(config: VideoConfig): Pair<Int, Int> =
+internal fun frameSize(config: VideoConfig): Pair<Int, Int> =
     when (config.resolution) {
         VIDEO_1280X720 -> 1280 to 720
         VIDEO_1920X1080 -> 1920 to 1080
@@ -250,21 +185,8 @@ private fun frameSize(config: VideoConfig): Pair<Int, Int> =
         else -> 800 to 480
     }
 
-private fun framesPerSecond(config: VideoConfig): Int =
+internal fun framesPerSecond(config: VideoConfig): Int =
     if (config.frame_rate == VIDEO_FPS_30) 30 else 60
-
-private fun margins(config: VideoConfig): CarInsets {
-    val ui = config.ui_config
-    if (ui != null) return margins(ui)
-    val width = config.width_margin ?: 0
-    val height = config.height_margin ?: 0
-    return CarInsets(
-        top = height - height / 2,
-        bottom = height / 2,
-        left = width / 2,
-        right = width - width / 2,
-    )
-}
 
 private fun insets(sides: UiInsets): CarInsets =
     CarInsets(

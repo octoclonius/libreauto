@@ -117,3 +117,10 @@ internal class CarNavigation(
 
     private fun isAppInFront(): Boolean = tasks.value.isAppInFront
 }
+
+internal fun movesToCluster(
+    tappedTaskId: Int,
+    tasks: CarTasksState,
+    isAppCovered: Boolean,
+    isClusterProjected: Boolean,
+): Boolean = isClusterProjected && !isAppCovered && tasks.frontTaskId == tappedTaskId

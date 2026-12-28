@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
-class TaskRequestTest {
+class TaskRulesTest {
 
     @Test
     fun aTaskOnTheCarDisplayIsAccepted() {

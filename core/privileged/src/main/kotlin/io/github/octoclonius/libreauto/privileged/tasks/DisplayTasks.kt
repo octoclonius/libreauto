@@ -23,8 +23,6 @@ import io.github.octoclonius.libreauto.privileged.api.apps
 import io.github.octoclonius.libreauto.privileged.api.frontOnCar
 import io.github.octoclonius.libreauto.privileged.closeAll
 import io.github.octoclonius.libreauto.privileged.containedCall
-import io.github.octoclonius.libreauto.privileged.display.showOnDisplay
-import io.github.octoclonius.libreauto.privileged.display.unanimatedLaunchOptions
 import io.github.octoclonius.libreauto.privileged.listenerCall
 import java.io.Closeable
 

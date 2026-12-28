@@ -3,7 +3,6 @@ package io.github.octoclonius.libreauto.launcher.apps
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.graphics.drawable.Drawable
 import android.icu.text.AlphabeticIndex
 import android.icu.text.AlphabeticIndex.Bucket.LabelType.NORMAL
 import android.icu.text.AlphabeticIndex.Bucket.LabelType.UNDERFLOW
@@ -27,10 +26,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 private const val UNDERFLOW_LABEL = "#"
-
-internal class PhoneApp(val component: ComponentName, val label: String, val icon: Drawable)
-
-internal class AppSection(val label: String, val apps: List<PhoneApp>)
 
 internal class PhoneAppsRepository(
     context: Context,

@@ -98,7 +98,7 @@ internal class AudioChannel(
     }
 }
 
-internal sealed interface AudioChannelState {
+private sealed interface AudioChannelState {
 
     data object SettingUp : AudioChannelState
 

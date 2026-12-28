@@ -4,12 +4,10 @@ import io.github.octoclonius.libreauto.protocol.control.ProtocolVersion
 import io.github.octoclonius.libreauto.protocol.control.UiConfig
 import io.github.octoclonius.libreauto.protocol.control.UiInsets
 import io.github.octoclonius.libreauto.protocol.control.VideoConfig
-import io.github.octoclonius.libreauto.protocol.control.discovery
 import io.github.octoclonius.libreauto.protocol.message
 import io.github.octoclonius.libreauto.protocol.varint
 import java.net.ProtocolException
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 
@@ -117,16 +115,16 @@ class VideoFormatTest {
     @Test
     fun theWidthAndHeightMarginsSplitWithTheOddPixelRightAndTop() {
         val format = format(varint(1, 2), varint(3, 81), varint(4, 41), varint(5, 160))
-        assertEquals(CarInsets(top = 21, bottom = 20, left = 40, right = 41), format?.margins)
-        assertEquals(1199, format?.visibleWidth)
-        assertEquals(679, format?.visibleHeight)
+        assertEquals(CarInsets(top = 21, bottom = 20, left = 40, right = 41), format.margins)
+        assertEquals(1199, format.visibleWidth)
+        assertEquals(679, format.visibleHeight)
     }
 
     @Test
     fun evenMarginsSplitEvenly() {
         assertEquals(
             CarInsets(top = 0, bottom = 0, left = 420, right = 420),
-            format(varint(1, 3), varint(3, 840), varint(5, 240))?.margins,
+            format(varint(1, 3), varint(3, 840), varint(5, 240)).margins,
         )
     }
 
@@ -139,17 +137,16 @@ class VideoFormatTest {
                 varint(5, 200),
                 message(11, sides(1, top = 0, bottom = 400, left = 0, right = 0)),
             )
-        assertEquals(CarInsets(top = 0, bottom = 400, left = 0, right = 0), format?.margins)
-        assertEquals(1920, format?.visibleWidth)
-        assertEquals(680, format?.visibleHeight)
+        assertEquals(CarInsets(top = 0, bottom = 400, left = 0, right = 0), format.margins)
+        assertEquals(1920, format.visibleWidth)
+        assertEquals(680, format.visibleHeight)
     }
 
     @Test
     fun aUiConfigWithoutMarginsHasNoneWhateverTheWidthAndHeightMargins() {
         assertEquals(
             CarInsets.NONE,
-            format(varint(1, 2), varint(3, 80), varint(4, 40), varint(5, 160), message(11))
-                ?.margins,
+            format(varint(1, 2), varint(3, 80), varint(4, 40), varint(5, 160), message(11)).margins,
         )
     }
 
@@ -168,11 +165,11 @@ class VideoFormatTest {
             )
         assertEquals(
             CarInsets(top = 280, bottom = 300, left = 160, right = 160),
-            format?.contentInsets,
+            format.contentInsets,
         )
-        assertEquals(1080, format?.visibleWidth)
-        assertEquals(1080, format?.visibleHeight)
-        assertEquals(true, format?.areContentInsetsUsable)
+        assertEquals(1080, format.visibleWidth)
+        assertEquals(1080, format.visibleHeight)
+        assertEquals(true, format.areContentInsetsUsable)
     }
 
     @Test
@@ -187,8 +184,8 @@ class VideoFormatTest {
                     sides(3, top = 10, bottom = 0, left = 0, right = 0),
                 ),
             )
-        assertEquals(CarInsets(top = 30, bottom = 0, left = 0, right = 0), format?.contentInsets)
-        assertEquals(CarInsets(top = 10, bottom = 0, left = 0, right = 0), format?.stableInsets)
+        assertEquals(CarInsets(top = 30, bottom = 0, left = 0, right = 0), format.contentInsets)
+        assertEquals(CarInsets(top = 10, bottom = 0, left = 0, right = 0), format.stableInsets)
     }
 
     @Test
@@ -199,7 +196,7 @@ class VideoFormatTest {
                 varint(5, 160),
                 message(11, sides(2, top = 30, bottom = 0, left = 0, right = 0)),
             )
-        assertEquals(CarInsets(top = 30, bottom = 0, left = 0, right = 0), format?.stableInsets)
+        assertEquals(CarInsets(top = 30, bottom = 0, left = 0, right = 0), format.stableInsets)
     }
 
     @Test
@@ -210,7 +207,7 @@ class VideoFormatTest {
                 varint(5, 160),
                 message(11, sides(3, top = 10, bottom = 0, left = 0, right = 0)),
             )
-        assertEquals(CarInsets(top = 10, bottom = 0, left = 0, right = 0), format?.contentInsets)
+        assertEquals(CarInsets(top = 10, bottom = 0, left = 0, right = 0), format.contentInsets)
     }
 
     @Test
@@ -221,8 +218,8 @@ class VideoFormatTest {
                 varint(5, 160),
                 message(11, sides(3, top = 0, bottom = 0, left = 400, right = 400)),
             )
-        assertEquals(false, format?.areStableInsetsUsable)
-        assertEquals(CarInsets.NONE, format?.displayStableInsets)
+        assertEquals(false, format.areStableInsetsUsable)
+        assertEquals(CarInsets.NONE, format.displayStableInsets)
     }
 
     @Test
@@ -236,7 +233,7 @@ class VideoFormatTest {
             )
         assertEquals(
             CarInsets(top = 30, bottom = 30, left = 80, right = 400),
-            format?.displayStableInsets,
+            format.displayStableInsets,
         )
     }
 
@@ -244,8 +241,7 @@ class VideoFormatTest {
     fun anEmptyContentInsetsMessageIsNoInsets() {
         assertEquals(
             CarInsets.NONE,
-            format(varint(1, 7), varint(5, 240), message(11, message(1), message(2)))
-                ?.contentInsets,
+            format(varint(1, 7), varint(5, 240), message(11, message(1), message(2))).contentInsets,
         )
     }
 
@@ -264,9 +260,9 @@ class VideoFormatTest {
                         sides(2, insets.top, insets.bottom, insets.left, insets.right),
                     ),
                 )
-            assertEquals(insets, format?.contentInsets)
-            assertEquals(false, format?.areContentInsetsUsable)
-            assertEquals(CarInsets.NONE, format?.displayContentInsets)
+            assertEquals(insets, format.contentInsets)
+            assertEquals(false, format.areContentInsetsUsable)
+            assertEquals(CarInsets.NONE, format.displayContentInsets)
         }
     }
 
@@ -305,16 +301,16 @@ class VideoFormatTest {
     fun thePixelAspectRatioIsField8Times10000() {
         assertEquals(
             15000,
-            format(varint(1, 2), varint(5, 160), varint(8, 15000))?.pixelAspectRatioE4,
+            format(varint(1, 2), varint(5, 160), varint(8, 15000)).pixelAspectRatioE4,
         )
     }
 
     @Test
     fun aMissingPixelAspectRatioIsSquare() {
         val format = format(varint(1, 2), varint(3, 80), varint(4, 40), varint(5, 160))
-        assertEquals(10000, format?.pixelAspectRatioE4)
-        assertEquals(1200, format?.displayWidth)
-        assertEquals(680, format?.displayHeight)
+        assertEquals(10000, format.pixelAspectRatioE4)
+        assertEquals(1200, format.displayWidth)
+        assertEquals(680, format.displayHeight)
     }
 
     @Test
@@ -330,18 +326,18 @@ class VideoFormatTest {
     fun widePixelsWidenTheDisplay() {
         val format =
             format(varint(1, 2), varint(3, 80), varint(4, 40), varint(5, 160), varint(8, 15000))
-        assertEquals(1800, format?.displayWidth)
-        assertEquals(680, format?.displayHeight)
-        assertEquals(1920, format?.frameDisplayWidth)
-        assertEquals(720, format?.frameDisplayHeight)
+        assertEquals(1800, format.displayWidth)
+        assertEquals(680, format.displayHeight)
+        assertEquals(1920, format.frameDisplayWidth)
+        assertEquals(720, format.frameDisplayHeight)
     }
 
     @Test
     fun tallPixelsHeightenTheDisplay() {
         val format = format(varint(1, 2), varint(5, 160), varint(8, 7500))
-        assertEquals(1280, format?.displayWidth)
-        assertEquals(960, format?.displayHeight)
-        assertEquals(960, format?.frameDisplayHeight)
+        assertEquals(1280, format.displayWidth)
+        assertEquals(960, format.displayHeight)
+        assertEquals(960, format.frameDisplayHeight)
     }
 
     @Test
@@ -355,8 +351,26 @@ class VideoFormatTest {
             )
         assertEquals(
             CarInsets(top = 30, bottom = 30, left = 80, right = 400),
-            format?.displayContentInsets,
+            format.displayContentInsets,
         )
+    }
+
+    @Test
+    fun tallPixelsScaleTheInsetsTopAndBottom() {
+        val insets = CarInsets(top = 30, bottom = 40, left = 50, right = 60)
+        val format =
+            VideoFormat(
+                800,
+                480,
+                30,
+                160,
+                contentInsets = insets,
+                stableInsets = insets,
+                pixelAspectRatioE4 = 5000,
+            )
+        val scaled = CarInsets(top = 60, bottom = 80, left = 50, right = 60)
+        assertEquals(scaled, format.displayContentInsets)
+        assertEquals(scaled, format.displayStableInsets)
     }
 
     @Test
@@ -369,7 +383,7 @@ class VideoFormatTest {
             )
         assertEquals(
             listOf(CarRect(left = 300, top = 0, right = 500, bottom = 40)),
-            format?.cutouts,
+            format.cutouts,
         )
     }
 
@@ -377,7 +391,7 @@ class VideoFormatTest {
     fun aCutoutWithoutBoundsIsSkipped() {
         assertEquals(
             emptyList<CarRect>(),
-            format(varint(1, 1), varint(5, 160), message(11, message(7)))?.cutouts,
+            format(varint(1, 1), varint(5, 160), message(11, message(7))).cutouts,
         )
     }
 
@@ -455,13 +469,15 @@ class VideoFormatTest {
 
     @Test
     fun aNewUiConfigWithoutMarginsHasNone() {
-        val format = VideoFormat(1280, 720, 30, 160, CarInsets(0, 0, 40, 40))
+        val format =
+            VideoFormat(1280, 720, 30, 160, CarInsets(top = 0, bottom = 0, left = 40, right = 40))
         assertEquals(CarInsets.NONE, format.withUiConfig(UiConfig()).margins)
     }
 
     @Test
     fun newMarginsThatLeaveNoVisibleAreaAreIgnored() {
-        val format = VideoFormat(1280, 720, 30, 160, CarInsets(0, 0, 40, 40))
+        val format =
+            VideoFormat(1280, 720, 30, 160, CarInsets(top = 0, bottom = 0, left = 40, right = 40))
         for (margins in
             listOf(
                 UiInsets(left = 640, right = 640),
@@ -492,323 +508,14 @@ class VideoFormatTest {
     }
 
     @Test
-    fun theHighestAcceptedResolutionIsPreferred() {
-        val configs =
-            listOf(
-                VideoConfig(resolution = 1),
-                VideoConfig(resolution = 3),
-                VideoConfig(resolution = 2),
-            )
-        assertEquals(1, preferredConfigIndex(configs, listOf(0, 2, 1), VideoCodec.H264, ::any))
-        assertEquals(2, preferredConfigIndex(configs, listOf(0, 2), VideoCodec.H264, ::any))
+    fun tallDisplayPointsScaleBackToTheVisibleArea() {
+        val format = VideoFormat(1280, 720, 30, 160, pixelAspectRatioE4 = 7500)
+        assertEquals(640, format.visibleX(640))
+        assertEquals(360, format.visibleY(480))
+        assertEquals(720, format.visibleY(960))
     }
 
-    @Test
-    fun anUnknownResolutionCountsAs800x480() {
-        val configs = listOf(VideoConfig(resolution = 10), VideoConfig(resolution = 2))
-        assertEquals(1, preferredConfigIndex(configs, listOf(0, 1), VideoCodec.H264, ::any))
-    }
-
-    @Test
-    fun aHigherFrameRateWinsAtTheSameResolution() {
-        val configs =
-            listOf(
-                VideoConfig(resolution = 3, frame_rate = 2),
-                VideoConfig(resolution = 3, frame_rate = 1),
-            )
-        assertEquals(1, preferredConfigIndex(configs, listOf(0, 1), VideoCodec.H264, ::any))
-    }
-
-    @Test
-    fun equalConfigsKeepTheCarsOrder() {
-        val configs = listOf(VideoConfig(resolution = 3), VideoConfig(resolution = 7))
-        assertEquals(0, preferredConfigIndex(configs, listOf(0, 1), VideoCodec.H264, ::any))
-        assertEquals(1, preferredConfigIndex(configs, listOf(1, 0), VideoCodec.H264, ::any))
-    }
-
-    @Test
-    fun theCodecIsField10() {
-        assertEquals(
-            VideoMode(VideoCodec.H265, 1920, 1080, 60),
-            config(varint(1, 3), varint(5, 160), varint(10, 7))?.let(::videoMode),
-        )
-    }
-
-    @Test
-    fun aConfigWithoutACodecIsH264() {
-        assertEquals(
-            VideoMode(VideoCodec.H264, 1920, 1080, 60),
-            config(varint(1, 3), varint(5, 160))?.let(::videoMode),
-        )
-        assertEquals(
-            VideoCodec.H264,
-            videoMode(VideoConfig(resolution = 3, video_codec_type = 3))?.codec,
-        )
-    }
-
-    @Test
-    fun aConfigWithAnUnknownCodecIsNeverUsed() {
-        val configs =
-            listOf(VideoConfig(resolution = 4, video_codec_type = 99), VideoConfig(resolution = 2))
-        assertNull(videoMode(configs[0]))
-        assertEquals(VideoCodec.H264, preferredVideoCodec(configs, ::any))
-        assertEquals(1, preferredConfigIndex(configs, listOf(0, 1), VideoCodec.H264, ::any))
-    }
-
-    @Test
-    fun theResolutionWinsOverTheCodecAndTheFrameRate() {
-        val configs =
-            listOf(
-                VideoConfig(resolution = 3, frame_rate = 1, video_codec_type = 7),
-                VideoConfig(resolution = 4, frame_rate = 2, video_codec_type = 3),
-            )
-        assertEquals(VideoCodec.H264, preferredVideoCodec(configs, ::any))
-    }
-
-    @Test
-    fun h265WinsOverH264AndTheFrameRateAtTheSameResolution() {
-        val configs =
-            listOf(
-                VideoConfig(resolution = 3, frame_rate = 1, video_codec_type = 3),
-                VideoConfig(resolution = 3, frame_rate = 2, video_codec_type = 7),
-            )
-        assertEquals(VideoCodec.H265, preferredVideoCodec(configs, ::any))
-    }
-
-    @Test
-    fun codec5IsVp9() {
-        assertEquals(
-            VideoCodec.Vp9,
-            videoMode(VideoConfig(resolution = 3, video_codec_type = 5))?.codec,
-        )
-    }
-
-    @Test
-    fun vp9WinsOverH264AtTheSameResolution() {
-        val configs =
-            listOf(
-                VideoConfig(resolution = 3, frame_rate = 1, video_codec_type = 3),
-                VideoConfig(resolution = 3, frame_rate = 2, video_codec_type = 5),
-            )
-        assertEquals(VideoCodec.Vp9, preferredVideoCodec(configs, ::any))
-    }
-
-    @Test
-    fun h265WinsOverVp9AtTheSameResolution() {
-        val configs =
-            listOf(
-                VideoConfig(resolution = 3, frame_rate = 1, video_codec_type = 5),
-                VideoConfig(resolution = 3, frame_rate = 2, video_codec_type = 7),
-            )
-        assertEquals(VideoCodec.H265, preferredVideoCodec(configs, ::any))
-        assertEquals(VideoCodec.H265, preferredVideoCodec(configs.reversed(), ::any))
-    }
-
-    @Test
-    fun codec6IsAv1() {
-        assertEquals(
-            VideoCodec.Av1,
-            videoMode(VideoConfig(resolution = 3, video_codec_type = 6))?.codec,
-        )
-    }
-
-    @Test
-    fun av1WinsOverH265AtTheSameResolution() {
-        val configs =
-            listOf(
-                VideoConfig(resolution = 3, frame_rate = 1, video_codec_type = 7),
-                VideoConfig(resolution = 3, frame_rate = 2, video_codec_type = 6),
-            )
-        assertEquals(VideoCodec.Av1, preferredVideoCodec(configs, ::any))
-        assertEquals(VideoCodec.Av1, preferredVideoCodec(configs.reversed(), ::any))
-    }
-
-    @Test
-    fun hardwareH264WinsOverSoftwareAv1AtTheSameResolution() {
-        val configs =
-            listOf(
-                VideoConfig(resolution = 3, video_codec_type = 6),
-                VideoConfig(resolution = 3, video_codec_type = 3),
-            )
-        assertEquals(VideoCodec.H264, preferredVideoCodec(configs, ::softwareAv1))
-    }
-
-    @Test
-    fun hardwareWinsOverALargerSoftwareConfig() {
-        val configs =
-            listOf(
-                VideoConfig(resolution = 4, video_codec_type = 6),
-                VideoConfig(resolution = 3, video_codec_type = 3),
-            )
-        assertEquals(VideoCodec.H264, preferredVideoCodec(configs, ::softwareAv1))
-    }
-
-    @Test
-    fun softwareIsUsedWhenNothingElseCanEncode() {
-        val configs = listOf(VideoConfig(resolution = 3, video_codec_type = 6))
-        assertEquals(VideoCodec.Av1, preferredVideoCodec(configs, ::softwareAv1))
-    }
-
-    @Test
-    fun aHardwareConfigWinsOverALargerSoftwareOneOfTheSameCodec() {
-        val configs = listOf(VideoConfig(resolution = 4), VideoConfig(resolution = 3))
-        assertEquals(
-            1,
-            preferredConfigIndex(configs, listOf(0, 1), VideoCodec.H264) {
-                if (it.width > 1920) EncoderKind.Software else EncoderKind.Hardware
-            },
-        )
-    }
-
-    @Test
-    fun theCodecOfAConfigThatCantBeEncodedIsNotChosen() {
-        val configs =
-            listOf(
-                VideoConfig(resolution = 4, video_codec_type = 7),
-                VideoConfig(resolution = 3, video_codec_type = 3),
-            )
-        assertEquals(
-            VideoCodec.H264,
-            preferredVideoCodec(configs, hardwareIf { it.codec == VideoCodec.H264 }),
-        )
-    }
-
-    @Test
-    fun noEncodableConfigHasNoCodec() {
-        assertNull(preferredVideoCodec(listOf(VideoConfig(resolution = 1))) { null })
-    }
-
-    @Test
-    fun onlyConfigsWithTheChosenCodecAreUsed() {
-        val configs =
-            listOf(
-                VideoConfig(resolution = 4, video_codec_type = 3),
-                VideoConfig(resolution = 3, video_codec_type = 7),
-                VideoConfig(resolution = 2, video_codec_type = 3),
-            )
-        assertEquals(1, preferredConfigIndex(configs, listOf(0, 1, 2), VideoCodec.H265, ::any))
-        assertEquals(0, preferredConfigIndex(configs, listOf(0, 1, 2), VideoCodec.H264, ::any))
-    }
-
-    @Test
-    fun noAcceptedConfigWithTheChosenCodecIsNull() {
-        val configs =
-            listOf(VideoConfig(resolution = 3, video_codec_type = 7), VideoConfig(resolution = 2))
-        assertNull(preferredConfigIndex(configs, listOf(1), VideoCodec.H265, ::any))
-    }
-
-    @Test
-    fun noAcceptedConfigIsAProtocolError() {
-        assertThrows<ProtocolException> {
-            preferredConfigIndex(
-                listOf(VideoConfig(resolution = 1)),
-                emptyList(),
-                VideoCodec.H264,
-                ::any,
-            )
-        }
-    }
-
-    @Test
-    fun anAcceptedIndexWithoutAConfigIsAProtocolError() {
-        val configs = listOf(VideoConfig(resolution = 1), VideoConfig(resolution = 3))
-        for (indexes in listOf(listOf(2), listOf(1, 2), listOf(-1, 0))) {
-            assertThrows<ProtocolException> {
-                preferredConfigIndex(configs, indexes, VideoCodec.H264, ::any)
-            }
-        }
-    }
-
-    @Test
-    fun aResolutionThatCantBeEncodedIsSkipped() {
-        val configs =
-            listOf(
-                VideoConfig(resolution = 2),
-                VideoConfig(resolution = 5),
-                VideoConfig(resolution = 3),
-            )
-        assertEquals(
-            2,
-            preferredConfigIndex(
-                configs,
-                listOf(0, 1, 2),
-                VideoCodec.H264,
-                hardwareIf { it.width <= 1920 && it.height <= 1080 },
-            ),
-        )
-    }
-
-    @Test
-    fun theFrameRateIsCheckedToo() {
-        val configs =
-            listOf(
-                VideoConfig(resolution = 3, frame_rate = 1),
-                VideoConfig(resolution = 3, frame_rate = 2),
-            )
-        assertEquals(
-            1,
-            preferredConfigIndex(
-                configs,
-                listOf(0, 1),
-                VideoCodec.H264,
-                hardwareIf { it.framesPerSecond == 30 },
-            ),
-        )
-    }
-
-    @Test
-    fun noEncodableConfigIsNull() {
-        assertNull(
-            preferredConfigIndex(listOf(VideoConfig(resolution = 1)), listOf(0), VideoCodec.H264) {
-                null
-            }
-        )
-    }
-
-    @Test
-    fun theDecoderDepthIsField6() {
-        assertEquals(2, depth(ProtocolVersion(1, 7), varint(1, 1), varint(6, 2)))
-        assertEquals(0, depth(ProtocolVersion(1, 7), varint(1, 1), varint(6, 0)))
-    }
-
-    @Test
-    fun aCarWithoutADecoderDepthHasADepthOf4() {
-        assertEquals(4, depth(ProtocolVersion(1, 7), varint(1, 1)))
-    }
-
-    @Test
-    fun aNegativeDecoderDepthIsNone() {
-        assertEquals(0, depth(ProtocolVersion(1, 7), varint(1, 1), varint(6, -1)))
-    }
-
-    @Test
-    fun carsFromProtocol6HaveNoDecoderDepth() {
-        assertEquals(3, depth(ProtocolVersion(5, 9), varint(1, 1), varint(6, 3)))
-        assertEquals(0, depth(ProtocolVersion(6, 0), varint(1, 1), varint(6, 3)))
-        assertEquals(0, depth(ProtocolVersion(6, 1), varint(1, 1)))
-    }
-
-    private fun any(mode: VideoMode): EncoderKind = EncoderKind.Hardware
-
-    private fun softwareAv1(mode: VideoMode): EncoderKind =
-        if (mode.codec == VideoCodec.Av1) EncoderKind.Software else EncoderKind.Hardware
-
-    private fun hardwareIf(isEncodable: (VideoMode) -> Boolean): (VideoMode) -> EncoderKind? = {
-        if (isEncodable(it)) EncoderKind.Hardware else null
-    }
-
-    private fun format(vararg fields: ByteArray): VideoFormat? = config(*fields)?.let(::videoFormat)
-
-    private fun depth(car: ProtocolVersion, vararg fields: ByteArray): Int =
-        decoderDepth(checkNotNull(config(*fields)), car)
-
-    private fun config(vararg fields: ByteArray): VideoConfig? =
-        videoSink(
-                discovery(varint(1, 3) + message(3, message(4, *fields))),
-                displayType = 0,
-            )
-            ?.configs
-            ?.single()
+    private fun format(vararg fields: ByteArray): VideoFormat = videoFormat(videoConfig(*fields))
 
     private fun sides(number: Int, top: Int, bottom: Int, left: Int, right: Int): ByteArray =
         message(number, varint(1, top), varint(2, bottom), varint(3, left), varint(4, right))

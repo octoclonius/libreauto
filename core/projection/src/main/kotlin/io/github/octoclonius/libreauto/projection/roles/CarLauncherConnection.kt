@@ -4,7 +4,6 @@ import android.content.Context
 import android.os.IBinder
 import io.github.octoclonius.libreauto.car.api.ICarLauncherService
 import io.github.octoclonius.libreauto.projection.call
-import io.github.octoclonius.libreauto.projection.roles.CarLauncherRepository.CarLauncher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow

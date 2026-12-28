@@ -270,28 +270,6 @@ class CallScreenRulesTest {
     }
 
     @Test
-    fun theRingingViewOffersToEndTheActiveCall() {
-        val states = uiStates(call(0, CallStatus.Active), call(1, CallStatus.Ringing))
-        assertEquals(RingingUiState(states[1], true), ringingUiState(states, null, null))
-    }
-
-    @Test
-    fun aHeldCallIsNotEndedToAnswer() {
-        val states = uiStates(call(0, CallStatus.Holding), call(1, CallStatus.Ringing))
-        assertEquals(RingingUiState(states[1], false), ringingUiState(states, null, null))
-    }
-
-    @Test
-    fun theCallScreenShowsTheCallsInOrder() {
-        val active = call(0, CallStatus.Active)
-        val screen = inCallScreen(listOf(call(1, CallStatus.Ringing), active), Keypad())
-        assertEquals(active, screen.call.call)
-        assertNull(screen.heldCaller)
-        assertNull(screen.keypad)
-        assertNull(screen.audioOutputs)
-    }
-
-    @Test
     fun theKeypadButtonOpensTheKeypad() {
         assertEquals(
             CallButton(CallAction.SetKeypadShown(true), isEnabled = true),
@@ -305,53 +283,6 @@ class CallScreenRulesTest {
             CallButton(CallAction.SetKeypadShown(false), isEnabled = true, isChecked = true),
             buttons(call(0, CallStatus.Active), isKeypadShown = true).keypad,
         )
-    }
-
-    @Test
-    fun anOpenKeypadReplacesTheCallerWithItsDigits() {
-        val screen = inCallScreen(listOf(call(0, CallStatus.Active)), Keypad(true, "12"))
-        assertEquals(CallScreenKeypad("12", 0), screen.keypad)
-    }
-
-    @Test
-    fun aClosedKeypadIsNotShown() {
-        val view = inCallScreen(listOf(call(0, CallStatus.Active)), Keypad(false, "12"))
-        assertNull(view.keypad)
-    }
-
-    @Test
-    fun anEndingCallShowsItsEndInsteadOfTheKeypad() {
-        for (status in listOf(CallStatus.Disconnecting, CallStatus.Disconnected)) {
-            val view =
-                inCallScreen(
-                    listOf(call(0, status), call(1, CallStatus.Holding)),
-                    Keypad(isShown = true),
-                )
-            assertNull(view.keypad)
-        }
-    }
-
-    @Test
-    fun tonesGoToTheDialingCallFirst() {
-        val calls = listOf(call(0, CallStatus.Active), call(1, CallStatus.Dialing))
-        assertEquals(1, shownKeypad(calls)?.toneCallId)
-    }
-
-    @Test
-    fun tonesGoToTheActiveCallWhenNoneIsDialing() {
-        val calls =
-            listOf(
-                call(0, CallStatus.Holding),
-                call(1, CallStatus.Active),
-                call(2, CallStatus.Ringing),
-            )
-        assertEquals(1, shownKeypad(calls)?.toneCallId)
-    }
-
-    @Test
-    fun aHeldCallAloneGetsNoTones() {
-        val keypad = shownKeypad(listOf(call(0, CallStatus.Holding)))
-        assertEquals(CallScreenKeypad("", toneCallId = null), keypad)
     }
 
     @Test
@@ -469,16 +400,6 @@ class CallScreenRulesTest {
     }
 
     @Test
-    fun theOutputsShowOnlyForALiveCall() {
-        val shown = { status: CallStatus ->
-            inCallScreen(listOf(call(0, status)), Keypad(), isAudioOutputsShown = true)
-                .audioOutputs != null
-        }
-        assertTrue(shown(CallStatus.Active))
-        assertFalse(shown(CallStatus.Disconnected))
-    }
-
-    @Test
     fun theOutputsCloseWhenACallStartsRinging() {
         val previous = listOf(call(0, CallStatus.Active))
         assertTrue(reconciledAudioOutputsShown(true, previous, previous))
@@ -500,9 +421,6 @@ class CallScreenRulesTest {
 
     private fun ringing(id: Int) = CallScreenEntry.Ringing(id)
 
-    private fun shownKeypad(calls: List<PhoneCall>): CallScreenKeypad? =
-        inCallScreen(calls, Keypad(isShown = true)).keypad
-
     private fun buttons(
         primary: PhoneCall,
         secondary: PhoneCall? = null,
@@ -516,24 +434,6 @@ class CallScreenRulesTest {
             CallAudio(isMuted, output, outputs),
             isKeypadShown,
         )
-
-    private fun inCallScreen(
-        calls: List<PhoneCall>,
-        keypad: Keypad,
-        isAudioOutputsShown: Boolean = false,
-    ): InCallUiState =
-        checkNotNull(
-            inCallUiState(
-                uiStates(*calls.toTypedArray()),
-                keypad,
-                isAudioOutputsShown,
-                CallAudio(isMuted = false, output = null, outputs = emptyList()),
-            )
-        )
-
-    private fun uiStates(vararg calls: PhoneCall): List<CallUiState> = calls.map {
-        CallUiState(it, subtitle = null, appIcon = null, photo = null)
-    }
 
     private val car = AudioOutput("car", AudioOutputType.Bluetooth, "Buick")
     private val speaker = AudioOutput("speaker", AudioOutputType.Speaker, "Speaker")

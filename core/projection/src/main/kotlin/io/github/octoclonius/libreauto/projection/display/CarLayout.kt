@@ -5,6 +5,7 @@ import io.github.octoclonius.libreauto.car.api.CarGeometry
 import io.github.octoclonius.libreauto.car.api.ScreenInsets
 import io.github.octoclonius.libreauto.car.api.ScreenRect
 import io.github.octoclonius.libreauto.car.api.height
+import io.github.octoclonius.libreauto.car.api.inset
 import io.github.octoclonius.libreauto.car.api.width
 import io.github.octoclonius.libreauto.privileged.api.DisplaySize
 import io.github.octoclonius.libreauto.protocol.media.CarInsets
@@ -45,6 +46,9 @@ internal fun cutoutInsets(format: VideoFormat): ScreenInsets {
         else -> ScreenInsets(0, 0, width, 0)
     }
 }
+
+internal fun CarGeometry.appsArea(providedInsets: ScreenInsets): ScreenRect =
+    ScreenRect(0, 0, width, height).inset(safeInsets.union(providedInsets))
 
 internal fun carLayout(
     format: VideoFormat,
