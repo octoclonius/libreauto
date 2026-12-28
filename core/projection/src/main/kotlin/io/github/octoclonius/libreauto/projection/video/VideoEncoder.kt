@@ -12,7 +12,6 @@ import io.github.octoclonius.libreauto.protocol.media.VideoCodec
 import io.github.octoclonius.libreauto.protocol.media.VideoMode
 import io.github.octoclonius.libreauto.protocol.media.mediaData
 import java.io.Closeable
-import java.io.IOException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
@@ -37,6 +36,10 @@ internal class VideoEncoder(
     private var unacked = 0
     private val sentActions = FrameSentActions()
     @Volatile private var isClosed = false
+    @Volatile
+    var hasSentFrame = false
+        private set
+
     @Volatile private var mediaCodec: MediaCodec? = null
 
     fun onAck(count: Int) {
@@ -82,21 +85,12 @@ internal class VideoEncoder(
         val bitRate = this.bitRate
         val encoderFormat =
             EncoderSettings.format(VideoMode(codec, width, height, framesPerSecond), bitRate)
-        val name = findEncoder(encoderFormat)?.name
-        if (name == null) {
-            Log.w(
-                TAG,
-                "No $codec encoder on channel $channel for ${width}x$height at $framesPerSecond fps",
-            )
-            return
-        }
-        val encoder =
-            try {
-                MediaCodec.createByCodecName(name)
-            } catch (e: IOException) {
-                Log.w(TAG, "Can't create the $codec encoder $name on channel $channel", e)
-                return
-            }
+        val name =
+            checkNotNull(findEncoder(encoderFormat)) {
+                    "No $codec encoder for ${width}x$height at $framesPerSecond fps"
+                }
+                .name
+        val encoder = MediaCodec.createByCodecName(name)
         var surface: Surface? = null
         try {
             encoder.configure(encoderFormat, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
@@ -116,24 +110,17 @@ internal class VideoEncoder(
             )
             mediaCodec = encoder
             if (this.bitRate != bitRate) setBitRate(this.bitRate)
-            compositor.attach(input)
+            var failure: RuntimeException? = null
+            compositor.attach(input) {
+                failure = it
+                close()
+            }
             drain(encoder, compositor)
-        } catch (e: IllegalStateException) {
-            Log.w(TAG, "The $codec encoder or the compositor of channel $channel failed", e)
-        } catch (e: IllegalArgumentException) {
-            Log.w(TAG, "The $codec encoder of channel $channel refused the format", e)
+            failure?.let { throw it }
         } finally {
             close()
             mediaCodec = null
-            try {
-                compositor.detach()
-            } catch (e: IllegalStateException) {
-                Log.w(
-                    TAG,
-                    "Detaching the compositor from session $session on channel $channel failed",
-                    e,
-                )
-            }
+            compositor.detach()
             encoder.release()
             surface?.release()
             Log.i(TAG, "Released the encoder of session $session on channel $channel")
@@ -159,6 +146,7 @@ internal class VideoEncoder(
                     if (!send(MediaMessageType.DATA, mediaData(info.presentationTimeUs, data))) {
                         return
                     }
+                    hasSentFrame = true
                     sentActions.onFrameSent(info.presentationTimeUs)
                     compositor.onFrameSent(info.presentationTimeUs, qp, isKeyFrame)
                 }

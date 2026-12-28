@@ -12,6 +12,7 @@ import io.github.octoclonius.libreauto.projection.display.carLayout
 import io.github.octoclonius.libreauto.projection.display.cutoutInsets
 import io.github.octoclonius.libreauto.projection.display.isEmpty
 import io.github.octoclonius.libreauto.projection.display.maxAppsDensity
+import io.github.octoclonius.libreauto.projection.media.MediaInitializationException
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
 import io.github.octoclonius.libreauto.protocol.control.ProtocolVersion
 import io.github.octoclonius.libreauto.protocol.control.UiConfig
@@ -36,6 +37,7 @@ import io.github.octoclonius.libreauto.protocol.media.videoFormat
 import io.github.octoclonius.libreauto.protocol.media.videoSetupRequest
 import io.github.octoclonius.libreauto.protocol.media.withUiConfig
 import java.io.IOException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 
@@ -46,6 +48,8 @@ internal class VideoChannel(
     private val car: ProtocolVersion,
     private val isDriverOnRight: Boolean,
     private val screen: CarScreen,
+    private val scope: CoroutineScope,
+    private val onFailed: (IOException) -> Unit,
 ) : CarChannel(sender, "video") {
 
     companion object {
@@ -120,7 +124,7 @@ internal class VideoChannel(
                 codec,
                 EncoderSettings::encoderKind,
             )
-                ?: throw IOException(
+                ?: throw MediaInitializationException(
                     "The phone can't encode any of the video configs " +
                         "${response.config_indexes} the car accepted on channel $channel " +
                         "with $codec"
@@ -338,6 +342,8 @@ internal class VideoChannel(
                 ready.maxUnacked,
                 sender::send,
                 screen,
+                scope,
+                onFailed,
             )
         stream.start()
         return VideoChannelState.Started(layout, ready.uiConfig, stream, isProjected = true)

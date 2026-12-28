@@ -20,6 +20,7 @@ import io.github.octoclonius.libreauto.protocol.control.audioFocusRequest
 import io.github.octoclonius.libreauto.protocol.control.parseAudioFocusNotification
 import io.github.octoclonius.libreauto.protocol.media.AudioSink
 import io.github.octoclonius.libreauto.protocol.media.AudioSource
+import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
@@ -35,6 +36,7 @@ internal class CarAudio(
     private val privileged: PrivilegedServiceConnection,
     private val mediaResumption: MediaResumption,
     private val scope: CoroutineScope,
+    onFailed: (IOException) -> Unit,
 ) {
 
     companion object {
@@ -45,7 +47,12 @@ internal class CarAudio(
     private val negotiation = FocusNegotiation()
     private val androidFocus = AndroidAudioFocus(context)
     private val outputs = sinks.map {
-        AudioChannel(link.sender(it.channel, SendPriority.Audio), it, ::onStreamStartedOrStopped)
+        AudioChannel(
+            link.sender(it.channel, SendPriority.Audio),
+            it,
+            ::onStreamStartedOrStopped,
+            onFailed,
+        )
     }
     private val microphone = source?.let {
         MicrophoneChannel(link.sender(it.channel, SendPriority.Default), it.config)

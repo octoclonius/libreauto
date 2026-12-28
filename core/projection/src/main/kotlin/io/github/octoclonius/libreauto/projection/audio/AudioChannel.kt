@@ -12,6 +12,7 @@ import io.github.octoclonius.libreauto.protocol.media.maxUnacked
 import io.github.octoclonius.libreauto.protocol.media.parseMediaAck
 import io.github.octoclonius.libreauto.protocol.media.parseMediaSetupResponse
 import io.github.octoclonius.libreauto.protocol.media.preferredAudioConfig
+import java.io.IOException
 import java.net.ProtocolException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -20,6 +21,7 @@ internal class AudioChannel(
     sender: ChannelSender,
     private val sink: AudioSink,
     private val onStreamStartedOrStopped: () -> Unit,
+    private val onFailed: (IOException) -> Unit,
 ) : CarChannel(sender, "audio") {
 
     companion object {
@@ -93,6 +95,7 @@ internal class AudioChannel(
                     maxUnacked,
                     sender::send,
                     onStreamStartedOrStopped,
+                    onFailed,
                 )
             )
     }

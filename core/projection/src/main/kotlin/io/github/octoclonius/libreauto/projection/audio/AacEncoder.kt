@@ -9,7 +9,6 @@ import io.github.octoclonius.libreauto.protocol.media.AudioCodec
 import io.github.octoclonius.libreauto.protocol.media.PcmConfig
 import io.github.octoclonius.libreauto.protocol.media.pcmFrameBytes
 import java.io.Closeable
-import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 internal class AacFrame(val timeUs: Long, val data: ByteArray)
@@ -73,19 +72,13 @@ private constructor(
             )
         }
 
-        fun create(config: PcmConfig, isAdts: Boolean): AacEncoder? {
-            val name = findEncoder(format(config))?.name
-            if (name == null) {
-                Log.w(TAG, "No AAC encoder for ${config.sampleRate} Hz, ${config.channelCount} ch")
-                return null
-            }
-            val mediaCodec =
-                try {
-                    MediaCodec.createByCodecName(name)
-                } catch (e: IOException) {
-                    Log.w(TAG, "Can't create the AAC encoder $name", e)
-                    return null
-                }
+        fun create(config: PcmConfig, isAdts: Boolean): AacEncoder {
+            val name =
+                checkNotNull(findEncoder(format(config))) {
+                        "No AAC encoder for ${config.sampleRate} Hz, ${config.channelCount} ch"
+                    }
+                    .name
+            val mediaCodec = MediaCodec.createByCodecName(name)
             val bitRate: Int
             try {
                 val capabilities =
@@ -95,14 +88,9 @@ private constructor(
                 val format = format(config).apply { setInteger(MediaFormat.KEY_BIT_RATE, bitRate) }
                 mediaCodec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
                 mediaCodec.start()
-            } catch (e: IllegalStateException) {
-                Log.w(TAG, "The AAC encoder $name failed to start", e)
+            } catch (e: RuntimeException) {
                 mediaCodec.release()
-                return null
-            } catch (e: IllegalArgumentException) {
-                Log.w(TAG, "The AAC encoder $name refused the format", e)
-                mediaCodec.release()
-                return null
+                throw e
             }
             Log.i(
                 TAG,
