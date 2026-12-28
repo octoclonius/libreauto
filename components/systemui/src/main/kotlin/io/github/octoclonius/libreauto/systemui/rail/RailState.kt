@@ -67,14 +67,15 @@ internal class RailState(
     val status: StateFlow<RailStatus> =
         combine(
                 phoneClock(context),
-                phoneConnectivity(context),
+                phoneWifiLevel(context),
+                phoneCellular(context),
                 phoneBattery(context),
                 calls.map(::isCallUnderWay),
-            ) { clock, connectivity, battery, isCallUnderWay ->
+            ) { clock, wifiLevel, cellular, battery, isCallUnderWay ->
                 RailStatus(
                     clock,
-                    connectivity.wifiLevel,
-                    connectivity.cellular.takeUnless { carStatusBar.isPhoneSignalShown },
+                    wifiLevel,
+                    cellular.takeUnless { carStatusBar.isPhoneSignalShown },
                     battery.takeUnless { carStatusBar.isBatteryShown },
                     isCallUnderWay,
                 )

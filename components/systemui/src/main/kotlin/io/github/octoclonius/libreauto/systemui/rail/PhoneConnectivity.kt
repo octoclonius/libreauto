@@ -25,8 +25,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.onStart
 
-internal data class Connectivity(val wifiLevel: Int?, val cellular: Cellular?)
-
 internal sealed interface Cellular {
     data object AirplaneMode : Cellular
 
@@ -35,10 +33,7 @@ internal sealed interface Cellular {
     data class Signal(val level: Int) : Cellular
 }
 
-internal fun phoneConnectivity(context: Context): Flow<Connectivity> =
-    combine(wifiLevel(context), cellular(context), ::Connectivity)
-
-private fun wifiLevel(context: Context): Flow<Int?> = callbackFlow {
+internal fun phoneWifiLevel(context: Context): Flow<Int?> = callbackFlow {
     val wifi = context.getSystemService(WifiManager::class.java)
     val connectivity = context.getSystemService(ConnectivityManager::class.java)
     val levels = HashMap<Network, Int>()
@@ -74,7 +69,7 @@ private fun wifiLevel(context: Context): Flow<Int?> = callbackFlow {
     awaitClose { connectivity.unregisterNetworkCallback(callback) }
 }
 
-private fun cellular(context: Context): Flow<Cellular?> {
+internal fun phoneCellular(context: Context): Flow<Cellular?> {
     val hasCellular =
         context.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY_RADIO_ACCESS)
     if (!hasCellular) return flowOf(null)
