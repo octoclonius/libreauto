@@ -3,6 +3,7 @@ package io.github.octoclonius.libreauto.projection.video
 import android.media.MediaCodec
 import android.media.MediaFormat
 import android.os.Bundle
+import android.os.Handler
 import android.util.Log
 import android.view.Surface
 import io.github.octoclonius.libreauto.projection.display.CarLayout
@@ -13,89 +14,72 @@ import io.github.octoclonius.libreauto.protocol.media.VideoMode
 import io.github.octoclonius.libreauto.protocol.media.mediaData
 import java.io.Closeable
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.locks.ReentrantLock
-import kotlin.concurrent.withLock
 
 internal class VideoEncoder(
     private val channel: Int,
     private val layout: () -> CarLayout,
     private val codec: VideoCodec,
     private val maxUnacked: Int,
-    @Volatile private var bitRate: Int,
+    private val bitRate: Int,
     val session: Int,
+    private val handler: Handler,
     private val send: (type: Int, body: ByteArray) -> Boolean,
+    private val onFailed: (VideoEncoder, Exception) -> Unit,
 ) : Closeable {
 
     companion object {
         private const val TAG = "VideoEncoder"
-        private const val DEQUEUE_TIMEOUT_US = 100_000L
     }
 
-    private val lock = ReentrantLock()
-    private val permitFreed = lock.newCondition()
-    private var unacked = 0
     private val sentActions = FrameSentActions()
-    @Volatile private var isClosed = false
+    private val outputs = ArrayDeque<Pair<Int, MediaCodec.BufferInfo>>()
+    private var unacked = 0
+    private var mediaCodec: MediaCodec? = null
+    private var input: Surface? = null
+    private var compositor: VideoCompositor? = null
     @Volatile
     var hasSentFrame = false
         private set
 
-    @Volatile private var mediaCodec: MediaCodec? = null
+    private val callback =
+        object : MediaCodec.Callback() {
+            override fun onOutputBufferAvailable(
+                codec: MediaCodec,
+                index: Int,
+                info: MediaCodec.BufferInfo,
+            ) {
+                outputs.addLast(index to info)
+                sendOutputs()
+            }
 
-    fun onAck(count: Int) {
-        lock.withLock {
-            unacked -= minOf(count, unacked)
-            permitFreed.signalAll()
+            override fun onError(codec: MediaCodec, e: MediaCodec.CodecException) {
+                fail(e)
+            }
+
+            override fun onInputBufferAvailable(codec: MediaCodec, index: Int) {}
+
+            override fun onOutputFormatChanged(codec: MediaCodec, format: MediaFormat) {}
         }
-    }
 
-    override fun close() {
-        lock.withLock {
-            isClosed = true
-            permitFreed.signalAll()
-        }
-        sentActions.close()
-    }
-
-    fun afterFrame(presentationNanos: Long, action: () -> Unit) {
-        sentActions.afterFrame(TimeUnit.NANOSECONDS.toMicros(presentationNanos), action)
-    }
-
-    fun setBitRate(bitRate: Int) {
-        this.bitRate = bitRate
-        val current = mediaCodec ?: return
-        try {
-            current.setParameters(
-                Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_VIDEO_BITRATE, bitRate) }
-            )
-            Log.i(
-                TAG,
-                "Changed the bit rate of session $session on channel $channel to $bitRate bit/s",
-            )
-        } catch (e: IllegalStateException) {
-            Log.w(TAG, "Changing the bit rate of session $session on channel $channel failed", e)
-        }
-    }
-
-    fun run(compositor: VideoCompositor) {
-        val configured = layout().format
-        val width = configured.frameWidth
-        val height = configured.frameHeight
-        val framesPerSecond = configured.framesPerSecond
-        val bitRate = this.bitRate
-        val encoderFormat =
-            EncoderSettings.format(VideoMode(codec, width, height, framesPerSecond), bitRate)
-        val name =
-            checkNotNull(findEncoder(encoderFormat)) {
-                    "No $codec encoder for ${width}x$height at $framesPerSecond fps"
-                }
-                .name
-        val encoder = MediaCodec.createByCodecName(name)
-        var surface: Surface? = null
-        try {
+    fun start(compositor: VideoCompositor) {
+        guarded {
+            val configured = layout().format
+            val width = configured.frameWidth
+            val height = configured.frameHeight
+            val framesPerSecond = configured.framesPerSecond
+            val encoderFormat =
+                EncoderSettings.format(VideoMode(codec, width, height, framesPerSecond), bitRate)
+            val name =
+                checkNotNull(findEncoder(encoderFormat)) {
+                        "No $codec encoder for ${width}x$height at $framesPerSecond fps"
+                    }
+                    .name
+            val encoder = MediaCodec.createByCodecName(name)
+            mediaCodec = encoder
+            encoder.setCallback(callback, handler)
             encoder.configure(encoderFormat, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
-            val input = encoder.createInputSurface()
-            surface = input
+            val surface = encoder.createInputSurface()
+            input = surface
             encoder.start()
             val layout = layout()
             val format = layout.format
@@ -108,57 +92,98 @@ internal class VideoEncoder(
                     "${format.displayWidth}x${format.displayHeight} area at " +
                     "${format.density} dpi: apps in ${layout.apps} at ${layout.appsDensity} dpi",
             )
-            mediaCodec = encoder
-            if (this.bitRate != bitRate) setBitRate(this.bitRate)
-            var failure: RuntimeException? = null
-            compositor.attach(input) {
-                failure = it
-                close()
-            }
-            drain(encoder, compositor)
-            failure?.let { throw it }
-        } finally {
-            close()
-            mediaCodec = null
-            compositor.detach()
-            encoder.release()
-            surface?.release()
-            Log.i(TAG, "Released the encoder of session $session on channel $channel")
+            this.compositor = compositor
+            compositor.attach(surface) { handler.post { fail(it) } }
         }
     }
 
-    private fun drain(encoder: MediaCodec, compositor: VideoCompositor) {
-        val info = MediaCodec.BufferInfo()
-        while (!isClosed) {
-            val index = encoder.dequeueOutputBuffer(info, DEQUEUE_TIMEOUT_US)
-            if (index < 0) continue
-            val buffer = checkNotNull(encoder.getOutputBuffer(index))
-            val data = ByteArray(buffer.remaining()).also { buffer.get(it) }
-            val qp =
-                encoder.getOutputFormat(index).getNumber(MediaFormat.KEY_VIDEO_QP_AVERAGE)?.toInt()
-            encoder.releaseOutputBuffer(index, false)
-            when {
-                info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0 ->
-                    if (!send(MediaMessageType.CODEC_CONFIG, data)) return
-                data.isNotEmpty() -> {
-                    val isKeyFrame = info.flags and MediaCodec.BUFFER_FLAG_KEY_FRAME != 0
-                    if (!takePermit()) continue
+    fun onAck(count: Int) {
+        handler.post {
+            unacked -= minOf(count, unacked)
+            sendOutputs()
+        }
+    }
+
+    fun setBitRate(bitRate: Int) {
+        handler.post {
+            guarded {
+                val encoder = mediaCodec ?: return@post
+                encoder.setParameters(
+                    Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_VIDEO_BITRATE, bitRate) }
+                )
+                Log.i(
+                    TAG,
+                    "Changed the bit rate of session $session on channel $channel to $bitRate bit/s",
+                )
+            }
+        }
+    }
+
+    fun afterFrame(presentationNanos: Long, action: () -> Unit) {
+        handler.post {
+            sentActions.afterFrame(TimeUnit.NANOSECONDS.toMicros(presentationNanos), action)
+        }
+    }
+
+    override fun close() {
+        handler.post(::release)
+    }
+
+    private fun sendOutputs() {
+        guarded {
+            while (true) {
+                val encoder = mediaCodec ?: return
+                val (index, info) = outputs.firstOrNull() ?: return
+                val isConfig = info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0
+                val isFrame = !isConfig && info.size > 0
+                if (isFrame && unacked >= maxUnacked) return
+                outputs.removeFirst()
+                val buffer = checkNotNull(encoder.getOutputBuffer(index))
+                val data = ByteArray(buffer.remaining()).also { buffer.get(it) }
+                val qp =
+                    encoder
+                        .getOutputFormat(index)
+                        .getNumber(MediaFormat.KEY_VIDEO_QP_AVERAGE)
+                        ?.toInt()
+                encoder.releaseOutputBuffer(index, false)
+                if (isConfig) {
+                    send(MediaMessageType.CODEC_CONFIG, data)
+                    continue
+                }
+                if (isFrame) {
+                    unacked++
                     if (!send(MediaMessageType.DATA, mediaData(info.presentationTimeUs, data))) {
                         return
                     }
                     hasSentFrame = true
                     sentActions.onFrameSent(info.presentationTimeUs)
-                    compositor.onFrameSent(info.presentationTimeUs, qp, isKeyFrame)
                 }
-                else -> compositor.onFrameSent(info.presentationTimeUs, qp, isKeyFrame = false)
+                val isKeyFrame = isFrame && info.flags and MediaCodec.BUFFER_FLAG_KEY_FRAME != 0
+                compositor?.onFrameSent(info.presentationTimeUs, qp, isKeyFrame)
             }
         }
     }
 
-    private fun takePermit(): Boolean = lock.withLock {
-        while (unacked >= maxUnacked && !isClosed) permitFreed.await()
-        if (isClosed) return false
-        unacked++
-        true
+    private inline fun guarded(block: () -> Unit) {
+        try {
+            block()
+        } catch (e: Exception) {
+            fail(e)
+        }
+    }
+
+    private fun fail(cause: Exception) {
+        release()
+        onFailed(this, cause)
+    }
+
+    private fun release() {
+        sentActions.close()
+        val encoder = mediaCodec ?: return
+        mediaCodec = null
+        compositor?.detach()
+        encoder.release()
+        input?.release()
+        Log.i(TAG, "Released the encoder of session $session on channel $channel")
     }
 }
