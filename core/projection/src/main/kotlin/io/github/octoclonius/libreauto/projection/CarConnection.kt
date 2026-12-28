@@ -38,6 +38,7 @@ import java.net.ProtocolException
 import javax.net.ssl.SSLException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -102,7 +103,7 @@ internal constructor(
             Log.w(TAG, "Connection to the car failed", e)
             return true
         } finally {
-            session?.close()
+            withContext(NonCancellable) { session?.close() }
             _state.update {
                 if (it is CarConnectionState.Connected) CarConnectionState.Disconnected
                 else CarConnectionState.Failed
