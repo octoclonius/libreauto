@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
 
 internal class VideoStream(
     private val channel: Int,
-    @Volatile private var layout: CarLayout,
+    private var layout: CarLayout,
     private val configIndex: Int,
     private val codec: VideoCodec,
     private val decoderDepth: Int,
@@ -51,7 +51,7 @@ internal class VideoStream(
         val started =
             VideoEncoder(
                 channel,
-                { layout },
+                layout,
                 codec,
                 maxUnacked,
                 bitRate(layout.format),

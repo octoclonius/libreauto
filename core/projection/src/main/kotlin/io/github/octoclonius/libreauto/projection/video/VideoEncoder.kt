@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit
 
 internal class VideoEncoder(
     private val channel: Int,
-    private val layout: () -> CarLayout,
+    private val layout: CarLayout,
     private val codec: VideoCodec,
     private val maxUnacked: Int,
     private val bitRate: Int,
@@ -63,10 +63,10 @@ internal class VideoEncoder(
 
     fun start(compositor: VideoCompositor) {
         guarded {
-            val configured = layout().format
-            val width = configured.frameWidth
-            val height = configured.frameHeight
-            val framesPerSecond = configured.framesPerSecond
+            val format = layout.format
+            val width = format.frameWidth
+            val height = format.frameHeight
+            val framesPerSecond = format.framesPerSecond
             val encoderFormat =
                 EncoderSettings.format(VideoMode(codec, width, height, framesPerSecond), bitRate)
             val name =
@@ -81,8 +81,6 @@ internal class VideoEncoder(
             val surface = encoder.createInputSurface()
             input = surface
             encoder.start()
-            val layout = layout()
-            val format = layout.format
             Log.i(
                 TAG,
                 "Encoding session $session on channel $channel in $codec: ${width}x$height at $framesPerSecond fps and " +
