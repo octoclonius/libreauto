@@ -3,10 +3,10 @@ package io.github.octoclonius.libreauto.projection.display
 import io.github.octoclonius.libreauto.car.api.CarGeometry
 import io.github.octoclonius.libreauto.car.api.ScreenInsets
 import io.github.octoclonius.libreauto.car.api.ScreenRect
-import io.github.octoclonius.libreauto.projection.closeAll
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
 import io.github.octoclonius.libreauto.projection.video.VideoCompositor
+import io.github.octoclonius.libreauto.teardown.closeAll
 
 internal class MainScreen(
     private val displays: CarDisplays,

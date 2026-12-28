@@ -61,6 +61,7 @@ include(
     ":shared:car-designsystem",
     ":shared:datastore",
     ":shared:phone-designsystem",
+    ":shared:teardown",
     ":shared:telecom",
     ":shared:triggers",
 )

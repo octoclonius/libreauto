@@ -10,7 +10,6 @@ import io.github.octoclonius.libreauto.projection.calls.PhoneCalls
 import io.github.octoclonius.libreauto.projection.channel.CarChannel
 import io.github.octoclonius.libreauto.projection.channel.CarLink
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
-import io.github.octoclonius.libreauto.projection.closeAll
 import io.github.octoclonius.libreauto.projection.media.MediaResumption
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
@@ -20,6 +19,7 @@ import io.github.octoclonius.libreauto.protocol.control.audioFocusRequest
 import io.github.octoclonius.libreauto.protocol.control.parseAudioFocusNotification
 import io.github.octoclonius.libreauto.protocol.media.AudioSink
 import io.github.octoclonius.libreauto.protocol.media.AudioSource
+import io.github.octoclonius.libreauto.teardown.closeAll
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancelAndJoin

@@ -1,6 +1,6 @@
-package io.github.octoclonius.libreauto.privileged
+package io.github.octoclonius.libreauto.teardown
 
-internal fun Throwable.containedFailure(): Throwable =
+fun Throwable.containedFailure(): Throwable =
     when (this) {
         is Exception,
         is LinkageError -> this

@@ -10,5 +10,6 @@ android {
 dependencies {
     api(project(":core:privileged-api"))
     implementation(project(":api:car-api"))
+    implementation(project(":shared:teardown"))
     implementation(libs.porter.protocol)
 }

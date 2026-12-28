@@ -49,6 +49,7 @@ import io.github.octoclonius.libreauto.protocol.media.preferredVideoCodec
 import io.github.octoclonius.libreauto.protocol.media.videoSink
 import io.github.octoclonius.libreauto.protocol.phone.phoneStatusChannel
 import io.github.octoclonius.libreauto.protocol.playback.mediaPlaybackStatusChannel
+import io.github.octoclonius.libreauto.teardown.closeAll
 import java.io.IOException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope

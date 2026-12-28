@@ -3,6 +3,7 @@ package io.github.octoclonius.libreauto.privileged
 import android.os.Binder
 import android.os.RemoteException
 import android.util.Log
+import io.github.octoclonius.libreauto.teardown.containedFailure
 
 internal fun <T> checkedCall(tag: String, action: String, refusal: String?, call: () -> T): T? {
     if (refusal != null) {
