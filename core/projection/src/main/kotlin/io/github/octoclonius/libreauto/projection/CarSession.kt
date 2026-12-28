@@ -48,7 +48,6 @@ import io.github.octoclonius.libreauto.protocol.media.preferredVideoCodec
 import io.github.octoclonius.libreauto.protocol.media.videoSink
 import io.github.octoclonius.libreauto.protocol.phone.phoneStatusChannel
 import io.github.octoclonius.libreauto.protocol.playback.mediaPlaybackStatusChannel
-import java.io.Closeable
 import java.io.IOException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -56,7 +55,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 
 internal class CarSession(
     private val context: Context,
@@ -71,7 +70,7 @@ internal class CarSession(
     savedTasks: SavedTasksRepository,
     private val mediaResumption: MediaResumption,
     private val dispatcher: CoroutineDispatcher,
-) : Closeable {
+) {
 
     companion object {
         private const val TAG = "CarSession"
@@ -122,21 +121,17 @@ internal class CarSession(
         messages.trySend(message)
     }
 
-    override fun close() {
-        closeAll(TAG) {
-            step("Closing the channels") { runBlocking(dispatcher) { closeChannels() } }
-            step("Ending the car system UI's session") { systemUi.close() }
-            step("Disconnecting the car launcher") { launcherConnection.close() }
-            step("Canceling the session's work") { scope.cancel() }
-        }
-    }
-
-    private suspend fun closeChannels() {
-        closeAll(TAG) {
-            step("Moving the car's tasks to the phone") { tasks.moveToPhone() }
-            step("Closing the car audio") { audio?.close() }
-            for (channel in channels.values) {
-                step("Closing the channel ${channel.channel}") { channel.close() }
+    suspend fun close() {
+        withContext(dispatcher) {
+            closeAll(TAG) {
+                step("Moving the car's tasks to the phone") { tasks.moveToPhone() }
+                step("Closing the car audio") { audio?.close() }
+                for (channel in channels.values) {
+                    step("Closing the channel ${channel.channel}") { channel.close() }
+                }
+                step("Ending the car system UI's session") { systemUi.close() }
+                step("Disconnecting the car launcher") { launcherConnection.close() }
+                step("Canceling the session's work") { scope.cancel() }
             }
         }
     }
