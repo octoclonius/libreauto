@@ -1,7 +1,6 @@
 package io.github.octoclonius.libreauto.systemui
 
 import android.content.Context
-import io.github.octoclonius.libreauto.car.api.CarStatusBar
 import io.github.octoclonius.libreauto.car.component.CarSystemUiSession
 import io.github.octoclonius.libreauto.systemui.calls.CallCardState
 import io.github.octoclonius.libreauto.systemui.calls.CallScreenState
@@ -45,7 +44,6 @@ internal class CarUi(
             .flowOn(Dispatchers.IO)
             .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
-    val statusBar: CarStatusBar = session.statusBar
     val layout: StateFlow<SystemUiLayout?> =
         screen
             .map { shown -> shown?.let { systemUiLayout(it.geometry, it.apps) } }
@@ -62,6 +60,7 @@ internal class CarUi(
             container.railOrderRepository,
             calls.calls,
             callScreen.shown,
+            session.statusBar,
         )
     val quickSettings =
         QuickSettingsState(scope, session, container.phoneSettingsRepository, isOnScreen)

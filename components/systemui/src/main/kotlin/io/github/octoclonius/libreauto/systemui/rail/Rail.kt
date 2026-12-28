@@ -46,7 +46,6 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -57,7 +56,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.octoclonius.libreauto.car.api.CarStatusBar
 import io.github.octoclonius.libreauto.car.designsystem.component.AppIcon
 import io.github.octoclonius.libreauto.car.designsystem.component.CloseIcon
 import io.github.octoclonius.libreauto.car.designsystem.layout.fittingCount
@@ -113,25 +111,11 @@ private val CELLULAR_ICONS =
 internal fun Rail(
     state: RailState,
     layout: SystemUiLayout,
-    carStatusBar: CarStatusBar,
     actions: RailActions,
     modifier: Modifier = Modifier,
 ) {
     val uiState by state.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-    val clock by remember(context) { phoneClock(context) }.collectAsStateWithLifecycle(null)
-    val battery by remember(context) { phoneBattery(context) }.collectAsStateWithLifecycle(null)
-    val connectivity by
-        remember(context) { phoneConnectivity(context) }
-            .collectAsStateWithLifecycle(Connectivity(wifiLevel = null, cellular = null))
-    val status =
-        RailStatus(
-            clock = clock,
-            wifiLevel = connectivity.wifiLevel,
-            cellular = connectivity.cellular.takeUnless { carStatusBar.isPhoneSignalShown },
-            battery = battery.takeUnless { carStatusBar.isBatteryShown },
-            isCallUnderWay = uiState.isCallUnderWay,
-        )
+    val status by state.status.collectAsStateWithLifecycle()
     var railCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var closeBounds by remember { mutableStateOf<Rect?>(null) }
     val isClosing by rememberUpdatedState(uiState.closingTaskId != null)
@@ -182,14 +166,6 @@ internal fun Rail(
         }
     }
 }
-
-private data class RailStatus(
-    val clock: String?,
-    val wifiLevel: Int?,
-    val cellular: Cellular?,
-    val battery: BatteryState?,
-    val isCallUnderWay: Boolean,
-)
 
 @Composable
 private fun SideRail(

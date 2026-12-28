@@ -1,6 +1,7 @@
 package io.github.octoclonius.libreauto.systemui.rail
 
 import android.content.Context
+import io.github.octoclonius.libreauto.car.api.CarStatusBar
 import io.github.octoclonius.libreauto.car.api.CarTask
 import io.github.octoclonius.libreauto.systemui.CarTasksState
 import io.github.octoclonius.libreauto.systemui.calls.CallScreenEntry
@@ -23,6 +24,13 @@ internal data class RailUiState(
     val apps: List<RailApp> = emptyList(),
     val closingTaskId: Int? = null,
     val isAppInFront: Boolean = false,
+)
+
+internal data class RailStatus(
+    val clock: String? = null,
+    val wifiLevel: Int? = null,
+    val cellular: Cellular? = null,
+    val battery: BatteryState? = null,
     val isCallUnderWay: Boolean = false,
 )
 
@@ -34,6 +42,7 @@ internal class RailState(
     private val railOrder: RailOrderRepository,
     calls: StateFlow<List<PhoneCall>>,
     callScreen: StateFlow<CallScreenEntry?>,
+    carStatusBar: CarStatusBar,
 ) {
 
     private val shownCount = MutableStateFlow(MAX_RAIL_APPS)
@@ -51,10 +60,26 @@ internal class RailState(
                 },
                 closingTaskId,
                 combine(tasks, callScreen) { state, shown -> state.isAppInFront || shown != null },
-                calls.map(::isCallUnderWay),
                 ::RailUiState,
             )
             .stateIn(scope, SharingStarted.Eagerly, RailUiState())
+
+    val status: StateFlow<RailStatus> =
+        combine(
+                phoneClock(context),
+                phoneConnectivity(context),
+                phoneBattery(context),
+                calls.map(::isCallUnderWay),
+            ) { clock, connectivity, battery, isCallUnderWay ->
+                RailStatus(
+                    clock,
+                    connectivity.wifiLevel,
+                    connectivity.cellular.takeUnless { carStatusBar.isPhoneSignalShown },
+                    battery.takeUnless { carStatusBar.isBatteryShown },
+                    isCallUnderWay,
+                )
+            }
+            .stateIn(scope, SharingStarted.Eagerly, RailStatus())
 
     init {
         scope.launch { tasks.collect(::onTasks) }
