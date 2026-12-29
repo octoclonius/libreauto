@@ -12,8 +12,8 @@ import io.github.octoclonius.libreauto.car.api.width
 import io.github.octoclonius.libreauto.projection.call
 import io.github.octoclonius.libreauto.projection.display.CarDisplays
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
+import java.io.Closeable
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
@@ -31,14 +31,15 @@ internal class CarSystemUiConnection(
         context,
         "car system UI",
         systemUi,
-    ) {
+    ),
+    Closeable {
 
     companion object {
         private const val TAG = "CarSystemUiConnection"
     }
 
     fun start(scope: CoroutineScope) {
-        scope.launch(Dispatchers.Main.immediate) { bind() }
+        scope.launch { stayBound() }
         scope.launch {
             displays.systemUi.providedInsets.filterNotNull().collect { onInsetsProvided() }
         }
@@ -81,7 +82,6 @@ internal class CarSystemUiConnection(
 
     override fun close() {
         session.close()
-        super.close()
     }
 
     override fun asInterface(binder: IBinder): ICarSystemUiService =

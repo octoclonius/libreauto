@@ -4,31 +4,30 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
-import android.os.Handler
 import android.os.IBinder
 import android.os.IInterface
-import android.os.Looper
 import android.util.Log
 import io.github.octoclonius.libreauto.projection.call
 import io.github.octoclonius.libreauto.projection.trust.isSignedWith
-import java.io.Closeable
+import io.github.octoclonius.libreauto.triggers.packageTriggers
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.withContext
 
 internal abstract class CarComponentConnection<S : IInterface>(
     private val context: Context,
     private val role: String,
     private val component: CarComponent,
-) : Closeable {
+) {
 
     companion object {
         private const val TAG = "CarComponentConnection"
     }
 
     protected val peer = "The $role"
-    private val main = Handler(Looper.getMainLooper())
     private val _started = MutableStateFlow<S?>(null)
     protected val started: StateFlow<S?> = _started.asStateFlow()
     private var isRegistered = false
@@ -59,8 +58,7 @@ internal abstract class CarComponentConnection<S : IInterface>(
                     TAG,
                     "The binding to the $role ${name.flattenToShortString()} died; binding again",
                 )
-                unbind()
-                bind()
+                rebind()
             }
 
             override fun onNullBinding(name: ComponentName) {
@@ -80,22 +78,32 @@ internal abstract class CarComponentConnection<S : IInterface>(
         started.collectLatest { if (it != null) block(it) }
     }
 
-    protected fun bind() {
-        isRegistered = true
-        val isBound =
-            context.bindService(
-                Intent().setComponent(component.service),
-                connection,
-                Context.BIND_AUTO_CREATE,
-            )
-        if (!isBound) Log.w(TAG, "Couldn't bind the $role ${component.service}")
+    protected suspend fun stayBound() {
+        withContext(Dispatchers.Main.immediate) {
+            try {
+                packageTriggers(context).collect { if (started.value == null) rebind() }
+            } finally {
+                started.value?.call(peer, "end its session") { endSession(it) }
+                unbind()
+            }
+        }
     }
 
-    override fun close() {
-        main.post {
-            started.value?.call(peer, "end its session") { endSession(it) }
-            unbind()
-        }
+    private fun rebind() {
+        unbind()
+        isRegistered = true
+        val isBound =
+            try {
+                context.bindService(
+                    Intent().setComponent(component.service),
+                    connection,
+                    Context.BIND_AUTO_CREATE,
+                )
+            } catch (e: SecurityException) {
+                Log.w(TAG, "LibreAuto may not bind the $role", e)
+                false
+            }
+        if (!isBound) Log.w(TAG, "Couldn't bind the $role ${component.service}")
     }
 
     private fun stop() {
