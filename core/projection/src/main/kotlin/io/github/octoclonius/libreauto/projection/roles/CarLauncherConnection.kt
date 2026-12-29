@@ -22,8 +22,8 @@ internal class CarLauncherConnection(
     ) {
 
     fun start(scope: CoroutineScope) {
+        scope.launch { stayBound() }
         scope.launch(Dispatchers.Main.immediate) {
-            bind()
             whileStarted { service ->
                 carDensity.filterNotNull().collect { densityDpi ->
                     service.call(peer, "take the car density") {

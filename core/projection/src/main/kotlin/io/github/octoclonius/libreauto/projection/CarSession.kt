@@ -131,8 +131,7 @@ internal class CarSession(
                 for (channel in channels.values) {
                     step("Closing the channel ${channel.channel}") { channel.close() }
                 }
-                step("Ending the car system UI's session") { systemUi.close() }
-                step("Disconnecting the car launcher") { launcherConnection.close() }
+                step("Refusing the car system UI's calls") { systemUi.close() }
                 step("Canceling the session's work") { scope.cancel() }
             }
         }
