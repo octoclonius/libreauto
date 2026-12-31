@@ -14,11 +14,9 @@ private const val VECTOR_DRAWABLE_MAX_SIZE = 2048
 private const val ADAPTIVE_ICON_LAYER_DP = 108
 private const val ICON_DP = 48
 
-internal class LargeIcon(val bitmap: Bitmap, val changingConfigurations: Int)
-
-internal fun drawLarge(load: (density: Int) -> Drawable): LargeIcon {
+internal fun drawLarge(load: (density: Int) -> Drawable): Bitmap {
     val normal = load(DisplayMetrics.DENSITY_XXXHIGH)
-    val normalSide = normal.layerSide()
+    val normalSide = normal.layerSide(DisplayMetrics.DENSITY_XXXHIGH)
     normal.setLayerSide(normalSide)
     val sharpestSide =
         normal
@@ -33,18 +31,21 @@ internal fun drawLarge(load: (density: Int) -> Drawable): LargeIcon {
     val large = load(DisplayMetrics.DENSITY_XXXHIGH * side / normalSide).mutate()
     large.bitmaps().forEach { it.isFilterBitmap = isTooSharp }
     large.setLayerSide(side)
-    val picture =
-        Bitmap.createBitmap(
-            large.bounds.width(),
-            large.bounds.height(),
-            Bitmap.Config.ARGB_8888,
-        )
-    large.draw(Canvas(picture))
-    return LargeIcon(picture, large.changingConfigurations)
+    return large.toPicture()
 }
 
-private fun Drawable.layerSide(): Int {
-    val scale = DisplayMetrics.DENSITY_XXXHIGH / DisplayMetrics.DENSITY_DEFAULT
+internal fun drawSmall(small: Drawable): Bitmap {
+    small.setLayerSide(small.layerSide(DisplayMetrics.DENSITY_DEFAULT))
+    return small.toPicture()
+}
+
+private fun Drawable.toPicture(): Bitmap =
+    Bitmap.createBitmap(bounds.width(), bounds.height(), Bitmap.Config.ARGB_8888).also {
+        draw(Canvas(it))
+    }
+
+private fun Drawable.layerSide(density: Int): Int {
+    val scale = density / DisplayMetrics.DENSITY_DEFAULT
     return when {
         this is AdaptiveIconDrawable -> ADAPTIVE_ICON_LAYER_DP * scale
         intrinsicWidth > 0 -> intrinsicWidth

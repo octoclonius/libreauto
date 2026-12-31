@@ -1,6 +1,7 @@
 package io.github.octoclonius.libreauto.car.designsystem.icon
 
 import android.content.Context
+import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.util.DisplayMetrics
 import androidx.annotation.WorkerThread
@@ -13,7 +14,10 @@ import androidx.compose.ui.unit.Dp
 
 @Stable
 class CarIcon
-internal constructor(private val context: Context, private val drawLarge: () -> LargeIcon) {
+internal constructor(
+    private val context: Context,
+    private val open: (Configuration) -> IconSource,
+) {
 
     private val pictures = mutableStateMapOf<Int, ImageBitmap>()
     private var configuration = Configuration()
@@ -36,13 +40,24 @@ internal constructor(private val context: Context, private val drawLarge: () -> 
                 densityDpi = Configuration.DENSITY_DPI_UNDEFINED
             }
         val isOutdated =
-            Configuration.needNewResources(configuration.diff(current), changingConfigurations)
+            Configuration.needNewResources(
+                configuration.diff(current),
+                changingConfigurations or ActivityInfo.CONFIG_UI_MODE,
+            )
         val needed = if (isOutdated) pictures.keys + sizes else sizes - pictures.keys
         if (needed.isEmpty()) return
-        val large = drawLarge()
+        val source = open(current)
+        val look = source.look()
         configuration = current
-        changingConfigurations = large.changingConfigurations
-        needed.forEach { pictures[it] = large.bitmap.shrinkTo(it).asImageBitmap() }
-        large.bitmap.recycle()
+        changingConfigurations = source.changingConfigurations
+        val large = lazy { source.large() }
+        needed.forEach { size ->
+            val saved = SavedIcon(context, look, size)
+            val known = saved.read()
+            val icon = known ?: large.value.shrinkTo(size)
+            pictures[size] = icon.asImageBitmap()
+            if (known == null) saved.write(icon)
+        }
+        if (large.isInitialized()) large.value.recycle()
     }
 }
