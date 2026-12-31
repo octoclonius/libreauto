@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.octoclonius.libreauto.phone.certificate.CertificateState
+import io.github.octoclonius.libreauto.phone.connection.CarUiState
 import io.github.octoclonius.libreauto.phone.trust.PackagePicker
 import io.github.octoclonius.libreauto.phone.trust.PackagePickerState
 import io.github.octoclonius.libreauto.projection.CarConnectionState
@@ -14,6 +15,8 @@ import io.github.octoclonius.libreauto.projection.certificate.CertificateReposit
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceState
 import io.github.octoclonius.libreauto.projection.projectionContainer
+import io.github.octoclonius.libreauto.projection.roles.CarLauncherRepository
+import io.github.octoclonius.libreauto.projection.roles.CarSystemUiRepository
 import io.github.octoclonius.libreauto.projection.trust.PackageChoice
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,11 +24,12 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 internal data class MainUiState(
-    val car: CarConnectionState = CarConnectionState.Disconnected,
+    val car: CarUiState = CarUiState(),
     val privilegedService: PrivilegedServiceState = PrivilegedServiceState.Stopped,
     val certificate: CertificateState = CertificateState.Loading,
     val certificatePicker: PackagePicker? = null,
@@ -34,6 +38,8 @@ internal data class MainUiState(
 
 internal class MainViewModel(
     private val certificates: CertificateRepository,
+    launchers: CarLauncherRepository,
+    systemUis: CarSystemUiRepository,
     carConnectionState: StateFlow<CarConnectionState>,
     private val privilegedService: PrivilegedServiceConnection,
 ) : ViewModel() {
@@ -41,11 +47,13 @@ internal class MainViewModel(
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                val application = checkNotNull(this[APPLICATION_KEY])
+                val container = checkNotNull(this[APPLICATION_KEY]).projectionContainer
                 MainViewModel(
-                    application.projectionContainer.certificateRepository,
-                    application.projectionContainer.carConnection.state,
-                    application.projectionContainer.privilegedServiceConnection,
+                    container.certificateRepository,
+                    container.carLauncherRepository,
+                    container.carSystemUiRepository,
+                    container.carConnection.state,
+                    container.privilegedServiceConnection,
                 )
             }
         }
@@ -60,10 +68,15 @@ internal class MainViewModel(
             checkCertificate()
         }
     private val isRefreshing = MutableStateFlow(false)
+    private val components =
+        combine(launchers.holder, systemUis.holder) { launcher, systemUi ->
+                listOfNotNull(launcher, systemUi)
+            }
+            .onStart { emit(emptyList()) }
 
     val uiState: StateFlow<MainUiState> =
         combine(
-                carConnectionState,
+                combine(carConnectionState, components, ::CarUiState),
                 privilegedService.state,
                 certificate,
                 certificatePicker.picker,

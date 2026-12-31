@@ -27,7 +27,9 @@ internal fun CarComponentRow(title: String, warning: String, component: CarCompo
         title = title,
         status =
             if (loaded == null) stringResource(R.string.car_component_loading)
-            else loaded.holder?.name ?: stringResource(R.string.car_component_not_selected),
+            else
+                loaded.holder?.let { outdatedMessage(it) ?: it.name }
+                    ?: stringResource(R.string.car_component_not_selected),
         onClick = component.picker::open,
         enabled = loaded != null && loaded.picker == null,
         trailingContent =

@@ -3,9 +3,12 @@ package io.github.octoclonius.libreauto.projection.roles
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.util.Log
+import io.github.octoclonius.libreauto.car.api.LATEST_CAR_API_LEVEL_META_DATA
+import io.github.octoclonius.libreauto.car.api.MIN_CAR_API_LEVEL_META_DATA
 import io.github.octoclonius.libreauto.datastore.jsonDataStore
 import io.github.octoclonius.libreauto.projection.trust.PackageChoice
 import io.github.octoclonius.libreauto.projection.trust.PackageOption
@@ -38,16 +41,30 @@ internal constructor(
     }
 
     data class Holder<out T : CarComponent>(
-        val component: T,
+        val choice: PackageChoice,
         val name: String,
         val settings: ComponentName?,
-    )
+        val state: State<T>,
+    ) {
+        sealed interface State<out T> {
+            data class Usable<out T>(val component: T) : State<T>
+
+            data object ComponentOutdated : State<Nothing>
+
+            data object AppOutdated : State<Nothing>
+        }
+    }
 
     internal class UnusableComponentException(override val message: String) : Exception(message)
 
     protected val packageManager: PackageManager = context.packageManager
     private val dataStore = jsonDataStore(context, name, PackageChoice.serializer().nullable, null)
     private val libreAutoSigner by lazy { packageManager.signer(context.packageName) }
+    private val libreAutoLevels by lazy {
+        carApiLevels(
+            packageManager.getApplicationInfo(context.packageName, PackageManager.GET_META_DATA)
+        )
+    }
 
     val holder: Flow<Holder<T>?> =
         combine(dataStore.data, packageTriggers(context)) { selected, _ ->
@@ -59,7 +76,7 @@ internal constructor(
             .flowOn(Dispatchers.IO)
 
     suspend fun options(): List<PackageOption> {
-        val chosen = holder.first()?.component?.choice?.packageName
+        val chosen = holder.first()?.choice?.packageName
         return withContext(Dispatchers.IO) {
             declaringPackages()
                 .mapNotNull {
@@ -67,8 +84,7 @@ internal constructor(
                 }
                 .mapNotNull(::holderOrNull)
                 .map {
-                    val choice = it.component.choice
-                    PackageOption(it.name, choice, isSelected = choice.packageName == chosen)
+                    PackageOption(it.name, it.choice, isSelected = it.choice.packageName == chosen)
                 }
                 .sortedBy { it.name }
         }
@@ -101,9 +117,10 @@ internal constructor(
         try {
             val service = service(choice)
             Holder(
-                component(choice, service),
+                choice,
                 packageManager.getApplicationLabel(service.applicationInfo).toString(),
                 settings(choice),
+                state(choice, service),
             )
         } catch (e: UnusableComponentException) {
             Log.w(TAG, "Can't use ${choice.packageName} as the $role: ${e.message}")
@@ -128,19 +145,37 @@ internal constructor(
         if (!packageManager.isSignedWith(packageName, choice.signer)) {
             invalid("Not installed, or signed with another key")
         }
-        val service =
-            packageManager
-                .queryIntentServices(
-                    Intent(serviceAction).setPackage(packageName),
-                    PackageManager.GET_META_DATA,
-                )
-                .firstOrNull()
-                ?.serviceInfo ?: invalid("No $serviceAction service")
-        serviceDeclarationError(
-                DeclaredComponent(service.exported, service.permission),
-                bindPermission,
+        return packageManager
+            .queryIntentServices(
+                Intent(serviceAction).setPackage(packageName),
+                PackageManager.GET_META_DATA,
             )
-            ?.let(::invalid)
-        return service
+            .firstOrNull()
+            ?.serviceInfo ?: invalid("No $serviceAction service")
     }
+
+    private fun state(choice: PackageChoice, service: ServiceInfo): Holder.State<T> {
+        val levels = carApiLevels(service.applicationInfo)
+        return when {
+            levels.isTooOldFor(libreAutoLevels) -> Holder.State.ComponentOutdated
+            libreAutoLevels.isTooOldFor(levels) -> Holder.State.AppOutdated
+            else -> {
+                serviceDeclarationError(
+                        DeclaredComponent(service.exported, service.permission),
+                        bindPermission,
+                    )
+                    ?.let(::invalid)
+                Holder.State.Usable(component(choice, service))
+            }
+        }
+    }
+
+    private fun carApiLevels(application: ApplicationInfo): CarApiLevels =
+        CarApiLevels(
+            min = carApiLevel(application, MIN_CAR_API_LEVEL_META_DATA),
+            latest = carApiLevel(application, LATEST_CAR_API_LEVEL_META_DATA),
+        )
+
+    private fun carApiLevel(application: ApplicationInfo, name: String): Int =
+        application.metaData?.getInt(name)?.takeIf { it > 0 } ?: invalid("No $name meta-data")
 }

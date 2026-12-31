@@ -45,7 +45,7 @@ internal fun MainScreen(
             modifier = Modifier.padding(innerPadding),
         ) {
             PageColumn {
-                CarRow(state = uiState.car)
+                CarRow(car = uiState.car)
                 PrivilegedServiceRow(
                     state = uiState.privilegedService,
                     onRequestPermission = onRequestPorterPermission,

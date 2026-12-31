@@ -10,6 +10,7 @@ import io.github.octoclonius.libreauto.projection.channel.CarLink
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
 import io.github.octoclonius.libreauto.projection.channel.logUnhandled
 import io.github.octoclonius.libreauto.projection.media.MediaInitializationException
+import io.github.octoclonius.libreauto.projection.roles.CarComponentRepository.Holder.State.Usable
 import io.github.octoclonius.libreauto.projection.roles.CarComponents
 import io.github.octoclonius.libreauto.projection.roles.CarLauncherRepository
 import io.github.octoclonius.libreauto.projection.roles.CarSystemUiRepository
@@ -69,8 +70,13 @@ internal constructor(
 
     private val components: Flow<CarComponents?> =
         combine(launchers.holder, systemUis.holder) { launcher, systemUi ->
-            if (launcher == null || systemUi == null) null
-            else CarComponents(launcher.component, systemUi.component)
+            val launcherState = launcher?.state
+            val systemUiState = systemUi?.state
+            if (launcherState is Usable && systemUiState is Usable) {
+                CarComponents(launcherState.component, systemUiState.component)
+            } else {
+                null
+            }
         }
 
     internal suspend fun run(transport: CarTransport): Boolean {
@@ -79,7 +85,7 @@ internal constructor(
         try {
             val components = components.first()
             if (components == null) {
-                Log.w(TAG, "No session without a car launcher and a car system UI")
+                Log.w(TAG, "No session without a car launcher and a car system UI that can be used")
                 return false
             }
             withContext(Dispatchers.IO) {

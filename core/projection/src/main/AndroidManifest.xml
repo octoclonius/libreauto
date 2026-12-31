@@ -57,6 +57,10 @@
 
     <application>
 
+        <meta-data
+            android:name="io.github.octoclonius.libreauto.car.api.minCarApiLevel"
+            android:value="1" />
+
         <activity
             android:name=".usb.UsbAccessoryActivity"
             android:excludeFromRecents="true"

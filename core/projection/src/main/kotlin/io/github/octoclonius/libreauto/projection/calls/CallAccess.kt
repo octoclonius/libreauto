@@ -32,7 +32,7 @@ internal class CallAccess(
         externalScope.launch(Dispatchers.IO) {
             privileged.whileRunning("call access changes") { service ->
                 allow(service, appPackage)
-                systemUis.holder.collect { follow(service, it?.component?.service?.packageName) }
+                systemUis.holder.collect { follow(service, it?.choice?.packageName) }
             }
         }
     }

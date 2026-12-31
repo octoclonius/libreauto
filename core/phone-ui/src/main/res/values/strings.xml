@@ -37,6 +37,8 @@
 
     <string name="car_component_loading">Loading…</string>
     <string name="car_component_not_selected">Tap to configure</string>
+    <string name="car_component_outdated">%1$s needs an update for this LibreAuto</string>
+    <string name="car_component_app_outdated">LibreAuto needs an update for this %1$s</string>
     <string name="car_launcher_title">Car launcher</string>
     <string name="car_launcher_warning">The car launcher shows the car\'s home screen and opens apps. Only choose one you trust.</string>
     <string name="car_system_ui_title">Car system UI</string>
