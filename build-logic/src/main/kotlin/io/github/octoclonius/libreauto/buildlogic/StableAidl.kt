@@ -1,5 +1,6 @@
 package io.github.octoclonius.libreauto.buildlogic
 
+import com.android.build.api.dsl.CommonExtension
 import com.android.build.api.variant.AndroidComponentsExtension
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -26,6 +27,9 @@ import org.gradle.process.ExecOperations
 
 internal fun latestAidlApiVersion(names: Collection<String>): Int? =
     names.mapNotNull { it.toIntOrNull() }.maxOrNull()
+
+private fun latestFrozen(frozen: File): File? =
+    latestAidlApiVersion(frozen.list().orEmpty().toList())?.let { File(frozen, "$it") }
 
 abstract class AidlApiTask : DefaultTask() {
     @get:Internal abstract val executable: RegularFileProperty
@@ -58,9 +62,6 @@ abstract class AidlApiTask : DefaultTask() {
         val failure = aidl("--checkapi=compatible", latest.path, current.path) ?: return
         throw GradleException("The AIDL API breaks frozen version ${latest.name}:\n$failure")
     }
-
-    protected fun latestFrozen(frozen: File): File? =
-        latestAidlApiVersion(frozen.list().orEmpty().toList())?.let { File(frozen, "$it") }
 }
 
 @CacheableTask
@@ -138,6 +139,12 @@ abstract class FreezeAidlApi : AidlApiTask() {
 internal fun Project.configureStableAidl() {
     val aidl = extensions.getByType(AndroidComponentsExtension::class.java).sdkComponents.aidl
     val frozen = layout.projectDirectory.dir("aidl_api")
+    latestFrozen(frozen.asFile)?.let {
+        extensions
+            .getByType(CommonExtension::class.java)
+            .defaultConfig
+            .manifestPlaceholders["latestAidlApiVersion"] = it.name
+    }
     fun AidlApiTask.useSdkAidl() {
         executable.set(aidl.flatMap { it.executable })
         framework.set(aidl.flatMap { it.framework })

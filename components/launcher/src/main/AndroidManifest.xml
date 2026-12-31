@@ -16,6 +16,10 @@
         android:label="@string/app_name"
         android:supportsRtl="true">
 
+        <meta-data
+            android:name="io.github.octoclonius.libreauto.car.api.minCarApiLevel"
+            android:value="1" />
+
         <activity
             android:name=".CarHomeActivity"
             android:exported="true"
