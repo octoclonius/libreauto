@@ -22,9 +22,6 @@
     <string name="certificate_provider_loading">Loading…</string>
     <string name="certificate_provider_not_selected">Tap to configure</string>
     <string name="certificate_pending">Pending…</string>
-    <string name="certificate_error_not_a_provider">Error: Doesn\'t provide a certificate</string>
-    <string name="certificate_error_signed_with_another_key">Error: Signed with another key</string>
-    <string name="certificate_error_unprotected">Error: Doesn\'t protect its private key</string>
     <string name="certificate_error_unreachable">Error: Can\'t be reached</string>
     <string name="certificate_error_timed_out">Error: Timed out</string>
     <string name="certificate_error_no_answer">Error: Answered nothing</string>
@@ -45,7 +42,6 @@
     <string name="car_system_ui_title">Car system UI</string>
     <string name="car_system_ui_warning">The car system UI handles phone settings, notifications, calls, and more. Only choose one you trust.</string>
 
-    <string name="package_picker_none">None</string>
     <string name="package_picker_empty">No compatible app installed</string>
 
     <string name="settings_title">Settings</string>

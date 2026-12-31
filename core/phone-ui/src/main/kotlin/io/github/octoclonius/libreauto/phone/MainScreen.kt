@@ -22,7 +22,7 @@ internal fun MainScreen(
     uiState: MainUiState,
     onRefresh: () -> Unit,
     onOpenCertificatePicker: () -> Unit,
-    onChooseCertificateProvider: (PackageChoice?) -> Unit,
+    onChooseCertificateProvider: (PackageChoice) -> Unit,
     onCloseCertificatePicker: () -> Unit,
     onRequestPorterPermission: () -> Unit,
     onSettingsClick: () -> Unit,

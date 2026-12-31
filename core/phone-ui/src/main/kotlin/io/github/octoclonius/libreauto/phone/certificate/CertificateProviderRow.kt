@@ -28,7 +28,7 @@ internal fun CertificateProviderRow(
     certificate: CertificateUiState,
     picker: PackagePicker?,
     onClick: () -> Unit,
-    onChoose: (PackageChoice?) -> Unit,
+    onChoose: (PackageChoice) -> Unit,
     onDismissPicker: () -> Unit,
 ) {
     val resources = LocalResources.current
@@ -44,12 +44,6 @@ internal fun CertificateProviderRow(
                 is CertificateState.Success -> validity(resources, state, Instant.now(), is24Hour)
                 is CertificateState.Error ->
                     when (val error = state.error) {
-                        CertificateError.NotAProvider ->
-                            stringResource(R.string.certificate_error_not_a_provider)
-                        CertificateError.SignedWithAnotherKey ->
-                            stringResource(R.string.certificate_error_signed_with_another_key)
-                        CertificateError.Unprotected ->
-                            stringResource(R.string.certificate_error_unprotected)
                         CertificateError.Unreachable ->
                             stringResource(R.string.certificate_error_unreachable)
                         CertificateError.TimedOut ->
@@ -77,8 +71,6 @@ internal fun CertificateProviderRow(
             picker = it,
             onChoose = onChoose,
             onDismiss = onDismissPicker,
-            onChooseNone = { onChoose(null) },
-            isNoneSelected = certificate.state == CertificateState.NotSelected,
         )
     }
 }

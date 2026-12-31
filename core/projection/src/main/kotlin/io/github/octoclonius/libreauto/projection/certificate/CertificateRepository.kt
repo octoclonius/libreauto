@@ -1,6 +1,5 @@
 package io.github.octoclonius.libreauto.projection.certificate
 
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ProviderInfo
@@ -11,14 +10,10 @@ import io.github.octoclonius.libreauto.car.api.CertificateContract.KEY_PRIVATE_K
 import io.github.octoclonius.libreauto.car.api.CertificateContract.METHOD_GET_CERTIFICATE
 import io.github.octoclonius.libreauto.car.api.CertificateContract.PROVIDER_INTERFACE
 import io.github.octoclonius.libreauto.car.api.GET_CERTIFICATE
-import io.github.octoclonius.libreauto.datastore.jsonDataStore
 import io.github.octoclonius.libreauto.projection.describe
+import io.github.octoclonius.libreauto.projection.roles.RoleRepository
 import io.github.octoclonius.libreauto.projection.trust.PackageChoice
-import io.github.octoclonius.libreauto.projection.trust.PackageOption
-import io.github.octoclonius.libreauto.projection.trust.isSignedWith
-import io.github.octoclonius.libreauto.projection.trust.packageOptions
 import io.github.octoclonius.libreauto.projection.trust.settingsActivity
-import io.github.octoclonius.libreauto.triggers.packageTriggers
 import java.security.PrivateKey
 import java.security.cert.X509Certificate
 import java.util.concurrent.ExecutionException
@@ -27,24 +22,18 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.builtins.nullable
 
-class CertificateRepository(
-    private val context: Context,
-    private val externalScope: CoroutineScope,
-) {
+class CertificateRepository(private val context: Context, externalScope: CoroutineScope) :
+    RoleRepository<CertificateProvider>(
+        context,
+        name = "certificate_provider",
+        role = "certificate provider",
+        externalScope,
+    ) {
 
     companion object {
         private const val CALL_TIMEOUT_MILLIS = 5_000L
-
-        private const val NAME = "certificate_provider"
     }
 
     sealed interface FetchResult {
@@ -55,52 +44,38 @@ class CertificateRepository(
 
     private class UnavailableException(val error: CertificateError) : Exception()
 
-    private val packageManager = context.packageManager
-    private val dataStore = jsonDataStore(context, NAME, PackageChoice.serializer().nullable, null)
-
-    val choice: Flow<PackageChoice?> = dataStore.data
-
-    val settings: Flow<ComponentName?> =
-        combine(choice, packageTriggers(context)) { choice, _ ->
-                choice
-                    ?.takeIf { packageManager.isSignedWith(it.packageName, it.signer) }
-                    ?.let { packageManager.settingsActivity(it.packageName) }
-            }
-            .distinctUntilChanged()
-            .flowOn(Dispatchers.IO)
-
-    suspend fun options(): List<PackageOption> {
-        val chosen = choice.first()
-        return withContext(Dispatchers.IO) {
-            packageManager.packageOptions(
-                providers(packageName = null).filter { it.isProtected }.map { it.applicationInfo },
-                chosen,
-            )
-        }
-    }
-
-    suspend fun select(choice: PackageChoice?) {
-        externalScope.launch { dataStore.updateData { choice } }.join()
-    }
-
-    suspend fun fetch(choice: PackageChoice): FetchResult =
+    suspend fun fetch(provider: CertificateProvider): FetchResult =
         withContext(Dispatchers.IO) {
             try {
-                request(choice)
+                request(provider)
             } catch (e: UnavailableException) {
                 FetchResult.Error(e.error)
             }
         }
 
-    private fun request(choice: PackageChoice): FetchResult {
-        val packageName = choice.packageName
+    override fun declaringPackages(): List<String> =
+        providers(packageName = null).map { it.packageName }.distinct()
+
+    override fun holderFor(choice: PackageChoice): CertificateProvider {
         val provider =
-            providers(packageName).firstOrNull() ?: unavailable(CertificateError.NotAProvider)
-        if (!packageManager.isSignedWith(packageName, choice.signer)) {
-            unavailable(CertificateError.SignedWithAnotherKey)
+            providers(choice.packageName).firstOrNull()
+                ?: invalid("No $PROVIDER_INTERFACE content provider")
+        if (
+            provider.readPermission != GET_CERTIFICATE ||
+                provider.writePermission != GET_CERTIFICATE
+        ) {
+            invalid("Its content provider doesn't require $GET_CERTIFICATE")
         }
-        if (!provider.isProtected) unavailable(CertificateError.Unprotected)
-        val reply = call(provider.authority.substringBefore(';'))
+        return CertificateProvider(
+            choice,
+            packageManager.getApplicationLabel(provider.applicationInfo).toString(),
+            packageManager.settingsActivity(choice.packageName),
+            provider.authority.substringBefore(';'),
+        )
+    }
+
+    private fun request(provider: CertificateProvider): FetchResult {
+        val reply = call(provider.authority)
         val (error, certBytes, keyBytes) =
             try {
                 Triple(
@@ -140,9 +115,6 @@ class CertificateRepository(
         packageManager
             .queryIntentContentProviders(Intent(PROVIDER_INTERFACE).setPackage(packageName), 0)
             .map { it.providerInfo }
-
-    private val ProviderInfo.isProtected: Boolean
-        get() = readPermission == GET_CERTIFICATE && writePermission == GET_CERTIFICATE
 
     private fun unavailable(error: CertificateError): Nothing = throw UnavailableException(error)
 }
