@@ -5,8 +5,6 @@ import android.graphics.BlendModeColorFilter
 import android.graphics.drawable.Drawable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,8 +22,8 @@ import io.github.octoclonius.libreauto.systemui.card.IconCircle
 import io.github.octoclonius.libreauto.systemui.card.SystemUiCard
 
 private val ICON_CIRCLE_SIZE = 40.dp
-private val ICON_CIRCLE_PADDING = 8.dp
-private val SMALL_ICON_PADDING = CARD_IMAGE_SIZE * (ICON_CIRCLE_PADDING / ICON_CIRCLE_SIZE)
+private val SMALL_ICON_SIZE = 24.dp
+internal val SMALL_ICON_SCALE = CARD_IMAGE_SIZE / ICON_CIRCLE_SIZE
 
 @Composable
 internal fun NotificationCard(
@@ -64,7 +62,7 @@ private fun NotificationImage(item: NotificationUiState) {
 private fun SmallIcon(icon: Drawable) {
     val tint = MaterialTheme.colorScheme.onSecondaryContainer.toArgb()
     Spacer(
-        Modifier.fillMaxSize().padding(SMALL_ICON_PADDING).drawBehind {
+        Modifier.size(SMALL_ICON_SIZE * SMALL_ICON_SCALE).drawBehind {
             drawIntoCanvas { canvas ->
                 icon.setBounds(0, 0, size.width.toInt(), size.height.toInt())
                 icon.colorFilter = BlendModeColorFilter(tint, BlendMode.SRC_IN)

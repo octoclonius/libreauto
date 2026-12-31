@@ -3,21 +3,23 @@ package io.github.octoclonius.libreauto.systemui.calls
 import android.content.Context
 import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
-import android.graphics.ImageDecoder
+import android.graphics.Bitmap
 import android.net.Uri
-import android.util.DisplayMetrics
 import android.util.Log
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.unit.Dp
 import io.github.octoclonius.libreauto.car.designsystem.icon.CarIcon
 import io.github.octoclonius.libreauto.car.designsystem.icon.badgedCarIcon
-import java.io.IOException
-import kotlin.math.roundToInt
+import io.github.octoclonius.libreauto.car.designsystem.theme.roundToCarPx
+import io.github.octoclonius.libreauto.images.decodeImage
+import io.github.octoclonius.libreauto.images.resizedTo
 
 internal class CallUiStateLoader(private val context: Context) {
 
     companion object {
         private const val TAG = "CallUiStateLoader"
+        private const val CONTACT_PHOTO = "the caller's contact photo"
     }
 
     private data class AppKey(val app: CallingApp, val carDensity: Int)
@@ -28,10 +30,9 @@ internal class CallUiStateLoader(private val context: Context) {
 
     private val packageManager = context.packageManager
     private val launcherApps = context.getSystemService(LauncherApps::class.java)
-    private val resolver = context.contentResolver
     private val callerLookup = CallerLookup(context)
     private val apps = HashMap<AppKey, CallApp?>()
-    private val photos = HashMap<PhotoKey, ImageBitmap?>()
+    private val photos = HashMap<PhotoKey, Map<Dp, ImageBitmap>?>()
 
     fun uiStates(calls: List<PhoneCall>, carDensity: Int): List<CallUiState> {
         apps.keys.retainAll(calls.mapNotNullTo(HashSet()) { it.appKey(carDensity) })
@@ -87,26 +88,20 @@ internal class CallUiStateLoader(private val context: Context) {
         )
     }
 
-    private fun loadPhoto(uri: Uri, carDensity: Int): ImageBitmap? {
-        val size = CALL_SCREEN_AVATAR_SIZE.value * carDensity / DisplayMetrics.DENSITY_DEFAULT
-        return try {
-            ImageDecoder.decodeBitmap(ImageDecoder.createSource(resolver, uri)) { decoder, info, _
-                    ->
-                    val scale = size / minOf(info.size.width, info.size.height)
-                    if (scale < 1) {
-                        decoder.setTargetSize(
-                            (info.size.width * scale).roundToInt(),
-                            (info.size.height * scale).roundToInt(),
-                        )
-                    }
-                }
-                .asImageBitmap()
-        } catch (e: IOException) {
-            Log.i(TAG, "Couldn't read the caller's contact photo", e)
-            null
-        } catch (e: RuntimeException) {
-            Log.i(TAG, "The contacts didn't give the caller's photo", e)
-            null
+    private fun loadPhoto(uri: Uri, carDensity: Int): Map<Dp, ImageBitmap>? {
+        val photo = decodeImage(context, uri, CONTACT_PHOTO) ?: return null
+        val side = minOf(photo.width, photo.height)
+        val square =
+            Bitmap.createBitmap(
+                photo,
+                (photo.width - side) / 2,
+                (photo.height - side) / 2,
+                side,
+                side,
+            )
+        return AVATAR_SIZES.associateWith {
+            val size = it.roundToCarPx(carDensity)
+            square.resizedTo(size, size).asImageBitmap()
         }
     }
 }

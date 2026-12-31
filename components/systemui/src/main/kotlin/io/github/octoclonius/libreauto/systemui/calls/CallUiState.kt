@@ -1,13 +1,14 @@
 package io.github.octoclonius.libreauto.systemui.calls
 
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.unit.Dp
 import io.github.octoclonius.libreauto.car.designsystem.icon.CarIcon
 
 internal data class CallUiState(
     val call: PhoneCall,
     val subtitle: CallSubtitle?,
     val appIcon: CarIcon?,
-    val photo: ImageBitmap?,
+    val photo: Map<Dp, ImageBitmap>?,
 )
 
 internal val List<CallUiState>.calls: List<PhoneCall>

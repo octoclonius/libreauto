@@ -7,12 +7,13 @@ import android.graphics.Canvas
 import android.graphics.Rect
 import android.net.Uri
 import android.util.Log
+import io.github.octoclonius.libreauto.images.decodeImage
 import io.github.octoclonius.libreauto.projection.images.CAR_IMAGE_SIZE
-import io.github.octoclonius.libreauto.projection.images.ImageSize
-import io.github.octoclonius.libreauto.projection.images.decodeImage
 import io.github.octoclonius.libreauto.projection.images.encodePng
 import io.github.octoclonius.libreauto.projection.images.fitWithin
+import io.github.octoclonius.libreauto.projection.images.resizedTo
 import io.github.octoclonius.libreauto.projection.images.shrinkWithin
+import io.github.octoclonius.libreauto.projection.images.size
 import kotlin.math.max
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -41,8 +42,9 @@ private fun decode(context: Context, uri: Uri): Bitmap? {
         Log.i(TAG, "Left out album art at a ${uri.scheme} URI: LibreAuto only reads local art")
         return null
     }
-    return decodeImage(context, uri, ALBUM_ART) { shrinkWithin(it, CAR_IMAGE_SIZE) }
-        ?.let(::paddedToSquare)
+    return decodeImage(context, uri, ALBUM_ART)?.let {
+        paddedToSquare(it.resizedTo(shrinkWithin(it.size, CAR_IMAGE_SIZE)))
+    }
 }
 
 private fun scaled(bitmap: Bitmap): Bitmap? {
@@ -56,8 +58,7 @@ private fun scaled(bitmap: Bitmap): Bitmap? {
         } else {
             bitmap
         }
-    val size = fitWithin(ImageSize(software.width, software.height), CAR_IMAGE_SIZE)
-    return paddedToSquare(Bitmap.createScaledBitmap(software, size.width, size.height, true))
+    return paddedToSquare(software.resizedTo(fitWithin(software.size, CAR_IMAGE_SIZE)))
 }
 
 private fun paddedToSquare(bitmap: Bitmap): Bitmap {

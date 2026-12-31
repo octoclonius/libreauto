@@ -21,6 +21,7 @@ private val CORE_DEPENDENCIES =
                 ":core:protocol",
                 ":shared:bluetooth",
                 ":shared:datastore",
+                ":shared:images",
                 ":shared:teardown",
                 ":shared:telecom",
                 ":shared:triggers",

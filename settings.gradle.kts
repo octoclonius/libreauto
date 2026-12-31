@@ -61,6 +61,7 @@ include(
     ":shared:bluetooth",
     ":shared:car-designsystem",
     ":shared:datastore",
+    ":shared:images",
     ":shared:phone-designsystem",
     ":shared:teardown",
     ":shared:telecom",
