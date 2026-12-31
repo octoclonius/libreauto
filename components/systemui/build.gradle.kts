@@ -13,6 +13,7 @@ dependencies {
     implementation(project(":api:car-component"))
     implementation(project(":shared:car-designsystem"))
     implementation(project(":shared:datastore"))
+    implementation(project(":shared:images"))
     implementation(project(":shared:phone-designsystem"))
     implementation(project(":shared:telecom"))
     implementation(project(":shared:triggers"))

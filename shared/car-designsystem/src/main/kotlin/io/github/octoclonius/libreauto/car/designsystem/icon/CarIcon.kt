@@ -3,14 +3,14 @@ package io.github.octoclonius.libreauto.car.designsystem.icon
 import android.content.Context
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
-import android.util.DisplayMetrics
 import androidx.annotation.WorkerThread
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import io.github.octoclonius.libreauto.car.designsystem.theme.roundToCarPx
+import io.github.octoclonius.libreauto.images.resizedTo
 
 @Stable
 class CarIcon
@@ -28,8 +28,7 @@ internal constructor(
 
     @WorkerThread
     fun load(carDensity: Int, sizes: List<Dp>) {
-        val density = Density(carDensity.toFloat() / DisplayMetrics.DENSITY_DEFAULT)
-        load(sizes.map { with(density) { it.roundToPx() } })
+        load(sizes.map { it.roundToCarPx(carDensity) })
     }
 
     @WorkerThread
@@ -54,7 +53,7 @@ internal constructor(
         needed.forEach { size ->
             val saved = SavedIcon(context, look, size)
             val known = saved.read()
-            val icon = known ?: large.value.shrinkTo(size)
+            val icon = known ?: large.value.resizedTo(size, size)
             pictures[size] = icon.asImageBitmap()
             if (known == null) saved.write(icon)
         }

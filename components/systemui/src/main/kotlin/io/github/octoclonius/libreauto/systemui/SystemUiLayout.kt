@@ -1,11 +1,11 @@
 package io.github.octoclonius.libreauto.systemui
 
-import android.util.DisplayMetrics
+import androidx.compose.ui.unit.dp
 import io.github.octoclonius.libreauto.car.api.CarGeometry
 import io.github.octoclonius.libreauto.car.api.ScreenInsets
 import io.github.octoclonius.libreauto.car.api.ScreenRect
 import io.github.octoclonius.libreauto.car.api.inset
-import kotlin.math.roundToInt
+import io.github.octoclonius.libreauto.car.designsystem.theme.roundToCarPx
 
 internal const val RAIL_THICKNESS_DP = 80
 
@@ -46,9 +46,7 @@ private fun railPlacement(geometry: CarGeometry): RailPlacement {
     val width = geometry.width
     val height = geometry.height
     val stable = geometry.stableInsets
-    val thickness =
-        (RAIL_THICKNESS_DP.toDouble() * geometry.densityDpi / DisplayMetrics.DENSITY_DEFAULT)
-            .roundToInt()
+    val thickness = RAIL_THICKNESS_DP.dp.roundToCarPx(geometry.densityDpi)
     val side =
         railSide(
             width - stable.left - stable.right,

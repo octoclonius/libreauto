@@ -20,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -35,8 +34,8 @@ import io.github.octoclonius.libreauto.telecom.callDurationSeconds
 import kotlinx.coroutines.delay
 
 private val APP_BADGE_SIZE = 20.dp
-internal val CALL_APP_ICON_SIZES =
-    listOf(CARD_IMAGE_SIZE, CALL_SCREEN_AVATAR_SIZE).flatMap { listOf(it, badgeSize(it)) }
+internal val AVATAR_SIZES = listOf(CARD_IMAGE_SIZE, CALL_SCREEN_AVATAR_SIZE)
+internal val CALL_APP_ICON_SIZES = AVATAR_SIZES.flatMap { listOf(it, badgeSize(it)) }
 private val CALL_ICON_SIZE = 24.dp
 private val CALL_BUTTON_GAP = CarSpacing.extraLarge
 
@@ -76,10 +75,9 @@ internal fun CallerAvatar(uiState: CallUiState, size: Dp) {
         photo != null ->
             Box(Modifier.size(size)) {
                 Image(
-                    photo,
+                    photo.getValue(size),
                     contentDescription = null,
                     modifier = Modifier.fillMaxSize().clip(CircleShape),
-                    contentScale = ContentScale.Crop,
                 )
                 if (appIcon != null) {
                     AppIcon(appIcon, badgeSize(size), Modifier.align(Alignment.BottomEnd))

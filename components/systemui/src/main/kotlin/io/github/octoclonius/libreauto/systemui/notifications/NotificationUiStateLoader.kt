@@ -14,6 +14,7 @@ import io.github.octoclonius.libreauto.car.designsystem.icon.CarIcon
 import io.github.octoclonius.libreauto.car.designsystem.icon.badgedCarIcon
 import io.github.octoclonius.libreauto.car.designsystem.icon.withAppResources
 import io.github.octoclonius.libreauto.systemui.card.CARD_IMAGE_SIZE
+import kotlin.math.roundToInt
 
 internal class NotificationUiStateLoader(private val context: Context) {
 
@@ -91,11 +92,12 @@ internal class NotificationUiStateLoader(private val context: Context) {
 
     private fun loadSmallIcon(notification: PhoneNotification, carDensity: Int): Drawable? {
         val icon = notification.smallIcon ?: return null
+        val density = (carDensity * SMALL_ICON_SCALE).roundToInt()
         val drawable =
             if (icon.type == Icon.TYPE_RESOURCE) {
                 iconApp(notification, icon.resPackage.ifEmpty { notification.packageName })?.let {
                     withAppResources(packageManager, it) { resources ->
-                        resources.getDrawableForDensity(icon.resId, carDensity, context.theme)
+                        resources.getDrawableForDensity(icon.resId, density, context.theme)
                     }
                 }
             } else {

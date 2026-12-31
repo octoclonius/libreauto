@@ -3,10 +3,12 @@ package io.github.octoclonius.libreauto.projection.phone
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
+import io.github.octoclonius.libreauto.images.decodeImage
 import io.github.octoclonius.libreauto.projection.images.CAR_IMAGE_SIZE
-import io.github.octoclonius.libreauto.projection.images.decodeImage
 import io.github.octoclonius.libreauto.projection.images.encodePng
 import io.github.octoclonius.libreauto.projection.images.fitWithin
+import io.github.octoclonius.libreauto.projection.images.resizedTo
+import io.github.octoclonius.libreauto.projection.images.size
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -54,5 +56,7 @@ internal class CallerPhotos(
     }
 
     private fun contactPhoto(uri: Uri): Bitmap? =
-        decodeImage(context, uri, CALLER_PHOTO) { fitWithin(it, CAR_IMAGE_SIZE) }
+        decodeImage(context, uri, CALLER_PHOTO)?.let {
+            it.resizedTo(fitWithin(it.size, CAR_IMAGE_SIZE))
+        }
 }
