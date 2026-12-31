@@ -24,7 +24,8 @@ fun packageTriggers(context: Context): Flow<Unit> =
     ) { intent ->
         val isUpdating =
             intent.action == Intent.ACTION_PACKAGE_REMOVED &&
-                intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)
+                intent.getBooleanExtra(Intent.EXTRA_REPLACING, false) &&
+                !intent.getBooleanExtra(Intent.EXTRA_ARCHIVAL, false)
         !isUpdating
     }
 
