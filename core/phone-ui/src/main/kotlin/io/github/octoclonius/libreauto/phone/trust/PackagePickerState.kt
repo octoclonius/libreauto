@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 internal class PackagePickerState(
     private val scope: CoroutineScope,
     private val options: suspend () -> List<PackageOption>,
-    private val select: suspend (PackageChoice?) -> Unit,
+    private val select: suspend (PackageChoice) -> Unit,
 ) {
     private val _picker = MutableStateFlow<PackagePicker?>(null)
     val picker: StateFlow<PackagePicker?> = _picker.asStateFlow()
@@ -30,7 +30,7 @@ internal class PackagePickerState(
         _picker.value = null
     }
 
-    fun choose(choice: PackageChoice?) {
+    fun choose(choice: PackageChoice) {
         if (picker.value == null) return
         close()
         scope.launch { select(choice) }

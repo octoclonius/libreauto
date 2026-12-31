@@ -227,15 +227,15 @@ internal constructor(
     }
 
     private suspend fun credentials(): FetchResult.Success? {
-        val choice = certificates.choice.first()
-        if (choice == null) {
-            Log.w(TAG, "No certificate provider selected")
+        val provider = certificates.holder.first()
+        if (provider == null) {
+            Log.w(TAG, "No session without a certificate provider that can be used")
             return null
         }
-        return when (val result = certificates.fetch(choice)) {
+        return when (val result = certificates.fetch(provider)) {
             is FetchResult.Success -> result
             is FetchResult.Error -> {
-                Log.w(TAG, "No certificate from ${choice.packageName}: ${result.error}")
+                Log.w(TAG, "No certificate from ${provider.choice.packageName}: ${result.error}")
                 null
             }
         }

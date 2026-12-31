@@ -36,8 +36,6 @@ internal fun PackagePickerDialog(
     picker: PackagePicker,
     onChoose: (PackageChoice) -> Unit,
     onDismiss: () -> Unit,
-    onChooseNone: (() -> Unit)? = null,
-    isNoneSelected: Boolean = false,
     warning: String? = null,
 ) {
     AlertDialog(
@@ -49,17 +47,10 @@ internal fun PackagePickerDialog(
                 when (picker) {
                     PackagePicker.Loading -> CenteredProgressIndicator(Modifier.fillMaxWidth())
                     is PackagePicker.Success ->
-                        if (onChooseNone == null && picker.options.isEmpty()) {
+                        if (picker.options.isEmpty()) {
                             Text(stringResource(R.string.package_picker_empty))
                         } else {
                             Column(Modifier.selectableGroup()) {
-                                if (onChooseNone != null) {
-                                    PickerOption(
-                                        stringResource(R.string.package_picker_none),
-                                        selected = isNoneSelected,
-                                        onClick = onChooseNone,
-                                    )
-                                }
                                 for (option in picker.options) {
                                     PickerOption(
                                         option.name,

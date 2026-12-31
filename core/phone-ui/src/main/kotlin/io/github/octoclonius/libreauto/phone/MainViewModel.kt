@@ -12,6 +12,7 @@ import io.github.octoclonius.libreauto.phone.connection.CarUiState
 import io.github.octoclonius.libreauto.phone.trust.PackagePicker
 import io.github.octoclonius.libreauto.phone.trust.PackagePickerState
 import io.github.octoclonius.libreauto.projection.CarConnectionState
+import io.github.octoclonius.libreauto.projection.certificate.CertificateProvider
 import io.github.octoclonius.libreauto.projection.certificate.CertificateRepository
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceState
@@ -79,11 +80,10 @@ internal class MainViewModel(
         combine(
                 combine(carConnectionState, components, ::CarUiState),
                 privilegedService.state,
-                combine(
-                    certificate,
-                    certificates.settings.onStart { emit(null) },
-                    ::CertificateUiState,
-                ),
+                combine(certificate, certificates.holder.onStart { emit(null) }) { state, provider
+                    ->
+                    CertificateUiState(state, provider?.settings)
+                },
                 certificatePicker.picker,
                 isRefreshing,
                 ::MainUiState,
@@ -112,27 +112,27 @@ internal class MainViewModel(
         certificatePicker.close()
     }
 
-    fun chooseCertificateProvider(choice: PackageChoice?) {
+    fun chooseCertificateProvider(choice: PackageChoice) {
         certificatePicker.choose(choice)
     }
 
     private fun checkCertificate() {
         checkJob?.cancel()
         checkJob = viewModelScope.launch {
-            val choice = certificates.choice.first()
-            if (choice == null) {
+            val provider = certificates.holder.first()
+            if (provider == null) {
                 certificate.value = CertificateState.NotSelected
             } else {
-                if (choice != checkedChoice) certificate.value = CertificateState.Pending
-                certificate.value = certificateState(choice)
+                if (provider.choice != checkedChoice) certificate.value = CertificateState.Pending
+                certificate.value = certificateState(provider)
             }
-            checkedChoice = choice
+            checkedChoice = provider?.choice
             isRefreshing.value = false
         }
     }
 
-    private suspend fun certificateState(choice: PackageChoice): CertificateState =
-        when (val result = certificates.fetch(choice)) {
+    private suspend fun certificateState(provider: CertificateProvider): CertificateState =
+        when (val result = certificates.fetch(provider)) {
             is CertificateRepository.FetchResult.Success ->
                 CertificateState.Success(
                     result.certificate.notBefore.toInstant(),

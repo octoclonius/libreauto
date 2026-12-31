@@ -1,6 +1,5 @@
 package io.github.octoclonius.libreauto.projection.trust
 
-import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import java.security.MessageDigest
 import kotlinx.serialization.Serializable
@@ -16,25 +15,6 @@ class PackageChoice(val packageName: String, val signer: ByteArray) {
 }
 
 class PackageOption(val name: String, val choice: PackageChoice, val isSelected: Boolean)
-
-internal fun PackageManager.packageOptions(
-    applications: List<ApplicationInfo>,
-    chosen: PackageChoice?,
-): List<PackageOption> =
-    applications
-        .distinctBy { it.packageName }
-        .mapNotNull { info ->
-            signer(info.packageName)?.let { signer ->
-                PackageOption(
-                    getApplicationLabel(info).toString(),
-                    PackageChoice(info.packageName, signer),
-                    isSelected =
-                        chosen?.packageName == info.packageName &&
-                            isSignedWith(info.packageName, chosen.signer),
-                )
-            }
-        }
-        .sortedBy { it.name }
 
 internal fun PackageManager.signer(packageName: String): ByteArray? {
     val signing =
