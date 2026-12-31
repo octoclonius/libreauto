@@ -13,7 +13,6 @@ dependencies {
     implementation(project(":shared:phone-designsystem"))
 
     implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.aboutlibraries.core)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.lifecycle.runtime.compose)

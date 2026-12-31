@@ -15,9 +15,9 @@ dependencyLocking {
 }
 
 dependencies {
-    compileOnly(libs.aboutlibraries.gradlePlugin)
     compileOnly(libs.android.gradlePlugin)
     compileOnly(libs.kotlin.gradlePlugin)
+    compileOnly(libs.licensee.gradlePlugin)
     compileOnly(libs.spotless.gradlePlugin)
     compileOnly(libs.wire.gradlePlugin)
     testImplementation(platform(libs.junit.bom))
@@ -29,11 +29,6 @@ tasks.test { useJUnitPlatform() }
 
 gradlePlugin {
     plugins {
-        register("aboutLibraries") {
-            id = "libreauto.aboutlibraries"
-            implementationClass =
-                "io.github.octoclonius.libreauto.buildlogic.AboutLibrariesConventionPlugin"
-        }
         register("androidApplication") {
             id = "libreauto.android.application"
             implementationClass =

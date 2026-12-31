@@ -20,12 +20,8 @@ import androidx.navigation3.scene.Scene
 import androidx.navigation3.ui.NavDisplay
 import io.github.octoclonius.libreauto.phone.customization.CustomizationScreen
 import io.github.octoclonius.libreauto.phone.customization.CustomizationViewModel
-import io.github.octoclonius.libreauto.phone.licenses.LicenseScreen
-import io.github.octoclonius.libreauto.phone.licenses.LicensesScreen
-import io.github.octoclonius.libreauto.phone.licenses.LicensesViewModel
 import io.github.octoclonius.libreauto.phone.permissions.PermissionsScreen
 import io.github.octoclonius.libreauto.phone.permissions.PermissionsViewModel
-import io.github.octoclonius.libreauto.phone.settings.AboutScreen
 import io.github.octoclonius.libreauto.phone.settings.SettingsScreen
 import kotlinx.serialization.Serializable
 
@@ -36,12 +32,6 @@ import kotlinx.serialization.Serializable
 @Serializable private data object Customization : NavKey
 
 @Serializable private data object Permissions : NavKey
-
-@Serializable private data object About : NavKey
-
-@Serializable private data object Licenses : NavKey
-
-@Serializable private data class License(val uniqueId: String) : NavKey
 
 @Composable
 internal fun PhoneNavigation() {
@@ -81,7 +71,6 @@ internal fun PhoneNavigation() {
                         onBack = onBack,
                         onCustomizationClick = { backStack.add(Customization) },
                         onPermissionsClick = { backStack.add(Permissions) },
-                        onAboutClick = { backStack.add(About) },
                     )
                 }
                 entry<Customization> {
@@ -101,25 +90,6 @@ internal fun PhoneNavigation() {
                         uiState = uiState,
                         onBack = onBack,
                     )
-                }
-                entry<About> {
-                    AboutScreen(onBack = onBack, onLicensesClick = { backStack.add(Licenses) })
-                }
-                entry<Licenses> {
-                    val viewModel: LicensesViewModel =
-                        viewModel(factory = LicensesViewModel.Factory)
-                    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-                    LicensesScreen(
-                        uiState = uiState,
-                        onBack = onBack,
-                        onLibraryClick = { backStack.add(License(it.uniqueId)) },
-                    )
-                }
-                entry<License> { key ->
-                    val viewModel: LicensesViewModel =
-                        viewModel(factory = LicensesViewModel.Factory)
-                    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-                    LicenseScreen(uiState = uiState, uniqueId = key.uniqueId, onBack = onBack)
                 }
             },
     )
