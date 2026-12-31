@@ -14,7 +14,6 @@ internal fun SettingsScreen(
     onBack: () -> Unit,
     onCustomizationClick: () -> Unit,
     onPermissionsClick: () -> Unit,
-    onAboutClick: () -> Unit,
 ) {
     PageScaffold(title = stringResource(R.string.settings_title), onBack = onBack) { innerPadding ->
         PageColumn(Modifier.padding(innerPadding)) {
@@ -26,7 +25,6 @@ internal fun SettingsScreen(
                 title = stringResource(R.string.permissions_title),
                 onClick = onPermissionsClick,
             )
-            NavigationRow(title = stringResource(R.string.about_title), onClick = onAboutClick)
         }
     }
 }

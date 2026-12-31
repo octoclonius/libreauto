@@ -2,6 +2,7 @@
 # Manual edits can break the build and are not advised.
 # This file is expected to be part of source control.
 # To regenerate this file, run: ./gradlew :build-logic:dependencies --write-locks
+app.cash.licensee:licensee-gradle-plugin:1.14.1=compileClasspath
 com.android.tools.build:apksig:9.5.3=compileClasspath
 com.android.tools.build:apkzlib:9.5.3=compileClasspath
 com.android.tools.build:builder-model:9.5.3=compileClasspath
@@ -14,7 +15,6 @@ com.android:zipflinger:9.5.3=compileClasspath
 com.diffplug.spotless:spotless-lib-extra:4.12.0=compileClasspath
 com.diffplug.spotless:spotless-lib:4.12.0=compileClasspath
 com.diffplug.spotless:spotless-plugin-gradle:8.12.0=compileClasspath
-com.mikepenz.aboutlibraries.plugin:aboutlibraries-plugin:15.3.0=compileClasspath
 com.squareup.wire:wire-gradle-plugin:7.2.2=compileClasspath
 com.squareup:javawriter:2.5.0=compileClasspath
 org.apiguardian:apiguardian-api:1.1.2=testCompileClasspath

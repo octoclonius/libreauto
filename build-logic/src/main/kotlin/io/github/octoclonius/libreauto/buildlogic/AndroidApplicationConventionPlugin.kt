@@ -1,5 +1,6 @@
 package io.github.octoclonius.libreauto.buildlogic
 
+import app.cash.licensee.LicenseeExtension
 import com.android.build.api.dsl.ApplicationExtension
 import com.android.build.api.variant.ApplicationAndroidComponentsExtension
 import org.gradle.api.Plugin
@@ -21,6 +22,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
             pluginManager.apply("com.android.application")
+            pluginManager.apply("app.cash.licensee")
             extensions.configure<ApplicationExtension> {
                 configureAndroid(this)
                 defaultConfig.targetSdk = SDK
@@ -32,7 +34,11 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                         optimization.enable = true
                     }
                 }
+                sourceSets.named("main") {
+                    assets.directories += rootProject.file("config/assets").path
+                }
             }
+            extensions.configure<LicenseeExtension> { allow("Apache-2.0") }
             extensions.configure<ApplicationAndroidComponentsExtension> {
                 onVariants { variant ->
                     if (variant.buildType != "debug") {
