@@ -14,23 +14,23 @@ import android.os.UserHandle
 
 fun ResolveInfo.carIcon(context: Context): CarIcon =
     CarIcon(context) {
-        drawAppIcon(context, activityInfo.packageName, Process.myUserHandle(), iconResource)
+        appIcon(context, it, activityInfo.packageName, Process.myUserHandle(), iconResource)
     }
 
 fun ApplicationInfo.carIcon(context: Context): CarIcon =
-    CarIcon(context) { drawAppIcon(context, packageName, Process.myUserHandle(), icon) }
+    CarIcon(context) { appIcon(context, it, packageName, Process.myUserHandle(), icon) }
 
 fun badgedCarIcon(context: Context, app: ApplicationInfo, user: UserHandle): CarIcon =
     CarIcon(context) {
-        val icon = drawAppIcon(context, app.packageName, user, app.icon)
-        icon.bitmap.density = Bitmap.DENSITY_NONE
-        val badged =
-            context.packageManager.getUserBadgedIcon(BitmapDrawable(null, icon.bitmap), user)
-        LargeIcon((badged as BitmapDrawable).bitmap, icon.changingConfigurations)
+        appIcon(context, it, app.packageName, user, app.icon) { icon ->
+            icon.density = Bitmap.DENSITY_NONE
+            val badged = context.packageManager.getUserBadgedIcon(BitmapDrawable(null, icon), user)
+            (badged as BitmapDrawable).bitmap
+        }
     }
 
 fun defaultCarIcon(context: Context): CarIcon =
-    CarIcon(context) { drawLarge { context.packageManager.defaultActivityIcon } }
+    CarIcon(context) { IconSource("") { context.packageManager.defaultActivityIcon } }
 
 fun <T> withAppResources(
     packageManager: PackageManager,
@@ -46,12 +46,14 @@ fun <T> withAppResources(
         null
     }
 
-private fun drawAppIcon(
+private fun appIcon(
     context: Context,
+    configuration: Configuration,
     packageName: String,
     user: UserHandle,
     iconResource: Int,
-): LargeIcon {
+    badge: (Bitmap) -> Bitmap = { it },
+): IconSource {
     val packageManager = context.packageManager
     val app =
         try {
@@ -61,10 +63,10 @@ private fun drawAppIcon(
         } catch (_: PackageManager.NameNotFoundException) {
             null
         }
-    return drawLarge { density ->
-        val configuration = Configuration().apply { densityDpi = density }
+    return IconSource("${app?.sourceDir} $iconResource", badge) { density ->
+        val drawn = Configuration(configuration).apply { densityDpi = density }
         app?.let {
-            withAppResources(packageManager, it, configuration) { resources ->
+            withAppResources(packageManager, it, drawn) { resources ->
                 resources.getDrawable(iconResource, null)
             }
         } ?: packageManager.defaultActivityIcon
