@@ -7,3 +7,5 @@ const val START_CAR_HOME = "io.github.octoclonius.libreauto.permission.START_CAR
 
 const val BIND_CAR_SYSTEM_UI_SERVICE =
     "io.github.octoclonius.libreauto.permission.BIND_CAR_SYSTEM_UI_SERVICE"
+
+const val GET_CERTIFICATE = "io.github.octoclonius.libreauto.permission.GET_CERTIFICATE"

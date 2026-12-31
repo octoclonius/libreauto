@@ -13,6 +13,7 @@ import io.github.octoclonius.libreauto.datastore.jsonDataStore
 import io.github.octoclonius.libreauto.projection.trust.PackageChoice
 import io.github.octoclonius.libreauto.projection.trust.PackageOption
 import io.github.octoclonius.libreauto.projection.trust.isSignedWith
+import io.github.octoclonius.libreauto.projection.trust.settingsActivity
 import io.github.octoclonius.libreauto.projection.trust.signer
 import io.github.octoclonius.libreauto.triggers.packageTriggers
 import kotlinx.coroutines.CoroutineScope
@@ -98,16 +99,6 @@ internal constructor(
 
     internal fun invalid(message: String): Nothing = throw UnusableComponentException(message)
 
-    private fun settings(choice: PackageChoice): ComponentName? =
-        packageManager
-            .queryIntentActivities(
-                Intent(Intent.ACTION_APPLICATION_PREFERENCES).setPackage(choice.packageName),
-                0,
-            )
-            .firstOrNull { it.activityInfo.exported && it.activityInfo.permission == null }
-            ?.activityInfo
-            ?.let { ComponentName(it.packageName, it.name) }
-
     private suspend fun forget(selected: PackageChoice) {
         Log.i(TAG, "Forgot the $role ${selected.packageName}: it can't be used anymore")
         dataStore.updateData { saved -> saved.takeUnless { it == selected } }
@@ -119,7 +110,7 @@ internal constructor(
             Holder(
                 choice,
                 packageManager.getApplicationLabel(service.applicationInfo).toString(),
-                settings(choice),
+                packageManager.settingsActivity(choice.packageName),
                 state(choice, service),
             )
         } catch (e: UnusableComponentException) {

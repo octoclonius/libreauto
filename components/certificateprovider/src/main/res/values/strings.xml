@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">LibreAuto Certificate Provider</string>
+    <string name="certificate">Certificate</string>
+    <string name="private_key">Private key</string>
+    <string name="choose_file">Tap to choose a file</string>
+    <string name="file_unreadable">%1$s can\'t be read</string>
+    <string name="file_too_large">%1$s is larger than %2$d KiB</string>
+    <string name="file_not_a_certificate">%1$s isn\'t an X.509 certificate</string>
+    <string name="file_not_a_private_key">%1$s isn\'t an RSA private key in DER format</string>
+    <string name="file_key_mismatch">%1$s doesn\'t match the certificate</string>
+    <string name="nothing_chosen">No certificate or private key chosen</string>
+</resources>

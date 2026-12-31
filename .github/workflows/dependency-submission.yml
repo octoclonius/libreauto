@@ -35,7 +35,7 @@ jobs:
         with:
           cache-provider: external
           dependency-graph: generate-and-upload
-          dependency-graph-include-projects: '^:(core:app|components:launcher|components:systemui)$'
+          dependency-graph-include-projects: '^:(core:app|components:certificateprovider|components:launcher|components:systemui)$'
           dependency-graph-include-configurations: '^releaseRuntimeClasspath$'
 
   submit:
