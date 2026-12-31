@@ -10,7 +10,8 @@ import android.os.Process
 import android.os.UserHandle
 import android.os.UserManager
 import android.util.Log
-import io.github.octoclonius.libreauto.car.designsystem.icon.loadBadgedCarIcon
+import io.github.octoclonius.libreauto.car.designsystem.icon.CarIcon
+import io.github.octoclonius.libreauto.car.designsystem.icon.badgedCarIcon
 import io.github.octoclonius.libreauto.car.designsystem.icon.withAppResources
 import io.github.octoclonius.libreauto.systemui.card.CARD_IMAGE_SIZE
 
@@ -29,7 +30,7 @@ internal class NotificationUiStateLoader(private val context: Context) {
         val carDensity: Int,
     )
 
-    private class App(val label: String, val icon: Drawable?, val isHeadlessSystemApp: Boolean)
+    private class App(val label: String, val icon: CarIcon?, val isHeadlessSystemApp: Boolean)
 
     private data class StateKey(val notification: PhoneNotification, val carDensity: Int)
 
@@ -46,11 +47,17 @@ internal class NotificationUiStateLoader(private val context: Context) {
         val stateKeys = notifications.map { StateKey(it, carDensity) }
         states.keys.retainAll(stateKeys.toSet())
         apps.keys.retainAll(notifications.mapTo(HashSet()) { it.appKey(carDensity) })
-        return stateKeys.map { states.getOrPut(it) { uiState(it.notification, carDensity) } }
+        val uiStates = stateKeys.map {
+            states.getOrPut(it) { uiState(it.notification, carDensity) }
+        }
+        uiStates
+            .mapNotNull { it.icon as? NotificationIcon.App }
+            .forEach { it.icon.load(carDensity, listOf(CARD_IMAGE_SIZE)) }
+        return uiStates
     }
 
     private fun uiState(notification: PhoneNotification, carDensity: Int): NotificationUiState {
-        val app = apps.getOrPut(notification.appKey(carDensity)) { load(notification, carDensity) }
+        val app = apps.getOrPut(notification.appKey(carDensity)) { load(notification) }
         val smallIcon =
             if (notification.prefersSmallIcon || app.isHeadlessSystemApp) {
                 loadSmallIcon(notification, carDensity)
@@ -64,7 +71,7 @@ internal class NotificationUiStateLoader(private val context: Context) {
         )
     }
 
-    private fun load(notification: PhoneNotification, carDensity: Int): App {
+    private fun load(notification: PhoneNotification): App {
         val info =
             notification.app
                 ?: return App(notification.packageName, icon = null, isHeadlessSystemApp = false)
@@ -72,7 +79,7 @@ internal class NotificationUiStateLoader(private val context: Context) {
             notification.user.takeIf { it in userManager.userProfiles } ?: Process.myUserHandle()
         return App(
             info.loadLabel(packageManager).toString(),
-            loadBadgedCarIcon(packageManager, info, user, carDensity, CARD_IMAGE_SIZE),
+            badgedCarIcon(context, info, user),
             isHeadlessSystemApp =
                 (info.flags and ApplicationInfo.FLAG_SYSTEM) != 0 &&
                     launcherApps.getActivityList(info.packageName, user).isEmpty(),

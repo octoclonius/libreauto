@@ -36,7 +36,6 @@ import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
@@ -188,7 +187,8 @@ internal fun HomeScreen(
 internal fun HomeDragGhost(drag: HomeDrag) {
     val app = drag.app ?: return
     val center = drag.removeCenter?.takeIf { drag.isOverRemove() }
-    val iconSize = if (center != null) REMOVE_CIRCLE * REMOVED_ICON_FRACTION else HOME_TILE.icon
+    val iconSize =
+        if (center != null) REMOVE_CIRCLE * REMOVED_ICON_FRACTION else HOME_TILE.icon * GHOST_SCALE
     val at = center ?: drag.position
     val half = with(LocalDensity.current) { iconSize.roundToPx() / 2 }
     Box(Modifier.fillMaxSize(), contentAlignment = AbsoluteAlignment.TopLeft) {
@@ -196,9 +196,8 @@ internal fun HomeDragGhost(drag: HomeDrag) {
             app.icon,
             iconSize,
             Modifier.absoluteOffset {
-                    IntOffset(at.x.roundToInt() - half, at.y.roundToInt() - half)
-                }
-                .scale(if (center != null) 1f else GHOST_SCALE),
+                IntOffset(at.x.roundToInt() - half, at.y.roundToInt() - half)
+            },
         )
     }
 }

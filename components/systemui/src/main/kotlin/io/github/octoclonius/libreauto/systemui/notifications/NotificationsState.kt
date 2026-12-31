@@ -3,6 +3,7 @@ package io.github.octoclonius.libreauto.systemui.notifications
 import android.app.PendingIntent
 import android.content.Context
 import io.github.octoclonius.libreauto.car.component.CarSystemUiSession
+import io.github.octoclonius.libreauto.triggers.configurationTriggers
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -25,7 +26,10 @@ internal class NotificationsState(
     private val uiStateLoader = NotificationUiStateLoader(context)
 
     val notifications: StateFlow<List<NotificationUiState>> =
-        combine(repository.notifications, carDensities) { list, carDensity ->
+        combine(repository.notifications, carDensities, configurationTriggers(context)) {
+                list,
+                carDensity,
+                _ ->
                 uiStateLoader.uiStates(list, carDensity)
             }
             .flowOn(Dispatchers.IO)

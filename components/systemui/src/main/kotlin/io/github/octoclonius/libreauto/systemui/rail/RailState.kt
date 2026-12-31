@@ -53,9 +53,7 @@ internal class RailState(
 
     val uiState: StateFlow<RailUiState> =
         combine(
-                combine(railApps(context, order, carDensities, RAIL_ICON_SIZE), closedTaskIds) {
-                    apps,
-                    closed ->
+                combine(railApps(context, order, carDensities), closedTaskIds) { apps, closed ->
                     apps.filter { it.task.taskId !in closed }
                 },
                 closingTaskId,

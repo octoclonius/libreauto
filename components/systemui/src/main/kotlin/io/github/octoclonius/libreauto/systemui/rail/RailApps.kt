@@ -3,22 +3,27 @@ package io.github.octoclonius.libreauto.systemui.rail
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.drawable.Drawable
-import androidx.compose.ui.unit.Dp
 import io.github.octoclonius.libreauto.car.api.CarTask
-import io.github.octoclonius.libreauto.car.designsystem.icon.loadCarIcon
+import io.github.octoclonius.libreauto.car.designsystem.icon.CarIcon
+import io.github.octoclonius.libreauto.car.designsystem.icon.carIcon
+import io.github.octoclonius.libreauto.car.designsystem.icon.defaultCarIcon
 import io.github.octoclonius.libreauto.systemui.CarTasksState
+import io.github.octoclonius.libreauto.triggers.configurationTriggers
+import io.github.octoclonius.libreauto.triggers.packageTriggers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 
 internal const val MAX_RAIL_APPS = 4
 
-internal class RailApp(val task: CarTask, val label: String, val icon: Drawable)
+internal data class RailApp(val task: CarTask, val label: String, val icon: CarIcon)
 
-private class AppLook(val label: String, val icon: Drawable)
+private data class AppKey(
+    val packageName: String,
+    val activity: String?,
+    val sourceDir: String?,
+)
 
 internal fun withoutClosed(state: CarTasksState, closed: Set<Int>): CarTasksState =
     if (closed.isEmpty()) state else state.copy(tasks = state.tasks.filter { it.taskId !in closed })
@@ -36,30 +41,28 @@ internal fun railApps(
     context: Context,
     order: Flow<List<CarTask>>,
     carDensities: Flow<Int>,
-    size: Dp,
-): Flow<List<RailApp>> = flow {
-    val looks = HashMap<Pair<String, Int>, AppLook>()
-    combine(order, carDensities, ::Pair).collect { (tasks, carDensity) ->
-        emit(
-            tasks.map { task ->
-                val look =
-                    looks.getOrPut(task.packageName to carDensity) {
-                        appLook(context, task.packageName, carDensity, size)
-                    }
-                RailApp(task, look.label, look.icon)
+): Flow<List<RailApp>> {
+    val icons = HashMap<AppKey, CarIcon>()
+    return combine(
+            order,
+            carDensities,
+            packageTriggers(context),
+            configurationTriggers(context),
+        ) { tasks, carDensity, _, _ ->
+            tasks.take(MAX_RAIL_APPS).map { task ->
+                railApp(context, task, icons).also { it.icon.load(carDensity, RAIL_ICON_SIZES) }
             }
-        )
-    }
+        }
+        .flowOn(Dispatchers.IO)
 }
-    .flowOn(Dispatchers.IO)
 
-private fun appLook(
+private fun railApp(
     context: Context,
-    packageName: String,
-    carDensity: Int,
-    size: Dp,
-): AppLook {
+    task: CarTask,
+    icons: MutableMap<AppKey, CarIcon>,
+): RailApp {
     val packageManager = context.packageManager
+    val packageName = task.packageName
     val launcher =
         packageManager
             .queryIntentActivities(
@@ -69,23 +72,17 @@ private fun appLook(
                 0,
             )
             .firstOrNull()
-    if (launcher != null) {
-        return AppLook(
-            launcher.loadLabel(packageManager).toString(),
-            launcher.loadCarIcon(packageManager, carDensity, size),
-        )
-    }
-    return try {
-        val info =
-            packageManager.getApplicationInfo(
-                packageName,
-                0,
-            )
-        AppLook(
-            info.loadLabel(packageManager).toString(),
-            info.loadCarIcon(packageManager, carDensity, size),
-        )
-    } catch (_: PackageManager.NameNotFoundException) {
-        AppLook(packageName, packageManager.defaultActivityIcon)
-    }
+    val app =
+        launcher?.activityInfo?.applicationInfo
+            ?: try {
+                packageManager.getApplicationInfo(packageName, 0)
+            } catch (_: PackageManager.NameNotFoundException) {
+                null
+            }
+    val label = launcher?.loadLabel(packageManager) ?: app?.loadLabel(packageManager) ?: packageName
+    val icon =
+        icons.getOrPut(AppKey(packageName, launcher?.activityInfo?.name, app?.sourceDir)) {
+            launcher?.carIcon(context) ?: app?.carIcon(context) ?: defaultCarIcon(context)
+        }
+    return RailApp(task, label.toString(), icon)
 }
