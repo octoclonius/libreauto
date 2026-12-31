@@ -4,17 +4,17 @@ import android.content.Context
 import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import android.graphics.ImageDecoder
-import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.util.DisplayMetrics
 import android.util.Log
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import io.github.octoclonius.libreauto.car.designsystem.icon.loadBadgedCarIcon
+import io.github.octoclonius.libreauto.car.designsystem.icon.CarIcon
+import io.github.octoclonius.libreauto.car.designsystem.icon.badgedCarIcon
 import java.io.IOException
 import kotlin.math.roundToInt
 
-internal class CallUiStateLoader(context: Context) {
+internal class CallUiStateLoader(private val context: Context) {
 
     companion object {
         private const val TAG = "CallUiStateLoader"
@@ -22,7 +22,7 @@ internal class CallUiStateLoader(context: Context) {
 
     private data class AppKey(val app: CallingApp, val carDensity: Int)
 
-    private class CallApp(val label: String, val icon: Drawable)
+    private class CallApp(val label: String, val icon: CarIcon)
 
     private data class PhotoKey(val uri: Uri, val carDensity: Int)
 
@@ -81,7 +81,9 @@ internal class CallUiStateLoader(context: Context) {
             }
         return CallApp(
             info.loadLabel(packageManager).toString(),
-            loadBadgedCarIcon(packageManager, info, app.user, carDensity, CALL_SCREEN_AVATAR_SIZE),
+            badgedCarIcon(context, info, app.user).apply {
+                load(carDensity, CALL_APP_ICON_SIZES)
+            },
         )
     }
 

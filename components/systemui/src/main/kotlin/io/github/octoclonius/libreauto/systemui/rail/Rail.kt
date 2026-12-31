@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -77,6 +78,7 @@ private val SIDE_SLOT_GAP = CarSpacing.large
 private val BOTTOM_SLOT_GAP = CarSpacing.extraLarge
 private val CLOSE_ICON_SIZE = 28.dp
 private const val PRESSED_SCALE = 1.1f
+internal val RAIL_ICON_SIZES = listOf(RAIL_ICON_SIZE, RAIL_ICON_SIZE * PRESSED_SCALE)
 private val STATUS_SPACING = CarSpacing.extraSmall
 private val STATUS_ROW_SPACING = CarSpacing.small
 private val STATUS_ICON_SIZE = 24.dp
@@ -345,20 +347,18 @@ private fun AppSlot(
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
-        Box(
-            Modifier.size(RAIL_ICON_SIZE).scale(if (isPressed) PRESSED_SCALE else 1f),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (isClosing) {
-                Box(
-                    Modifier.fillMaxSize().background(MaterialTheme.colorScheme.error, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CloseIcon(MaterialTheme.colorScheme.onError, Modifier.size(CLOSE_ICON_SIZE))
-                }
-            } else {
-                AppIcon(app.icon, RAIL_ICON_SIZE)
+        val scale = if (isPressed) PRESSED_SCALE else 1f
+        if (isClosing) {
+            Box(
+                Modifier.size(RAIL_ICON_SIZE)
+                    .scale(scale)
+                    .background(MaterialTheme.colorScheme.error, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                CloseIcon(MaterialTheme.colorScheme.onError, Modifier.size(CLOSE_ICON_SIZE))
             }
+        } else {
+            AppIcon(app.icon, RAIL_ICON_SIZE * scale, Modifier.wrapContentSize(unbounded = true))
         }
     }
 }

@@ -47,7 +47,7 @@ internal fun NotificationCard(
 @Composable
 private fun NotificationImage(item: NotificationUiState) {
     when (val icon = item.icon) {
-        is NotificationIcon.App -> AppIcon(icon.drawable, CARD_IMAGE_SIZE)
+        is NotificationIcon.App -> AppIcon(icon.icon, CARD_IMAGE_SIZE)
         is NotificationIcon.Small -> IconCircle { SmallIcon(icon.drawable) }
         null ->
             IconCircle {

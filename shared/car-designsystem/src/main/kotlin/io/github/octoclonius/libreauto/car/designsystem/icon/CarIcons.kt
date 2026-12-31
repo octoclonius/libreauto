@@ -1,77 +1,72 @@
 package io.github.octoclonius.libreauto.car.designsystem.icon
 
+import android.content.Context
 import android.content.pm.ApplicationInfo
+import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
+import android.content.res.Configuration
 import android.content.res.Resources
-import android.graphics.drawable.AdaptiveIconDrawable
-import android.graphics.drawable.Drawable
+import android.graphics.Bitmap
+import android.graphics.drawable.BitmapDrawable
+import android.os.Process
 import android.os.UserHandle
-import androidx.compose.ui.unit.Dp
-import kotlin.math.ceil
 
-private const val LEGACY_ICON_SIZE_DP = 48f
-private const val ADAPTIVE_ICON_LAYER_SIZE_DP = 108f
-
-fun ResolveInfo.loadCarIcon(
-    packageManager: PackageManager,
-    carDensity: Int,
-    size: Dp,
-): Drawable =
-    loadCarIcon(packageManager, activityInfo.applicationInfo, iconResource, carDensity, size) {
-        loadIcon(packageManager)
+fun ResolveInfo.carIcon(context: Context): CarIcon =
+    CarIcon(context) {
+        drawAppIcon(context, activityInfo.packageName, Process.myUserHandle(), iconResource)
     }
 
-fun ApplicationInfo.loadCarIcon(
-    packageManager: PackageManager,
-    carDensity: Int,
-    size: Dp,
-): Drawable = loadCarIcon(packageManager, this, icon, carDensity, size) { loadIcon(packageManager) }
+fun ApplicationInfo.carIcon(context: Context): CarIcon =
+    CarIcon(context) { drawAppIcon(context, packageName, Process.myUserHandle(), icon) }
 
-fun loadBadgedCarIcon(
-    packageManager: PackageManager,
-    app: ApplicationInfo,
-    user: UserHandle,
-    carDensity: Int,
-    size: Dp,
-): Drawable =
-    packageManager.getUserBadgedIcon(app.loadCarIcon(packageManager, carDensity, size), user)
+fun badgedCarIcon(context: Context, app: ApplicationInfo, user: UserHandle): CarIcon =
+    CarIcon(context) {
+        val icon = drawAppIcon(context, app.packageName, user, app.icon)
+        icon.bitmap.density = Bitmap.DENSITY_NONE
+        val badged =
+            context.packageManager.getUserBadgedIcon(BitmapDrawable(null, icon.bitmap), user)
+        LargeIcon((badged as BitmapDrawable).bitmap, icon.changingConfigurations)
+    }
 
-private fun loadCarIcon(
-    packageManager: PackageManager,
-    app: ApplicationInfo,
-    iconResource: Int,
-    carDensity: Int,
-    size: Dp,
-    fallback: () -> Drawable,
-): Drawable {
-    if (iconResource == Resources.ID_NULL) return fallback()
-    return withAppResources(packageManager, app) { resources ->
-        val legacyDensity = iconDensity(carDensity, size.value / LEGACY_ICON_SIZE_DP)
-        when (val icon = resources.getDrawableForDensity(iconResource, legacyDensity, null)) {
-            is AdaptiveIconDrawable -> {
-                val layerScale = size.value * adaptiveIconLayerScale() / ADAPTIVE_ICON_LAYER_SIZE_DP
-                val layerDensity = iconDensity(carDensity, layerScale)
-                resources.getDrawableForDensity(iconResource, layerDensity, null) ?: icon
-            }
-            else -> icon
-        }
-    } ?: fallback()
-}
+fun defaultCarIcon(context: Context): CarIcon =
+    CarIcon(context) { drawLarge { context.packageManager.defaultActivityIcon } }
 
 fun <T> withAppResources(
     packageManager: PackageManager,
     app: ApplicationInfo,
+    configuration: Configuration? = null,
     read: (Resources) -> T?,
 ): T? =
     try {
-        read(packageManager.getResourcesForApplication(app))
+        read(packageManager.getResourcesForApplication(app, configuration))
     } catch (_: PackageManager.NameNotFoundException) {
         null
     } catch (_: Resources.NotFoundException) {
         null
     }
 
-private fun adaptiveIconLayerScale(): Float = 1 + 2 * AdaptiveIconDrawable.getExtraInsetFraction()
-
-private fun iconDensity(carDensity: Int, scale: Float): Int = ceil(carDensity * scale).toInt()
+private fun drawAppIcon(
+    context: Context,
+    packageName: String,
+    user: UserHandle,
+    iconResource: Int,
+): LargeIcon {
+    val packageManager = context.packageManager
+    val app =
+        try {
+            context
+                .getSystemService(LauncherApps::class.java)
+                .getApplicationInfo(packageName, 0, user)
+        } catch (_: PackageManager.NameNotFoundException) {
+            null
+        }
+    return drawLarge { density ->
+        val configuration = Configuration().apply { densityDpi = density }
+        app?.let {
+            withAppResources(packageManager, it, configuration) { resources ->
+                resources.getDrawable(iconResource, null)
+            }
+        } ?: packageManager.defaultActivityIcon
+    }
+}

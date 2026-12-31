@@ -35,6 +35,8 @@ import io.github.octoclonius.libreauto.telecom.callDurationSeconds
 import kotlinx.coroutines.delay
 
 private val APP_BADGE_SIZE = 20.dp
+internal val CALL_APP_ICON_SIZES =
+    listOf(CARD_IMAGE_SIZE, CALL_SCREEN_AVATAR_SIZE).flatMap { listOf(it, badgeSize(it)) }
 private val CALL_ICON_SIZE = 24.dp
 private val CALL_BUTTON_GAP = CarSpacing.extraLarge
 
@@ -80,7 +82,7 @@ internal fun CallerAvatar(uiState: CallUiState, size: Dp) {
                     contentScale = ContentScale.Crop,
                 )
                 if (appIcon != null) {
-                    AppIcon(appIcon, APP_BADGE_SIZE * scale, Modifier.align(Alignment.BottomEnd))
+                    AppIcon(appIcon, badgeSize(size), Modifier.align(Alignment.BottomEnd))
                 }
             }
         appIcon != null -> AppIcon(appIcon, size)
@@ -95,6 +97,8 @@ internal fun CallerAvatar(uiState: CallUiState, size: Dp) {
             }
     }
 }
+
+private fun badgeSize(avatarSize: Dp): Dp = APP_BADGE_SIZE * (avatarSize / CARD_IMAGE_SIZE)
 
 @Composable
 internal fun callerText(caller: Caller): String =
