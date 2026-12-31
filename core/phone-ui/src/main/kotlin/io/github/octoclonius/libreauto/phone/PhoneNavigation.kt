@@ -55,10 +55,10 @@ internal fun PhoneNavigation() {
                 entry<Main> {
                     val viewModel: MainViewModel = viewModel(factory = MainViewModel.Factory)
                     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-                    LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.checkCertificate() }
+                    LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.refresh() }
                     MainScreen(
                         uiState = uiState,
-                        onRefresh = viewModel::refresh,
+                        onRefresh = viewModel::pullToRefresh,
                         onOpenCertificatePicker = viewModel::openCertificatePicker,
                         onChooseCertificateProvider = viewModel::chooseCertificateProvider,
                         onCloseCertificatePicker = viewModel::closeCertificatePicker,

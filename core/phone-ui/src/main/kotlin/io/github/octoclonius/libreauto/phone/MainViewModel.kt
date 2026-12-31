@@ -86,9 +86,13 @@ internal class MainViewModel(
             .stateIn(viewModelScope, SharingStarted.Eagerly, MainUiState())
 
     fun refresh() {
-        isRefreshing.value = true
         privilegedService.retry()
         checkCertificate()
+    }
+
+    fun pullToRefresh() {
+        isRefreshing.value = true
+        refresh()
     }
 
     fun requestPorterPermission() {
@@ -107,7 +111,7 @@ internal class MainViewModel(
         certificatePicker.choose(choice)
     }
 
-    fun checkCertificate() {
+    private fun checkCertificate() {
         checkJob?.cancel()
         checkJob = viewModelScope.launch {
             val choice = certificates.choice.first()
