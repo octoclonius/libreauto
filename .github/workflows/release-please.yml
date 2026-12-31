@@ -80,6 +80,7 @@ jobs:
           mkdir -p out/apks out/mappings
           declare -A modules=(
             [libreauto]=core/app
+            [libreauto-certificateprovider]=components/certificateprovider
             [libreauto-launcher]=components/launcher
             [libreauto-systemui]=components/systemui
           )

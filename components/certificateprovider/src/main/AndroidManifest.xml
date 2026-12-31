@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:name=".CertificateProviderApplication"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:label="@string/app_name"
+        android:supportsRtl="true">
+
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="true"
+            android:theme="@style/Theme.LibreAuto.Phone">
+            <intent-filter>
+                <action android:name="android.intent.action.APPLICATION_PREFERENCES" />
+            </intent-filter>
+        </activity>
+
+        <provider
+            android:name=".CertificateProvider"
+            android:authorities="${applicationId}"
+            android:exported="true"
+            android:permission="io.github.octoclonius.libreauto.permission.GET_CERTIFICATE">
+            <intent-filter>
+                <action android:name="io.github.octoclonius.libreauto.action.CERTIFICATE_PROVIDER" />
+            </intent-filter>
+        </provider>
+
+    </application>
+
+</manifest>

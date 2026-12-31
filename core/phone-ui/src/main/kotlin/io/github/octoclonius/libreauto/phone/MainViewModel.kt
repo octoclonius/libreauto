@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.octoclonius.libreauto.phone.certificate.CertificateState
+import io.github.octoclonius.libreauto.phone.certificate.CertificateUiState
 import io.github.octoclonius.libreauto.phone.connection.CarUiState
 import io.github.octoclonius.libreauto.phone.trust.PackagePicker
 import io.github.octoclonius.libreauto.phone.trust.PackagePickerState
@@ -31,7 +32,7 @@ import kotlinx.coroutines.launch
 internal data class MainUiState(
     val car: CarUiState = CarUiState(),
     val privilegedService: PrivilegedServiceState = PrivilegedServiceState.Stopped,
-    val certificate: CertificateState = CertificateState.Loading,
+    val certificate: CertificateUiState = CertificateUiState(),
     val certificatePicker: PackagePicker? = null,
     val isRefreshing: Boolean = false,
 )
@@ -78,7 +79,11 @@ internal class MainViewModel(
         combine(
                 combine(carConnectionState, components, ::CarUiState),
                 privilegedService.state,
-                certificate,
+                combine(
+                    certificate,
+                    certificates.settings.onStart { emit(null) },
+                    ::CertificateUiState,
+                ),
                 certificatePicker.picker,
                 isRefreshing,
                 ::MainUiState,

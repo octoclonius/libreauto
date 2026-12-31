@@ -20,6 +20,7 @@ private val CORE_DEPENDENCIES =
                 ":core:privileged-api",
                 ":core:protocol",
                 ":shared:bluetooth",
+                ":shared:certificate",
                 ":shared:datastore",
                 ":shared:images",
                 ":shared:teardown",

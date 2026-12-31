@@ -9,11 +9,15 @@
         android:name="io.github.octoclonius.libreauto.permission.BIND_CAR_SYSTEM_UI_SERVICE"
         android:protectionLevel="signature" />
     <permission
+        android:name="io.github.octoclonius.libreauto.permission.GET_CERTIFICATE"
+        android:protectionLevel="signature" />
+    <permission
         android:name="io.github.octoclonius.libreauto.permission.START_CAR_HOME"
         android:protectionLevel="signature" />
 
     <uses-permission android:name="io.github.octoclonius.libreauto.permission.BIND_CAR_LAUNCHER_SERVICE" />
     <uses-permission android:name="io.github.octoclonius.libreauto.permission.BIND_CAR_SYSTEM_UI_SERVICE" />
+    <uses-permission android:name="io.github.octoclonius.libreauto.permission.GET_CERTIFICATE" />
     <uses-permission android:name="io.github.octoclonius.libreauto.permission.START_CAR_HOME" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />

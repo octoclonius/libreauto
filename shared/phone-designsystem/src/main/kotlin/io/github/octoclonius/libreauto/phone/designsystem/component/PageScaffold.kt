@@ -19,6 +19,7 @@ fun PageScaffold(
     title: String,
     onBack: (() -> Unit)?,
     actions: @Composable RowScope.() -> Unit = {},
+    snackbarHost: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
     Scaffold(
@@ -38,6 +39,7 @@ fun PageScaffold(
                 actions = actions,
             )
         },
+        snackbarHost = snackbarHost,
         content = content,
     )
 }

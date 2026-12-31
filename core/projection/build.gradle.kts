@@ -12,6 +12,7 @@ dependencies {
     implementation(project(":core:privileged-api"))
     implementation(project(":core:protocol"))
     implementation(project(":shared:bluetooth"))
+    implementation(project(":shared:certificate"))
     implementation(project(":shared:datastore"))
     implementation(project(":shared:images"))
     implementation(project(":shared:teardown"))

@@ -5,6 +5,8 @@ sealed interface CertificateError {
 
     data object SignedWithAnotherKey : CertificateError
 
+    data object Unprotected : CertificateError
+
     data object Unreachable : CertificateError
 
     data object TimedOut : CertificateError

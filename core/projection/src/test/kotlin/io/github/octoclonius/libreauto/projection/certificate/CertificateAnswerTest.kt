@@ -1,5 +1,6 @@
 package io.github.octoclonius.libreauto.projection.certificate
 
+import io.github.octoclonius.libreauto.certificate.MAX_CERTIFICATE_OR_KEY_BYTES
 import io.github.octoclonius.libreauto.projection.certificate.CertificateRepository.FetchResult
 import io.github.octoclonius.libreauto.protocol.testFile
 import org.junit.jupiter.api.Assertions.assertArrayEquals

@@ -24,6 +24,7 @@
     <string name="certificate_pending">Pending…</string>
     <string name="certificate_error_not_a_provider">Error: Doesn\'t provide a certificate</string>
     <string name="certificate_error_signed_with_another_key">Error: Signed with another key</string>
+    <string name="certificate_error_unprotected">Error: Doesn\'t protect its private key</string>
     <string name="certificate_error_unreachable">Error: Can\'t be reached</string>
     <string name="certificate_error_timed_out">Error: Timed out</string>
     <string name="certificate_error_no_answer">Error: Answered nothing</string>

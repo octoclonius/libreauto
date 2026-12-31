@@ -50,6 +50,7 @@ rootProject.name = "LibreAuto"
 include(
     ":api:car-api",
     ":api:car-component",
+    ":components:certificateprovider",
     ":components:launcher",
     ":components:systemui",
     ":core:app",
@@ -60,6 +61,7 @@ include(
     ":core:protocol",
     ":shared:bluetooth",
     ":shared:car-designsystem",
+    ":shared:certificate",
     ":shared:datastore",
     ":shared:images",
     ":shared:phone-designsystem",

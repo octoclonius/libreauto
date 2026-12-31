@@ -14,6 +14,7 @@ import io.github.octoclonius.libreauto.phone.R
 import io.github.octoclonius.libreauto.phone.designsystem.component.StatusRow
 import io.github.octoclonius.libreauto.phone.trust.PackagePicker
 import io.github.octoclonius.libreauto.phone.trust.PackagePickerDialog
+import io.github.octoclonius.libreauto.phone.trust.SettingsButton
 import io.github.octoclonius.libreauto.projection.certificate.CertificateError
 import io.github.octoclonius.libreauto.projection.trust.PackageChoice
 import java.time.Instant
@@ -24,7 +25,7 @@ import java.util.Locale
 
 @Composable
 internal fun CertificateProviderRow(
-    certificate: CertificateState,
+    certificate: CertificateUiState,
     picker: PackagePicker?,
     onClick: () -> Unit,
     onChoose: (PackageChoice?) -> Unit,
@@ -35,19 +36,20 @@ internal fun CertificateProviderRow(
     StatusRow(
         title = stringResource(R.string.certificate_provider_title),
         status =
-            when (certificate) {
+            when (val state = certificate.state) {
                 CertificateState.Loading -> stringResource(R.string.certificate_provider_loading)
                 CertificateState.NotSelected ->
                     stringResource(R.string.certificate_provider_not_selected)
                 CertificateState.Pending -> stringResource(R.string.certificate_pending)
-                is CertificateState.Success ->
-                    validity(resources, certificate, Instant.now(), is24Hour)
+                is CertificateState.Success -> validity(resources, state, Instant.now(), is24Hour)
                 is CertificateState.Error ->
-                    when (val error = certificate.error) {
+                    when (val error = state.error) {
                         CertificateError.NotAProvider ->
                             stringResource(R.string.certificate_error_not_a_provider)
                         CertificateError.SignedWithAnotherKey ->
                             stringResource(R.string.certificate_error_signed_with_another_key)
+                        CertificateError.Unprotected ->
+                            stringResource(R.string.certificate_error_unprotected)
                         CertificateError.Unreachable ->
                             stringResource(R.string.certificate_error_unreachable)
                         CertificateError.TimedOut ->
@@ -65,7 +67,8 @@ internal fun CertificateProviderRow(
                     }
             },
         onClick = onClick,
-        enabled = certificate != CertificateState.Loading && picker == null,
+        enabled = certificate.state != CertificateState.Loading && picker == null,
+        trailingContent = certificate.settings?.let { settings -> { SettingsButton(settings) } },
     )
 
     picker?.let {
@@ -75,7 +78,7 @@ internal fun CertificateProviderRow(
             onChoose = onChoose,
             onDismiss = onDismissPicker,
             onChooseNone = { onChoose(null) },
-            isNoneSelected = certificate == CertificateState.NotSelected,
+            isNoneSelected = certificate.state == CertificateState.NotSelected,
         )
     }
 }
