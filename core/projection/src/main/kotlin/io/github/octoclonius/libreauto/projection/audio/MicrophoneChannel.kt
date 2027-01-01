@@ -9,7 +9,7 @@ import io.github.octoclonius.libreauto.projection.channel.CarChannel
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
 import io.github.octoclonius.libreauto.protocol.MessageStatus
-import io.github.octoclonius.libreauto.protocol.media.MediaMessageType
+import io.github.octoclonius.libreauto.protocol.media.MediaMessageId
 import io.github.octoclonius.libreauto.protocol.media.PcmConfig
 import io.github.octoclonius.libreauto.protocol.media.mediaAck
 import io.github.octoclonius.libreauto.protocol.media.mediaDataPayload
@@ -32,8 +32,8 @@ internal class MicrophoneChannel(sender: ChannelSender, val config: PcmConfig) :
 
     override fun handle(message: ChannelMessage): Boolean {
         when (message.type) {
-            MediaMessageType.MICROPHONE_RESPONSE -> onMicrophoneResponse(message)
-            MediaMessageType.DATA -> onData(message)
+            MediaMessageId.MICROPHONE_RESPONSE -> onMicrophoneResponse(message)
+            MediaMessageId.DATA -> onData(message)
             else -> return false
         }
         return true
@@ -52,7 +52,7 @@ internal class MicrophoneChannel(sender: ChannelSender, val config: PcmConfig) :
         val dropped = droppedBytes
         droppedBytes = 0
         sender.send(
-            MediaMessageType.MICROPHONE_REQUEST,
+            MediaMessageId.MICROPHONE_REQUEST,
             microphoneRequest(isRecording, MAX_UNACKED),
         )
         if (isRecording) {
@@ -71,9 +71,9 @@ internal class MicrophoneChannel(sender: ChannelSender, val config: PcmConfig) :
 
     private fun onMicrophoneResponse(message: ChannelMessage) {
         val response = parseMicrophoneResponse(message.body)
-        session = response.session ?: 0
+        session = response.session_id ?: 0
         if (response.status == MessageStatus.SUCCESS) {
-            Log.i(TAG, "The car accepted the microphone request, session ${response.session}")
+            Log.i(TAG, "The car accepted the microphone request, session ${response.session_id}")
         } else if (isMicrophoneOpen) {
             Log.w(
                 TAG,
@@ -88,7 +88,7 @@ internal class MicrophoneChannel(sender: ChannelSender, val config: PcmConfig) :
     private fun onData(message: ChannelMessage) {
         val pcm = mediaDataPayload(message.body)
         val out = output.takeIf { isMicrophoneOpen }
-        sender.send(MediaMessageType.ACK, mediaAck(session, 1))
+        sender.send(MediaMessageId.ACK, mediaAck(session, 1))
         if (out != null) write(out, pcm)
     }
 

@@ -22,8 +22,8 @@ class Handshake(
             versionResponse(ProtocolVersion.answerTo(car), MessageStatus.SUCCESS),
         )
         while (!tls.isEstablished) {
-            val toCar = tls.handshake(receive(ControlMessageType.TLS_HANDSHAKE))
-            if (toCar.isNotEmpty()) send(ControlMessageType.TLS_HANDSHAKE, toCar)
+            val toCar = tls.handshake(receive(ControlMessageType.ENCAPSULATED_SSL))
+            if (toCar.isNotEmpty()) send(ControlMessageType.ENCAPSULATED_SSL, toCar)
         }
         val status = parseAuthComplete(receive(ControlMessageType.AUTH_COMPLETE))
         if (status != MessageStatus.SUCCESS) {

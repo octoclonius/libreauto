@@ -191,10 +191,10 @@ internal constructor(
                         pingResponse(parsePingRequest(message.body)),
                     )
                 ControlMessageType.PING_RESPONSE -> {}
-                ControlMessageType.BYE_BYE_REQUEST -> {
+                ControlMessageType.BYEBYE_REQUEST -> {
                     val reason = parseByeByeRequest(message.body)
                     Log.i(TAG, "The car says bye-bye with reason $reason")
-                    control.sendLast(ControlMessageType.BYE_BYE_RESPONSE, byeByeResponse())
+                    control.sendLast(ControlMessageType.BYEBYE_RESPONSE, byeByeResponse())
                     return
                 }
                 else -> logUnhandled(TAG, message)

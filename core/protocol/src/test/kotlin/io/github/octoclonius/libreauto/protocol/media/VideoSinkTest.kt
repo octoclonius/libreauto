@@ -57,7 +57,7 @@ class VideoSinkTest {
                 discovery(sink(3, message(4, varint(1, 1)), message(4, varint(1, 2)))),
                 mainDisplay,
             )
-        assertEquals(listOf(1, 2), sink?.configs?.map { it.resolution })
+        assertEquals(listOf(1, 2), sink?.configs?.map { it.codec_resolution })
     }
 
     @Test

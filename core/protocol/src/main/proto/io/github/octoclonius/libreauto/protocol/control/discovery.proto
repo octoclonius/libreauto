@@ -12,7 +12,7 @@ message ServiceDiscoveryResponse {
   optional string make = 2;
   optional string model = 3;
   optional int32 driver_position = 6;
-  optional int32 native_status_flags = 13;
+  optional int32 session_configuration = 13;
   optional string display_name = 14;
 }
 
@@ -25,7 +25,7 @@ message Service {
   optional BluetoothService bluetooth_service = 6;
   optional RadioService radio_service = 7;
   optional NavigationStatusService navigation_status_service = 8;
-  optional MediaPlaybackStatusService media_playback_status_service = 9;
+  optional MediaPlaybackStatusService media_playback_service = 9;
   optional PhoneStatusService phone_status_service = 10;
   optional MediaBrowserService media_browser_service = 11;
   optional VendorExtensionService vendor_extension_service = 12;
@@ -36,22 +36,22 @@ message Service {
 message SensorSourceService {}
 
 message MediaSinkService {
-  optional int32 codec = 1;
+  optional int32 available_type = 1;
   optional int32 audio_type = 2;
-  repeated AudioConfig audio_configs = 3;
-  repeated VideoConfig video_configs = 4;
+  repeated AudioConfiguration audio_configs = 3;
+  repeated VideoConfiguration video_configs = 4;
   optional uint32 display_id = 6;
   optional int32 display_type = 7;
 }
 
-message AudioConfig {
-  optional uint32 sample_rate = 1;
-  optional uint32 bit_depth = 2;
-  optional uint32 channel_count = 3;
+message AudioConfiguration {
+  optional uint32 sampling_rate = 1;
+  optional uint32 number_of_bits = 2;
+  optional uint32 number_of_channels = 3;
 }
 
-message VideoConfig {
-  optional int32 resolution = 1;
+message VideoConfiguration {
+  optional int32 codec_resolution = 1;
   optional int32 frame_rate = 2;
   optional uint32 width_margin = 3;
   optional uint32 height_margin = 4;
@@ -63,9 +63,9 @@ message VideoConfig {
 }
 
 message UiConfig {
-  optional UiInsets margins = 1;
-  optional UiInsets content_insets = 2;
-  optional UiInsets stable_insets = 3;
+  optional Insets margins = 1;
+  optional Insets content_insets = 2;
+  optional Insets stable_content_insets = 3;
   repeated UiCutout cutouts = 7;
 }
 
@@ -80,7 +80,7 @@ message UiRect {
   optional uint32 right = 4;
 }
 
-message UiInsets {
+message Insets {
   optional uint32 top = 1;
   optional uint32 bottom = 2;
   optional uint32 left = 3;
@@ -88,13 +88,13 @@ message UiInsets {
 }
 
 message InputSourceService {
-  repeated int32 keycodes = 1 [packed = true];
+  repeated int32 keycodes_supported = 1 [packed = true];
   optional uint32 display_id = 5;
 }
 
 message MediaSourceService {
-  optional int32 codec = 1;
-  optional AudioConfig audio_config = 2;
+  optional int32 available_type = 1;
+  optional AudioConfiguration audio_config = 2;
 }
 
 message BluetoothService {

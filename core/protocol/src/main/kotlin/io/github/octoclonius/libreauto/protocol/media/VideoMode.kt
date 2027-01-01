@@ -1,6 +1,6 @@
 package io.github.octoclonius.libreauto.protocol.media
 
-import io.github.octoclonius.libreauto.protocol.control.VideoConfig
+import io.github.octoclonius.libreauto.protocol.control.VideoConfiguration
 import java.net.ProtocolException
 
 data class VideoMode(
@@ -25,21 +25,21 @@ private val BEST_FIRST: Comparator<Candidate> =
 
 private fun candidate(
     index: Int,
-    config: VideoConfig,
+    config: VideoConfiguration,
     encoderKind: (VideoMode) -> EncoderKind?,
 ): Candidate? {
     val mode = videoMode(config) ?: return null
     return encoderKind(mode)?.let { Candidate(index, mode, it) }
 }
 
-internal fun videoMode(config: VideoConfig): VideoMode? {
+internal fun videoMode(config: VideoConfiguration): VideoMode? {
     val codec = videoCodec(config.video_codec_type) ?: return null
     val (width, height) = frameSize(config)
     return VideoMode(codec, width, height, framesPerSecond(config))
 }
 
 fun preferredVideoCodec(
-    configs: List<VideoConfig>,
+    configs: List<VideoConfiguration>,
     encoderKind: (VideoMode) -> EncoderKind?,
 ): VideoCodec? =
     configs
@@ -50,7 +50,7 @@ fun preferredVideoCodec(
 
 @Throws(ProtocolException::class)
 fun preferredConfigIndex(
-    configs: List<VideoConfig>,
+    configs: List<VideoConfiguration>,
     accepted: List<Int>,
     codec: VideoCodec,
     encoderKind: (VideoMode) -> EncoderKind?,

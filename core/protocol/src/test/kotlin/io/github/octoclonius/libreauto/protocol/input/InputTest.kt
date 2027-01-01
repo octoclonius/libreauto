@@ -38,22 +38,22 @@ class InputTest {
     }
 
     @Test
-    fun theBindingRequestHasTheKeycodesPackedAsField1() {
+    fun theKeyBindingRequestHasTheKeycodesPackedAsField1() {
         assertArrayEquals(
             bytes(0x0A, 0x05, 0x03, 0x04, 0x81, 0x80, 0x04),
-            inputBindingRequest(listOf(3, 4, 65537)),
+            keyBindingRequest(listOf(3, 4, 65537)),
         )
     }
 
     @Test
-    fun theBindingResponseStatusIsField1() {
-        assertEquals(0, parseInputBindingResponse(bytes(0x08, 0x00)))
-        assertEquals(1, parseInputBindingResponse(bytes(0x08, 0x01)))
+    fun theKeyBindingResponseStatusIsField1() {
+        assertEquals(0, parseKeyBindingResponse(bytes(0x08, 0x00)))
+        assertEquals(1, parseKeyBindingResponse(bytes(0x08, 0x01)))
     }
 
     @Test
-    fun aTruncatedBindingResponseIsRefused() {
-        assertThrows<IOException> { parseInputBindingResponse(bytes(0x08, 0x80)) }
+    fun aTruncatedKeyBindingResponseIsRefused() {
+        assertThrows<IOException> { parseKeyBindingResponse(bytes(0x08, 0x80)) }
     }
 
     @Test
@@ -65,10 +65,10 @@ class InputTest {
                     bytes(0x10, 0x00) +
                     bytes(0x18, 0x00)
             )
-        val touch = report.touch
+        val touch = report.touch_event
         assertEquals(
             listOf(Triple(400, 300, 0)),
-            touch?.pointers?.map { Triple(it.x, it.y, it.id) },
+            touch?.pointer_data?.map { Triple(it.x, it.y, it.pointer_id) },
         )
         assertEquals(0, touch?.action_index)
         assertEquals(0, touch?.action)
@@ -84,19 +84,19 @@ class InputTest {
                         bytes(0x10, 0x01) +
                         bytes(0x18, 0x05)
                 )
-                .touch
+                .touch_event
         assertEquals(
             listOf(Triple(100, 200, 0), Triple(300, 400, 1)),
-            touch?.pointers?.map { Triple(it.x, it.y, it.id) },
+            touch?.pointer_data?.map { Triple(it.x, it.y, it.pointer_id) },
         )
         assertEquals(1, touch?.action_index)
         assertEquals(5, touch?.action)
     }
 
     @Test
-    fun aReportsReleasedButtonsAreField4InOrderWithTheCodeAsField1AndPressedAsField2() {
+    fun aReportsReleasedKeysAreField4InOrderWithTheKeycodeAsField1AndDownAsField2() {
         val released =
-            releasedButtons(
+            releasedKeys(
                 parseInputReport(
                     bytes(0x22, 0x12) +
                         bytes(0x0A, 0x04, 0x08, 0x55, 0x10, 0x01) +
@@ -108,11 +108,11 @@ class InputTest {
     }
 
     @Test
-    fun aKeyEventWithoutItsCodeOrPressedMakesTheReportIncomplete() {
-        assertNull(releasedButtons(parseInputReport(bytes(0x22, 0x04, 0x0A, 0x02, 0x10, 0x00))))
-        assertNull(releasedButtons(parseInputReport(bytes(0x22, 0x04, 0x0A, 0x02, 0x08, 0x03))))
+    fun aKeyWithoutItsKeycodeOrDownMakesTheReportIncomplete() {
+        assertNull(releasedKeys(parseInputReport(bytes(0x22, 0x04, 0x0A, 0x02, 0x10, 0x00))))
+        assertNull(releasedKeys(parseInputReport(bytes(0x22, 0x04, 0x0A, 0x02, 0x08, 0x03))))
         assertNull(
-            releasedButtons(
+            releasedKeys(
                 parseInputReport(
                     bytes(0x22, 0x0A) +
                         bytes(0x0A, 0x04, 0x08, 0x03, 0x10, 0x00) +

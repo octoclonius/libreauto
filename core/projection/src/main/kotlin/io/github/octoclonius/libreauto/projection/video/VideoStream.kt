@@ -6,7 +6,7 @@ import android.util.Log
 import io.github.octoclonius.libreauto.projection.display.CarLayout
 import io.github.octoclonius.libreauto.projection.display.CarScreen
 import io.github.octoclonius.libreauto.projection.media.mediaFailure
-import io.github.octoclonius.libreauto.protocol.media.MediaMessageType
+import io.github.octoclonius.libreauto.protocol.media.MediaMessageId
 import io.github.octoclonius.libreauto.protocol.media.VideoCodec
 import io.github.octoclonius.libreauto.protocol.media.VideoFormat
 import io.github.octoclonius.libreauto.protocol.media.mediaStart
@@ -64,7 +64,7 @@ internal class VideoStream(
         encoder = started
         handler.post {
             val current = compositor ?: return@post
-            if (!send(MediaMessageType.START, mediaStart(started.session, configIndex))) {
+            if (!send(MediaMessageId.START, mediaStart(started.session, configIndex))) {
                 return@post
             }
             Log.i(
@@ -82,7 +82,7 @@ internal class VideoStream(
         if (stopped.hasSentFrame) hasWorked = true
         session++
         handler.post {
-            if (send(MediaMessageType.STOP, ByteArray(0))) {
+            if (send(MediaMessageId.STOP, ByteArray(0))) {
                 Log.i(TAG, "Stopped video session ${stopped.session} on channel $channel")
             }
         }

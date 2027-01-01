@@ -29,7 +29,7 @@ class HandshakeTest {
         private const val PIPE_SIZE = 64 * 1024
         private const val VERSION_REQUEST = 0x0001
         private const val VERSION_RESPONSE = 0x0002
-        private const val TLS_HANDSHAKE = 0x0003
+        private const val ENCAPSULATED_SSL = 0x0003
         private const val AUTH_COMPLETE = 0x0004
     }
 
@@ -100,10 +100,10 @@ class HandshakeTest {
         private fun run(reader: FrameReader, writer: FrameWriter) {
             writer.send(VERSION_REQUEST, byteArrayOf(0, 1, 0, 7))
             versionResponse = reader.receive(VERSION_RESPONSE)
-            writer.send(TLS_HANDSHAKE, tls.step(ByteArray(0)))
+            writer.send(ENCAPSULATED_SSL, tls.step(ByteArray(0)))
             while (!tls.isEstablished) {
-                val toPhone = tls.step(reader.receive(TLS_HANDSHAKE))
-                if (toPhone.isNotEmpty()) writer.send(TLS_HANDSHAKE, toPhone)
+                val toPhone = tls.step(reader.receive(ENCAPSULATED_SSL))
+                if (toPhone.isNotEmpty()) writer.send(ENCAPSULATED_SSL, toPhone)
             }
             writer.send(AUTH_COMPLETE, byteArrayOf(0x08, authStatus.toByte()))
         }

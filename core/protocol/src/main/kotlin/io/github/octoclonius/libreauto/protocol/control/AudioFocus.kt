@@ -9,7 +9,7 @@ object AudioFocusRequestType {
     const val RELEASE = 4
 }
 
-object AudioFocusState {
+object AudioFocusStateType {
     const val GAIN = 1
     const val GAIN_TRANSIENT = 2
     const val LOSS = 3
@@ -19,7 +19,7 @@ object AudioFocusState {
     const val GAIN_TRANSIENT_GUIDANCE_ONLY = 7
 }
 
-fun audioFocusRequest(type: Int): ByteArray = AudioFocusRequest(type = type).encode()
+fun audioFocusRequest(type: Int): ByteArray = AudioFocusRequestNotification(request = type).encode()
 
 @Throws(IOException::class)
 fun parseAudioFocusNotification(body: ByteArray): AudioFocusNotification =

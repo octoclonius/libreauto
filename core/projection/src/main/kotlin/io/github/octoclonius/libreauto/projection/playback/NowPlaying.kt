@@ -12,8 +12,8 @@ import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
-import io.github.octoclonius.libreauto.protocol.playback.MediaPlaybackState
-import io.github.octoclonius.libreauto.protocol.playback.MediaPlaybackStatusMessageType
+import io.github.octoclonius.libreauto.protocol.playback.MediaPlaybackStatusMessageId
+import io.github.octoclonius.libreauto.protocol.playback.MediaPlaybackStatusState
 import io.github.octoclonius.libreauto.protocol.playback.mediaPlaybackMetadata
 import io.github.octoclonius.libreauto.protocol.playback.mediaPlaybackStatus
 import kotlinx.coroutines.CoroutineScope
@@ -118,7 +118,7 @@ internal class NowPlaying(
                 sentTrack = track
                 sentArt = art
                 sender.send(
-                    MediaPlaybackStatusMessageType.METADATA,
+                    MediaPlaybackStatusMessageId.METADATA,
                     mediaPlaybackMetadata(
                         track.song,
                         track.artist,
@@ -182,7 +182,7 @@ internal class NowPlaying(
     private fun sendStopped(mediaSource: String) {
         sendStatus(
             mediaSource,
-            MediaPlaybackState.STOPPED,
+            MediaPlaybackStatusState.STOPPED,
             playbackSeconds = 0,
             isShuffle = false,
         )
@@ -196,7 +196,7 @@ internal class NowPlaying(
     ) {
         isReported = true
         sender.send(
-            MediaPlaybackStatusMessageType.STATUS,
+            MediaPlaybackStatusMessageId.STATUS,
             mediaPlaybackStatus(state, mediaSource, playbackSeconds, isShuffle),
         )
     }

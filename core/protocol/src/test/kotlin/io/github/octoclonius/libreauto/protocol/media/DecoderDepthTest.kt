@@ -31,5 +31,5 @@ class DecoderDepthTest {
     }
 
     private fun depth(car: ProtocolVersion, vararg fields: ByteArray): Int =
-        decoderDepth(videoConfig(*fields), car)
+        decoderDepth(videoConfiguration(*fields), car)
 }

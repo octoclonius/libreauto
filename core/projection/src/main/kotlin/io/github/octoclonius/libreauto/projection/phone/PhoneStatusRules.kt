@@ -2,7 +2,7 @@ package io.github.octoclonius.libreauto.projection.phone
 
 import android.telecom.Call
 import io.github.octoclonius.libreauto.projection.calls.PhoneCall
-import io.github.octoclonius.libreauto.protocol.phone.PhoneState
+import io.github.octoclonius.libreauto.protocol.phone.PhoneStatusState
 import kotlin.math.absoluteValue
 
 private const val COUNTRY_ISO_LENGTH = 2
@@ -34,12 +34,12 @@ internal class Caller(
 
 internal fun phoneState(state: Int, isConferenced: Boolean, isMuted: Boolean): Int =
     when {
-        isConferenced -> PhoneState.CONFERENCED
-        state == Call.STATE_RINGING -> PhoneState.INCOMING
-        state == Call.STATE_HOLDING -> PhoneState.ON_HOLD
-        state in IN_CALL_STATES -> if (isMuted) PhoneState.MUTED else PhoneState.IN_CALL
-        state in ENDING_STATES -> PhoneState.INACTIVE
-        else -> PhoneState.UNKNOWN
+        isConferenced -> PhoneStatusState.CONFERENCED
+        state == Call.STATE_RINGING -> PhoneStatusState.INCOMING
+        state == Call.STATE_HOLDING -> PhoneStatusState.ON_HOLD
+        state in IN_CALL_STATES -> if (isMuted) PhoneStatusState.MUTED else PhoneStatusState.IN_CALL
+        state in ENDING_STATES -> PhoneStatusState.INACTIVE
+        else -> PhoneStatusState.UNKNOWN
     }
 
 internal fun callerId(call: PhoneCall, conference: String, callerText: () -> String): String =

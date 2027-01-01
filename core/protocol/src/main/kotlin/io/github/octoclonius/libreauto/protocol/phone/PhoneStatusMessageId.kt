@@ -1,5 +1,5 @@
 package io.github.octoclonius.libreauto.protocol.phone
 
-object PhoneStatusMessageType {
+object PhoneStatusMessageId {
     const val STATUS = 0x8001
 }

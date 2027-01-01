@@ -22,7 +22,7 @@ class SendQueueTest {
         private const val UNKNOWN = 9
         private const val FIRST = 0x01
         private const val LAST = 0x02
-        private const val BYE_BYE_RESPONSE = 0x0010
+        private const val BYEBYE_RESPONSE = 0x0010
     }
 
     private val queue =
@@ -77,11 +77,11 @@ class SendQueueTest {
         queue.offer(message(MEDIA))
         queue.offer(message(VIDEO))
         queue.offer(message(CONTROL, type = 1))
-        assertTrue(queue.endWith(message(CONTROL, type = BYE_BYE_RESPONSE)))
+        assertTrue(queue.endWith(message(CONTROL, type = BYEBYE_RESPONSE)))
 
         assertFalse(queue.offer(message(CONTROL)))
-        assertFalse(queue.endWith(message(CONTROL, type = BYE_BYE_RESPONSE)))
-        assertEquals(BYE_BYE_RESPONSE, queue.take()!!.type)
+        assertFalse(queue.endWith(message(CONTROL, type = BYEBYE_RESPONSE)))
+        assertEquals(BYEBYE_RESPONSE, queue.take()!!.type)
         assertNull(queue.take())
     }
 
@@ -91,12 +91,12 @@ class SendQueueTest {
         queue.take()
         queue.offer(message(CONTROL, frames = 2))
         queue.take()
-        queue.endWith(message(CONTROL, type = BYE_BYE_RESPONSE))
+        queue.endWith(message(CONTROL, type = BYEBYE_RESPONSE))
 
         val rest = queue.take()!!
         assertEquals(CONTROL, rest.channel)
         assertEquals(LAST, rest.flags)
-        assertEquals(BYE_BYE_RESPONSE, queue.take()!!.type)
+        assertEquals(BYEBYE_RESPONSE, queue.take()!!.type)
         assertNull(queue.take())
     }
 
@@ -113,9 +113,9 @@ class SendQueueTest {
 
     @Test
     fun endingKeepsTheLastMessage() {
-        queue.endWith(message(CONTROL, type = BYE_BYE_RESPONSE))
+        queue.endWith(message(CONTROL, type = BYEBYE_RESPONSE))
         queue.end()
-        assertEquals(BYE_BYE_RESPONSE, queue.take()!!.type)
+        assertEquals(BYEBYE_RESPONSE, queue.take()!!.type)
         assertNull(queue.take())
     }
 

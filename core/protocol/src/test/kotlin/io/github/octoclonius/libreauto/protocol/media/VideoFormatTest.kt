@@ -1,9 +1,9 @@
 package io.github.octoclonius.libreauto.protocol.media
 
+import io.github.octoclonius.libreauto.protocol.control.Insets
 import io.github.octoclonius.libreauto.protocol.control.ProtocolVersion
 import io.github.octoclonius.libreauto.protocol.control.UiConfig
-import io.github.octoclonius.libreauto.protocol.control.UiInsets
-import io.github.octoclonius.libreauto.protocol.control.VideoConfig
+import io.github.octoclonius.libreauto.protocol.control.VideoConfiguration
 import io.github.octoclonius.libreauto.protocol.message
 import io.github.octoclonius.libreauto.protocol.varint
 import java.net.ProtocolException
@@ -455,8 +455,8 @@ class VideoFormatTest {
         val updated =
             format.withUiConfig(
                 UiConfig(
-                    margins = UiInsets(top = 0, bottom = 0, left = 0, right = 538),
-                    content_insets = UiInsets(top = 30, bottom = 0, left = 0, right = 0),
+                    margins = Insets(top = 0, bottom = 0, left = 0, right = 538),
+                    content_insets = Insets(top = 30, bottom = 0, left = 0, right = 0),
                 )
             )
         assertEquals(CarInsets(top = 0, bottom = 0, left = 0, right = 538), updated.margins)
@@ -480,9 +480,9 @@ class VideoFormatTest {
             VideoFormat(1280, 720, 30, 160, CarInsets(top = 0, bottom = 0, left = 40, right = 40))
         for (margins in
             listOf(
-                UiInsets(left = 640, right = 640),
-                UiInsets(top = 720),
-                UiInsets(right = -1),
+                Insets(left = 640, right = 640),
+                Insets(top = 720),
+                Insets(right = -1),
             )) {
             assertThrows<ProtocolException> { format.withUiConfig(UiConfig(margins = margins)) }
         }
@@ -490,8 +490,8 @@ class VideoFormatTest {
 
     @Test
     fun widthAndHeightMarginsSurviveAnUpdateOfOnlyInsets() {
-        val config = VideoConfig(resolution = 3, density = 320, width_margin = 208)
-        val update = UiConfig(content_insets = UiInsets(top = 10))
+        val config = VideoConfiguration(codec_resolution = 3, density = 320, width_margin = 208)
+        val update = UiConfig(content_insets = Insets(top = 10))
         val merged = updatedUiConfig(uiConfig(config), update, ProtocolVersion(1, 5))
         assertEquals(
             CarInsets(top = 0, bottom = 0, left = 104, right = 104),
@@ -515,7 +515,8 @@ class VideoFormatTest {
         assertEquals(720, format.visibleY(960))
     }
 
-    private fun format(vararg fields: ByteArray): VideoFormat = videoFormat(videoConfig(*fields))
+    private fun format(vararg fields: ByteArray): VideoFormat =
+        videoFormat(videoConfiguration(*fields))
 
     private fun sides(number: Int, top: Int, bottom: Int, left: Int, right: Int): ByteArray =
         message(number, varint(1, top), varint(2, bottom), varint(3, left), varint(4, right))

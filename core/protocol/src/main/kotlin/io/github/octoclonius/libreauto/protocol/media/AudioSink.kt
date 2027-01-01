@@ -4,9 +4,9 @@ import io.github.octoclonius.libreauto.protocol.control.Service
 import io.github.octoclonius.libreauto.protocol.control.ServiceDiscoveryResponse
 import io.github.octoclonius.libreauto.protocol.control.channel
 
-object AudioType {
+object AudioStreamType {
     const val GUIDANCE = 1
-    const val SYSTEM = 2
+    const val SYSTEM_AUDIO = 2
     const val MEDIA = 3
 }
 
@@ -47,7 +47,7 @@ private fun audioSinkOf(
 ): AudioSink? {
     val sink = service.media_sink_service ?: return null
     if (sink.audio_type != type) return null
-    val codec = audioCodec(sink.codec) ?: return null
+    val codec = audioCodec(sink.available_type) ?: return null
     val configs =
         sink.audio_configs.mapIndexedNotNull { index, config ->
             pcmConfig(index, config)?.takeIf { isEncodable(codec, it) }

@@ -8,7 +8,7 @@ import io.github.octoclonius.libreauto.projection.calls.PhoneCallsSnapshot
 import io.github.octoclonius.libreauto.projection.channel.CarChannel
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
 import io.github.octoclonius.libreauto.projection.permissions.PermissionsRepository
-import io.github.octoclonius.libreauto.protocol.phone.PhoneStatusMessageType
+import io.github.octoclonius.libreauto.protocol.phone.PhoneStatusMessageId
 import io.github.octoclonius.libreauto.protocol.phone.phoneStatus
 import io.github.octoclonius.libreauto.protocol.phone.phoneStatusCall
 import io.github.octoclonius.libreauto.telecom.callDurationSeconds
@@ -77,7 +77,7 @@ internal class PhoneStatusChannel(
                 photos[index],
             )
         }
-        sender.send(PhoneStatusMessageType.STATUS, phoneStatus(statusCalls))
+        sender.send(PhoneStatusMessageId.STATUS, phoneStatus(statusCalls))
         Log.i(
             TAG,
             "Sent the phone status: call states $states, photos ${photos.map { it != null }}",

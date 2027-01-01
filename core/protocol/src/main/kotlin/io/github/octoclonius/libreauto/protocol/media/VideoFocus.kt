@@ -8,11 +8,12 @@ private const val VIDEO_FOCUS_NATIVE_TRANSIENT = 3
 private const val VIDEO_FOCUS_REASON_UNKNOWN = 0
 
 fun projectedVideoFocusRequest(): ByteArray =
-    VideoFocusRequest(mode = VIDEO_FOCUS_PROJECTED, reason = VIDEO_FOCUS_REASON_UNKNOWN).encode()
+    VideoFocusRequestNotification(mode = VIDEO_FOCUS_PROJECTED, reason = VIDEO_FOCUS_REASON_UNKNOWN)
+        .encode()
 
 @Throws(IOException::class)
 fun parseVideoFocusNotification(body: ByteArray): VideoFocusNotification =
     VideoFocusNotification.ADAPTER.decode(body)
 
 val VideoFocusNotification.isProjected: Boolean
-    get() = mode != VIDEO_FOCUS_NATIVE && mode != VIDEO_FOCUS_NATIVE_TRANSIENT
+    get() = focus != VIDEO_FOCUS_NATIVE && focus != VIDEO_FOCUS_NATIVE_TRANSIENT

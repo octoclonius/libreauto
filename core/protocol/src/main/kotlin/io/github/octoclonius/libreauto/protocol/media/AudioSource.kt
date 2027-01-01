@@ -9,7 +9,7 @@ class AudioSource(val channel: Int, val config: PcmConfig)
 fun audioSource(response: ServiceDiscoveryResponse): AudioSource? =
     response.services.firstNotNullOfOrNull { service ->
         service.media_source_service
-            ?.takeIf { audioCodec(it.codec) == AudioCodec.Pcm }
+            ?.takeIf { audioCodec(it.available_type) == AudioCodec.Pcm }
             ?.audio_config
             ?.let { pcmConfig(0, it) }
             ?.let { AudioSource(service.channel, it) }
@@ -18,14 +18,14 @@ fun audioSource(response: ServiceDiscoveryResponse): AudioSource? =
 fun microphoneRequest(isOpen: Boolean, maxUnacked: Int): ByteArray =
     if (isOpen) {
         MicrophoneRequest(
-                is_open = true,
-                noise_suppression = false,
-                echo_cancellation = false,
+                open_ = true,
+                anc_enabled = false,
+                ec_enabled = false,
                 max_unacked = maxUnacked,
             )
             .encode()
     } else {
-        MicrophoneRequest(is_open = false).encode()
+        MicrophoneRequest(open_ = false).encode()
     }
 
 @Throws(IOException::class)
