@@ -15,7 +15,7 @@ import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceCo
 import io.github.octoclonius.libreauto.projection.roles.CarSystemUiConnection
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
 import io.github.octoclonius.libreauto.projection.video.VideoChannel
-import io.github.octoclonius.libreauto.protocol.input.CarButton
+import io.github.octoclonius.libreauto.protocol.input.KeyCode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
@@ -37,14 +37,14 @@ internal class CarButtons(
 
         private val MEDIA_BUTTONS =
             setOf(
-                CarButton.PLAY_PAUSE,
-                CarButton.STOP,
-                CarButton.NEXT,
-                CarButton.PREVIOUS,
-                CarButton.REWIND,
-                CarButton.FAST_FORWARD,
-                CarButton.PLAY,
-                CarButton.PAUSE,
+                KeyCode.MEDIA_PLAY_PAUSE,
+                KeyCode.MEDIA_STOP,
+                KeyCode.MEDIA_NEXT,
+                KeyCode.MEDIA_PREVIOUS,
+                KeyCode.MEDIA_REWIND,
+                KeyCode.MEDIA_FAST_FORWARD,
+                KeyCode.MEDIA_PLAY,
+                KeyCode.MEDIA_PAUSE,
             )
     }
 
@@ -56,23 +56,23 @@ internal class CarButtons(
     fun onRelease(code: Int) {
         when (code) {
             in MEDIA_BUTTONS -> audioManager.pressMediaKey(code)
-            CarButton.MEDIA,
-            CarButton.MUSIC -> showMediaApp()
-            CarButton.NAVIGATION -> showMapsApp()
-            CarButton.TEL -> showPhone()
-            CarButton.HOME ->
+            KeyCode.MEDIA,
+            KeyCode.MUSIC -> showMediaApp()
+            KeyCode.NAVIGATION -> showMapsApp()
+            KeyCode.TEL -> showPhone()
+            KeyCode.HOME ->
                 show {
                     systemUi.closeSystemDialogs()
                     carDisplay.showHome()
                 }
-            CarButton.BACK ->
+            KeyCode.BACK ->
                 if (video.isProjected) {
                     systemUi.onBack()
                 } else {
                     Log.i(TAG, "Dropped the car's BACK: the car shows its own screen")
                 }
-            CarButton.CALL -> calls.acceptRingingCall()
-            CarButton.END_CALL -> calls.endCall()
+            KeyCode.CALL -> calls.acceptRingingCall()
+            KeyCode.ENDCALL -> calls.endCall()
         }
     }
 

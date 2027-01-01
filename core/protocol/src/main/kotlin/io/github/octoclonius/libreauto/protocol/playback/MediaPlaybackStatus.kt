@@ -4,14 +4,14 @@ import io.github.octoclonius.libreauto.protocol.control.ServiceDiscoveryResponse
 import io.github.octoclonius.libreauto.protocol.control.serviceChannel
 import okio.ByteString.Companion.toByteString
 
-object MediaPlaybackState {
+object MediaPlaybackStatusState {
     const val STOPPED = 1
     const val PLAYING = 2
     const val PAUSED = 3
 }
 
 fun mediaPlaybackStatusChannel(response: ServiceDiscoveryResponse): Int? =
-    serviceChannel(response) { it.media_playback_status_service != null }
+    serviceChannel(response) { it.media_playback_service != null }
 
 fun mediaPlaybackStatus(
     state: Int,

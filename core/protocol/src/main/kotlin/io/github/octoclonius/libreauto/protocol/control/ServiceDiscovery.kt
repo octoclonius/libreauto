@@ -8,8 +8,8 @@ private const val MAX_CHANNEL = 0xFF
 
 private const val DRIVER_POSITION_RIGHT = 1
 
-private const val NATIVE_PHONE_SIGNAL = 2
-private const val NATIVE_BATTERY = 4
+private const val UI_CONFIG_HIDE_PHONE_SIGNAL = 2
+private const val UI_CONFIG_HIDE_BATTERY_LEVEL = 4
 
 internal const val DEFAULT_DISPLAY_ID = 0
 
@@ -41,9 +41,10 @@ fun isDriverOnRight(response: ServiceDiscoveryResponse): Boolean =
     response.driver_position == DRIVER_POSITION_RIGHT
 
 fun isPhoneSignalOnCar(response: ServiceDiscoveryResponse): Boolean =
-    isOnCar(response, NATIVE_PHONE_SIGNAL)
+    isOnCar(response, UI_CONFIG_HIDE_PHONE_SIGNAL)
 
-fun isBatteryOnCar(response: ServiceDiscoveryResponse): Boolean = isOnCar(response, NATIVE_BATTERY)
+fun isBatteryOnCar(response: ServiceDiscoveryResponse): Boolean =
+    isOnCar(response, UI_CONFIG_HIDE_BATTERY_LEVEL)
 
 internal fun serviceChannel(
     response: ServiceDiscoveryResponse,
@@ -54,4 +55,4 @@ internal val Service.channel: Int
     get() = checkNotNull(id)
 
 private fun isOnCar(response: ServiceDiscoveryResponse, flag: Int): Boolean =
-    (response.native_status_flags ?: 0) and flag != 0
+    (response.session_configuration ?: 0) and flag != 0

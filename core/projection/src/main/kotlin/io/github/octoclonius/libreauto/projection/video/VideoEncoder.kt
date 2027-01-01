@@ -8,7 +8,7 @@ import android.util.Log
 import android.view.Surface
 import io.github.octoclonius.libreauto.projection.display.CarLayout
 import io.github.octoclonius.libreauto.projection.media.findEncoder
-import io.github.octoclonius.libreauto.protocol.media.MediaMessageType
+import io.github.octoclonius.libreauto.protocol.media.MediaMessageId
 import io.github.octoclonius.libreauto.protocol.media.VideoCodec
 import io.github.octoclonius.libreauto.protocol.media.VideoMode
 import io.github.octoclonius.libreauto.protocol.media.mediaData
@@ -145,12 +145,12 @@ internal class VideoEncoder(
                         ?.toInt()
                 encoder.releaseOutputBuffer(index, false)
                 if (isConfig) {
-                    send(MediaMessageType.CODEC_CONFIG, data)
+                    send(MediaMessageId.CODEC_CONFIG, data)
                     continue
                 }
                 if (isFrame) {
                     unacked++
-                    if (!send(MediaMessageType.DATA, mediaData(info.presentationTimeUs, data))) {
+                    if (!send(MediaMessageId.DATA, mediaData(info.presentationTimeUs, data))) {
                         return
                     }
                     hasSentFrame = true

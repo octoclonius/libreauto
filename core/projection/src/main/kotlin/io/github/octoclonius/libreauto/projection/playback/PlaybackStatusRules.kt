@@ -1,7 +1,7 @@
 package io.github.octoclonius.libreauto.projection.playback
 
 import android.media.session.PlaybackState
-import io.github.octoclonius.libreauto.protocol.playback.MediaPlaybackState
+import io.github.octoclonius.libreauto.protocol.playback.MediaPlaybackStatusState
 import java.util.concurrent.TimeUnit
 
 private const val STATUS_INTERVAL_MILLIS = 1000L
@@ -22,9 +22,9 @@ internal data class Track(
 
 internal fun mediaPlaybackState(state: Int): Int =
     when (state) {
-        PlaybackState.STATE_PLAYING -> MediaPlaybackState.PLAYING
-        PlaybackState.STATE_PAUSED -> MediaPlaybackState.PAUSED
-        else -> MediaPlaybackState.STOPPED
+        PlaybackState.STATE_PLAYING -> MediaPlaybackStatusState.PLAYING
+        PlaybackState.STATE_PAUSED -> MediaPlaybackStatusState.PAUSED
+        else -> MediaPlaybackStatusState.STOPPED
     }
 
 internal fun playbackSeconds(

@@ -8,7 +8,7 @@ import io.github.octoclonius.libreauto.projection.channel.ChannelSender
 import io.github.octoclonius.libreauto.projection.permissions.PermissionsRepository
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
-import io.github.octoclonius.libreauto.protocol.bluetooth.BluetoothMessageType
+import io.github.octoclonius.libreauto.protocol.bluetooth.BluetoothMessageId
 import io.github.octoclonius.libreauto.protocol.bluetooth.CarBluetooth
 import io.github.octoclonius.libreauto.protocol.bluetooth.authenticationResult
 import io.github.octoclonius.libreauto.protocol.bluetooth.isAuthenticationResultSent
@@ -53,9 +53,9 @@ internal class BluetoothChannel(
 
     override fun handle(message: ChannelMessage): Boolean {
         when (message.type) {
-            BluetoothMessageType.PAIRING_RESPONSE ->
+            BluetoothMessageId.PAIRING_RESPONSE ->
                 handsFree?.onPairingResponse(parsePairingResponse(message.body))
-            BluetoothMessageType.AUTHENTICATION_DATA ->
+            BluetoothMessageId.AUTHENTICATION_DATA ->
                 handsFree?.onAuthenticationData(parseAuthenticationData(message.body))
             else -> return false
         }
@@ -72,7 +72,7 @@ internal class BluetoothChannel(
                 car.pairingMethod,
                 { phoneAddress, method ->
                     sender.send(
-                        BluetoothMessageType.PAIRING_REQUEST,
+                        BluetoothMessageId.PAIRING_REQUEST,
                         pairingRequest(phoneAddress, method),
                     )
                 },
@@ -87,6 +87,6 @@ internal class BluetoothChannel(
             Log.i(TAG, "Not sending the authentication result to a car on protocol $version")
             return
         }
-        sender.send(BluetoothMessageType.AUTHENTICATION_RESULT, authenticationResult(status))
+        sender.send(BluetoothMessageId.AUTHENTICATION_RESULT, authenticationResult(status))
     }
 }

@@ -5,12 +5,12 @@ import io.github.octoclonius.libreauto.projection.channel.CarChannel
 import io.github.octoclonius.libreauto.projection.channel.ChannelSender
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
 import io.github.octoclonius.libreauto.protocol.media.AudioSink
-import io.github.octoclonius.libreauto.protocol.media.MediaMessageType
-import io.github.octoclonius.libreauto.protocol.media.MediaSetupStatus
-import io.github.octoclonius.libreauto.protocol.media.audioSetupRequest
+import io.github.octoclonius.libreauto.protocol.media.ConfigStatus
+import io.github.octoclonius.libreauto.protocol.media.MediaMessageId
+import io.github.octoclonius.libreauto.protocol.media.audioSetup
 import io.github.octoclonius.libreauto.protocol.media.maxUnacked
 import io.github.octoclonius.libreauto.protocol.media.parseMediaAck
-import io.github.octoclonius.libreauto.protocol.media.parseMediaSetupResponse
+import io.github.octoclonius.libreauto.protocol.media.parseMediaConfig
 import io.github.octoclonius.libreauto.protocol.media.preferredAudioConfig
 import java.io.IOException
 import java.net.ProtocolException
@@ -35,7 +35,7 @@ internal class AudioChannel(
         (state.first { it != AudioChannelState.SettingUp } as? AudioChannelState.Ready)?.stream
 
     override fun onOpened() {
-        sender.send(MediaMessageType.SETUP_REQUEST, audioSetupRequest(sink.codec))
+        sender.send(MediaMessageId.SETUP, audioSetup(sink.codec))
         Log.i(
             TAG,
             "Requested the setup of $audio audio on channel $channel in ${sink.codec}",
@@ -49,9 +49,9 @@ internal class AudioChannel(
     override fun handle(message: ChannelMessage): Boolean {
         val current = state.value
         when {
-            current == AudioChannelState.SettingUp &&
-                message.type == MediaMessageType.SETUP_RESPONSE -> onSetupResponse(message)
-            current is AudioChannelState.Ready && message.type == MediaMessageType.ACK -> {
+            current == AudioChannelState.SettingUp && message.type == MediaMessageId.CONFIG ->
+                onConfig(message)
+            current is AudioChannelState.Ready && message.type == MediaMessageId.ACK -> {
                 val ack = parseMediaAck(message.body)
                 current.stream.onAck(ack.session, ack.count)
             }
@@ -60,26 +60,27 @@ internal class AudioChannel(
         return true
     }
 
-    private fun onSetupResponse(message: ChannelMessage) {
-        val response = parseMediaSetupResponse(message.body)
+    private fun onConfig(message: ChannelMessage) {
+        val response = parseMediaConfig(message.body)
         Log.i(
             TAG,
             "The car answered the setup of the audio channel $channel: status ${response.status}, " +
-                "up to ${response.max_unacked} unacked frames, configs ${response.config_indexes}",
+                "up to ${response.max_unacked} unacked frames, " +
+                "configs ${response.configuration_indices}",
         )
-        if (response.status == MediaSetupStatus.WAIT) return
-        if (response.status != MediaSetupStatus.READY) {
+        if (response.status == ConfigStatus.WAIT) return
+        if (response.status != ConfigStatus.READY) {
             throw ProtocolException(
                 "The car refused to set up the audio channel $channel: status ${response.status}"
             )
         }
         val maxUnacked = maxUnacked(response)
-        val config = preferredAudioConfig(sink.configs, response.config_indexes)
+        val config = preferredAudioConfig(sink.configs, response.configuration_indices)
         if (config == null) {
             Log.w(
                 TAG,
                 "The car accepted none of the audio configs LibreAuto can send in ${sink.codec} on " +
-                    "channel $channel: accepted ${response.config_indexes}, offered " +
+                    "channel $channel: accepted ${response.configuration_indices}, offered " +
                     "${sink.configs.map { it.index }}",
             )
             state.value = AudioChannelState.Unusable

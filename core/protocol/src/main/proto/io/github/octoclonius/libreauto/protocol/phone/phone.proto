@@ -7,7 +7,7 @@ message PhoneStatus {
   optional uint32 signal_strength = 2;
 
   message Call {
-    optional int32 state = 1;
+    optional int32 phone_state = 1;
     optional uint32 call_duration_seconds = 2;
     optional string caller_number = 3;
     optional string caller_id = 4;

@@ -4,7 +4,7 @@ import android.util.Log
 import android.view.InputDevice
 import android.view.MotionEvent
 import io.github.octoclonius.libreauto.privileged.api.Touch
-import io.github.octoclonius.libreauto.protocol.input.TouchAction
+import io.github.octoclonius.libreauto.protocol.input.PointerAction
 import java.util.concurrent.TimeUnit
 
 internal class SystemUiTouches(private val deliver: (MotionEvent) -> Boolean) {
@@ -17,7 +17,7 @@ internal class SystemUiTouches(private val deliver: (MotionEvent) -> Boolean) {
 
     fun send(eventTimeNanos: Long, touch: Touch) {
         val eventTimeMillis = TimeUnit.NANOSECONDS.toMillis(eventTimeNanos)
-        if (touch.action == TouchAction.DOWN) downTimeMillis = eventTimeMillis
+        if (touch.action == PointerAction.DOWN) downTimeMillis = eventTimeMillis
         val event =
             MotionEvent.obtain(
                 downTimeMillis,
@@ -54,8 +54,8 @@ internal class SystemUiTouches(private val deliver: (MotionEvent) -> Boolean) {
 
     private fun motionAction(touch: Touch): Int =
         when (touch.action) {
-            TouchAction.POINTER_DOWN,
-            TouchAction.POINTER_UP ->
+            PointerAction.POINTER_DOWN,
+            PointerAction.POINTER_UP ->
                 touch.action or (touch.actionIndex shl MotionEvent.ACTION_POINTER_INDEX_SHIFT)
             else -> touch.action
         }

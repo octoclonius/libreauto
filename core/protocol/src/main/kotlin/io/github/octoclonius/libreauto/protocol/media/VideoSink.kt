@@ -4,10 +4,10 @@ import io.github.octoclonius.libreauto.protocol.control.DEFAULT_DISPLAY_ID
 import io.github.octoclonius.libreauto.protocol.control.DisplayType
 import io.github.octoclonius.libreauto.protocol.control.MediaSinkService
 import io.github.octoclonius.libreauto.protocol.control.ServiceDiscoveryResponse
-import io.github.octoclonius.libreauto.protocol.control.VideoConfig
+import io.github.octoclonius.libreauto.protocol.control.VideoConfiguration
 import io.github.octoclonius.libreauto.protocol.control.channel
 
-class VideoSink(val channel: Int, val displayId: Int, val configs: List<VideoConfig>)
+class VideoSink(val channel: Int, val displayId: Int, val configs: List<VideoConfiguration>)
 
 fun videoSink(response: ServiceDiscoveryResponse, displayType: Int): VideoSink? =
     response.services.firstNotNullOfOrNull { service ->

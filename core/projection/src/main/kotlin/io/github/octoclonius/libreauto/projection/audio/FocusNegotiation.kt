@@ -4,16 +4,16 @@ import android.media.AudioManager
 import io.github.octoclonius.libreauto.privileged.api.AudioFocusHolder
 import io.github.octoclonius.libreauto.privileged.api.AudioPlayer
 import io.github.octoclonius.libreauto.protocol.control.AudioFocusRequestType
-import io.github.octoclonius.libreauto.protocol.control.AudioFocusState
+import io.github.octoclonius.libreauto.protocol.control.AudioFocusStateType
 
 internal class FocusNegotiation {
 
     companion object {
         private val LOSSES =
             setOf(
-                AudioFocusState.LOSS,
-                AudioFocusState.LOSS_TRANSIENT,
-                AudioFocusState.LOSS_TRANSIENT_CAN_DUCK,
+                AudioFocusStateType.LOSS,
+                AudioFocusStateType.LOSS_TRANSIENT,
+                AudioFocusStateType.LOSS_TRANSIENT_CAN_DUCK,
             )
     }
 
@@ -64,7 +64,7 @@ internal class FocusNegotiation {
 
     fun onCarFocus(state: Int, isUnsolicited: Boolean): List<Action> {
         val isReleaseAnswer =
-            pending == AudioFocusRequestType.RELEASE && state == AudioFocusState.LOSS
+            pending == AudioFocusRequestType.RELEASE && state == AudioFocusStateType.LOSS
         pending = null
         carState = state
         if (state in LOSSES && !isReleaseAnswer) yieldedSources = sources
@@ -95,7 +95,7 @@ internal class FocusNegotiation {
         if (
             isInCall &&
                 (request == AudioFocusRequestType.GAIN ||
-                    carState == AudioFocusState.LOSS_TRANSIENT)
+                    carState == AudioFocusStateType.LOSS_TRANSIENT)
         ) {
             droppedSources = sources
             return true
@@ -108,10 +108,10 @@ internal class FocusNegotiation {
 
     private fun heldRank(): Int =
         when (carState) {
-            AudioFocusState.GAIN,
-            AudioFocusState.GAIN_MEDIA_ONLY -> requestRank(AudioFocusRequestType.GAIN)
-            AudioFocusState.GAIN_TRANSIENT -> requestRank(AudioFocusRequestType.GAIN_TRANSIENT)
-            AudioFocusState.GAIN_TRANSIENT_GUIDANCE_ONLY ->
+            AudioFocusStateType.GAIN,
+            AudioFocusStateType.GAIN_MEDIA_ONLY -> requestRank(AudioFocusRequestType.GAIN)
+            AudioFocusStateType.GAIN_TRANSIENT -> requestRank(AudioFocusRequestType.GAIN_TRANSIENT)
+            AudioFocusStateType.GAIN_TRANSIENT_GUIDANCE_ONLY ->
                 requestRank(AudioFocusRequestType.GAIN_TRANSIENT_MAY_DUCK)
             else -> 0
         }
@@ -119,32 +119,32 @@ internal class FocusNegotiation {
 
 internal fun isStreamAllowed(audio: DivertedAudio, carState: Int?): Boolean =
     when (carState) {
-        AudioFocusState.GAIN,
-        AudioFocusState.GAIN_TRANSIENT,
-        AudioFocusState.LOSS_TRANSIENT_CAN_DUCK -> true
-        AudioFocusState.GAIN_MEDIA_ONLY -> audio == DivertedAudio.Media
-        AudioFocusState.GAIN_TRANSIENT_GUIDANCE_ONLY -> audio == DivertedAudio.Guidance
+        AudioFocusStateType.GAIN,
+        AudioFocusStateType.GAIN_TRANSIENT,
+        AudioFocusStateType.LOSS_TRANSIENT_CAN_DUCK -> true
+        AudioFocusStateType.GAIN_MEDIA_ONLY -> audio == DivertedAudio.Media
+        AudioFocusStateType.GAIN_TRANSIENT_GUIDANCE_ONLY -> audio == DivertedAudio.Guidance
         else -> false
     }
 
 private fun androidFocusFor(state: Int, isUnsolicited: Boolean): FocusNegotiation.Action? =
     when (state) {
-        AudioFocusState.LOSS ->
+        AudioFocusStateType.LOSS ->
             FocusNegotiation.Action.RequestAndroidFocus(AudioManager.AUDIOFOCUS_GAIN)
-        AudioFocusState.LOSS_TRANSIENT ->
+        AudioFocusStateType.LOSS_TRANSIENT ->
             FocusNegotiation.Action.RequestAndroidFocus(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
-        AudioFocusState.LOSS_TRANSIENT_CAN_DUCK ->
+        AudioFocusStateType.LOSS_TRANSIENT_CAN_DUCK ->
             FocusNegotiation.Action.RequestAndroidFocus(
                 AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
             )
-        AudioFocusState.GAIN_TRANSIENT_GUIDANCE_ONLY ->
+        AudioFocusStateType.GAIN_TRANSIENT_GUIDANCE_ONLY ->
             if (isUnsolicited) {
                 FocusNegotiation.Action.RequestAndroidFocus(AudioManager.AUDIOFOCUS_GAIN)
             } else {
                 null
             }
-        AudioFocusState.GAIN,
-        AudioFocusState.GAIN_TRANSIENT,
-        AudioFocusState.GAIN_MEDIA_ONLY -> FocusNegotiation.Action.AbandonAndroidFocus
+        AudioFocusStateType.GAIN,
+        AudioFocusStateType.GAIN_TRANSIENT,
+        AudioFocusStateType.GAIN_MEDIA_ONLY -> FocusNegotiation.Action.AbandonAndroidFocus
         else -> null
     }

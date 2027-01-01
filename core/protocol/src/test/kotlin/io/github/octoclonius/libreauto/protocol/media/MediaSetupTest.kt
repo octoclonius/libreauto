@@ -10,48 +10,47 @@ import org.junit.jupiter.api.assertThrows
 class MediaSetupTest {
 
     @Test
-    fun theAudioRequestHasTheCodecAsField1() {
-        assertEquals(listOf<Byte>(0x08, 0x01), audioSetupRequest(AudioCodec.Pcm).toList())
-        assertEquals(listOf<Byte>(0x08, 0x02), audioSetupRequest(AudioCodec.AacLc).toList())
-        assertEquals(listOf<Byte>(0x08, 0x04), audioSetupRequest(AudioCodec.AacLcAdts).toList())
+    fun theAudioSetupHasTheCodecAsField1() {
+        assertEquals(listOf<Byte>(0x08, 0x01), audioSetup(AudioCodec.Pcm).toList())
+        assertEquals(listOf<Byte>(0x08, 0x02), audioSetup(AudioCodec.AacLc).toList())
+        assertEquals(listOf<Byte>(0x08, 0x04), audioSetup(AudioCodec.AacLcAdts).toList())
     }
 
     @Test
-    fun theVideoRequestHasTheCodecAsField1() {
-        assertArrayEquals(bytes(0x08, 0x03), videoSetupRequest(VideoCodec.H264))
-        assertArrayEquals(bytes(0x08, 0x05), videoSetupRequest(VideoCodec.Vp9))
-        assertArrayEquals(bytes(0x08, 0x06), videoSetupRequest(VideoCodec.Av1))
-        assertArrayEquals(bytes(0x08, 0x07), videoSetupRequest(VideoCodec.H265))
+    fun theVideoSetupHasTheCodecAsField1() {
+        assertArrayEquals(bytes(0x08, 0x03), videoSetup(VideoCodec.H264))
+        assertArrayEquals(bytes(0x08, 0x05), videoSetup(VideoCodec.Vp9))
+        assertArrayEquals(bytes(0x08, 0x06), videoSetup(VideoCodec.Av1))
+        assertArrayEquals(bytes(0x08, 0x07), videoSetup(VideoCodec.H265))
     }
 
     @Test
-    fun theResponseHasTheStatusTheMaxUnackedFramesAndTheConfigIndexes() {
-        val response =
-            parseMediaSetupResponse(bytes(0x08, 0x02, 0x10, 0x04, 0x18, 0x00, 0x18, 0x01))
-        assertEquals(2, response.status)
-        assertEquals(4, response.max_unacked)
-        assertEquals(listOf(0, 1), response.config_indexes)
+    fun theConfigHasTheStatusTheMaxUnackedFramesAndTheConfigurationIndices() {
+        val config = parseMediaConfig(bytes(0x08, 0x02, 0x10, 0x04, 0x18, 0x00, 0x18, 0x01))
+        assertEquals(2, config.status)
+        assertEquals(4, config.max_unacked)
+        assertEquals(listOf(0, 1), config.configuration_indices)
     }
 
     @Test
-    fun aResponseWithoutAStatusIsRefused() {
-        assertThrows<IOException> { parseMediaSetupResponse(bytes(0x10, 0x04, 0x18, 0x00)) }
+    fun aConfigWithoutAStatusIsRefused() {
+        assertThrows<IOException> { parseMediaConfig(bytes(0x10, 0x04, 0x18, 0x00)) }
     }
 
     @Test
-    fun aTruncatedResponseIsRefused() {
-        assertThrows<IOException> { parseMediaSetupResponse(bytes(0x10, 0x80)) }
+    fun aTruncatedConfigIsRefused() {
+        assertThrows<IOException> { parseMediaConfig(bytes(0x10, 0x80)) }
     }
 
     @Test
     fun theMaxUnackedFramesAreTheCars() {
-        assertEquals(4, maxUnacked(MediaSetupResponse(max_unacked = 4)))
+        assertEquals(4, maxUnacked(Config(max_unacked = 4)))
     }
 
     @Test
-    fun aResponseThatAllowsNoUnackedFramesIsRefused() {
-        assertThrows<IOException> { maxUnacked(MediaSetupResponse()) }
-        assertThrows<IOException> { maxUnacked(MediaSetupResponse(max_unacked = 0)) }
-        assertThrows<IOException> { maxUnacked(MediaSetupResponse(max_unacked = -1)) }
+    fun aConfigThatAllowsNoUnackedFramesIsRefused() {
+        assertThrows<IOException> { maxUnacked(Config()) }
+        assertThrows<IOException> { maxUnacked(Config(max_unacked = 0)) }
+        assertThrows<IOException> { maxUnacked(Config(max_unacked = -1)) }
     }
 }

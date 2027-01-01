@@ -5,7 +5,7 @@ import android.util.Log
 import io.github.octoclonius.libreauto.privileged.api.AudioOutput
 import io.github.octoclonius.libreauto.projection.media.mediaFailure
 import io.github.octoclonius.libreauto.protocol.media.AudioCodec
-import io.github.octoclonius.libreauto.protocol.media.MediaMessageType
+import io.github.octoclonius.libreauto.protocol.media.MediaMessageId
 import io.github.octoclonius.libreauto.protocol.media.PcmConfig
 import io.github.octoclonius.libreauto.protocol.media.mediaData
 import io.github.octoclonius.libreauto.protocol.media.mediaStart
@@ -135,7 +135,7 @@ internal class AudioStream(
         val frames = encoder.encode(pcm, timeUs)
         val codecConfig = encoder.codecConfig
         if (!isCodecConfigSent && codecConfig != null) {
-            send(MediaMessageType.CODEC_CONFIG, codecConfig)
+            send(MediaMessageId.CODEC_CONFIG, codecConfig)
             isCodecConfigSent = true
         }
         frames.forEach { sendLocked(it.timeUs, it.data, encoder.frameNanos) }
@@ -152,14 +152,14 @@ internal class AudioStream(
         isCodecConfigSent = false
         unacked = 0
         carQueueEndNanos = 0L
-        send(MediaMessageType.START, mediaStart(session, config.index))
+        send(MediaMessageId.START, mediaStart(session, config.index))
         Log.i(TAG, "Started audio session $session on channel $channel")
     }
 
     private fun stopLocked() {
         isStarted = false
         unacked = 0
-        send(MediaMessageType.STOP, ByteArray(0))
+        send(MediaMessageId.STOP, ByteArray(0))
         Log.i(TAG, "Stopped audio session $session on channel $channel")
     }
 
@@ -171,7 +171,7 @@ internal class AudioStream(
         }
         if (!isStarted) return
         unacked++
-        send(MediaMessageType.DATA, mediaData(timeUs, data))
+        send(MediaMessageId.DATA, mediaData(timeUs, data))
         hasSentFrame = true
         hasWorked = true
         carQueueEndNanos = maxOf(carQueueEndNanos, System.nanoTime()) + durationNanos

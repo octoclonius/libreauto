@@ -72,7 +72,7 @@ internal class CarAudio(
 
     fun onFocusNotification(message: ChannelMessage) {
         val notification = parseAudioFocusNotification(message.body)
-        val state = notification.state ?: return
+        val state = notification.focus_state ?: return
         val isUnsolicited = notification.unsolicited == true
         Log.i(TAG, "Car audio focus $state, unsolicited $isUnsolicited")
         act(negotiation.onCarFocus(state, isUnsolicited))

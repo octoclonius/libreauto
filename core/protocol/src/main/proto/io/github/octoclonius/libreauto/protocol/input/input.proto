@@ -2,39 +2,39 @@ syntax = "proto2";
 
 package io.github.octoclonius.libreauto.protocol.input;
 
-message InputBindingRequest {
+message KeyBindingRequest {
   repeated int32 keycodes = 1 [packed = true];
 }
 
-message InputBindingResponse {
+message KeyBindingResponse {
   optional int32 status = 1;
 }
 
 message InputReport {
   optional uint64 timestamp = 1;
-  optional TouchEvent touch = 3;
-  repeated ButtonReport buttons = 4;
+  optional TouchEvent touch_event = 3;
+  repeated KeyEvent key_event = 4;
 }
 
-message ButtonReport {
-  repeated ButtonEvent events = 1;
-}
+message KeyEvent {
+  repeated Key keys = 1;
 
-message ButtonEvent {
-  optional uint32 code = 1;
-  optional bool pressed = 2;
-  optional uint32 meta_state = 3;
-  optional bool long_press = 4;
+  message Key {
+    optional uint32 keycode = 1;
+    optional bool down = 2;
+    optional uint32 metastate = 3;
+    optional bool longpress = 4;
+  }
 }
 
 message TouchEvent {
-  repeated Pointer pointers = 1;
+  repeated Pointer pointer_data = 1;
   optional uint32 action_index = 2;
   optional int32 action = 3;
-}
 
-message Pointer {
-  optional uint32 x = 1;
-  optional uint32 y = 2;
-  optional uint32 id = 3;
+  message Pointer {
+    optional uint32 x = 1;
+    optional uint32 y = 2;
+    optional uint32 pointer_id = 3;
+  }
 }

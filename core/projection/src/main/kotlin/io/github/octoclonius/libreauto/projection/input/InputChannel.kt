@@ -9,12 +9,12 @@ import io.github.octoclonius.libreauto.projection.display.CarDisplays
 import io.github.octoclonius.libreauto.projection.display.CarLayout
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
 import io.github.octoclonius.libreauto.protocol.MessageStatus
-import io.github.octoclonius.libreauto.protocol.input.InputMessageType
+import io.github.octoclonius.libreauto.protocol.input.InputMessageId
 import io.github.octoclonius.libreauto.protocol.input.InputReport
-import io.github.octoclonius.libreauto.protocol.input.inputBindingRequest
-import io.github.octoclonius.libreauto.protocol.input.parseInputBindingResponse
+import io.github.octoclonius.libreauto.protocol.input.keyBindingRequest
 import io.github.octoclonius.libreauto.protocol.input.parseInputReport
-import io.github.octoclonius.libreauto.protocol.input.releasedButtons
+import io.github.octoclonius.libreauto.protocol.input.parseKeyBindingResponse
+import io.github.octoclonius.libreauto.protocol.input.releasedKeys
 
 internal class InputChannel(
     sender: ChannelSender,
@@ -34,28 +34,30 @@ internal class InputChannel(
 
     override fun onOpened() {
         Log.i(TAG, "Binding the keys $keycodes")
-        sender.send(InputMessageType.BINDING_REQUEST, inputBindingRequest(keycodes))
+        sender.send(InputMessageId.KEY_BINDING_REQUEST, keyBindingRequest(keycodes))
     }
 
     override fun handle(message: ChannelMessage): Boolean {
         when (message.type) {
-            InputMessageType.BINDING_RESPONSE -> {
-                val status = parseInputBindingResponse(message.body)
+            InputMessageId.KEY_BINDING_RESPONSE -> {
+                val status = parseKeyBindingResponse(message.body)
                 if (status == MessageStatus.SUCCESS) {
                     Log.i(TAG, "The car bound the keys")
                 } else {
                     Log.w(TAG, "The car refused the key binding: status $status")
                 }
             }
-            InputMessageType.REPORT -> {
+            InputMessageId.INPUT_REPORT -> {
                 val report = parseInputReport(message.body)
-                if (report.touch == null && report.buttons.all { it.events.isEmpty() }) return false
-                val releasedButtons = releasedButtons(report)
-                if (releasedButtons == null) {
+                if (report.touch_event == null && report.key_event.all { it.keys.isEmpty() }) {
+                    return false
+                }
+                val releasedKeys = releasedKeys(report)
+                if (releasedKeys == null) {
                     Log.w(TAG, "Dropped input report $report with an incomplete key event")
                 } else {
-                    releasedButtons.forEach(buttons::onRelease)
-                    if (report.touch != null) onTouch(report, message.receivedNanos)
+                    releasedKeys.forEach(buttons::onRelease)
+                    if (report.touch_event != null) onTouch(report, message.receivedNanos)
                 }
             }
             else -> return false

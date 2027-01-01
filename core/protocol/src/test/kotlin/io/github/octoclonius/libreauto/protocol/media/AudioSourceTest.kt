@@ -65,7 +65,7 @@ class AudioSourceTest {
     fun theResponseHasTheStatusAsField1AndTheSessionAsField2() {
         val response = parseMicrophoneResponse(bytes(0x08, 0x00, 0x10, 0x03))
         assertEquals(0, response.status)
-        assertEquals(3, response.session)
+        assertEquals(3, response.session_id)
     }
 
     private fun source(channel: Int, vararg fields: ByteArray) =

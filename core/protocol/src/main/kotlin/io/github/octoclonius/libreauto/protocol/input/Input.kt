@@ -11,24 +11,23 @@ fun inputSource(response: ServiceDiscoveryResponse, displayId: Int): InputSource
     response.services.firstNotNullOfOrNull { service ->
         service.input_source_service
             ?.takeIf { (it.display_id ?: DEFAULT_DISPLAY_ID) == displayId }
-            ?.let { InputSource(service.channel, it.keycodes) }
+            ?.let { InputSource(service.channel, it.keycodes_supported) }
     }
 
-fun inputBindingRequest(keycodes: List<Int>): ByteArray =
-    InputBindingRequest(keycodes = keycodes).encode()
+fun keyBindingRequest(keycodes: List<Int>): ByteArray =
+    KeyBindingRequest(keycodes = keycodes).encode()
 
 @Throws(IOException::class)
-fun parseInputBindingResponse(body: ByteArray): Int? =
-    InputBindingResponse.ADAPTER.decode(body).status
+fun parseKeyBindingResponse(body: ByteArray): Int? = KeyBindingResponse.ADAPTER.decode(body).status
 
 @Throws(IOException::class)
 fun parseInputReport(body: ByteArray): InputReport = InputReport.ADAPTER.decode(body)
 
-fun releasedButtons(report: InputReport): List<Int>? =
-    report.buttons
-        .flatMap { it.events }
-        .mapNotNull { event ->
-            val code = event.code ?: return null
-            val isPressed = event.pressed ?: return null
-            code.takeUnless { isPressed }
+fun releasedKeys(report: InputReport): List<Int>? =
+    report.key_event
+        .flatMap { it.keys }
+        .mapNotNull { key ->
+            val keycode = key.keycode ?: return null
+            val isDown = key.down ?: return null
+            keycode.takeUnless { isDown }
         }

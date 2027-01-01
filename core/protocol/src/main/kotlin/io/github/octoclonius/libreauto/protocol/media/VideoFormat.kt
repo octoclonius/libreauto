@@ -1,9 +1,9 @@
 package io.github.octoclonius.libreauto.protocol.media
 
+import io.github.octoclonius.libreauto.protocol.control.Insets
 import io.github.octoclonius.libreauto.protocol.control.UiConfig
-import io.github.octoclonius.libreauto.protocol.control.UiInsets
 import io.github.octoclonius.libreauto.protocol.control.UiRect
-import io.github.octoclonius.libreauto.protocol.control.VideoConfig
+import io.github.octoclonius.libreauto.protocol.control.VideoConfiguration
 import java.net.ProtocolException
 import kotlin.math.roundToInt
 
@@ -116,7 +116,7 @@ data class VideoFormat(
 }
 
 @Throws(ProtocolException::class)
-fun videoFormat(config: VideoConfig): VideoFormat {
+fun videoFormat(config: VideoConfiguration): VideoFormat {
     val (width, height) = frameSize(config)
     val density = config.density
     if (density == null || density <= 0) {
@@ -138,12 +138,12 @@ fun videoFormat(config: VideoConfig): VideoFormat {
         .withUiConfig(uiConfig(config))
 }
 
-fun uiConfig(config: VideoConfig): UiConfig =
+fun uiConfig(config: VideoConfiguration): UiConfig =
     config.ui_config
         ?: UiConfig(margins = splitMargins(config.width_margin ?: 0, config.height_margin ?: 0))
 
-private fun splitMargins(width: Int, height: Int): UiInsets =
-    UiInsets(
+private fun splitMargins(width: Int, height: Int): Insets =
+    Insets(
         top = height - height / 2,
         bottom = height / 2,
         left = width / 2,
@@ -159,7 +159,7 @@ fun VideoFormat.withUiConfig(ui: UiConfig): VideoFormat {
         )
     }
     val content = ui.content_insets?.let(::insets)
-    val stable = ui.stable_insets?.let(::insets)
+    val stable = ui.stable_content_insets?.let(::insets)
     return copy(
         margins = margins,
         contentInsets = content ?: stable ?: CarInsets.NONE,
@@ -168,8 +168,8 @@ fun VideoFormat.withUiConfig(ui: UiConfig): VideoFormat {
     )
 }
 
-internal fun frameSize(config: VideoConfig): Pair<Int, Int> =
-    when (config.resolution) {
+internal fun frameSize(config: VideoConfiguration): Pair<Int, Int> =
+    when (config.codec_resolution) {
         VIDEO_1280X720 -> 1280 to 720
         VIDEO_1920X1080 -> 1920 to 1080
         VIDEO_2560X1440 -> 2560 to 1440
@@ -181,10 +181,10 @@ internal fun frameSize(config: VideoConfig): Pair<Int, Int> =
         else -> 800 to 480
     }
 
-internal fun framesPerSecond(config: VideoConfig): Int =
+internal fun framesPerSecond(config: VideoConfiguration): Int =
     if (config.frame_rate == VIDEO_FPS_30) 30 else 60
 
-private fun insets(sides: UiInsets): CarInsets =
+private fun insets(sides: Insets): CarInsets =
     CarInsets(
         top = sides.top ?: 0,
         bottom = sides.bottom ?: 0,

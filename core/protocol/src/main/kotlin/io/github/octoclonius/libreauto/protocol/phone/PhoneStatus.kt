@@ -6,7 +6,7 @@ import okio.ByteString.Companion.toByteString
 
 private const val UNREPORTED_SIGNAL_STRENGTH = 0
 
-object PhoneState {
+object PhoneStatusState {
     const val UNKNOWN = 0
     const val IN_CALL = 1
     const val ON_HOLD = 2
@@ -28,7 +28,7 @@ fun phoneStatusCall(
     callerThumbnail: ByteArray?,
 ): PhoneStatus.Call =
     PhoneStatus.Call(
-        state = state,
+        phone_state = state,
         call_duration_seconds = callDurationSeconds,
         caller_number = callerNumber,
         caller_id = callerId,

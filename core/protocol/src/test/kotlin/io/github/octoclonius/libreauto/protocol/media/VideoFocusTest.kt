@@ -19,14 +19,14 @@ class VideoFocusTest {
     @Test
     fun theNotificationHasTheModeAsField1AndWhetherItIsUnsolicitedAsField2() {
         val notification = parseVideoFocusNotification(bytes(0x08, 0x01, 0x10, 0x01))
-        assertEquals(1, notification.mode)
+        assertEquals(1, notification.focus)
         assertEquals(true, notification.unsolicited)
     }
 
     @Test
     fun aNativeNotificationFromTheBuickHasField2False() {
         val notification = parseVideoFocusNotification(bytes(0x08, 0x02, 0x10, 0x00))
-        assertEquals(2, notification.mode)
+        assertEquals(2, notification.focus)
         assertEquals(false, notification.unsolicited)
     }
 

@@ -15,15 +15,14 @@ fun mediaDataPayload(body: ByteArray): ByteArray {
     return body.copyOfRange(TIMESTAMP_SIZE, body.size)
 }
 
-fun mediaAck(session: Int, count: Int): ByteArray =
-    MediaAck(session = session, count = count).encode()
+fun mediaAck(session: Int, count: Int): ByteArray = Ack(session_id = session, ack = count).encode()
 
 class MediaAcknowledgment(val session: Int?, val count: Int)
 
 @Throws(IOException::class)
 fun parseMediaAck(body: ByteArray): MediaAcknowledgment {
-    val ack = MediaAck.ADAPTER.decode(body)
-    val count = ack.count
+    val ack = Ack.ADAPTER.decode(body)
+    val count = ack.ack
     if (count == null || count < 1) throw ProtocolException("Ack of $count frames")
-    return MediaAcknowledgment(ack.session, count)
+    return MediaAcknowledgment(ack.session_id, count)
 }

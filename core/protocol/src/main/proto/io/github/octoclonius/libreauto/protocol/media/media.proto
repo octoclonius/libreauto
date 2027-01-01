@@ -4,48 +4,52 @@ package io.github.octoclonius.libreauto.protocol.media;
 
 import "io/github/octoclonius/libreauto/protocol/control/discovery.proto";
 
-message MediaSetupRequest {
-  optional int32 codec = 1;
+message Setup {
+  optional int32 type = 1;
 }
 
-message MediaSetupResponse {
+message Config {
   optional int32 status = 1;
   optional uint32 max_unacked = 2;
-  repeated uint32 config_indexes = 3;
+  repeated uint32 configuration_indices = 3;
 }
 
-message VideoFocusRequest {
+message VideoFocusRequestNotification {
   optional int32 mode = 2;
   optional int32 reason = 3;
 }
 
 message VideoFocusNotification {
-  optional int32 mode = 1;
+  optional int32 focus = 1;
   optional bool unsolicited = 2;
 }
 
-message MediaStart {
-  optional int32 session = 1;
-  optional uint32 config_index = 2;
+message Start {
+  optional int32 session_id = 1;
+  optional uint32 configuration_index = 2;
 }
 
-message MediaAck {
-  optional int32 session = 1;
-  optional uint32 count = 2;
+message Ack {
+  optional int32 session_id = 1;
+  optional uint32 ack = 2;
 }
 
 message MicrophoneRequest {
-  optional bool is_open = 1;
-  optional bool noise_suppression = 2;
-  optional bool echo_cancellation = 3;
+  optional bool open = 1;
+  optional bool anc_enabled = 2;
+  optional bool ec_enabled = 3;
   optional int32 max_unacked = 4;
 }
 
 message MicrophoneResponse {
   optional int32 status = 1;
-  optional int32 session = 2;
+  optional int32 session_id = 2;
 }
 
-message UiConfigUpdate {
-  optional io.github.octoclonius.libreauto.protocol.control.UiConfig config = 1;
+message UpdateUiConfigRequest {
+  optional io.github.octoclonius.libreauto.protocol.control.UiConfig ui_config = 1;
+}
+
+message UpdateUiConfigReply {
+  optional io.github.octoclonius.libreauto.protocol.control.UiConfig ui_config = 1;
 }

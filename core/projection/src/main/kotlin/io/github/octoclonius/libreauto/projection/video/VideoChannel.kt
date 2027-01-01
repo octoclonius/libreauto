@@ -16,25 +16,25 @@ import io.github.octoclonius.libreauto.projection.media.MediaInitializationExcep
 import io.github.octoclonius.libreauto.protocol.ChannelMessage
 import io.github.octoclonius.libreauto.protocol.control.ProtocolVersion
 import io.github.octoclonius.libreauto.protocol.control.UiConfig
-import io.github.octoclonius.libreauto.protocol.control.VideoConfig
-import io.github.octoclonius.libreauto.protocol.media.MediaMessageType
+import io.github.octoclonius.libreauto.protocol.control.VideoConfiguration
+import io.github.octoclonius.libreauto.protocol.media.MediaMessageId
 import io.github.octoclonius.libreauto.protocol.media.VideoCodec
 import io.github.octoclonius.libreauto.protocol.media.VideoFormat
 import io.github.octoclonius.libreauto.protocol.media.decoderDepth
 import io.github.octoclonius.libreauto.protocol.media.isProjected
 import io.github.octoclonius.libreauto.protocol.media.maxUnacked
 import io.github.octoclonius.libreauto.protocol.media.parseMediaAck
-import io.github.octoclonius.libreauto.protocol.media.parseMediaSetupResponse
-import io.github.octoclonius.libreauto.protocol.media.parseUiConfigUpdate
+import io.github.octoclonius.libreauto.protocol.media.parseMediaConfig
+import io.github.octoclonius.libreauto.protocol.media.parseUpdateUiConfigRequest
 import io.github.octoclonius.libreauto.protocol.media.parseVideoFocusNotification
 import io.github.octoclonius.libreauto.protocol.media.preferredConfigIndex
 import io.github.octoclonius.libreauto.protocol.media.projectedVideoFocusRequest
 import io.github.octoclonius.libreauto.protocol.media.uiConfig
 import io.github.octoclonius.libreauto.protocol.media.uiConfigInUse
-import io.github.octoclonius.libreauto.protocol.media.uiConfigUpdateReply
+import io.github.octoclonius.libreauto.protocol.media.updateUiConfigReply
 import io.github.octoclonius.libreauto.protocol.media.updatedUiConfig
 import io.github.octoclonius.libreauto.protocol.media.videoFormat
-import io.github.octoclonius.libreauto.protocol.media.videoSetupRequest
+import io.github.octoclonius.libreauto.protocol.media.videoSetup
 import io.github.octoclonius.libreauto.protocol.media.withUiConfig
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
@@ -43,7 +43,7 @@ import kotlinx.coroutines.flow.first
 
 internal class VideoChannel(
     sender: ChannelSender,
-    private val configs: List<VideoConfig>,
+    private val configs: List<VideoConfiguration>,
     private val codec: VideoCodec,
     private val car: ProtocolVersion,
     private val isDriverOnRight: Boolean,
@@ -72,7 +72,7 @@ internal class VideoChannel(
         get() = state?.isProjected == true
 
     override fun onOpened() {
-        sender.send(MediaMessageType.SETUP_REQUEST, videoSetupRequest(codec))
+        sender.send(MediaMessageId.SETUP, videoSetup(codec))
         Log.i(TAG, "Requested the video setup on channel $channel in $codec")
     }
 
@@ -83,14 +83,13 @@ internal class VideoChannel(
     override fun handle(message: ChannelMessage): Boolean {
         val current = state ?: return false
         when {
-            current is VideoChannelState.SettingUp &&
-                message.type == MediaMessageType.SETUP_RESPONSE ->
-                state = onSetupResponse(current, message)
-            message.type == MediaMessageType.VIDEO_FOCUS_NOTIFICATION ->
+            current is VideoChannelState.SettingUp && message.type == MediaMessageId.CONFIG ->
+                state = onConfig(current, message)
+            message.type == MediaMessageId.VIDEO_FOCUS_NOTIFICATION ->
                 state = onFocus(current, message)
-            message.type == MediaMessageType.UPDATE_UI_CONFIG_REQUEST ->
-                state = onUiConfigUpdate(current, message)
-            current is VideoChannelState.Started && message.type == MediaMessageType.ACK -> {
+            message.type == MediaMessageId.UPDATE_UI_CONFIG_REQUEST ->
+                state = onUpdateUiConfigRequest(current, message)
+            current is VideoChannelState.Started && message.type == MediaMessageId.ACK -> {
                 val ack = parseMediaAck(message.body)
                 current.stream.onAck(ack.session, ack.count)
             }
@@ -104,29 +103,29 @@ internal class VideoChannel(
         state = null
     }
 
-    private fun onSetupResponse(
+    private fun onConfig(
         current: VideoChannelState.SettingUp,
         message: ChannelMessage,
     ): VideoChannelState {
-        val response = parseMediaSetupResponse(message.body)
+        val response = parseMediaConfig(message.body)
         Log.i(
             TAG,
             "The car answered the setup of the video channel $channel: " +
                 "status ${response.status}, " +
                 "up to ${response.max_unacked} unacked frames, " +
-                "configs ${response.config_indexes}",
+                "configs ${response.configuration_indices}",
         )
         val maxUnacked = maxUnacked(response)
         val configIndex =
             preferredConfigIndex(
                 configs,
-                response.config_indexes,
+                response.configuration_indices,
                 codec,
                 EncoderSettings::encoderKind,
             )
                 ?: throw MediaInitializationException(
                     "The phone can't encode any of the video configs " +
-                        "${response.config_indexes} the car accepted on channel $channel " +
+                        "${response.configuration_indices} the car accepted on channel $channel " +
                         "with $codec"
                 )
         val config = configs[configIndex]
@@ -160,15 +159,15 @@ internal class VideoChannel(
     }
 
     private fun requestProjectedFocus() {
-        sender.send(MediaMessageType.VIDEO_FOCUS_REQUEST, projectedVideoFocusRequest())
+        sender.send(MediaMessageId.VIDEO_FOCUS_REQUEST, projectedVideoFocusRequest())
         Log.i(TAG, "Requested projected video focus on channel $channel")
     }
 
-    private fun onUiConfigUpdate(
+    private fun onUpdateUiConfigRequest(
         current: VideoChannelState,
         message: ChannelMessage,
     ): VideoChannelState {
-        val update = parseUiConfigUpdate(message.body)
+        val update = parseUpdateUiConfigRequest(message.body)
         Log.i(TAG, "The car updated its UI config on channel $channel: $update")
         return when (current) {
             is VideoChannelState.SettingUp ->
@@ -262,7 +261,7 @@ internal class VideoChannel(
     }
 
     private fun reply(uiConfig: UiConfig) {
-        if (sender.send(MediaMessageType.UPDATE_UI_CONFIG_REPLY, uiConfigUpdateReply(uiConfig))) {
+        if (sender.send(MediaMessageId.UPDATE_UI_CONFIG_REPLY, updateUiConfigReply(uiConfig))) {
             Log.i(TAG, "Replied to the UI config update on channel $channel with $uiConfig")
         }
     }
@@ -305,7 +304,7 @@ internal class VideoChannel(
         val notification = parseVideoFocusNotification(message.body)
         Log.i(
             TAG,
-            "Video focus on channel $channel: mode ${notification.mode}, " +
+            "Video focus on channel $channel: mode ${notification.focus}, " +
                 "unsolicited ${notification.unsolicited}",
         )
         focusChanges.tryEmit(notification.isProjected)
