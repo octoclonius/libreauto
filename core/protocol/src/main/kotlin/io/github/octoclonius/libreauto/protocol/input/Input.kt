@@ -24,10 +24,8 @@ fun parseKeyBindingResponse(body: ByteArray): Int? = KeyBindingResponse.ADAPTER.
 fun parseInputReport(body: ByteArray): InputReport = InputReport.ADAPTER.decode(body)
 
 fun releasedKeys(report: InputReport): List<Int>? =
-    report.key_event
-        .flatMap { it.keys }
-        .mapNotNull { key ->
-            val keycode = key.keycode ?: return null
-            val isDown = key.down ?: return null
-            keycode.takeUnless { isDown }
-        }
+    report.key_event?.keys.orEmpty().mapNotNull { key ->
+        val keycode = key.keycode ?: return null
+        val isDown = key.down ?: return null
+        keycode.takeUnless { isDown }
+    }
