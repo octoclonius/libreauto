@@ -62,8 +62,9 @@ internal class PrivilegedAudio(
         var readers = emptyList<Thread>()
         try {
             val (outputPipes, inputPipe) =
-                session.call("take the car audio's pipes") { it.outputPipes to it.inputPipe }
-                    ?: return
+                session.call("take the car audio's pipes") {
+                    it.takeOutputPipes() to it.takeInputPipe()
+                } ?: return
             readers =
                 streams.zip(outputPipes) { stream, pipe ->
                     thread(isDaemon = true, name = "audio-stream") { stream.read(pipe) }

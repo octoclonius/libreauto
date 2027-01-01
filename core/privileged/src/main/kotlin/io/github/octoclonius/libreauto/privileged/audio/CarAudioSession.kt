@@ -63,9 +63,9 @@ private constructor(
         return super.onTransact(code, data, reply, flags)
     }
 
-    override fun getOutputPipes(): Array<ParcelFileDescriptor> = policy.outputPipes.toTypedArray()
+    override fun takeOutputPipes(): Array<ParcelFileDescriptor> = policy.outputPipes.toTypedArray()
 
-    override fun getInputPipe(): ParcelFileDescriptor? = policy.inputPipe
+    override fun takeInputPipe(): ParcelFileDescriptor? = policy.inputPipe
 
     override fun stop() {
         close()
