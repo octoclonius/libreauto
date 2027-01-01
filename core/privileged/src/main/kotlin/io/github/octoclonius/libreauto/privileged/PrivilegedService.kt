@@ -21,6 +21,7 @@ import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener
 import io.github.octoclonius.libreauto.privileged.api.IOnMediaKeyEventSessionChangedListener
 import io.github.octoclonius.libreauto.privileged.api.IPhoneBluetoothService
 import io.github.octoclonius.libreauto.privileged.api.IPrivilegedService
+import io.github.octoclonius.libreauto.privileged.api.MediaKeyEventApp
 import io.github.octoclonius.libreauto.privileged.audio.CarAudioSession
 import io.github.octoclonius.libreauto.privileged.audio.audioRequestError
 import io.github.octoclonius.libreauto.privileged.bluetooth.PhoneBluetoothService
@@ -177,10 +178,8 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
         }
     }
 
-    override fun getMediaKeyEventSessionPackageName(): String =
-        reportingCall(TAG, "Reading the media key event session's package") {
-            mediaKeyEventSessions.packageName
-        }
+    override fun getMediaKeyEventApp(): MediaKeyEventApp? =
+        reportingCall(TAG, "Reading which app receives media keys") { mediaKeyEventSessions.app }
 
     override fun exitAccessoryMode() {
         identityCall(TAG, "Leaving USB accessory mode") {

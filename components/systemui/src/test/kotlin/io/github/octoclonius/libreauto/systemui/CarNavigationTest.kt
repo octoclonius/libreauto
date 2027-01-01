@@ -7,9 +7,9 @@ import org.junit.jupiter.api.Test
 
 class CarNavigationTest {
 
-    private val video = CarTask(1, "video", false, true)
-    private val music = CarTask(2, "music", false, false)
-    private val maps = CarTask(3, "maps", true, false)
+    private val video = CarTask(1, "video", 10_001, false, true)
+    private val music = CarTask(2, "music", 10_002, false, false)
+    private val maps = CarTask(3, "maps", 10_003, true, false)
     private val tasks = CarTasksState(listOf(video, music, maps), isAppInFront = true)
 
     @Test

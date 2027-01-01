@@ -1,11 +1,12 @@
 package io.github.octoclonius.libreauto.systemui.rail
 
 import android.content.Context
-import android.content.Intent
+import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
+import android.os.UserHandle
 import io.github.octoclonius.libreauto.car.api.CarTask
 import io.github.octoclonius.libreauto.car.designsystem.icon.CarIcon
-import io.github.octoclonius.libreauto.car.designsystem.icon.carIcon
+import io.github.octoclonius.libreauto.car.designsystem.icon.badgedCarIcon
 import io.github.octoclonius.libreauto.car.designsystem.icon.defaultCarIcon
 import io.github.octoclonius.libreauto.systemui.CarTasksState
 import io.github.octoclonius.libreauto.triggers.configurationTriggers
@@ -21,6 +22,7 @@ internal data class RailApp(val task: CarTask, val label: String, val icon: CarI
 
 private data class AppKey(
     val packageName: String,
+    val user: UserHandle,
     val activity: String?,
     val sourceDir: String?,
 )
@@ -62,27 +64,22 @@ private fun railApp(
     icons: MutableMap<AppKey, CarIcon>,
 ): RailApp {
     val packageManager = context.packageManager
+    val launcherApps = context.getSystemService(LauncherApps::class.java)
     val packageName = task.packageName
-    val launcher =
-        packageManager
-            .queryIntentActivities(
-                Intent(Intent.ACTION_MAIN)
-                    .addCategory(Intent.CATEGORY_LAUNCHER)
-                    .setPackage(packageName),
-                0,
-            )
-            .firstOrNull()
+    val user = UserHandle.getUserHandleForUid(task.uid)
+    val launcher = launcherApps.getActivityList(packageName, user).firstOrNull()?.activityInfo
     val app =
-        launcher?.activityInfo?.applicationInfo
+        launcher?.applicationInfo
             ?: try {
                 packageManager.getApplicationInfo(packageName, 0)
             } catch (_: PackageManager.NameNotFoundException) {
                 null
             }
-    val label = launcher?.loadLabel(packageManager) ?: app?.loadLabel(packageManager) ?: packageName
+    val label = (launcher ?: app)?.loadLabel(packageManager) ?: packageName
     val icon =
-        icons.getOrPut(AppKey(packageName, launcher?.activityInfo?.name, app?.sourceDir)) {
-            launcher?.carIcon(context) ?: app?.carIcon(context) ?: defaultCarIcon(context)
+        icons.getOrPut(AppKey(packageName, user, launcher?.name, app?.sourceDir)) {
+            if (app == null) defaultCarIcon(context)
+            else badgedCarIcon(context, app, user, launcher?.iconResource ?: app.icon)
         }
-    return RailApp(task, label.toString(), icon)
+    return RailApp(task, packageManager.getUserBadgedLabel(label, user).toString(), icon)
 }

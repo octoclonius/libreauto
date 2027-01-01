@@ -11,6 +11,7 @@ import io.github.octoclonius.libreauto.privileged.api.ICarDisplaySession;
 import io.github.octoclonius.libreauto.privileged.api.IDisplayTaskListener;
 import io.github.octoclonius.libreauto.privileged.api.IOnMediaKeyEventSessionChangedListener;
 import io.github.octoclonius.libreauto.privileged.api.IPhoneBluetoothService;
+import io.github.octoclonius.libreauto.privileged.api.MediaKeyEventApp;
 
 interface IPrivilegedService {
     void destroy() = 16777114;
@@ -41,5 +42,5 @@ interface IPrivilegedService {
 
     void removeOnMediaKeyEventSessionChangedListener(IOnMediaKeyEventSessionChangedListener listener) = 13;
 
-    String getMediaKeyEventSessionPackageName() = 14;
+    @nullable MediaKeyEventApp getMediaKeyEventApp() = 14;
 }
