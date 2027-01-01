@@ -77,7 +77,7 @@ abstract class CarSystemUiService : Service() {
             }
 
             override fun onBack() {
-                post { it.onBack() }
+                post { if (!it.onBack()) it.sendBack() }
             }
 
             override fun onTasksChanged(tasks: List<CarTask>, isAppInFront: Boolean) {

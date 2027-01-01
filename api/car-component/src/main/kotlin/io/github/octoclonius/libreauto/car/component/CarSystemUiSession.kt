@@ -39,7 +39,7 @@ abstract class CarSystemUiSession(parameters: CarSystemUiSessionParameters) {
 
     @MainThread open fun onDestroyView() {}
 
-    @MainThread open fun onBack() {}
+    @MainThread open fun onBack(): Boolean = false
 
     @MainThread open fun onTasksChanged(tasks: List<CarTask>, isAppInFront: Boolean) {}
 
