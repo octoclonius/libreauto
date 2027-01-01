@@ -98,7 +98,7 @@ internal fun carTasks(
         tasks.frontOnCar(homePackage, systemUiPackage)?.takeIf { it.packageName != homePackage }
     return CarTasksState(
         tasks.apps(homePackage, systemUiPackage).map {
-            CarTask(it.taskId, it.packageName, it.isOnCluster, it.taskId == front?.taskId)
+            CarTask(it.taskId, it.packageName, it.uid, it.isOnCluster, it.taskId == front?.taskId)
         },
         isAppInFront = front != null,
         isHomeStarted = tasks.any { it.packageName == homePackage },

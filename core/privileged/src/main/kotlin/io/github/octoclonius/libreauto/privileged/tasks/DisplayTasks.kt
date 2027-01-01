@@ -273,6 +273,7 @@ internal class DisplayTasks(
                         it,
                         isOnCluster = taskDisplayId == clusterId,
                         isExcludedFromRecents = task.isExcludedFromRecents,
+                        uid = task.effectiveUid,
                     )
                 }
             }

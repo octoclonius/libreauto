@@ -5,6 +5,7 @@ package io.github.octoclonius.libreauto.car.api;
 parcelable CarTask {
     int taskId;
     String packageName;
+    int uid;
     boolean isOnCluster;
     boolean isInFront;
 }

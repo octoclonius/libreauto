@@ -17,12 +17,14 @@ fun ResolveInfo.carIcon(context: Context): CarIcon =
         appIcon(context, it, activityInfo.packageName, Process.myUserHandle(), iconResource)
     }
 
-fun ApplicationInfo.carIcon(context: Context): CarIcon =
-    CarIcon(context) { appIcon(context, it, packageName, Process.myUserHandle(), icon) }
-
-fun badgedCarIcon(context: Context, app: ApplicationInfo, user: UserHandle): CarIcon =
+fun badgedCarIcon(
+    context: Context,
+    app: ApplicationInfo,
+    user: UserHandle,
+    iconResource: Int = app.icon,
+): CarIcon =
     CarIcon(context) {
-        appIcon(context, it, app.packageName, user, app.icon) { icon ->
+        appIcon(context, it, app.packageName, user, iconResource) { icon ->
             icon.density = Bitmap.DENSITY_NONE
             val badged = context.packageManager.getUserBadgedIcon(BitmapDrawable(null, icon), user)
             (badged as BitmapDrawable).bitmap
@@ -57,9 +59,9 @@ private fun appIcon(
     val packageManager = context.packageManager
     val app =
         try {
-            context
-                .getSystemService(LauncherApps::class.java)
-                .getApplicationInfo(packageName, 0, user)
+            val launcherApps = context.getSystemService(LauncherApps::class.java)
+            val profile = user.takeIf { it in launcherApps.profiles } ?: Process.myUserHandle()
+            launcherApps.getApplicationInfo(packageName, 0, profile)
         } catch (_: PackageManager.NameNotFoundException) {
             null
         }

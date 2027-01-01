@@ -15,7 +15,7 @@ class RailAppsTest {
 
     private fun open(vararg ids: Int, front: Int?, onCluster: Int? = null): CarTasksState =
         CarTasksState(
-            ids.map { CarTask(it, "app$it", it == onCluster, it == front) },
+            ids.map { CarTask(it, "app$it", 10_000 + it, it == onCluster, it == front) },
             isAppInFront = front != null,
         )
 

@@ -11,14 +11,14 @@ class SavedTasksTest {
 
     @Test
     fun theAppOnTheClusterIsSaved() {
-        val state = CarTasksState(listOf(CarTask(42, maps.packageName, true, false)), false)
+        val state = CarTasksState(listOf(CarTask(42, maps.packageName, 10_042, true, false)), false)
         assertEquals(SavedTasks(listOf(maps), null, 42), savedTasks(state, null))
     }
 
     @Test
     fun theClustersAppIsSavedUntilTheCarShowsTheCluster() {
         val behindTheHome =
-            CarTasksState(listOf(CarTask(42, maps.packageName, false, false)), false)
+            CarTasksState(listOf(CarTask(42, maps.packageName, 10_042, false, false)), false)
         assertEquals(SavedTasks(listOf(maps), null, 42), savedTasks(behindTheHome, 42))
     }
 
@@ -27,8 +27,8 @@ class SavedTasksTest {
         val state =
             CarTasksState(
                 listOf(
-                    CarTask(42, maps.packageName, false, true),
-                    CarTask(7, music.packageName, true, false),
+                    CarTask(42, maps.packageName, 10_042, false, true),
+                    CarTask(7, music.packageName, 10_007, true, false),
                 ),
                 true,
             )

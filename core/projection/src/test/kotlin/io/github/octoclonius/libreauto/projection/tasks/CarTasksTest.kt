@@ -9,21 +9,21 @@ class CarTasksTest {
 
     private val home = "io.github.octoclonius.libreauto"
     private val systemUi = "io.github.octoclonius.libreauto.systemui"
+    private val maps = DisplayTask(1, "maps", uid = 10_001)
 
     private val CarTasksState.frontTaskId: Int?
         get() = tasks.singleOrNull { it.isInFront }?.taskId
 
     @Test
     fun theHomeIsLeftOut() {
-        val state = carTasks(listOf(DisplayTask(1, "maps"), DisplayTask(2, home)), home, systemUi)
-        assertEquals(listOf(CarTask(1, "maps", false, true)), state.tasks)
+        val state = carTasks(listOf(maps, DisplayTask(2, home)), home, systemUi)
+        assertEquals(listOf(CarTask(1, "maps", 10_001, false, true)), state.tasks)
     }
 
     @Test
     fun theSystemUiIsLeftOut() {
-        val state =
-            carTasks(listOf(DisplayTask(3, systemUi), DisplayTask(1, "maps")), home, systemUi)
-        assertEquals(listOf(CarTask(1, "maps", false, true)), state.tasks)
+        val state = carTasks(listOf(DisplayTask(3, systemUi), maps), home, systemUi)
+        assertEquals(listOf(CarTask(1, "maps", 10_001, false, true)), state.tasks)
     }
 
     @Test
@@ -95,13 +95,13 @@ class CarTasksTest {
             carTasks(
                 listOf(
                     DisplayTask(5, "android", isExcludedFromRecents = true),
-                    DisplayTask(1, "maps"),
+                    maps,
                     DisplayTask(2, home),
                 ),
                 home,
                 systemUi,
             )
-        assertEquals(listOf(CarTask(1, "maps", false, false)), state.tasks)
+        assertEquals(listOf(CarTask(1, "maps", 10_001, false, false)), state.tasks)
         assertEquals(true, state.isAppInFront)
     }
 
@@ -109,12 +109,15 @@ class CarTasksTest {
     fun anAppOnTheClusterIsListedButNeverInFront() {
         val state =
             carTasks(
-                listOf(DisplayTask(1, "maps", isOnCluster = true), DisplayTask(4, "music")),
+                listOf(maps.copy(isOnCluster = true), DisplayTask(4, "music", uid = 10_004)),
                 home,
                 systemUi,
             )
         assertEquals(
-            listOf(CarTask(1, "maps", true, false), CarTask(4, "music", false, true)),
+            listOf(
+                CarTask(1, "maps", 10_001, true, false),
+                CarTask(4, "music", 10_004, false, true),
+            ),
             state.tasks,
         )
         assertEquals(4, state.frontTaskId)

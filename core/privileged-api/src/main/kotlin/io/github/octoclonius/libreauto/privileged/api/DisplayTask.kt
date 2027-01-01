@@ -1,6 +1,7 @@
 package io.github.octoclonius.libreauto.privileged.api
 
 import android.os.Parcelable
+import android.os.Process
 import kotlinx.parcelize.Parcelize
 
 const val NO_TASK = -1
@@ -11,6 +12,7 @@ data class DisplayTask(
     val packageName: String,
     val isOnCluster: Boolean = false,
     val isExcludedFromRecents: Boolean = false,
+    val uid: Int = Process.INVALID_UID,
 ) : Parcelable
 
 fun List<DisplayTask>.frontOnCar(homePackage: String, systemUiPackage: String): DisplayTask? =

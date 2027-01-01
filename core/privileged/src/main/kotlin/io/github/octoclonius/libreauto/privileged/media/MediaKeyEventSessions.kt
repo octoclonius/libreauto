@@ -4,8 +4,10 @@ import android.content.Context
 import android.media.session.MediaSession
 import android.media.session.MediaSessionManager
 import android.os.IBinder
+import android.os.UserHandle
 import android.util.Log
 import io.github.octoclonius.libreauto.privileged.api.IOnMediaKeyEventSessionChangedListener
+import io.github.octoclonius.libreauto.privileged.api.MediaKeyEventApp
 import io.github.octoclonius.libreauto.privileged.containedCall
 import io.github.octoclonius.libreauto.privileged.listenerCall
 import java.util.concurrent.Executor
@@ -22,8 +24,14 @@ internal class MediaKeyEventSessions(context: Context) {
         Thread(it, "media-key-event-session")
     }
 
-    val packageName: String
-        get() = manager.mediaKeyEventSessionPackageName
+    val app: MediaKeyEventApp?
+        get() =
+            manager.mediaKeyEventSessionPackageName
+                .ifEmpty { null }
+                ?.let {
+                    val uid = manager.mediaKeyEventSession?.uid
+                    MediaKeyEventApp(it, uid?.let(UserHandle::getUserHandleForUid))
+                }
 
     fun add(listener: IOnMediaKeyEventSessionChangedListener) {
         manager.addOnMediaKeyEventSessionChangedListener(

@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.AudioManager
+import android.os.Process
+import android.os.UserHandle
 import android.telecom.TelecomManager
 import android.util.Log
 import io.github.octoclonius.libreauto.car.api.CarTask
@@ -51,6 +53,7 @@ internal class CarButtons(
     private val audioManager = context.getSystemService(AudioManager::class.java)
     private val telecomManager = context.getSystemService(TelecomManager::class.java)
     private val packageManager = context.packageManager
+    private val ownUser = Process.myUserHandle()
     private var showJob: Job? = null
 
     fun onRelease(code: Int) {
@@ -77,18 +80,17 @@ internal class CarButtons(
     }
 
     private fun showMediaApp() {
-        val packageName =
-            privileged.call("read which app receives media keys") {
-                it.mediaKeyEventSessionPackageName
-            }
-        if (packageName.isNullOrEmpty()) {
+        val app = privileged.call("read which app receives media keys") { it.mediaKeyEventApp }
+        if (app == null) {
             Log.i(
                 TAG,
                 "The car's media button shows nothing: no app is known to receive media keys",
             )
             return
         }
-        showApp("media", packageName, packageManager.getLaunchIntentForPackage(packageName))
+        val user = app.user ?: ownUser
+        val launch = packageManager.getLaunchIntentForPackage(app.packageName)
+        showApp("media", app.packageName, launch.takeIf { user == ownUser }, user)
     }
 
     private fun showMapsApp() {
@@ -117,17 +119,23 @@ internal class CarButtons(
         showApp("phone", packageName, packageManager.getLaunchIntentForPackage(packageName))
     }
 
-    private fun showApp(button: String, packageName: String, launch: Intent?) {
-        if (launch == null && taskOf(packageName) == null) {
+    private fun showApp(
+        button: String,
+        packageName: String,
+        launch: Intent?,
+        user: UserHandle = ownUser,
+    ) {
+        if (launch == null && taskOf(packageName, user) == null) {
             Log.w(
                 TAG,
-                "The car's $button button can't open $packageName: LibreAuto finds no launcher activity in it",
+                "The car's $button button can't open $packageName of $user: " +
+                    "LibreAuto finds no launcher activity it can start",
             )
             return
         }
         show {
             systemUi.closeSystemDialogs()
-            val task = taskOf(packageName)
+            val task = taskOf(packageName, user)
             if (task != null) {
                 Log.i(TAG, "The car's $button button shows $packageName's task ${task.taskId}")
                 tasks.show(task)
@@ -143,8 +151,10 @@ internal class CarButtons(
         }
     }
 
-    private fun taskOf(packageName: String): CarTask? =
-        tasks.state.value.tasks.firstOrNull { it.packageName == packageName }
+    private fun taskOf(packageName: String, user: UserHandle): CarTask? =
+        tasks.state.value.tasks.firstOrNull {
+            it.packageName == packageName && UserHandle.getUserHandleForUid(it.uid) == user
+        }
 
     private fun show(action: () -> Unit) {
         val isStarting = carDisplay.session.value == null
