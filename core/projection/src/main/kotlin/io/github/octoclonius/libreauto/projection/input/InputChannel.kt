@@ -49,7 +49,7 @@ internal class InputChannel(
             }
             InputMessageId.INPUT_REPORT -> {
                 val report = parseInputReport(message.body)
-                if (report.touch_event == null && report.key_event.all { it.keys.isEmpty() }) {
+                if (report.touch_event == null && report.key_event?.keys.isNullOrEmpty()) {
                     return false
                 }
                 val releasedKeys = releasedKeys(report)

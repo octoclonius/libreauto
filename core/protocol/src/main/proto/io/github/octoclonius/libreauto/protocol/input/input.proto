@@ -13,7 +13,7 @@ message KeyBindingResponse {
 message InputReport {
   optional uint64 timestamp = 1;
   optional TouchEvent touch_event = 3;
-  repeated KeyEvent key_event = 4;
+  optional KeyEvent key_event = 4;
 }
 
 message KeyEvent {
