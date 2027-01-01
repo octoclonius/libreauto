@@ -45,9 +45,7 @@ internal class SystemUiSession(
         isOnScreen.value = false
     }
 
-    override fun onBack() {
-        carUi.navigation.onBackButton()
-    }
+    override fun onBack(): Boolean = carUi.navigation.onBackButton()
 
     override fun onTasksChanged(tasks: List<CarTask>, isAppInFront: Boolean) {
         this.tasks.value = CarTasksState(tasks, isAppInFront)

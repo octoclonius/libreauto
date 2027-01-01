@@ -55,14 +55,7 @@ internal class CarNavigation(
         callScreen.open(callScreenEntry(call))
     }
 
-    fun onBackButton() {
-        when {
-            rail.cancelClosing() -> {}
-            quickSettings.close() -> {}
-            callScreen.back() -> {}
-            else -> session.sendBack()
-        }
-    }
+    fun onBackButton(): Boolean = rail.cancelClosing() || quickSettings.close() || callScreen.back()
 
     override fun onStatusClick() {
         if (isInLockTaskMode(context)) onShowInCallScreen() else quickSettings.toggle()
