@@ -3,9 +3,9 @@ package io.github.octoclonius.libreauto.privileged.api;
 import android.os.ParcelFileDescriptor;
 
 interface ICarAudioSession {
-    ParcelFileDescriptor[] getOutputPipes();
+    ParcelFileDescriptor[] takeOutputPipes();
 
-    @nullable ParcelFileDescriptor getInputPipe();
+    @nullable ParcelFileDescriptor takeInputPipe();
 
     void stop();
 }
