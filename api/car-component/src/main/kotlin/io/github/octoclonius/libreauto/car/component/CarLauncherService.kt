@@ -113,10 +113,11 @@ public abstract class CarLauncherService : LifecycleService() {
     /**
      * Called when a car connects and when the density of its main display changes.
      *
-     * The home activity should use this density for its content, because the density of its
-     * resources is lowered on small displays to let apps use their tablet layout.
+     * The home activity should use this density for its content, because its resources have the
+     * density of apps.
      *
      * @param densityDpi the density of the display in dots per inch
+     * @see CarSystemUiService.onGetAppsDensity
      */
     public open fun onCarDensityChanged(densityDpi: Int) {}
 

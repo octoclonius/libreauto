@@ -1,5 +1,6 @@
 package io.github.octoclonius.libreauto.projection.display
 
+import android.content.res.Configuration
 import android.util.DisplayMetrics
 import io.github.octoclonius.libreauto.car.api.CarGeometry
 import io.github.octoclonius.libreauto.car.api.ScreenInsets
@@ -10,6 +11,8 @@ import io.github.octoclonius.libreauto.protocol.media.CarInsets
 import io.github.octoclonius.libreauto.protocol.media.VideoFormat
 
 private const val TABLET_SMALLEST_WIDTH_DP = 600
+
+internal data class AppsLayout(val providedInsets: ScreenInsets, val densityDpi: Int)
 
 internal data class CarLayout(
     val format: VideoFormat,
@@ -60,8 +63,8 @@ internal fun carLayout(
     format: VideoFormat,
     geometry: CarGeometry,
     apps: ScreenRect,
+    requestedAppsDensity: Int,
     maxAppsDensity: Int,
-    forcesTabletLayout: Boolean,
 ): CarLayout =
     CarLayout(
         format,
@@ -69,8 +72,8 @@ internal fun carLayout(
         ScreenRect(0, 0, format.frameDisplayWidth, format.frameDisplayHeight),
         apps,
         appsDensity =
-            if (forcesTabletLayout) minOf(maxAppsDensity, maxTabletDensity(apps))
-            else maxAppsDensity,
+            if (requestedAppsDensity != Configuration.DENSITY_DPI_UNDEFINED) requestedAppsDensity
+            else minOf(maxAppsDensity, maxTabletDensity(apps)),
     )
 
 private fun maxTabletDensity(area: ScreenRect): Int =

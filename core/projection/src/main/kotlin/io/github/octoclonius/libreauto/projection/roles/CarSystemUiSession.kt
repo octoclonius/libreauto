@@ -9,6 +9,7 @@ import io.github.octoclonius.libreauto.car.api.CarTask
 import io.github.octoclonius.libreauto.car.api.ICarSystemUiSession
 import io.github.octoclonius.libreauto.car.api.ScreenInsets
 import io.github.octoclonius.libreauto.car.api.ScreenRect
+import io.github.octoclonius.libreauto.projection.display.AppsLayout
 import io.github.octoclonius.libreauto.projection.display.CarDisplays
 import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceConnection
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
@@ -44,8 +45,8 @@ internal class CarSystemUiSession(
         isClosed = true
     }
 
-    override fun setProvidedInsets(requestId: Int, insets: ScreenInsets) {
-        displays.systemUi.setProvidedInsets(requestId, insets)
+    override fun setAppsLayout(requestId: Int, providedInsets: ScreenInsets, densityDpi: Int) {
+        displays.systemUi.setAppsLayout(requestId, AppsLayout(providedInsets, densityDpi))
     }
 
     override fun setTouchableRegions(regions: List<ScreenRect?>) {

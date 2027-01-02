@@ -1,5 +1,6 @@
 package io.github.octoclonius.libreauto.projection.display
 
+import android.content.res.Configuration
 import io.github.octoclonius.libreauto.car.api.CarGeometry
 import io.github.octoclonius.libreauto.car.api.ScreenInsets
 import io.github.octoclonius.libreauto.car.api.ScreenRect
@@ -21,9 +22,9 @@ class CarLayoutTest {
         format: VideoFormat,
         geometry: CarGeometry,
         apps: ScreenRect,
+        requestedAppsDensity: Int = Configuration.DENSITY_DPI_UNDEFINED,
         maxAppsDensity: Int = format.density,
-        forcesTabletLayout: Boolean = true,
-    ): CarLayout = carLayout(format, geometry, apps, maxAppsDensity, forcesTabletLayout)
+    ): CarLayout = carLayout(format, geometry, apps, requestedAppsDensity, maxAppsDensity)
 
     @Test
     fun theGeometryIsTheCarsScreenInDisplayCoordinates() {
@@ -267,7 +268,27 @@ class CarLayoutTest {
     }
 
     @Test
-    fun aScreenThatDoesNotForceTabletLayoutsKeepsTheCarsDensity() {
+    fun aRequestedAppsDensityReplacesTheTabletLayout() {
+        val apps = ScreenRect(80, 0, 800, 480)
+        assertEquals(160, layout(format, geometry, apps, requestedAppsDensity = 160).appsDensity)
+        assertEquals(200, layout(format, geometry, apps, requestedAppsDensity = 200).appsDensity)
+    }
+
+    @Test
+    fun aRequestedAppsDensityIsNotLimitedByTheOneBefore() {
+        val layout =
+            layout(
+                format,
+                geometry,
+                ScreenRect(80, 0, 800, 480),
+                requestedAppsDensity = 160,
+                maxAppsDensity = 128,
+            )
+        assertEquals(160, layout.appsDensity)
+    }
+
+    @Test
+    fun aClusterKeepsTheCarsDensity() {
         val insets = CarInsets(top = 100, bottom = 76, left = 524, right = 530)
         val cluster =
             VideoFormat(
@@ -285,7 +306,7 @@ class CarLayoutTest {
                 cluster,
                 clusterGeometry,
                 clusterGeometry.appsArea(NO_INSETS),
-                forcesTabletLayout = false,
+                requestedAppsDensity = clusterGeometry.densityDpi,
             )
         assertEquals(ScreenRect(524, 100, 1276, 604), layout.apps)
         assertEquals(201, layout.appsDensity)
