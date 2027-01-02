@@ -41,7 +41,9 @@ internal class PrivilegedCarDisplay(
 
     fun resize(layout: CarLayout) {
         synchronized(lock) {
+            val isSameSize = layout.appsSize == this.layout.appsSize
             this.layout = layout
+            if (isSameSize) return
             carDisplay.call("resize the car display") { it.resize(layout.appsSize) }
         }
     }
