@@ -18,7 +18,7 @@
 
 package io.github.octoclonius.libreauto.car.api;
 interface ICarSystemUiService {
-  oneway void startSession(io.github.octoclonius.libreauto.car.api.ICarSystemUiSession session) = 1;
+  oneway void startSession(io.github.octoclonius.libreauto.car.api.ICarSystemUiSession session, in io.github.octoclonius.libreauto.car.api.CarInfo car) = 1;
   oneway void endSession() = 2;
   oneway void requestAppsLayout(int requestId, in io.github.octoclonius.libreauto.car.api.CarGeometry geometry) = 3;
   oneway void onLayoutChanged(in io.github.octoclonius.libreauto.car.api.CarGeometry geometry, in io.github.octoclonius.libreauto.car.api.ScreenRect apps) = 4;

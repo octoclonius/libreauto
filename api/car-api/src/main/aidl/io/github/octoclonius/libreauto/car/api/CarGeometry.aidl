@@ -8,7 +8,6 @@ parcelable CarGeometry {
     int width;
     int height;
     int densityDpi;
-    boolean isDriverOnRight;
     ScreenInsets stableInsets;
     ScreenInsets safeInsets;
     boolean hasClock;

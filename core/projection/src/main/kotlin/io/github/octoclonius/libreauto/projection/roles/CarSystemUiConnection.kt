@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.IBinder
 import android.util.Log
 import android.view.MotionEvent
+import io.github.octoclonius.libreauto.car.api.CarInfo
 import io.github.octoclonius.libreauto.car.api.ICarSystemUiService
 import io.github.octoclonius.libreauto.projection.call
 import io.github.octoclonius.libreauto.projection.display.CarDisplays
@@ -25,6 +26,7 @@ import kotlinx.coroutines.launch
 internal class CarSystemUiConnection(
     context: Context,
     systemUi: CarSystemUi,
+    private val car: CarInfo,
     private val displays: CarDisplays,
     private val tasks: CarTasks,
     private val launcher: CarLauncherConnection,
@@ -102,7 +104,7 @@ internal class CarSystemUiConnection(
         ICarSystemUiService.Stub.asInterface(binder)
 
     override fun startSession(service: ICarSystemUiService) {
-        service.startSession(session)
+        service.startSession(session, car)
     }
 
     override fun endSession(service: ICarSystemUiService) {

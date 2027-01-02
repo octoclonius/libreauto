@@ -16,8 +16,6 @@ public class CarGeometry(
     public val height: Int,
     /** The density of the display in dots per inch. */
     public val densityDpi: Int,
-    /** Whether the driver's seat is on the right side of the car. */
-    public val isDriverOnRight: Boolean,
     /**
      * The insets in pixels that include areas where content may be covered by the car's own UI.
      * This includes the display cutout.
@@ -42,7 +40,6 @@ public class CarGeometry(
             width == other.width &&
             height == other.height &&
             densityDpi == other.densityDpi &&
-            isDriverOnRight == other.isDriverOnRight &&
             stableInsets == other.stableInsets &&
             safeInsets == other.safeInsets &&
             hasClock == other.hasClock &&
@@ -55,7 +52,6 @@ public class CarGeometry(
             width,
             height,
             densityDpi,
-            isDriverOnRight,
             stableInsets,
             safeInsets,
             hasClock,
@@ -66,7 +62,7 @@ public class CarGeometry(
 
     override fun toString(): String =
         "CarGeometry(width=$width, height=$height, densityDpi=$densityDpi, " +
-            "isDriverOnRight=$isDriverOnRight, stableInsets=$stableInsets, " +
-            "safeInsets=$safeInsets, hasClock=$hasClock, hasBatteryLevel=$hasBatteryLevel, " +
-            "hasPhoneSignal=$hasPhoneSignal, hasNativeUiAffordance=$hasNativeUiAffordance)"
+            "stableInsets=$stableInsets, safeInsets=$safeInsets, hasClock=$hasClock, " +
+            "hasBatteryLevel=$hasBatteryLevel, hasPhoneSignal=$hasPhoneSignal, " +
+            "hasNativeUiAffordance=$hasNativeUiAffordance)"
 }

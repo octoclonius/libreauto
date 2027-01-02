@@ -3,6 +3,7 @@ package io.github.octoclonius.libreauto.projection
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
+import io.github.octoclonius.libreauto.car.api.CarInfo
 import io.github.octoclonius.libreauto.projection.certificate.CertificateRepository
 import io.github.octoclonius.libreauto.projection.certificate.CertificateRepository.FetchResult
 import io.github.octoclonius.libreauto.projection.channel.CarLink
@@ -205,7 +206,14 @@ internal constructor(
 
     private fun carInfo(services: ServiceDiscoveryResponse): CarInfo {
         services.services.forEach { Log.i(TAG, "Service on channel ${it.id}: $it") }
-        val car = CarInfo(carName(services), isDriverOnRight(services))
+        val car =
+            CarInfo(
+                carName(services),
+                services.make?.ifBlank { null },
+                services.model?.ifBlank { null },
+                services.year?.ifBlank { null },
+                isDriverOnRight(services),
+            )
         Log.i(TAG, "The car is $car")
         return car
     }

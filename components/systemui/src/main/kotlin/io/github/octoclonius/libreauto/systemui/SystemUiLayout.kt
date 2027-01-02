@@ -23,20 +23,25 @@ internal data class SystemUiLayout(
 
 private class RailPlacement(val side: RailSide, val strip: Rect, val providedInsets: Insets)
 
-internal fun providedInsets(geometry: CarGeometry): Insets = railPlacement(geometry).providedInsets
+internal fun providedInsets(geometry: CarGeometry, isDriverOnRight: Boolean): Insets =
+    railPlacement(geometry, isDriverOnRight).providedInsets
 
-internal fun systemUiLayout(geometry: CarGeometry, apps: Rect): SystemUiLayout {
-    val rail = railPlacement(geometry)
+internal fun systemUiLayout(
+    geometry: CarGeometry,
+    apps: Rect,
+    isDriverOnRight: Boolean,
+): SystemUiLayout {
+    val rail = railPlacement(geometry, isDriverOnRight)
     val safeArea = Rect(0, 0, geometry.width, geometry.height).apply { inset(geometry.safeInsets) }
     return SystemUiLayout(
-        geometry.isDriverOnRight,
+        isDriverOnRight,
         rail.side,
         rail.strip.clippedTo(safeArea),
         apps,
     )
 }
 
-private fun railPlacement(geometry: CarGeometry): RailPlacement {
+private fun railPlacement(geometry: CarGeometry, isDriverOnRight: Boolean): RailPlacement {
     val width = geometry.width
     val height = geometry.height
     val stable = geometry.stableInsets
@@ -46,7 +51,7 @@ private fun railPlacement(geometry: CarGeometry): RailPlacement {
             width - stable.left - stable.right,
             height - stable.top - stable.bottom,
             thickness,
-            geometry.isDriverOnRight,
+            isDriverOnRight,
         )
     return when (side) {
         RailSide.Left -> {

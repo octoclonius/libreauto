@@ -2,6 +2,7 @@ package io.github.octoclonius.libreauto.projection
 
 import android.content.Context
 import android.util.Log
+import io.github.octoclonius.libreauto.car.api.CarInfo
 import io.github.octoclonius.libreauto.projection.audio.CarAudio
 import io.github.octoclonius.libreauto.projection.audio.DivertedAudio
 import io.github.octoclonius.libreauto.projection.audio.isEncodable
@@ -63,7 +64,7 @@ internal class CarSession(
     private val link: CarLink,
     private val control: ChannelSender,
     private val version: ProtocolVersion,
-    private val car: CarInfo,
+    car: CarInfo,
     private val calls: PhoneCalls,
     private val privileged: PrivilegedServiceConnection,
     private val permissions: PermissionsRepository,
@@ -91,6 +92,7 @@ internal class CarSession(
         CarLauncherConnection(
             context,
             components.launcher,
+            car,
             displays,
             ::showCarScreen,
         )
@@ -98,6 +100,7 @@ internal class CarSession(
         CarSystemUiConnection(
             context,
             components.systemUi,
+            car,
             displays,
             tasks,
             launcher,
@@ -233,7 +236,6 @@ internal class CarSession(
             sink.configs,
             codec,
             version,
-            car.isDriverOnRight,
             services.session_configuration ?: 0,
             screen,
             scope,

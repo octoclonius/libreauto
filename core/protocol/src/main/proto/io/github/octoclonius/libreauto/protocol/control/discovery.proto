@@ -11,6 +11,7 @@ message ServiceDiscoveryResponse {
   repeated Service services = 1;
   optional string make = 2;
   optional string model = 3;
+  optional string year = 4;
   optional int32 driver_position = 6;
   optional int32 session_configuration = 13;
   optional string display_name = 14;

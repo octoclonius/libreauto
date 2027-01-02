@@ -22,7 +22,6 @@ parcelable CarGeometry {
   int width;
   int height;
   int densityDpi;
-  boolean isDriverOnRight;
   io.github.octoclonius.libreauto.car.api.ScreenInsets stableInsets;
   io.github.octoclonius.libreauto.car.api.ScreenInsets safeInsets;
   boolean hasClock;

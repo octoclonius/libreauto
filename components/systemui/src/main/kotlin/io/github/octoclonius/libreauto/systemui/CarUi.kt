@@ -45,7 +45,9 @@ internal class CarUi(
 
     val layout: StateFlow<SystemUiLayout?> =
         screen
-            .map { shown -> shown?.let { systemUiLayout(it.geometry, it.apps) } }
+            .map { shown ->
+                shown?.let { systemUiLayout(it.geometry, it.apps, session.car.isDriverOnRight) }
+            }
             .stateIn(scope, SharingStarted.Eagerly, null)
     val incomingCall = IncomingCallState(scope, calls, callUiStates)
     val callScreen = CallScreenState(scope, calls, callUiStates, incomingCall.incoming)

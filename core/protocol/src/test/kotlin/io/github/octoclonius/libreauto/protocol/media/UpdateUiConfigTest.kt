@@ -73,6 +73,17 @@ class UpdateUiConfigTest {
     }
 
     @Test
+    fun beforeProtocol4Point3AnUpdateKeepsTheRestOfTheUiConfig() {
+        val uiTheme = varint(4, 2)
+        val current = UiConfig.ADAPTER.decode(uiTheme)
+        val update = UiConfig(content_insets = Insets(top = 10))
+        assertEquals(
+            current.copy(content_insets = Insets(top = 10)),
+            updatedUiConfig(current, update, old),
+        )
+    }
+
+    @Test
     fun theUiConfigInUseHasTheMarginsInUse() {
         val format =
             VideoFormat(

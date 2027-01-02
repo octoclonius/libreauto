@@ -14,7 +14,6 @@ class SystemUiLayoutTest {
         width: Int,
         height: Int,
         densityDpi: Int = 160,
-        isDriverOnRight: Boolean = false,
         stableInsets: Insets = Insets.NONE,
         safeInsets: Insets = stableInsets,
     ) =
@@ -22,7 +21,6 @@ class SystemUiLayoutTest {
             width,
             height,
             densityDpi,
-            isDriverOnRight,
             stableInsets,
             safeInsets,
             hasClock = false,
@@ -31,7 +29,8 @@ class SystemUiLayoutTest {
             hasNativeUiAffordance = false,
         )
 
-    private fun layout(geometry: CarGeometry) = systemUiLayout(geometry, apps)
+    private fun layout(geometry: CarGeometry, isDriverOnRight: Boolean = false) =
+        systemUiLayout(geometry, apps, isDriverOnRight)
 
     @Test
     fun theAppsAreWhereLibreAutoPutThem() {
@@ -47,7 +46,7 @@ class SystemUiLayoutTest {
 
     @Test
     fun aWideScreenHasTheRailOnTheRightForARightHandDriveCar() {
-        val layout = layout(geometry(800, 480, isDriverOnRight = true))
+        val layout = layout(geometry(800, 480), isDriverOnRight = true)
         assertEquals(RailSide.Right, layout.railSide)
         assertEquals(Rect(800 - RAIL_THICKNESS_DP, 0, 800, 480), layout.rail)
     }
@@ -80,7 +79,7 @@ class SystemUiLayoutTest {
     @Test
     fun aRailOnTheRightStaysInsideTheInsets() {
         val insets = Insets.of(30, 10, 40, 20)
-        val layout = layout(geometry(800, 480, isDriverOnRight = true, stableInsets = insets))
+        val layout = layout(geometry(800, 480, stableInsets = insets), isDriverOnRight = true)
         assertEquals(Rect(760 - RAIL_THICKNESS_DP, 10, 760, 460), layout.rail)
     }
 
@@ -100,7 +99,10 @@ class SystemUiLayoutTest {
     fun theSafeInsetsDontMoveTheRail() {
         val geometry = geometry(800, 480, safeInsets = Insets.of(130, 0, 130, 0))
         assertEquals(RailSide.Left, layout(geometry).railSide)
-        assertEquals(Insets.of(RAIL_THICKNESS_DP, 0, 0, 0), providedInsets(geometry))
+        assertEquals(
+            Insets.of(RAIL_THICKNESS_DP, 0, 0, 0),
+            providedInsets(geometry, isDriverOnRight = false),
+        )
     }
 
     @Test
@@ -127,15 +129,18 @@ class SystemUiLayoutTest {
     fun theRailProvidesItsStripAsInsets() {
         assertEquals(
             Insets.of(30 + RAIL_THICKNESS_DP, 0, 0, 0),
-            providedInsets(geometry(800, 480, stableInsets = Insets.of(30, 0, 0, 0))),
+            providedInsets(
+                geometry(800, 480, stableInsets = Insets.of(30, 0, 0, 0)),
+                isDriverOnRight = false,
+            ),
         )
         assertEquals(
             Insets.of(0, 0, RAIL_THICKNESS_DP, 0),
-            providedInsets(geometry(800, 480, isDriverOnRight = true)),
+            providedInsets(geometry(800, 480), isDriverOnRight = true),
         )
         assertEquals(
             Insets.of(0, 0, 0, RAIL_THICKNESS_DP),
-            providedInsets(geometry(720, 1280)),
+            providedInsets(geometry(720, 1280), isDriverOnRight = false),
         )
     }
 }

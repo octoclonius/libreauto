@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.IBinder
 import android.os.Parcel
 import android.util.Log
+import io.github.octoclonius.libreauto.car.api.CarInfo
 import io.github.octoclonius.libreauto.car.api.ICarLauncherService
 import io.github.octoclonius.libreauto.car.api.ICarLauncherSession
 import io.github.octoclonius.libreauto.projection.call
@@ -22,6 +23,7 @@ import kotlinx.coroutines.launch
 internal class CarLauncherConnection(
     context: Context,
     launcher: CarLauncher,
+    private val car: CarInfo,
     private val displays: CarDisplays,
     private val onShowCarScreen: () -> Unit,
 ) :
@@ -79,7 +81,7 @@ internal class CarLauncherConnection(
         ICarLauncherService.Stub.asInterface(binder)
 
     override fun startSession(service: ICarLauncherService) {
-        service.startSession(session)
+        service.startSession(session, car)
     }
 
     override fun onStopped() {

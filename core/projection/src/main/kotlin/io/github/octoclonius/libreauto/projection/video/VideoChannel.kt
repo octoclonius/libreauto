@@ -48,7 +48,6 @@ internal class VideoChannel(
     private val configs: List<VideoConfiguration>,
     private val codec: VideoCodec,
     private val car: ProtocolVersion,
-    private val isDriverOnRight: Boolean,
     private val sessionConfiguration: Int,
     private val screen: CarScreen,
     private val scope: CoroutineScope,
@@ -249,7 +248,7 @@ internal class VideoChannel(
 
     private fun layout(format: VideoFormat, uiConfig: UiConfig, maxAppsDensity: Int): CarLayout? {
         val uiElements = uiElements(uiConfig, sessionConfiguration, car)
-        val geometry = carGeometry(format, isDriverOnRight, uiElements)
+        val geometry = carGeometry(format, uiElements)
         val appsLayout = screen.getAppsLayout(geometry) ?: return null
         val apps = geometry.appsArea(appsLayout.providedInsets)
         if (apps.isEmpty) {

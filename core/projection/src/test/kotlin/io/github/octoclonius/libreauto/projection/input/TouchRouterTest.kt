@@ -27,7 +27,7 @@ class TouchRouterTest {
     private fun layout(format: VideoFormat, apps: ScreenRect): CarLayout =
         carLayout(
             format,
-            carGeometry(format, isDriverOnRight = false, uiElements = emptySet()),
+            carGeometry(format, uiElements = emptySet()),
             apps,
             Configuration.DENSITY_DPI_UNDEFINED,
             format.density,
