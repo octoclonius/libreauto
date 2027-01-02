@@ -1,6 +1,5 @@
 package io.github.octoclonius.libreauto.systemui.notifications
 
-import android.app.PendingIntent
 import android.content.Context
 import io.github.octoclonius.libreauto.car.component.CarSystemUiSession
 import io.github.octoclonius.libreauto.triggers.configurationTriggers
@@ -20,7 +19,7 @@ internal class NotificationsState(
     private val session: CarSystemUiSession,
     private val repository: NotificationRepository,
     carDensities: Flow<Int>,
-    private val onContentIntent: (PendingIntent) -> Unit,
+    private val onOpened: () -> Unit,
 ) {
 
     private val uiStateLoader = NotificationUiStateLoader(context)
@@ -40,21 +39,14 @@ internal class NotificationsState(
     }
 
     fun open(item: NotificationUiState): Boolean {
-        val notification = item.notification
-        val contentIntent = notification.contentIntent ?: return false
-        onContentIntent(contentIntent)
-        session.onNotificationClick(notification.key)
+        if (!session.openNotification(item.notification.posted)) return false
+        onOpened()
         return true
     }
 
-    fun dismiss(item: NotificationUiState, isHeadsUp: Boolean = false) {
+    fun dismiss(item: NotificationUiState) {
         val notification = item.notification
         if (repository.notifications.value.none { it.key == notification.key }) return
-        session.onNotificationClear(
-            notification.packageName,
-            notification.user,
-            notification.key,
-            isHeadsUp,
-        )
+        session.clearNotification(notification.posted)
     }
 }

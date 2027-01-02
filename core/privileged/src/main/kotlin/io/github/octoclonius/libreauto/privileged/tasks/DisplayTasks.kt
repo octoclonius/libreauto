@@ -108,14 +108,27 @@ internal class DisplayTasks(
         )
     }
 
+    fun stack(taskId: Int) {
+        val running = taskService.allRootTaskInfos.filter { it.isRunning }
+        show(taskId, displayId)
+        val stacked = running.firstOrNull { it.taskId == taskId } ?: return
+        if (!stacked.bringsHome) return
+        val covered =
+            running
+                .filter { it.displayId == displayId && it.taskId != taskId }
+                .takeWhile { it.packageName != homePackage }
+        val transaction = WindowContainerTransaction()
+        for (task in covered.asReversed() + stacked) transaction.reorder(task.token, true)
+        WindowOrganizer().applyTransaction(transaction)
+    }
+
     fun focus() {
         taskService.focusTopTask(displayId)
         Log.i(TAG, "Focused the display $displayId")
     }
 
-    fun showOnCluster(taskId: Int) {
+    fun stackOnCluster(taskId: Int) {
         val cluster = checkNotNull(cluster) { "There's no cluster display" }
-        for (replaced in replacedOnCluster(rootTasks(), taskId)) show(replaced)
         if (topTask(cluster.displayId) == null) showBlankActivity(cluster)
         show(taskId, cluster.displayId)
     }
@@ -140,6 +153,18 @@ internal class DisplayTasks(
             unanimatedLaunchOptions(context, onDisplayId).toBundle(),
         )
         Log.i(TAG, "Asked Android to show the task $taskId on the display $onDisplayId")
+    }
+
+    fun moveToBack(taskId: Int) {
+        val task = taskService.allRootTaskInfos.firstOrNull { it.taskId == taskId }
+        if (task == null) {
+            Log.w(TAG, "The task $taskId was already gone")
+        } else if (task.displayId == displayId) {
+            WindowOrganizer()
+                .applyTransaction(WindowContainerTransaction().reorder(task.token, false))
+        } else {
+            taskService.moveRootTaskToDisplayOnTopOrBottom(taskId, displayId, false)
+        }
     }
 
     fun close(taskId: Int) {
@@ -242,7 +267,7 @@ internal class DisplayTasks(
             } else if (hasCluster) {
                 pendingClusterTaskId = null
                 containedCall(TAG, "Bringing back the task $clusterTaskId to the cluster") {
-                    showOnCluster(clusterTaskId)
+                    stackOnCluster(clusterTaskId)
                 }
                 report()
                 return
@@ -288,6 +313,9 @@ private val TaskInfo.isExcludedFromRecents: Boolean
     get() =
         topActivityType == WindowConfiguration.ACTIVITY_TYPE_HOME ||
             baseIntent.flags and Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS != 0
+
+private val TaskInfo.bringsHome: Boolean
+    get() = baseIntent.flags and Intent.FLAG_ACTIVITY_TASK_ON_HOME != 0
 
 private val TaskInfo.packageName: String?
     get() = baseActivity?.packageName ?: baseIntent.component?.packageName

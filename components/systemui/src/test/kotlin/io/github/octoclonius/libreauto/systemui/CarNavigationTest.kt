@@ -1,15 +1,18 @@
 package io.github.octoclonius.libreauto.systemui
 
-import io.github.octoclonius.libreauto.car.api.CarTask
+import android.os.UserHandle
+import io.github.octoclonius.libreauto.car.component.CarTask
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class CarNavigationTest {
 
-    private val video = CarTask(1, "video", 10_001, false, true)
-    private val music = CarTask(2, "music", 10_002, false, false)
-    private val maps = CarTask(3, "maps", 10_003, true, false)
+    private val user = UserHandle.getUserHandleForUid(10_000)
+    private val video = CarTask(1, "video", user, false, true)
+    private val music = CarTask(2, "music", user, false, false)
+    private val maps = CarTask(3, "maps", user, true, false)
     private val tasks = CarTasksState(listOf(video, music, maps), isAppInFront = true)
 
     @Test
@@ -45,5 +48,17 @@ class CarNavigationTest {
         assertFalse(
             movesToCluster(video.taskId, tasks, isAppCovered = true, isClusterProjected = true)
         )
+    }
+
+    @Test
+    fun theAppOnTheClusterComesBackWhenAnotherMovesThere() {
+        assertEquals(listOf(maps), replacedOnCluster(tasks))
+    }
+
+    @Test
+    fun theClustersTopAppComesBackLastToEndUpInFront() {
+        val weather = CarTask(4, "weather", user, true, false)
+        val tasks = CarTasksState(listOf(video, maps, weather), isAppInFront = true)
+        assertEquals(listOf(weather, maps), replacedOnCluster(tasks))
     }
 }

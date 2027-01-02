@@ -1,5 +1,6 @@
 package io.github.octoclonius.libreauto.systemui
 
+import android.graphics.Rect
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -8,9 +9,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.octoclonius.libreauto.car.api.ScreenRect
-import io.github.octoclonius.libreauto.car.api.height
-import io.github.octoclonius.libreauto.car.api.width
 import io.github.octoclonius.libreauto.car.designsystem.component.RetainedVisibility
 import io.github.octoclonius.libreauto.systemui.calls.CallScreens
 import io.github.octoclonius.libreauto.systemui.quicksettings.QuickSettings
@@ -38,7 +36,7 @@ private fun SystemUi(ui: CarUi, layout: SystemUiLayout) {
                 ui.callCard,
                 layout,
                 ui.navigation::onCallCardClick,
-                ui.navigation::onPendingIntent,
+                ui.navigation::onShowPage,
             )
         }
         Box(Modifier.at(layout.apps)) {
@@ -54,7 +52,7 @@ private fun SystemUi(ui: CarUi, layout: SystemUiLayout) {
     }
 }
 
-private fun Modifier.at(area: ScreenRect): Modifier = layout { measurable, constraints ->
-    val placeable = measurable.measure(Constraints.fixed(area.width, area.height))
+private fun Modifier.at(area: Rect): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(Constraints.fixed(area.width(), area.height()))
     layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(area.left, area.top) }
 }

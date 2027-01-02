@@ -1,13 +1,13 @@
 package io.github.octoclonius.libreauto.systemui
 
 import android.content.Context
+import android.graphics.Rect
 import android.view.View
 import androidx.compose.ui.platform.ComposeView
-import io.github.octoclonius.libreauto.car.api.CarGeometry
-import io.github.octoclonius.libreauto.car.api.CarTask
-import io.github.octoclonius.libreauto.car.api.ScreenRect
+import io.github.octoclonius.libreauto.car.component.CarGeometry
 import io.github.octoclonius.libreauto.car.component.CarSystemUiSession
 import io.github.octoclonius.libreauto.car.component.CarSystemUiSessionParameters
+import io.github.octoclonius.libreauto.car.component.CarTask
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarTheme
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -17,38 +17,36 @@ internal class SystemUiSession(
     parameters: CarSystemUiSessionParameters,
 ) : CarSystemUiSession(parameters) {
 
-    private val isOnScreen = MutableStateFlow(false)
     private val screen = MutableStateFlow<SystemUiScreen?>(null)
     private val tasks = MutableStateFlow(CarTasksState.NONE)
+    private val isAllAppsOpen = MutableStateFlow(false)
     private val isClusterProjected = MutableStateFlow(false)
     private val carUi =
         CarUi(
             context,
             container,
             this,
-            isOnScreen,
             screen,
             tasks,
+            isAllAppsOpen,
             isClusterProjected,
         )
 
-    override fun onLayoutChanged(geometry: CarGeometry, apps: ScreenRect) {
+    override fun onLayoutChanged(geometry: CarGeometry, apps: Rect) {
         screen.value = SystemUiScreen(geometry, apps)
     }
 
-    override fun onCreateView(context: Context): View {
-        isOnScreen.value = true
-        return ComposeView(context).apply { setContent { CarTheme { SystemUi(carUi) } } }
-    }
-
-    override fun onDestroyView() {
-        isOnScreen.value = false
-    }
+    override fun onCreateView(context: Context): View =
+        ComposeView(context).apply { setContent { CarTheme { SystemUi(carUi) } } }
 
     override fun onBack(): Boolean = carUi.navigation.onBackButton()
 
     override fun onTasksChanged(tasks: List<CarTask>, isAppInFront: Boolean) {
         this.tasks.value = CarTasksState(tasks, isAppInFront)
+    }
+
+    override fun onAllAppsOpenChanged(isOpen: Boolean) {
+        isAllAppsOpen.value = isOpen
     }
 
     override fun onClusterProjectionChanged(isProjected: Boolean) {
@@ -61,9 +59,5 @@ internal class SystemUiSession(
 
     override fun onShowInCallScreen() {
         carUi.navigation.onShowInCallScreen()
-    }
-
-    override fun onDestroy() {
-        carUi.close()
     }
 }

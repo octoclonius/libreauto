@@ -28,7 +28,6 @@ import io.github.octoclonius.libreauto.projection.privileged.PrivilegedServiceCo
 import io.github.octoclonius.libreauto.projection.roles.CarComponents
 import io.github.octoclonius.libreauto.projection.roles.CarLauncherConnection
 import io.github.octoclonius.libreauto.projection.roles.CarSystemUiConnection
-import io.github.octoclonius.libreauto.projection.roles.CarSystemUiSession
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
 import io.github.octoclonius.libreauto.projection.tasks.SavedTasksRepository
 import io.github.octoclonius.libreauto.projection.video.EncoderSettings
@@ -88,25 +87,25 @@ internal class CarSession(
             savedTasks,
             components.systemUi.service.packageName,
         )
+    private val launcher =
+        CarLauncherConnection(context, components.launcher, displays.car.carDensity)
     private val systemUi =
         CarSystemUiConnection(
             context,
             components.systemUi,
-            CarSystemUiSession(displays, tasks, privileged, components.systemUi),
             displays,
             tasks,
-            car.statusBar,
+            launcher,
+            privileged,
             ::relayoutVideo,
         )
-    private val launcherConnection =
-        CarLauncherConnection(context, components.launcher, displays.car.carDensity)
 
     private val messages = Channel<ChannelMessage>(Channel.UNLIMITED)
     private val channels = LinkedHashMap<Int, CarChannel>()
     private var audio: CarAudio? = null
 
     fun start(connection: CoroutineScope, services: ServiceDiscoveryResponse) {
-        launcherConnection.start(scope)
+        launcher.start(scope)
         systemUi.start(scope)
         connection.launch(dispatcher) {
             startVideo(services)
@@ -170,7 +169,7 @@ internal class CarSession(
                         "offered on channel ${sink.channel}"
                 )
         val screen = MainScreen(displays, tasks, privileged)
-        val video = videoChannel(sink, codec, screen)
+        val video = videoChannel(services, sink, codec, screen)
         open(video)
         val source = inputSource(services, sink.displayId)
         if (source == null) {
@@ -212,10 +211,11 @@ internal class CarSession(
             return
         }
         val screen = ClusterScreen(displays, tasks, ClusterBlankActivity.pendingIntent(context))
-        open(videoChannel(sink, codec, screen))
+        open(videoChannel(services, sink, codec, screen))
     }
 
     private fun videoChannel(
+        services: ServiceDiscoveryResponse,
         sink: VideoSink,
         codec: VideoCodec,
         screen: CarScreen,
@@ -226,6 +226,7 @@ internal class CarSession(
             codec,
             version,
             car.isDriverOnRight,
+            services.session_configuration ?: 0,
             screen,
             scope,
             ::onMediaFailed,

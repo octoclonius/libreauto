@@ -9,10 +9,12 @@ import org.junit.jupiter.api.Test
 class SystemUiDisplayTest {
 
     private val display = SystemUiDisplay()
-    private val fullScreen = CarGeometry(800, 480, 160, false, NO_INSETS, NO_INSETS)
-    private val belowACarBar =
-        CarGeometry(800, 480, 160, false, NO_INSETS, ScreenInsets(0, 40, 0, 0))
+    private val fullScreen = geometry(NO_INSETS)
+    private val belowACarBar = geometry(ScreenInsets(0, 40, 0, 0))
     private val rail = ScreenInsets(80, 0, 0, 0)
+
+    private fun geometry(safeInsets: ScreenInsets): CarGeometry =
+        CarGeometry(800, 480, 160, false, NO_INSETS, safeInsets, false, false, false)
 
     @Test
     fun theAnswerToTheLatestRequestIsUsed() {

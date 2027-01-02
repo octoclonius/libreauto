@@ -4,10 +4,8 @@ import android.util.DisplayMetrics
 import io.github.octoclonius.libreauto.car.api.CarGeometry
 import io.github.octoclonius.libreauto.car.api.ScreenInsets
 import io.github.octoclonius.libreauto.car.api.ScreenRect
-import io.github.octoclonius.libreauto.car.api.height
-import io.github.octoclonius.libreauto.car.api.inset
-import io.github.octoclonius.libreauto.car.api.width
 import io.github.octoclonius.libreauto.privileged.api.DisplaySize
+import io.github.octoclonius.libreauto.protocol.control.UiElement
 import io.github.octoclonius.libreauto.protocol.media.CarInsets
 import io.github.octoclonius.libreauto.protocol.media.VideoFormat
 
@@ -24,7 +22,11 @@ internal data class CarLayout(
         get() = DisplaySize(apps.width, apps.height, appsDensity)
 }
 
-internal fun carGeometry(format: VideoFormat, isDriverOnRight: Boolean): CarGeometry {
+internal fun carGeometry(
+    format: VideoFormat,
+    isDriverOnRight: Boolean,
+    uiElements: Set<Int>,
+): CarGeometry {
     val stableInsets = format.displayStableInsets.toScreenInsets().union(cutoutInsets(format))
     return CarGeometry(
         format.displayWidth,
@@ -33,6 +35,9 @@ internal fun carGeometry(format: VideoFormat, isDriverOnRight: Boolean): CarGeom
         isDriverOnRight,
         stableInsets,
         stableInsets.union(format.displayContentInsets.toScreenInsets()),
+        UiElement.CLOCK in uiElements,
+        UiElement.BATTERY_LEVEL in uiElements,
+        UiElement.PHONE_SIGNAL in uiElements,
     )
 }
 
@@ -48,7 +53,7 @@ internal fun cutoutInsets(format: VideoFormat): ScreenInsets {
 }
 
 internal fun CarGeometry.appsArea(providedInsets: ScreenInsets): ScreenRect =
-    ScreenRect(0, 0, width, height).inset(safeInsets.union(providedInsets))
+    screen.inset(safeInsets.union(providedInsets))
 
 internal fun carLayout(
     format: VideoFormat,

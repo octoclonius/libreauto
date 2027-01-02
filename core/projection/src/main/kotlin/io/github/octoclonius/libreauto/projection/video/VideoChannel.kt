@@ -17,6 +17,7 @@ import io.github.octoclonius.libreauto.protocol.ChannelMessage
 import io.github.octoclonius.libreauto.protocol.control.ProtocolVersion
 import io.github.octoclonius.libreauto.protocol.control.UiConfig
 import io.github.octoclonius.libreauto.protocol.control.VideoConfiguration
+import io.github.octoclonius.libreauto.protocol.control.uiElements
 import io.github.octoclonius.libreauto.protocol.media.MediaMessageId
 import io.github.octoclonius.libreauto.protocol.media.VideoCodec
 import io.github.octoclonius.libreauto.protocol.media.VideoFormat
@@ -47,6 +48,7 @@ internal class VideoChannel(
     private val codec: VideoCodec,
     private val car: ProtocolVersion,
     private val isDriverOnRight: Boolean,
+    private val sessionConfiguration: Int,
     private val screen: CarScreen,
     private val scope: CoroutineScope,
     private val onFailed: (IOException) -> Unit,
@@ -210,7 +212,8 @@ internal class VideoChannel(
 
     private fun relayout(current: VideoChannelState.Started): VideoChannelState.Started {
         val previous = current.layout
-        val layout = layout(previous.format, previous.appsDensity) ?: return current
+        val layout =
+            layout(previous.format, current.uiConfig, previous.appsDensity) ?: return current
         if (layout == previous) return current
         Log.i(TAG, "Laid out the screen again for the car system UI: apps ${layout.apps}")
         current.stream.updateLayout(layout) {}
@@ -221,7 +224,7 @@ internal class VideoChannel(
         val updates = current.pendingUpdates
         val (format, uiConfig) = updates.last()
         val previous = current.layout
-        val layout = layout(format, maxAppsDensity(previous, format))
+        val layout = layout(format, uiConfig, maxAppsDensity(previous, format))
         if (layout == null) {
             Log.i(TAG, "Holding the UI config reply on channel $channel for the car system UI")
             return current
@@ -238,8 +241,9 @@ internal class VideoChannel(
         return current.copy(layout = layout, uiConfig = uiConfig, pendingUpdates = emptyList())
     }
 
-    private fun layout(format: VideoFormat, maxAppsDensity: Int): CarLayout? {
-        val geometry = carGeometry(format, isDriverOnRight)
+    private fun layout(format: VideoFormat, uiConfig: UiConfig, maxAppsDensity: Int): CarLayout? {
+        val uiElements = uiElements(uiConfig, sessionConfiguration, car)
+        val geometry = carGeometry(format, isDriverOnRight, uiElements)
         val providedInsets = screen.getProvidedInsets(geometry) ?: return null
         val apps = geometry.appsArea(providedInsets)
         if (apps.isEmpty) {
@@ -326,7 +330,7 @@ internal class VideoChannel(
     }
 
     private fun start(ready: VideoChannelState.Ready): VideoChannelState {
-        val layout = layout(ready.format, ready.format.density)
+        val layout = layout(ready.format, ready.uiConfig, ready.format.density)
         if (layout == null) {
             Log.i(TAG, "The video on channel $channel waits for the car system UI's insets")
             return ready.copy(isProjected = true)

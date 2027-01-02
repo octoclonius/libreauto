@@ -135,7 +135,7 @@ internal fun Rail(
         }
     }
     val button: @Composable (Modifier) -> Unit = {
-        RailButton(uiState.isAppInFront, actions::onAppsButton, it)
+        RailButton(uiState.isHomeCovered, actions::onAppsButton, it)
     }
     Surface(
         modifier
@@ -364,7 +364,7 @@ private fun AppSlot(
 }
 
 @Composable
-private fun RailButton(isAppInFront: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun RailButton(isHomeCovered: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     SquircleButton(
         onClick,
         FEEDBACK_INSET,
@@ -372,9 +372,9 @@ private fun RailButton(isAppInFront: Boolean, onClick: () -> Unit, modifier: Mod
         modifier.size(RAIL_THICKNESS),
     ) {
         Icon(
-            painterResource(if (isAppInFront) R.drawable.ic_home else R.drawable.ic_apps),
+            painterResource(if (isHomeCovered) R.drawable.ic_home else R.drawable.ic_apps),
             contentDescription =
-                stringResource(if (isAppInFront) R.string.home else R.string.all_apps),
+                stringResource(if (isHomeCovered) R.string.home else R.string.all_apps),
             modifier = Modifier.size(BUTTON_ICON_SIZE),
         )
     }

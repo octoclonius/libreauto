@@ -6,5 +6,5 @@ import io.github.octoclonius.libreauto.projection.trust.PackageChoice
 data class CarSystemUi(
     override val choice: PackageChoice,
     override val service: ComponentName,
-    val uid: Int,
+    override val uid: Int,
 ) : CarComponent

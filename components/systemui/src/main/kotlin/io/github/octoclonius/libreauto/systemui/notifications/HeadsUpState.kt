@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -34,6 +35,7 @@ internal class HeadsUpState(
     private val notifications: NotificationsState,
     private val incomingCall: StateFlow<CallUiState?>,
     private val isQuickSettingsOpen: StateFlow<Boolean>,
+    private val isVisible: Flow<Boolean>,
 ) {
 
     companion object {
@@ -77,7 +79,7 @@ internal class HeadsUpState(
 
     fun dismiss(item: NotificationUiState) {
         hide()
-        notifications.dismiss(item, isHeadsUp = true)
+        notifications.dismiss(item)
     }
 
     fun hide() {
@@ -104,11 +106,14 @@ internal class HeadsUpState(
             .first()
     }
 
-    private fun timeouts(): Flow<Unit> = isHeld.transformLatest {
-        if (it) return@transformLatest
-        delay(headsUpMillis())
-        emit(Unit)
-    }
+    private fun timeouts(): Flow<Unit> =
+        combine(isHeld, isVisible) { isHeld, isVisible -> isVisible && !isHeld }
+            .distinctUntilChanged()
+            .transformLatest { isRunning ->
+                if (!isRunning) return@transformLatest
+                delay(headsUpMillis())
+                emit(Unit)
+            }
 
     private fun headsUpMillis(): Long =
         accessibility

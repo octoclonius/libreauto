@@ -18,5 +18,7 @@
 
 package io.github.octoclonius.libreauto.car.api;
 interface ICarLauncherService {
-  oneway void onCarDensityChanged(int densityDpi) = 1;
+  oneway void startSession(io.github.octoclonius.libreauto.car.api.ICarLauncherSession session) = 1;
+  oneway void onCarDensityChanged(int densityDpi) = 2;
+  oneway void closeAllApps() = 3;
 }

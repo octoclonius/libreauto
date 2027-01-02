@@ -4,12 +4,12 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ProviderInfo
 import android.os.Bundle
-import io.github.octoclonius.libreauto.car.api.CertificateContract.KEY_CERTIFICATE
-import io.github.octoclonius.libreauto.car.api.CertificateContract.KEY_ERROR
-import io.github.octoclonius.libreauto.car.api.CertificateContract.KEY_PRIVATE_KEY
-import io.github.octoclonius.libreauto.car.api.CertificateContract.METHOD_GET_CERTIFICATE
-import io.github.octoclonius.libreauto.car.api.CertificateContract.PROVIDER_INTERFACE
-import io.github.octoclonius.libreauto.car.api.GET_CERTIFICATE
+import io.github.octoclonius.libreauto.car.api.CarCertificateContract.GET_CERTIFICATE_PERMISSION
+import io.github.octoclonius.libreauto.car.api.CarCertificateContract.KEY_CERTIFICATE
+import io.github.octoclonius.libreauto.car.api.CarCertificateContract.KEY_ERROR
+import io.github.octoclonius.libreauto.car.api.CarCertificateContract.KEY_PRIVATE_KEY
+import io.github.octoclonius.libreauto.car.api.CarCertificateContract.METHOD_GET_CERTIFICATE
+import io.github.octoclonius.libreauto.car.api.CarCertificateContract.PROVIDER_INTERFACE
 import io.github.octoclonius.libreauto.projection.describe
 import io.github.octoclonius.libreauto.projection.roles.RoleRepository
 import io.github.octoclonius.libreauto.projection.trust.PackageChoice
@@ -61,10 +61,10 @@ class CertificateRepository(private val context: Context, externalScope: Corouti
             providers(choice.packageName).firstOrNull()
                 ?: invalid("No $PROVIDER_INTERFACE content provider")
         if (
-            provider.readPermission != GET_CERTIFICATE ||
-                provider.writePermission != GET_CERTIFICATE
+            provider.readPermission != GET_CERTIFICATE_PERMISSION ||
+                provider.writePermission != GET_CERTIFICATE_PERMISSION
         ) {
-            invalid("Its content provider doesn't require $GET_CERTIFICATE")
+            invalid("Its content provider doesn't require $GET_CERTIFICATE_PERMISSION")
         }
         return CertificateProvider(
             choice,

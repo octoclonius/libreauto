@@ -39,10 +39,18 @@ internal class CarTasks(
         display.call("show the task ${task.taskId}") { it.showTask(task.taskId) }
     }
 
-    fun showOnCluster(task: CarTask) {
-        display.call("show the task ${task.taskId} on the cluster") {
-            it.showTaskOnCluster(task.taskId)
+    fun stack(task: CarTask) {
+        display.call("stack the task ${task.taskId}") { it.stackTask(task.taskId) }
+    }
+
+    fun stackOnCluster(task: CarTask) {
+        display.call("stack the task ${task.taskId} on the cluster") {
+            it.stackTaskOnCluster(task.taskId)
         }
+    }
+
+    fun moveToBack(task: CarTask) {
+        display.call("move the task ${task.taskId} to the back") { it.moveTaskToBack(task.taskId) }
     }
 
     fun close(task: CarTask) {

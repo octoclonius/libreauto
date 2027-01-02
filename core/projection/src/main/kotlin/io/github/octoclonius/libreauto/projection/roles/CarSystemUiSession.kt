@@ -1,7 +1,6 @@
 package io.github.octoclonius.libreauto.projection.roles
 
 import android.app.PendingIntent
-import android.os.Binder
 import android.os.Parcel
 import android.os.UserHandle
 import android.util.Log
@@ -18,8 +17,10 @@ import java.io.Closeable
 internal class CarSystemUiSession(
     private val displays: CarDisplays,
     private val tasks: CarTasks,
+    private val launcher: CarLauncherConnection,
     private val privileged: PrivilegedServiceConnection,
     private val systemUi: CarSystemUi,
+    private val onCarDisplayFocused: (requestId: Int) -> Unit,
 ) : ICarSystemUiSession.Stub(), Closeable {
 
     companion object {
@@ -30,10 +31,7 @@ internal class CarSystemUiSession(
     @Volatile private var isClosed = false
 
     override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
-        if (code == INTERFACE_TRANSACTION) return super.onTransact(code, data, reply, flags)
-        if (Binder.getCallingUid() != systemUi.uid) {
-            throw SecurityException("Only the car system UI may call its session")
-        }
+        checkComponentCaller(code, systemUi.uid, "car system UI")
         if (isClosed) {
             Log.w(TAG, "Refused the call $code: the car system UI's session ended")
             return true
@@ -57,8 +55,12 @@ internal class CarSystemUiSession(
         displays.car.showHome()
     }
 
-    override fun toggleAllApps() {
-        displays.car.toggleAllApps()
+    override fun openAllApps() {
+        displays.car.openAllApps()
+    }
+
+    override fun closeAllApps() {
+        launcher.closeAllApps()
     }
 
     override fun sendBack() {
@@ -69,8 +71,16 @@ internal class CarSystemUiSession(
         carTask(taskId)?.let(tasks::show)
     }
 
-    override fun showTaskOnCluster(taskId: Int) {
-        carTask(taskId)?.let(tasks::showOnCluster)
+    override fun stackTask(taskId: Int) {
+        carTask(taskId)?.let(tasks::stack)
+    }
+
+    override fun stackTaskOnCluster(taskId: Int) {
+        carTask(taskId)?.let(tasks::stackOnCluster)
+    }
+
+    override fun moveTaskToBack(taskId: Int) {
+        carTask(taskId)?.let(tasks::moveToBack)
     }
 
     override fun closeTask(taskId: Int) {
@@ -81,8 +91,9 @@ internal class CarSystemUiSession(
         displays.car.showActivity(activity)
     }
 
-    override fun focusCarDisplay() {
+    override fun focusCarDisplay(requestId: Int) {
         displays.car.focus()
+        onCarDisplayFocused(requestId)
     }
 
     override fun setPhoneSetting(setting: Int, isOn: Boolean) {
@@ -97,20 +108,9 @@ internal class CarSystemUiSession(
         }
     }
 
-    override fun onNotificationClear(
-        packageName: String,
-        user: UserHandle,
-        key: String,
-        isHeadsUp: Boolean,
-    ) {
+    override fun onNotificationClear(packageName: String, user: UserHandle, key: String) {
         privileged.call("dismiss the notification $key") {
-            it.onNotificationClear(systemUiPackage, packageName, user, key, isHeadsUp)
-        }
-    }
-
-    override fun onNotificationDirectReplied(key: String) {
-        privileged.call("report a notification direct reply") {
-            it.onNotificationDirectReplied(systemUiPackage, key)
+            it.onNotificationClear(systemUiPackage, packageName, user, key)
         }
     }
 

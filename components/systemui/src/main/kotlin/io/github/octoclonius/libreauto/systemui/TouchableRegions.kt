@@ -1,15 +1,14 @@
 package io.github.octoclonius.libreauto.systemui
 
-import io.github.octoclonius.libreauto.car.api.ScreenRect
+import android.graphics.Rect
 
 internal fun touchableRegions(
     layout: SystemUiLayout,
     isClosingApp: Boolean,
     isQuickSettingsOpen: Boolean,
     isCallScreenShown: Boolean,
-    popUp: ScreenRect?,
-): List<ScreenRect> = buildList {
-    add(layout.rail)
+    popUp: Rect?,
+): List<Rect> = buildList {
     if (isClosingApp || isQuickSettingsOpen || isCallScreenShown) add(layout.apps)
     popUp?.let(::add)
 }

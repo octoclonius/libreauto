@@ -11,4 +11,7 @@ parcelable CarGeometry {
     boolean isDriverOnRight;
     ScreenInsets stableInsets;
     ScreenInsets safeInsets;
+    boolean hasClock;
+    boolean hasBatteryLevel;
+    boolean hasPhoneSignal;
 }

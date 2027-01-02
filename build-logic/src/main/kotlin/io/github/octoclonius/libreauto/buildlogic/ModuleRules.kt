@@ -35,7 +35,8 @@ internal fun moduleRuleViolation(from: String, to: String): String? {
     val isAllowed =
         when {
             to == from -> true
-            from.startsWith(":components:") -> to.startsWith(":api:") || to.startsWith(":shared:")
+            from.startsWith(":components:") ->
+                to == ":api:car-component" || to.startsWith(":shared:")
             from.startsWith(":shared:") -> to.startsWith(":shared:")
             from == ":api:car-component" -> to == ":api:car-api"
             from.startsWith(":api:") -> false

@@ -1,6 +1,6 @@
 package io.github.octoclonius.libreauto.systemui.rail
 
-import io.github.octoclonius.libreauto.car.api.CarTask
+import io.github.octoclonius.libreauto.car.component.CarTask
 
 internal interface RailActions {
 

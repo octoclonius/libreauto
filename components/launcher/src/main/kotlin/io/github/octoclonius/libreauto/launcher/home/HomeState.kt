@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 
 internal class HomeState {
     private val _isAllAppsOpen = MutableStateFlow(false)
@@ -19,11 +18,11 @@ internal class HomeState {
         _firstPageRequests.tryEmit(Unit)
     }
 
-    fun closeAllApps() {
-        _isAllAppsOpen.value = false
+    fun openAllApps() {
+        _isAllAppsOpen.value = true
     }
 
-    fun toggleAllApps() {
-        _isAllAppsOpen.update { !it }
+    fun closeAllApps() {
+        _isAllAppsOpen.value = false
     }
 }

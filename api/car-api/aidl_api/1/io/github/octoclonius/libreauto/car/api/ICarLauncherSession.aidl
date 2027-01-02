@@ -17,8 +17,6 @@
 // later when a module using the interface is updated, e.g., Mainline modules.
 
 package io.github.octoclonius.libreauto.car.api;
-@JavaDerive(equals=true, toString=true) @JavaOnlyImmutable
-parcelable CarStatusBar {
-  boolean isPhoneSignalShown;
-  boolean isBatteryShown;
+interface ICarLauncherSession {
+  oneway void notifyAllAppsOpenChanged(boolean isOpen) = 1;
 }

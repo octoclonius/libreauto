@@ -12,7 +12,10 @@ import org.junit.jupiter.api.Test
 class CarLayoutTest {
 
     private val format = VideoFormat(800, 480, 30, 160)
-    private val geometry = carGeometry(format, isDriverOnRight = false)
+    private val geometry = geometry(format)
+
+    private fun geometry(format: VideoFormat): CarGeometry =
+        carGeometry(format, isDriverOnRight = false, uiElements = emptySet())
 
     private fun layout(
         format: VideoFormat,
@@ -32,9 +35,22 @@ class CarLayoutTest {
                 true,
                 NO_INSETS,
                 NO_INSETS,
+                false,
+                false,
+                false,
             ),
-            carGeometry(format, isDriverOnRight = true),
+            carGeometry(format, isDriverOnRight = true, uiElements = emptySet()),
         )
+    }
+
+    @Test
+    fun theGeometrySaysWhatTheCarShowsItself() {
+        for (element in 1..3) {
+            val geometry = carGeometry(format, isDriverOnRight = false, uiElements = setOf(element))
+            assertEquals(element == 1, geometry.hasClock)
+            assertEquals(element == 2, geometry.hasBatteryLevel)
+            assertEquals(element == 3, geometry.hasPhoneSignal)
+        }
     }
 
     @Test
@@ -48,7 +64,7 @@ class CarLayoutTest {
                 contentInsets = CarInsets(top = 10, bottom = 0, left = 30, right = 0),
                 pixelAspectRatioE4 = 20000,
             )
-        val stretched = carGeometry(wide, isDriverOnRight = false)
+        val stretched = geometry(wide)
         assertEquals(1600, stretched.width)
         assertEquals(
             ScreenInsets(60, 10, 0, 0),
@@ -61,7 +77,7 @@ class CarLayoutTest {
         val format = VideoFormat(1280, 720, 30, 160, cutouts = listOf(CarRect(0, 100, 300, 200)))
         assertEquals(
             ScreenInsets(300, 0, 0, 0),
-            carGeometry(format, isDriverOnRight = false).stableInsets,
+            geometry(format).stableInsets,
         )
     }
 
@@ -70,7 +86,7 @@ class CarLayoutTest {
         val format = VideoFormat(1280, 720, 30, 160, cutouts = listOf(CarRect(500, 300, 700, 400)))
         assertEquals(
             ScreenInsets(0, 0, 200, 0),
-            carGeometry(format, isDriverOnRight = false).stableInsets,
+            geometry(format).stableInsets,
         )
     }
 
@@ -86,7 +102,7 @@ class CarLayoutTest {
             )
         assertEquals(
             ScreenInsets(0, 0, 100, 0),
-            carGeometry(format, isDriverOnRight = false).stableInsets,
+            geometry(format).stableInsets,
         )
     }
 
@@ -103,7 +119,7 @@ class CarLayoutTest {
             )
         assertEquals(
             ScreenInsets(300, 0, 0, 0),
-            carGeometry(format, isDriverOnRight = false).stableInsets,
+            geometry(format).stableInsets,
         )
     }
 
@@ -112,11 +128,7 @@ class CarLayoutTest {
         for (cutout in listOf(CarRect(0, 0, 1280, 100), CarRect(300, 0, 300, 100))) {
             assertEquals(
                 NO_INSETS,
-                carGeometry(
-                        VideoFormat(1280, 720, 30, 160, cutouts = listOf(cutout)),
-                        isDriverOnRight = false,
-                    )
-                    .stableInsets,
+                geometry(VideoFormat(1280, 720, 30, 160, cutouts = listOf(cutout))).stableInsets,
             )
         }
     }
@@ -133,7 +145,7 @@ class CarLayoutTest {
                 stableInsets = CarInsets(top = 0, bottom = 20, left = 0, right = 10),
                 cutouts = listOf(CarRect(0, 100, 300, 200)),
             )
-        val geometry = carGeometry(format, isDriverOnRight = false)
+        val geometry = geometry(format)
         assertEquals(ScreenInsets(300, 0, 10, 20), geometry.stableInsets)
         assertEquals(ScreenInsets(300, 40, 10, 20), geometry.safeInsets)
     }
@@ -141,7 +153,7 @@ class CarLayoutTest {
     @Test
     fun theAppsAreaLeavesOutTheSafeAndTheProvidedInsets() {
         val insets = ScreenInsets(100, 10, 0, 0)
-        val geometry = CarGeometry(800, 480, 160, false, NO_INSETS, insets)
+        val geometry = CarGeometry(800, 480, 160, false, NO_INSETS, insets, false, false, false)
         assertEquals(ScreenRect(100, 10, 800, 480), geometry.appsArea(ScreenInsets(80, 0, 0, 0)))
         assertEquals(ScreenRect(120, 10, 800, 480), geometry.appsArea(ScreenInsets(120, 0, 0, 0)))
         assertEquals(ScreenRect(100, 10, 800, 400), geometry.appsArea(ScreenInsets(0, 0, 0, 80)))
@@ -160,7 +172,7 @@ class CarLayoutTest {
         val layout =
             layout(
                 tahoe,
-                carGeometry(tahoe, isDriverOnRight = false),
+                geometry(tahoe),
                 ScreenRect(99, 19, 1184, 617),
             )
         assertEquals(1382, layout.geometry.width)
@@ -180,7 +192,7 @@ class CarLayoutTest {
             )
         assertEquals(
             NO_INSETS,
-            carGeometry(unusable, isDriverOnRight = false).safeInsets,
+            geometry(unusable).safeInsets,
         )
     }
 
@@ -221,7 +233,7 @@ class CarLayoutTest {
         val layout =
             layout(
                 portrait,
-                carGeometry(portrait, isDriverOnRight = false),
+                geometry(portrait),
                 ScreenRect(0, 0, 720, 1160),
             )
         assertEquals(192, layout.appsDensity)
@@ -233,7 +245,7 @@ class CarLayoutTest {
         val layout =
             layout(
                 large,
-                carGeometry(large, isDriverOnRight = false),
+                geometry(large),
                 ScreenRect(80, 0, 1920, 1080),
             )
         assertEquals(160, layout.appsDensity)
@@ -264,7 +276,7 @@ class CarLayoutTest {
                 contentInsets = insets,
                 stableInsets = insets,
             )
-        val clusterGeometry = carGeometry(cluster, isDriverOnRight = false)
+        val clusterGeometry = geometry(cluster)
         val layout =
             layout(
                 cluster,

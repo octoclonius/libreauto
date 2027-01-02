@@ -12,8 +12,8 @@ import android.os.HandlerThread
 import android.view.Choreographer
 import android.view.Surface
 import io.github.octoclonius.libreauto.car.api.ScreenRect
-import io.github.octoclonius.libreauto.car.api.height
-import io.github.octoclonius.libreauto.car.api.width
+import io.github.octoclonius.libreauto.projection.display.height
+import io.github.octoclonius.libreauto.projection.display.width
 import io.github.octoclonius.libreauto.protocol.media.VideoFormat
 import java.io.Closeable
 import java.nio.ByteBuffer

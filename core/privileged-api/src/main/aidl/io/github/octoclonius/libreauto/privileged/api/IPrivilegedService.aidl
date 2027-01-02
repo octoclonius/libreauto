@@ -32,15 +32,13 @@ interface IPrivilegedService {
 
     oneway void onNotificationClick(String requester, String key) = 8;
 
-    oneway void onNotificationClear(String requester, String packageName, in UserHandle user, String key, boolean isHeadsUp) = 9;
+    oneway void onNotificationClear(String requester, String packageName, in UserHandle user, String key) = 9;
 
-    oneway void onNotificationDirectReplied(String requester, String key) = 10;
+    IPhoneBluetoothService getBluetoothService() = 10;
 
-    IPhoneBluetoothService getBluetoothService() = 11;
+    void addOnMediaKeyEventSessionChangedListener(IOnMediaKeyEventSessionChangedListener listener) = 11;
 
-    void addOnMediaKeyEventSessionChangedListener(IOnMediaKeyEventSessionChangedListener listener) = 12;
+    void removeOnMediaKeyEventSessionChangedListener(IOnMediaKeyEventSessionChangedListener listener) = 12;
 
-    void removeOnMediaKeyEventSessionChangedListener(IOnMediaKeyEventSessionChangedListener listener) = 13;
-
-    @nullable MediaKeyEventApp getMediaKeyEventApp() = 14;
+    @nullable MediaKeyEventApp getMediaKeyEventApp() = 13;
 }

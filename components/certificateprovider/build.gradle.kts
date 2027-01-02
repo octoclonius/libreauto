@@ -10,7 +10,7 @@ android {
 }
 
 dependencies {
-    implementation(project(":api:car-api"))
+    implementation(project(":api:car-component"))
     implementation(project(":shared:certificate"))
     implementation(project(":shared:datastore"))
     implementation(project(":shared:phone-designsystem"))

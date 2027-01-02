@@ -1,10 +1,9 @@
 package io.github.octoclonius.libreauto.systemui
 
+import android.graphics.Insets
+import android.graphics.Rect
 import androidx.compose.ui.unit.dp
-import io.github.octoclonius.libreauto.car.api.CarGeometry
-import io.github.octoclonius.libreauto.car.api.ScreenInsets
-import io.github.octoclonius.libreauto.car.api.ScreenRect
-import io.github.octoclonius.libreauto.car.api.inset
+import io.github.octoclonius.libreauto.car.component.CarGeometry
 import io.github.octoclonius.libreauto.car.designsystem.theme.roundToCarPx
 
 internal const val RAIL_THICKNESS_DP = 80
@@ -18,26 +17,21 @@ internal enum class RailSide {
 internal data class SystemUiLayout(
     val isDriverOnRight: Boolean,
     val railSide: RailSide,
-    val rail: ScreenRect,
-    val apps: ScreenRect,
+    val rail: Rect,
+    val apps: Rect,
 )
 
-private class RailPlacement(
-    val side: RailSide,
-    val strip: ScreenRect,
-    val providedInsets: ScreenInsets,
-)
+private class RailPlacement(val side: RailSide, val strip: Rect, val providedInsets: Insets)
 
-internal fun providedInsets(geometry: CarGeometry): ScreenInsets =
-    railPlacement(geometry).providedInsets
+internal fun providedInsets(geometry: CarGeometry): Insets = railPlacement(geometry).providedInsets
 
-internal fun systemUiLayout(geometry: CarGeometry, apps: ScreenRect): SystemUiLayout {
+internal fun systemUiLayout(geometry: CarGeometry, apps: Rect): SystemUiLayout {
     val rail = railPlacement(geometry)
-    val safeArea = ScreenRect(0, 0, geometry.width, geometry.height).inset(geometry.safeInsets)
+    val safeArea = Rect(0, 0, geometry.width, geometry.height).apply { inset(geometry.safeInsets) }
     return SystemUiLayout(
         geometry.isDriverOnRight,
         rail.side,
-        rail.strip.intersect(safeArea),
+        rail.strip.clippedTo(safeArea),
         apps,
     )
 }
@@ -57,31 +51,23 @@ private fun railPlacement(geometry: CarGeometry): RailPlacement {
     return when (side) {
         RailSide.Left -> {
             val edge = stable.left + thickness
-            RailPlacement(side, ScreenRect(0, 0, edge, height), ScreenInsets(edge, 0, 0, 0))
+            RailPlacement(side, Rect(0, 0, edge, height), Insets.of(edge, 0, 0, 0))
         }
         RailSide.Right -> {
             val edge = width - stable.right - thickness
-            RailPlacement(
-                side,
-                ScreenRect(edge, 0, width, height),
-                ScreenInsets(0, 0, width - edge, 0),
-            )
+            RailPlacement(side, Rect(edge, 0, width, height), Insets.of(0, 0, width - edge, 0))
         }
         RailSide.Bottom -> {
             val edge = height - stable.bottom - thickness
-            RailPlacement(
-                side,
-                ScreenRect(0, edge, width, height),
-                ScreenInsets(0, 0, 0, height - edge),
-            )
+            RailPlacement(side, Rect(0, edge, width, height), Insets.of(0, 0, 0, height - edge))
         }
     }
 }
 
-private fun ScreenRect.intersect(other: ScreenRect): ScreenRect {
+private fun Rect.clippedTo(other: Rect): Rect {
     val left = maxOf(left, other.left)
     val top = maxOf(top, other.top)
-    return ScreenRect(
+    return Rect(
         left,
         top,
         minOf(right, other.right).coerceAtLeast(left),

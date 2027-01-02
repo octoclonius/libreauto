@@ -1,6 +1,8 @@
 package io.github.octoclonius.libreauto.systemui
 
 import android.content.Context
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
 import io.github.octoclonius.libreauto.car.component.CarSystemUiSession
 import io.github.octoclonius.libreauto.systemui.calls.CallCardState
 import io.github.octoclonius.libreauto.systemui.calls.CallScreenState
@@ -11,10 +13,7 @@ import io.github.octoclonius.libreauto.systemui.notifications.HeadsUpState
 import io.github.octoclonius.libreauto.systemui.notifications.NotificationsState
 import io.github.octoclonius.libreauto.systemui.quicksettings.QuickSettingsState
 import io.github.octoclonius.libreauto.systemui.rail.RailState
-import java.io.Closeable
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -30,13 +29,13 @@ internal class CarUi(
     context: Context,
     container: SystemUiContainer,
     session: CarSystemUiSession,
-    isOnScreen: StateFlow<Boolean>,
     screen: StateFlow<SystemUiScreen?>,
     tasks: StateFlow<CarTasksState>,
+    isAllAppsOpen: StateFlow<Boolean>,
     isClusterProjected: StateFlow<Boolean>,
-) : Closeable {
+) {
 
-    private val scope = MainScope()
+    private val scope = session.lifecycleScope
     private val calls = container.callRepository
     private val carDensities = screen.mapNotNull { it?.geometry?.densityDpi }.distinctUntilChanged()
     private val callUiStates: StateFlow<List<CallUiState>> =
@@ -56,19 +55,19 @@ internal class CarUi(
             context,
             scope,
             tasks,
+            isAllAppsOpen,
             carDensities,
             container.railOrderRepository,
             calls.calls,
             callScreen.shown,
-            session.statusBar,
         )
-    val quickSettings =
-        QuickSettingsState(scope, session, container.phoneSettingsRepository, isOnScreen)
+    val quickSettings = QuickSettingsState(session, container.phoneSettingsRepository)
     val navigation =
         CarNavigation(
             context,
             session,
             tasks,
+            isAllAppsOpen,
             isClusterProjected,
             rail,
             quickSettings,
@@ -83,7 +82,7 @@ internal class CarUi(
             session,
             container.notificationRepository,
             carDensities,
-            navigation::onPendingIntent,
+            navigation::onCloseSystemDialogs,
         )
     val headsUp =
         HeadsUpState(
@@ -93,12 +92,12 @@ internal class CarUi(
             notifications,
             incomingCall.incoming,
             quickSettings.isOpen,
+            session.lifecycle.currentStateFlow.map { it.isAtLeast(Lifecycle.State.STARTED) },
         )
 
     init {
         scope.launch {
-            val regions =
-                combine(
+            combine(
                     layout.filterNotNull(),
                     rail.closingTaskId,
                     quickSettings.isOpen,
@@ -113,14 +112,7 @@ internal class CarUi(
                         popUpArea,
                     )
                 }
-            combine(isOnScreen, regions) { isShown, shownRegions ->
-                    if (isShown) shownRegions else emptyList()
-                }
                 .collect(session::setTouchableRegions)
         }
-    }
-
-    override fun close() {
-        scope.cancel()
     }
 }

@@ -1,6 +1,6 @@
 package io.github.octoclonius.libreauto.systemui
 
-import io.github.octoclonius.libreauto.car.api.CarGeometry
-import io.github.octoclonius.libreauto.car.api.ScreenRect
+import android.graphics.Rect
+import io.github.octoclonius.libreauto.car.component.CarGeometry
 
-internal data class SystemUiScreen(val geometry: CarGeometry, val apps: ScreenRect)
+internal data class SystemUiScreen(val geometry: CarGeometry, val apps: Rect)

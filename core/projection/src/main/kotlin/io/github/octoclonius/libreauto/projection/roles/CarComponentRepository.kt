@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import io.github.octoclonius.libreauto.car.api.DEFAULT_MIN_CAR_API_LEVEL
 import io.github.octoclonius.libreauto.car.api.LATEST_CAR_API_LEVEL_META_DATA
 import io.github.octoclonius.libreauto.car.api.MIN_CAR_API_LEVEL_META_DATA
 import io.github.octoclonius.libreauto.projection.trust.PackageChoice
@@ -86,10 +87,13 @@ internal constructor(
 
     private fun carApiLevels(application: ApplicationInfo): CarApiLevels =
         CarApiLevels(
-            min = carApiLevel(application, MIN_CAR_API_LEVEL_META_DATA),
-            latest = carApiLevel(application, LATEST_CAR_API_LEVEL_META_DATA),
+            min =
+                carApiLevel(application, MIN_CAR_API_LEVEL_META_DATA) ?: DEFAULT_MIN_CAR_API_LEVEL,
+            latest =
+                carApiLevel(application, LATEST_CAR_API_LEVEL_META_DATA)
+                    ?: invalid("No $LATEST_CAR_API_LEVEL_META_DATA meta-data"),
         )
 
-    private fun carApiLevel(application: ApplicationInfo, name: String): Int =
-        application.metaData?.getInt(name)?.takeIf { it > 0 } ?: invalid("No $name meta-data")
+    private fun carApiLevel(application: ApplicationInfo, name: String): Int? =
+        application.metaData?.getInt(name)?.takeIf { it > 0 }
 }

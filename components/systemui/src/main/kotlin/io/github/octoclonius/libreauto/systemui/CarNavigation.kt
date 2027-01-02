@@ -3,8 +3,8 @@ package io.github.octoclonius.libreauto.systemui
 import android.app.PendingIntent
 import android.content.Context
 import android.util.Log
-import io.github.octoclonius.libreauto.car.api.CarTask
 import io.github.octoclonius.libreauto.car.component.CarSystemUiSession
+import io.github.octoclonius.libreauto.car.component.CarTask
 import io.github.octoclonius.libreauto.systemui.calls.CallScreenEntry
 import io.github.octoclonius.libreauto.systemui.calls.CallScreenState
 import io.github.octoclonius.libreauto.systemui.calls.IncomingCallState
@@ -20,6 +20,7 @@ internal class CarNavigation(
     private val context: Context,
     private val session: CarSystemUiSession,
     private val tasks: StateFlow<CarTasksState>,
+    private val isAllAppsOpen: StateFlow<Boolean>,
     private val isClusterProjected: StateFlow<Boolean>,
     private val rail: RailState,
     private val quickSettings: QuickSettingsState,
@@ -34,7 +35,12 @@ internal class CarNavigation(
 
     override fun onAppsButton() {
         quickSettings.close()
-        if (callScreen.close() || isAppInFront()) session.showHome() else session.toggleAllApps()
+        val wasInCallScreen = callScreen.close()
+        when {
+            tasks.value.isAppInFront -> session.showHome()
+            isAllAppsOpen.value -> session.closeAllApps()
+            !wasInCallScreen -> session.openAllApps()
+        }
     }
 
     fun onCloseSystemDialogs() {
@@ -70,24 +76,16 @@ internal class CarNavigation(
         quickSettings.close()
         val isAppCovered = callScreen.close()
         if (movesToCluster(task.taskId, tasks.value, isAppCovered, isClusterProjected.value)) {
-            session.showTaskOnCluster(task.taskId)
+            replacedOnCluster(tasks.value).forEach(session::showTask)
+            session.stackTaskOnCluster(task)
         } else {
-            session.showTask(task.taskId)
+            session.showTask(task)
         }
     }
 
-    fun onPendingIntent(intent: PendingIntent) {
+    fun onShowPage(page: PendingIntent) {
         onCloseSystemDialogs()
-        if (intent.isActivity) {
-            session.showActivity(intent)
-            return
-        }
-        session.focusCarDisplay()
-        try {
-            intent.send()
-        } catch (e: PendingIntent.CanceledException) {
-            Log.w(TAG, "The notification's intent can't be sent anymore", e)
-        }
+        session.showActivity(page)
     }
 
     fun onCallCardClick(call: PhoneCall) {
@@ -105,10 +103,8 @@ internal class CarNavigation(
     override fun onAppClose(task: CarTask) {
         rail.onClosed(task.taskId)
         if (tasks.value.frontTaskId == task.taskId) session.showHome()
-        session.closeTask(task.taskId)
+        session.closeTask(task)
     }
-
-    private fun isAppInFront(): Boolean = tasks.value.isAppInFront
 }
 
 internal fun movesToCluster(
@@ -117,3 +113,6 @@ internal fun movesToCluster(
     isAppCovered: Boolean,
     isClusterProjected: Boolean,
 ): Boolean = isClusterProjected && !isAppCovered && tasks.frontTaskId == tappedTaskId
+
+internal fun replacedOnCluster(tasks: CarTasksState): List<CarTask> =
+    tasks.tasks.filter { it.isOnCluster }.asReversed()

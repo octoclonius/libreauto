@@ -33,6 +33,10 @@ internal class MainScreen(
         displays.car.onCarDensity(carDensity)
     }
 
+    override fun onVideoFocus(isProjected: Boolean) {
+        displays.videoFocus.onVideoFocus(isProjected)
+    }
+
     override fun attach(compositor: VideoCompositor, layout: CarLayout) {
         val (appsInput, systemUiInput) = compositor.inputs
         displays.systemUi.onCreated(systemUiInput, layout) {

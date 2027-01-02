@@ -3,6 +3,7 @@ package io.github.octoclonius.libreauto.projection.input
 import io.github.octoclonius.libreauto.privileged.api.Touch
 import io.github.octoclonius.libreauto.projection.display.CarLayout
 import io.github.octoclonius.libreauto.projection.display.contains
+import io.github.octoclonius.libreauto.projection.display.screen
 import io.github.octoclonius.libreauto.protocol.input.PointerAction
 
 internal enum class TouchTarget {
@@ -39,9 +40,10 @@ internal class TouchRouter {
     ): TouchTarget? {
         val pointer = touch.pointers[touch.actionIndex]
         return when {
+            !layout.geometry.screen.contains(pointer.x, pointer.y) -> null
+            !layout.apps.contains(pointer.x, pointer.y) -> TouchTarget.SystemUi
             isSystemUiAt(pointer.x, pointer.y) -> TouchTarget.SystemUi
-            layout.apps.contains(pointer.x, pointer.y) -> TouchTarget.Apps
-            else -> null
+            else -> TouchTarget.Apps
         }
     }
 }

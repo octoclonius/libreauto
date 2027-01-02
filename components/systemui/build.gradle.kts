@@ -27,4 +27,6 @@ dependencies {
     implementation(libs.libphonenumber.geocoder)
 
     testImplementation(testFixtures(project(":shared:telecom")))
+
+    testImplementation(libs.android.all)
 }

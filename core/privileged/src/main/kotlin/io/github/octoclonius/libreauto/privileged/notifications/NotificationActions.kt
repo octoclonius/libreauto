@@ -28,23 +28,17 @@ internal class NotificationActions(context: Context, private val appUserId: Int)
         packageName: String,
         userId: Int,
         key: String,
-        isHeadsUp: Boolean,
     ) {
         enforceNotificationAccess(requester)
         statusBar.onNotificationClear(
             packageName,
             userId,
             key,
-            if (isHeadsUp) NotificationStats.DISMISSAL_PEEK else NotificationStats.DISMISSAL_SHADE,
+            NotificationStats.DISMISSAL_SHADE,
             NotificationStats.DISMISS_SENTIMENT_NEUTRAL,
             visibility(key),
             false,
         )
-    }
-
-    fun directReplied(requester: String, key: String) {
-        enforceNotificationAccess(requester)
-        statusBar.onNotificationDirectReplied(key)
     }
 
     private fun visibility(key: String): NotificationVisibility =

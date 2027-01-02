@@ -8,7 +8,7 @@ import android.icu.text.AlphabeticIndex.Bucket.LabelType.NORMAL
 import android.icu.text.AlphabeticIndex.Bucket.LabelType.UNDERFLOW
 import android.os.LocaleList
 import android.os.Process
-import io.github.octoclonius.libreauto.car.api.LIBREAUTO_PACKAGE
+import io.github.octoclonius.libreauto.car.component.LibreAuto
 import io.github.octoclonius.libreauto.car.designsystem.icon.CarIcon
 import io.github.octoclonius.libreauto.car.designsystem.icon.carIcon
 import io.github.octoclonius.libreauto.triggers.configurationTriggers
@@ -93,7 +93,9 @@ private fun launcherApps(
     val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
     return packageManager
         .queryIntentActivities(launcher, 0)
-        .filter { it.activityInfo.packageName !in setOf(context.packageName, LIBREAUTO_PACKAGE) }
+        .filter {
+            it.activityInfo.packageName !in setOf(context.packageName, LibreAuto.PACKAGE_NAME)
+        }
         .associate {
             val activity = it.activityInfo
             val component = ComponentName(activity.packageName, activity.name)
