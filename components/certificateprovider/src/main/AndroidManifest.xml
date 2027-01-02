@@ -23,7 +23,7 @@
             android:exported="true"
             android:permission="io.github.octoclonius.libreauto.permission.GET_CERTIFICATE">
             <intent-filter>
-                <action android:name="io.github.octoclonius.libreauto.action.CERTIFICATE_PROVIDER" />
+                <action android:name="io.github.octoclonius.libreauto.car.component.CarCertificateProvider" />
             </intent-filter>
         </provider>
 

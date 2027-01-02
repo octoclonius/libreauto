@@ -1,11 +1,12 @@
 package io.github.octoclonius.libreauto.systemui.notifications
 
-import android.app.PendingIntent
 import android.content.pm.ApplicationInfo
 import android.graphics.drawable.Icon
 import android.os.UserHandle
+import android.service.notification.StatusBarNotification
 
 internal data class PhoneNotification(
+    val posted: StatusBarNotification,
     val key: String,
     val packageName: String,
     val user: UserHandle,
@@ -15,5 +16,4 @@ internal data class PhoneNotification(
     val text: String,
     val smallIcon: Icon?,
     val prefersSmallIcon: Boolean,
-    val contentIntent: PendingIntent?,
 )

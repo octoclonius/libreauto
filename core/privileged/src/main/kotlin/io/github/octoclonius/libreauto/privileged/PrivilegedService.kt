@@ -10,7 +10,7 @@ import android.os.Process
 import android.os.UserHandle
 import android.util.Log
 import android.view.Surface
-import io.github.octoclonius.libreauto.car.api.CAR_SYSTEM_UI_SERVICE_INTERFACE
+import io.github.octoclonius.libreauto.car.api.CarSystemUiContract
 import io.github.octoclonius.libreauto.privileged.api.AudioInput
 import io.github.octoclonius.libreauto.privileged.api.AudioOutput
 import io.github.octoclonius.libreauto.privileged.api.CarDisplayConfig
@@ -147,16 +147,9 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
         packageName: String,
         user: UserHandle,
         key: String,
-        isHeadsUp: Boolean,
     ) {
         identityCall(TAG, "Reporting a notification dismissal") {
-            notificationActions.clear(requester, packageName, user.identifier, key, isHeadsUp)
-        }
-    }
-
-    override fun onNotificationDirectReplied(requester: String, key: String) {
-        identityCall(TAG, "Reporting a notification direct reply") {
-            notificationActions.directReplied(requester, key)
+            notificationActions.clear(requester, packageName, user.identifier, key)
         }
     }
 
@@ -202,7 +195,7 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
         reportingCall(TAG, "Looking up $packageName's car system UI") {
             shellContext.packageManager
                 .queryIntentServices(
-                    Intent(CAR_SYSTEM_UI_SERVICE_INTERFACE).setPackage(packageName),
+                    Intent(CarSystemUiContract.SERVICE_INTERFACE).setPackage(packageName),
                     0,
                 )
                 .firstOrNull()

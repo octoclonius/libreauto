@@ -1,7 +1,7 @@
 package io.github.octoclonius.libreauto.projection.roles
 
 import android.content.pm.ActivityInfo
-import io.github.octoclonius.libreauto.car.api.START_CAR_HOME
+import io.github.octoclonius.libreauto.car.api.CarLauncherContract
 
 internal class DeclaredComponent(val isExported: Boolean, val permission: String?)
 
@@ -15,7 +15,8 @@ internal fun serviceDeclarationError(service: DeclaredComponent, bindPermission:
 internal fun carHomeDeclarationError(home: DeclaredComponent, homeLaunchMode: Int): String? =
     when {
         !home.isExported -> "Its car home isn't exported"
-        home.permission != START_CAR_HOME -> "Its car home doesn't require $START_CAR_HOME"
+        home.permission != CarLauncherContract.START_CAR_HOME_PERMISSION ->
+            "Its car home doesn't require ${CarLauncherContract.START_CAR_HOME_PERMISSION}"
         homeLaunchMode == ActivityInfo.LAUNCH_SINGLE_TASK ||
             homeLaunchMode == ActivityInfo.LAUNCH_SINGLE_INSTANCE ->
             "Its car home is singleTask or singleInstance, which Android replaces with its own " +

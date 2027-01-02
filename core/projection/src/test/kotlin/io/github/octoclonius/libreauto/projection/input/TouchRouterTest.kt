@@ -7,7 +7,6 @@ import io.github.octoclonius.libreauto.projection.display.CarLayout
 import io.github.octoclonius.libreauto.projection.display.carGeometry
 import io.github.octoclonius.libreauto.projection.display.carLayout
 import io.github.octoclonius.libreauto.projection.display.contains
-import io.github.octoclonius.libreauto.protocol.media.CarInsets
 import io.github.octoclonius.libreauto.protocol.media.VideoFormat
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -27,7 +26,7 @@ class TouchRouterTest {
     private fun layout(format: VideoFormat, apps: ScreenRect): CarLayout =
         carLayout(
             format,
-            carGeometry(format, isDriverOnRight = false),
+            carGeometry(format, isDriverOnRight = false, uiElements = emptySet()),
             apps,
             format.density,
             forcesTabletLayout = true,
@@ -161,40 +160,31 @@ class TouchRouterTest {
     }
 
     @Test
-    fun aGestureStartingOutsideTheSystemUiAndTheAppsIsDropped() {
-        val inset =
-            layout(
-                VideoFormat(
-                    800,
-                    480,
-                    30,
-                    160,
-                    stableInsets = CarInsets(top = 40, bottom = 0, left = 0, right = 0),
-                ),
-                ScreenRect(SYSTEM_UI_WIDTH, 40, 800, 480),
-            )
-        assertNull(
-            router.route(Touch(0, 0, listOf(TouchPointer(0, 400, 10))), inset, systemUi::contains)
-        )
-        assertNull(
-            router.route(
-                Touch(2, 0, listOf(TouchPointer(0, 400, 100))),
-                inset,
-                systemUi::contains,
-            )
-        )
-        assertNull(
-            router.route(
-                Touch(1, 0, listOf(TouchPointer(0, 400, 100))),
-                inset,
-                systemUi::contains,
-            )
-        )
+    fun aGestureStartingBesideTheAppsGoesToTheSystemUiWithoutARegion() {
+        val down = Touch(0, 0, listOf(TouchPointer(0, 40, 100)))
         assertEquals(
-            TouchTarget.Apps,
-            router
-                .route(Touch(0, 0, listOf(TouchPointer(0, 400, 100))), inset, systemUi::contains)
-                ?.target,
+            RoutedTouch(TouchTarget.SystemUi, down),
+            router.route(down, layout) { _, _ -> false },
+        )
+    }
+
+    @Test
+    fun aGestureStartingOverTheAppsGoesToTheSystemUiOnlyInItsRegions() {
+        val down = Touch(0, 0, listOf(TouchPointer(0, 400, 100)))
+        assertEquals(TouchTarget.Apps, router.route(down, layout) { _, _ -> false }?.target)
+        assertEquals(TouchTarget.SystemUi, router.route(down, layout) { _, _ -> true }?.target)
+    }
+
+    @Test
+    fun aGestureStartingOutsideTheScreenIsDroppedUntilItsEnd() {
+        assertNull(
+            router.route(Touch(0, 0, listOf(TouchPointer(0, 400, 480))), layout) { _, _ -> true }
+        )
+        assertNull(
+            router.route(Touch(2, 0, listOf(TouchPointer(0, 400, 100))), layout) { _, _ -> true }
+        )
+        assertNull(
+            router.route(Touch(1, 0, listOf(TouchPointer(0, 400, 100))), layout) { _, _ -> true }
         )
     }
 }

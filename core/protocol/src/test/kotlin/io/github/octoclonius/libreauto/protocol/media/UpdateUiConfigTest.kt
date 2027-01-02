@@ -6,6 +6,7 @@ import io.github.octoclonius.libreauto.protocol.control.ProtocolVersion
 import io.github.octoclonius.libreauto.protocol.control.UiConfig
 import io.github.octoclonius.libreauto.protocol.control.UiCutout
 import io.github.octoclonius.libreauto.protocol.control.UiRect
+import io.github.octoclonius.libreauto.protocol.varint
 import java.net.ProtocolException
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -93,5 +94,13 @@ class UpdateUiConfigTest {
             ),
             uiConfigInUse(format, config),
         )
+    }
+
+    @Test
+    fun theUiConfigInUseKeepsEverythingElseTheCarSent() {
+        val uiTheme = varint(4, 2)
+        val config = UiConfig.ADAPTER.decode(uiTheme + varint(5, 1))
+        val inUse = uiConfigInUse(VideoFormat(800, 480, 30, 160), config)
+        assertEquals(config, inUse.copy(margins = null))
     }
 }

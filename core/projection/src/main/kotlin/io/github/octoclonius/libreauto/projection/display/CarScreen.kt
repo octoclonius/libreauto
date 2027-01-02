@@ -17,7 +17,7 @@ internal interface CarScreen {
 
     fun onCarDensity(carDensity: Int) {}
 
-    fun onVideoFocus(isProjected: Boolean) {}
+    fun onVideoFocus(isProjected: Boolean)
 
     fun attach(compositor: VideoCompositor, layout: CarLayout)
 

@@ -3,13 +3,12 @@ package io.github.octoclonius.libreauto.car.api;
 import android.view.MotionEvent;
 import android.view.Surface;
 import io.github.octoclonius.libreauto.car.api.CarGeometry;
-import io.github.octoclonius.libreauto.car.api.CarStatusBar;
 import io.github.octoclonius.libreauto.car.api.CarTask;
 import io.github.octoclonius.libreauto.car.api.ICarSystemUiSession;
 import io.github.octoclonius.libreauto.car.api.ScreenRect;
 
 interface ICarSystemUiService {
-    oneway void startSession(ICarSystemUiSession session, in CarStatusBar statusBar) = 1;
+    oneway void startSession(ICarSystemUiSession session) = 1;
 
     oneway void endSession() = 2;
 
@@ -27,9 +26,15 @@ interface ICarSystemUiService {
 
     oneway void onTasksChanged(in List<CarTask> tasks, boolean isAppInFront) = 9;
 
-    oneway void onClusterProjectionChanged(boolean isProjected) = 10;
+    oneway void onAllAppsOpenChanged(boolean isOpen) = 10;
 
-    oneway void closeSystemDialogs() = 11;
+    oneway void onProjectionChanged(boolean isProjected) = 11;
 
-    oneway void showInCallScreen() = 12;
+    oneway void onClusterProjectionChanged(boolean isProjected) = 12;
+
+    oneway void onCarDisplayFocused(int requestId) = 13;
+
+    oneway void closeSystemDialogs() = 14;
+
+    oneway void showInCallScreen() = 15;
 }

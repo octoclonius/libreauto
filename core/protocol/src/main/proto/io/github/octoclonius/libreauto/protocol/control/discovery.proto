@@ -66,6 +66,7 @@ message UiConfig {
   optional Insets margins = 1;
   optional Insets content_insets = 2;
   optional Insets stable_content_insets = 3;
+  repeated int32 ui_elements = 5;
   repeated UiCutout cutouts = 7;
 }
 

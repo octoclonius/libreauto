@@ -22,10 +22,6 @@
         android:label="@string/app_name"
         android:supportsRtl="true">
 
-        <meta-data
-            android:name="io.github.octoclonius.libreauto.car.api.minCarApiLevel"
-            android:value="1" />
-
         <activity
             android:name=".settings.SettingsActivity"
             android:exported="true"
@@ -40,7 +36,7 @@
             android:exported="true"
             android:permission="io.github.octoclonius.libreauto.permission.BIND_CAR_SYSTEM_UI_SERVICE">
             <intent-filter>
-                <action android:name="io.github.octoclonius.libreauto.car.api.CarSystemUiService" />
+                <action android:name="io.github.octoclonius.libreauto.car.component.CarSystemUiService" />
             </intent-filter>
         </service>
 

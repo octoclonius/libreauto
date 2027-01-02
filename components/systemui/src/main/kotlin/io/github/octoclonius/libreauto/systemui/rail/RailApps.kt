@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import android.os.UserHandle
-import io.github.octoclonius.libreauto.car.api.CarTask
+import io.github.octoclonius.libreauto.car.component.CarTask
 import io.github.octoclonius.libreauto.car.designsystem.icon.CarIcon
 import io.github.octoclonius.libreauto.car.designsystem.icon.badgedCarIcon
 import io.github.octoclonius.libreauto.car.designsystem.icon.defaultCarIcon
@@ -66,7 +66,7 @@ private fun railApp(
     val packageManager = context.packageManager
     val launcherApps = context.getSystemService(LauncherApps::class.java)
     val packageName = task.packageName
-    val user = UserHandle.getUserHandleForUid(task.uid)
+    val user = task.user
     val launcher = launcherApps.getActivityList(packageName, user).firstOrNull()?.activityInfo
     val app =
         launcher?.applicationInfo

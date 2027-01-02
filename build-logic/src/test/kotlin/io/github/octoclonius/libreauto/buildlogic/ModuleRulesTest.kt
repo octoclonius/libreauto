@@ -47,6 +47,10 @@ class ModuleRulesTest {
     @Test
     fun componentsReachOnlyTheApiAndSharedModules() {
         assertNull(moduleRuleViolation(":components:launcher", ":api:car-component"))
+        assertEquals(
+            ":components:launcher may not depend on :api:car-api",
+            moduleRuleViolation(":components:launcher", ":api:car-api"),
+        )
         assertNull(moduleRuleViolation(":components:launcher", ":shared:car-designsystem"))
         assertNull(moduleRuleViolation(":components:systemui", ":shared:telecom"))
         assertEquals(

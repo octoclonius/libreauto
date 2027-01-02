@@ -194,6 +194,7 @@ private class NotificationEntry(posted: StatusBarNotification) : GroupedNotifica
     val key: String = posted.key
     val notification =
         PhoneNotification(
+            posted = posted,
             key = posted.key,
             packageName = posted.packageName,
             user = posted.user,
@@ -209,8 +210,6 @@ private class NotificationEntry(posted: StatusBarNotification) : GroupedNotifica
             smallIcon = posted.notification.smallIcon,
             prefersSmallIcon =
                 posted.notification.extras.getBoolean(Notification.EXTRA_PREFER_SMALL_ICON),
-            contentIntent =
-                posted.notification.contentIntent ?: posted.notification.fullScreenIntent,
         )
     override val groupKey: String = posted.groupKey
     override val isGroupSummary = (flags and Notification.FLAG_GROUP_SUMMARY) != 0

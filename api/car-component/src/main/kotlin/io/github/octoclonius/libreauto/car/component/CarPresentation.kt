@@ -25,7 +25,6 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
-import io.github.octoclonius.libreauto.car.api.CarGeometry
 import java.io.Closeable
 
 internal class CarPresentation

@@ -30,13 +30,13 @@
 
     <queries>
         <intent>
-            <action android:name="io.github.octoclonius.libreauto.action.CERTIFICATE_PROVIDER" />
+            <action android:name="io.github.octoclonius.libreauto.car.component.CarCertificateProvider" />
         </intent>
         <intent>
-            <action android:name="io.github.octoclonius.libreauto.car.api.CarLauncherService" />
+            <action android:name="io.github.octoclonius.libreauto.car.component.CarLauncherService" />
         </intent>
         <intent>
-            <action android:name="io.github.octoclonius.libreauto.car.api.CarSystemUiService" />
+            <action android:name="io.github.octoclonius.libreauto.car.component.CarSystemUiService" />
         </intent>
         <intent>
             <action android:name="android.intent.action.MEDIA_BUTTON" />

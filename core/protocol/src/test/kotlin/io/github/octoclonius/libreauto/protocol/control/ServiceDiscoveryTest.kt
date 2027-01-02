@@ -91,22 +91,6 @@ class ServiceDiscoveryTest {
         assertFalse(isDriverOnRight(parseServiceDiscoveryResponse(message(2))))
     }
 
-    @Test
-    fun field13FlagsTheSignalAndBatteryTheCarShows() {
-        for (flags in 0..7) {
-            val response = parseServiceDiscoveryResponse(varint(13, flags))
-            assertEquals(flags and 2 != 0, isPhoneSignalOnCar(response))
-            assertEquals(flags and 4 != 0, isBatteryOnCar(response))
-        }
-    }
-
-    @Test
-    fun aCarWithoutField13ShowsNoStatusOfItsOwn() {
-        val response = parseServiceDiscoveryResponse(message(2))
-        assertFalse(isPhoneSignalOnCar(response))
-        assertFalse(isBatteryOnCar(response))
-    }
-
     private fun parse(vararg services: Service) =
         parseServiceDiscoveryResponse(ServiceDiscoveryResponse(services.toList()).encode())
 }

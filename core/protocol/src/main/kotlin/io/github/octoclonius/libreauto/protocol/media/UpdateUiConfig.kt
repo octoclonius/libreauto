@@ -20,7 +20,7 @@ fun updatedUiConfig(current: UiConfig, update: UiConfig, car: ProtocolVersion): 
     if (car >= FIRST_VERSION_REPLACING_UI_CONFIG) {
         update
     } else {
-        UiConfig(
+        current.copy(
             margins = merged(current.margins, update.margins),
             content_insets = merged(current.content_insets, update.content_insets),
             stable_content_insets =
@@ -30,12 +30,7 @@ fun updatedUiConfig(current: UiConfig, update: UiConfig, car: ProtocolVersion): 
     }
 
 fun uiConfigInUse(format: VideoFormat, config: UiConfig): UiConfig =
-    UiConfig(
-        margins = uiInsets(format.margins),
-        content_insets = config.content_insets,
-        stable_content_insets = config.stable_content_insets,
-        cutouts = config.cutouts,
-    )
+    config.copy(margins = uiInsets(format.margins))
 
 private fun merged(current: Insets?, update: Insets?): Insets? {
     if (current == null || update == null) return update ?: current

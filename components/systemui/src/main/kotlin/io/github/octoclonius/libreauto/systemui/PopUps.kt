@@ -1,10 +1,10 @@
 package io.github.octoclonius.libreauto.systemui
 
+import android.graphics.Rect as AndroidRect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.geometry.Rect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.octoclonius.libreauto.car.api.ScreenRect
 import io.github.octoclonius.libreauto.systemui.calls.IncomingCallPopUp
 import io.github.octoclonius.libreauto.systemui.calls.IncomingCallState
 import io.github.octoclonius.libreauto.systemui.notifications.HeadsUp
@@ -38,10 +38,10 @@ internal fun PopUps(
     )
 }
 
-internal fun touchArea(headsUp: Rect?, call: Rect?): ScreenRect? {
+internal fun touchArea(headsUp: Rect?, call: Rect?): AndroidRect? {
     val shown = listOfNotNull(headsUp, call)
     if (shown.isEmpty()) return null
-    return ScreenRect(
+    return AndroidRect(
         floor(shown.minOf { it.left }).toInt(),
         floor(shown.minOf { it.top }).toInt(),
         ceil(shown.maxOf { it.right }).toInt(),

@@ -17,13 +17,14 @@ internal class CarHomeActivity : ComponentActivity() {
         private const val TAG = "CarHomeActivity"
     }
 
-    private val home = HomeState()
+    private val home: HomeState
+        get() = launcherContainer.homeState
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) onHomeIntent(intent)
         onBackPressedDispatcher.addCallback(this) { home.closeAllApps() }
-        setContent { CarHome(launcherContainer, home, onAppClick = ::launch) }
+        setContent { CarHome(launcherContainer, onAppClick = ::launch) }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -37,11 +38,10 @@ internal class CarHomeActivity : ComponentActivity() {
     }
 
     private fun onHomeIntent(intent: Intent) {
-        if (intent.action == Intent.ACTION_ALL_APPS) {
-            home.toggleAllApps()
-        } else {
-            home.closeAllApps()
-            home.showFirstPage()
+        when {
+            intent.action == Intent.ACTION_ALL_APPS -> home.openAllApps()
+            home.isAllAppsOpen.value -> home.closeAllApps()
+            intent.flags and Intent.FLAG_ACTIVITY_BROUGHT_TO_FRONT == 0 -> home.showFirstPage()
         }
     }
 

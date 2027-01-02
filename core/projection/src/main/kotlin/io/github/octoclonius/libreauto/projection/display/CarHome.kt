@@ -10,7 +10,7 @@ internal class CarHome(context: Context, val component: ComponentName) {
     val intent: PendingIntent =
         activity(context, Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME))
 
-    val allAppsIntent: PendingIntent = activity(context, Intent(Intent.ACTION_ALL_APPS))
+    val openAllAppsIntent: PendingIntent = activity(context, Intent(Intent.ACTION_ALL_APPS))
 
     private fun activity(context: Context, intent: Intent): PendingIntent =
         PendingIntent.getActivity(
@@ -18,7 +18,11 @@ internal class CarHome(context: Context, val component: ComponentName) {
             0,
             intent
                 .setComponent(component)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                .addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or
+                        Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                        Intent.FLAG_ACTIVITY_SINGLE_TOP
+                ),
             PendingIntent.FLAG_IMMUTABLE,
         )
 }

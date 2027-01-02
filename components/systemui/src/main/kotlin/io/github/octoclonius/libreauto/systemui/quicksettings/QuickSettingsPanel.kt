@@ -36,7 +36,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import io.github.octoclonius.libreauto.car.api.PhoneSetting
+import io.github.octoclonius.libreauto.car.component.CarSystemUiSession
 import io.github.octoclonius.libreauto.car.designsystem.layout.fittingCount
 import io.github.octoclonius.libreauto.car.designsystem.layout.spacedLength
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarAlpha
@@ -55,7 +55,7 @@ private val TILE_ICON_SIZE = 28.dp
 private const val MAX_COLUMNS = 3
 
 private class SettingTile(
-    val setting: Int,
+    val setter: PhoneSettingSetter,
     @DrawableRes val icon: Int,
     @StringRes val label: Int,
     val isOn: Boolean?,
@@ -68,7 +68,7 @@ internal fun QuickSettingsPanel(
     settings: PhoneSettingsState?,
     railSide: RailSide,
     isDriverOnRight: Boolean,
-    onToggle: (setting: Int, isOn: Boolean) -> Unit,
+    onToggle: (setter: PhoneSettingSetter, isOn: Boolean) -> Unit,
     onShowPage: (PendingIntent) -> Unit,
     hasNotifications: Boolean,
     notifications: @Composable (contentPadding: PaddingValues) -> Unit,
@@ -118,14 +118,14 @@ internal fun QuickSettingsPanel(
 private fun tiles(settings: PhoneSettingsState): List<SettingTile> =
     listOf(
         SettingTile(
-            PhoneSetting.WIFI,
+            CarSystemUiSession::setWifiEnabled,
             R.drawable.ic_wifi_4,
             R.string.wifi,
             settings.isWifiOn,
             Settings.ACTION_WIFI_SETTINGS,
         ),
         SettingTile(
-            PhoneSetting.BLUETOOTH,
+            CarSystemUiSession::setBluetoothEnabled,
             R.drawable.ic_bluetooth,
             R.string.bluetooth,
             settings.isBluetoothOn,
@@ -133,21 +133,21 @@ private fun tiles(settings: PhoneSettingsState): List<SettingTile> =
             isEnabled = settings.isBluetoothToggleAllowed,
         ),
         SettingTile(
-            PhoneSetting.MOBILE_DATA,
+            CarSystemUiSession::setMobileDataEnabled,
             R.drawable.ic_mobile_data,
             R.string.mobile_data,
             settings.isMobileDataOn,
             Settings.ACTION_MANAGE_ALL_SIM_PROFILES_SETTINGS,
         ),
         SettingTile(
-            PhoneSetting.AIRPLANE_MODE,
+            CarSystemUiSession::setAirplaneModeEnabled,
             R.drawable.ic_airplane_mode,
             R.string.airplane_mode,
             settings.isAirplaneModeOn,
             Settings.ACTION_AIRPLANE_MODE_SETTINGS,
         ),
         SettingTile(
-            PhoneSetting.DO_NOT_DISTURB,
+            CarSystemUiSession::setDoNotDisturbEnabled,
             R.drawable.ic_do_not_disturb,
             R.string.do_not_disturb,
             settings.isDoNotDisturbOn,
@@ -155,7 +155,7 @@ private fun tiles(settings: PhoneSettingsState): List<SettingTile> =
             isEnabled = settings.isDoNotDisturbToggleAllowed,
         ),
         SettingTile(
-            PhoneSetting.LOCATION,
+            CarSystemUiSession::setLocationEnabled,
             R.drawable.ic_location,
             R.string.location,
             settings.isLocationOn,
@@ -167,7 +167,7 @@ private fun tiles(settings: PhoneSettingsState): List<SettingTile> =
 private fun SettingsPanel(
     tiles: List<SettingTile>,
     columns: Int,
-    onToggle: (setting: Int, isOn: Boolean) -> Unit,
+    onToggle: (setter: PhoneSettingSetter, isOn: Boolean) -> Unit,
     onShowPage: (PendingIntent) -> Unit,
 ) {
     PanelSurface {
@@ -205,7 +205,7 @@ private fun PanelSurface(modifier: Modifier = Modifier, content: @Composable () 
 @Composable
 private fun Tile(
     tile: SettingTile,
-    onToggle: (setting: Int, isOn: Boolean) -> Unit,
+    onToggle: (setter: PhoneSettingSetter, isOn: Boolean) -> Unit,
     onShowPage: (PendingIntent) -> Unit,
 ) {
     val context = LocalContext.current
@@ -224,7 +224,7 @@ private fun Tile(
                 .combinedClickable(
                     role = Role.Switch,
                     onLongClick = { onShowPage(settingsPage(context, tile)) },
-                    onClick = { if (tile.isEnabled) onToggle(tile.setting, !isOn) },
+                    onClick = { if (tile.isEnabled) onToggle(tile.setter, !isOn) },
                 )
                 .padding(horizontal = TILE_PADDING),
             horizontalArrangement = Arrangement.spacedBy(TILE_PADDING),
@@ -248,7 +248,7 @@ private fun Tile(
 private fun settingsPage(context: Context, tile: SettingTile): PendingIntent =
     PendingIntent.getActivity(
         context,
-        tile.setting,
+        0,
         Intent(tile.page).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
         PendingIntent.FLAG_IMMUTABLE,
     )

@@ -6,10 +6,13 @@ android {
     namespace = "io.github.octoclonius.libreauto.car.component"
 }
 
-dependencies {
-    api(project(":api:car-api"))
-    api(libs.androidx.annotation)
+kotlin { explicitApi() }
 
+dependencies {
+    api(libs.androidx.annotation)
+    api(libs.androidx.lifecycle.service)
+
+    implementation(project(":api:car-api"))
     implementation(libs.androidx.lifecycle.runtime)
     implementation(libs.androidx.savedstate)
 }

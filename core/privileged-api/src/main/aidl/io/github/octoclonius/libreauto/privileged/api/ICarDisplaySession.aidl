@@ -24,7 +24,11 @@ interface ICarDisplaySession {
 
     oneway void showTask(int taskId);
 
-    oneway void showTaskOnCluster(int taskId);
+    oneway void stackTask(int taskId);
+
+    oneway void stackTaskOnCluster(int taskId);
+
+    oneway void moveTaskToBack(int taskId);
 
     oneway void closeTask(int taskId);
 

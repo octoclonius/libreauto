@@ -132,12 +132,30 @@ private constructor(
         }
     }
 
-    override fun showTaskOnCluster(taskId: Int) {
+    override fun stackTask(taskId: Int) {
         call(
-            "Showing the task $taskId on the cluster",
+            "Stacking the task $taskId on the car display $id",
+            { taskRequestError(taskId, tasks.taskIds) },
+        ) {
+            tasks.stack(taskId)
+        }
+    }
+
+    override fun stackTaskOnCluster(taskId: Int) {
+        call(
+            "Stacking the task $taskId on the cluster",
             { clusterTaskRequestError(taskId, tasks.taskIds, tasks.hasCluster) },
         ) {
-            tasks.showOnCluster(taskId)
+            tasks.stackOnCluster(taskId)
+        }
+    }
+
+    override fun moveTaskToBack(taskId: Int) {
+        call(
+            "Moving the task $taskId to the back of the car display $id",
+            { taskRequestError(taskId, tasks.taskIds) },
+        ) {
+            tasks.moveToBack(taskId)
         }
     }
 

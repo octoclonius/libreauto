@@ -3,7 +3,6 @@ package io.github.octoclonius.libreauto.projection
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
-import io.github.octoclonius.libreauto.car.api.CarStatusBar
 import io.github.octoclonius.libreauto.projection.certificate.CertificateRepository
 import io.github.octoclonius.libreauto.projection.certificate.CertificateRepository.FetchResult
 import io.github.octoclonius.libreauto.projection.channel.CarLink
@@ -26,9 +25,7 @@ import io.github.octoclonius.libreauto.protocol.control.ProtocolVersion
 import io.github.octoclonius.libreauto.protocol.control.ServiceDiscoveryResponse
 import io.github.octoclonius.libreauto.protocol.control.byeByeResponse
 import io.github.octoclonius.libreauto.protocol.control.carName
-import io.github.octoclonius.libreauto.protocol.control.isBatteryOnCar
 import io.github.octoclonius.libreauto.protocol.control.isDriverOnRight
-import io.github.octoclonius.libreauto.protocol.control.isPhoneSignalOnCar
 import io.github.octoclonius.libreauto.protocol.control.parseByeByeRequest
 import io.github.octoclonius.libreauto.protocol.control.parsePingRequest
 import io.github.octoclonius.libreauto.protocol.control.parseServiceDiscoveryResponse
@@ -208,15 +205,7 @@ internal constructor(
 
     private fun carInfo(services: ServiceDiscoveryResponse): CarInfo {
         services.services.forEach { Log.i(TAG, "Service on channel ${it.id}: $it") }
-        val car =
-            CarInfo(
-                carName(services),
-                isDriverOnRight(services),
-                CarStatusBar(
-                    isPhoneSignalOnCar(services),
-                    isBatteryOnCar(services),
-                ),
-            )
+        val car = CarInfo(carName(services), isDriverOnRight(services))
         Log.i(TAG, "The car is $car")
         return car
     }
