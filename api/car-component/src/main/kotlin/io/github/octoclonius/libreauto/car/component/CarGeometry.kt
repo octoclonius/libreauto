@@ -34,6 +34,8 @@ public class CarGeometry(
     public val hasBatteryLevel: Boolean,
     /** Whether the car displays the signal strength of the phone in its own UI. */
     public val hasPhoneSignal: Boolean,
+    /** Whether the car is known to display a button to return to its own UI. */
+    public val hasNativeUiAffordance: Boolean,
 ) {
     override fun equals(other: Any?): Boolean =
         other is CarGeometry &&
@@ -45,7 +47,8 @@ public class CarGeometry(
             safeInsets == other.safeInsets &&
             hasClock == other.hasClock &&
             hasBatteryLevel == other.hasBatteryLevel &&
-            hasPhoneSignal == other.hasPhoneSignal
+            hasPhoneSignal == other.hasPhoneSignal &&
+            hasNativeUiAffordance == other.hasNativeUiAffordance
 
     override fun hashCode(): Int =
         Objects.hash(
@@ -58,11 +61,12 @@ public class CarGeometry(
             hasClock,
             hasBatteryLevel,
             hasPhoneSignal,
+            hasNativeUiAffordance,
         )
 
     override fun toString(): String =
         "CarGeometry(width=$width, height=$height, densityDpi=$densityDpi, " +
             "isDriverOnRight=$isDriverOnRight, stableInsets=$stableInsets, " +
             "safeInsets=$safeInsets, hasClock=$hasClock, hasBatteryLevel=$hasBatteryLevel, " +
-            "hasPhoneSignal=$hasPhoneSignal)"
+            "hasPhoneSignal=$hasPhoneSignal, hasNativeUiAffordance=$hasNativeUiAffordance)"
 }

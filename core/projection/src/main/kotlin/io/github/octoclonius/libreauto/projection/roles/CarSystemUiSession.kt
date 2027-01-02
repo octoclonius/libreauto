@@ -20,6 +20,7 @@ internal class CarSystemUiSession(
     private val launcher: CarLauncherConnection,
     private val privileged: PrivilegedServiceConnection,
     private val systemUi: CarSystemUi,
+    private val onShowCarScreen: () -> Unit,
     private val onCarDisplayFocused: (requestId: Int) -> Unit,
 ) : ICarSystemUiSession.Stub(), Closeable {
 
@@ -61,6 +62,10 @@ internal class CarSystemUiSession(
 
     override fun closeAllApps() {
         launcher.closeAllApps()
+    }
+
+    override fun showCarScreen() {
+        onShowCarScreen()
     }
 
     override fun sendBack() {

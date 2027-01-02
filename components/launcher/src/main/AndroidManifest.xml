@@ -26,6 +26,15 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".ExitActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:icon="@mipmap/ic_exit"
+            android:label="@string/exit"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
         <service
             android:name=".LauncherService"
             android:exported="true"

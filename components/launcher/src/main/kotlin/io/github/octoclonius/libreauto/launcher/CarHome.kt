@@ -18,6 +18,7 @@ import io.github.octoclonius.libreauto.car.designsystem.component.RetainedVisibi
 import io.github.octoclonius.libreauto.car.designsystem.theme.CarTheme
 import io.github.octoclonius.libreauto.launcher.apps.AllApps
 import io.github.octoclonius.libreauto.launcher.apps.PhoneApp
+import io.github.octoclonius.libreauto.launcher.apps.withoutExit
 import io.github.octoclonius.libreauto.launcher.home.HomeDrag
 import io.github.octoclonius.libreauto.launcher.home.HomeDragGhost
 import io.github.octoclonius.libreauto.launcher.home.HomeScreen
@@ -37,7 +38,9 @@ internal fun CarHome(
     val apps = loadedApps.orEmpty()
     val isAllAppsOpen by home.isAllAppsOpen.collectAsState(Dispatchers.Main.immediate)
     val homeComponents by homeApps.components.collectAsState(Dispatchers.Main.immediate)
-    val carDensity by container.carDensityRepository.carDensity.collectAsStateWithLifecycle()
+    val carDensity by container.carRepository.density.collectAsStateWithLifecycle()
+    val hasNativeUiAffordance by
+        container.carRepository.hasNativeUiAffordance.collectAsStateWithLifecycle()
     ProvideCarDensity(carDensity) {
         CarTheme {
             val allAppsGrid = rememberLazyGridState()
@@ -50,6 +53,10 @@ internal fun CarHome(
             val drag = remember { HomeDrag() }
             val tiles = remember(apps, homeComponents) { homeTiles(apps, homeComponents) }
             val currentTiles by rememberUpdatedState(tiles)
+            val listed =
+                remember(apps, hasNativeUiAffordance) {
+                    if (hasNativeUiAffordance) withoutExit(apps) else apps
+                }
             Box(
                 Modifier.fillMaxSize()
                     .homeDrag(
@@ -73,7 +80,7 @@ internal fun CarHome(
                 )
                 RetainedVisibility(isAllAppsOpen, Modifier.fillMaxSize()) {
                     AllApps(
-                        apps,
+                        listed,
                         onAppClick = onAppClick,
                         onAppLongClick = { drag.lift(it, null) },
                         modifier = Modifier.fillMaxSize().alpha(if (drag.isDragging) 0f else 1f),

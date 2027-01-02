@@ -29,6 +29,7 @@ internal class CarSystemUiConnection(
     private val tasks: CarTasks,
     private val launcher: CarLauncherConnection,
     privileged: PrivilegedServiceConnection,
+    onShowCarScreen: () -> Unit,
     private val onInsetsProvided: () -> Unit,
 ) :
     CarComponentConnection<ICarSystemUiService>(
@@ -49,6 +50,7 @@ internal class CarSystemUiConnection(
             launcher,
             privileged,
             systemUi,
+            onShowCarScreen,
             ::onCarDisplayFocused,
         )
 

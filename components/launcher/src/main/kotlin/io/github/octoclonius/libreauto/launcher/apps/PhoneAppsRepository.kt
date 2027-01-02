@@ -11,6 +11,7 @@ import android.os.Process
 import io.github.octoclonius.libreauto.car.component.LibreAuto
 import io.github.octoclonius.libreauto.car.designsystem.icon.CarIcon
 import io.github.octoclonius.libreauto.car.designsystem.icon.carIcon
+import io.github.octoclonius.libreauto.launcher.ExitActivity
 import io.github.octoclonius.libreauto.triggers.configurationTriggers
 import io.github.octoclonius.libreauto.triggers.packageTriggers
 import java.util.Locale
@@ -61,7 +62,7 @@ private fun appSections(context: Context, carDensity: Int): Flow<List<AppSection
             val known = apps
             apps = launcherApps(context, known)
             if (known.isNotEmpty()) (apps - known.keys).values.forEach { load(it.icon) }
-            emit(sections(apps.values))
+            emit(sections(context, apps.values))
             val cores = Semaphore(Runtime.getRuntime().availableProcessors())
             coroutineScope {
                 for (app in apps.values) {
@@ -91,11 +92,13 @@ private fun launcherApps(
 ): Map<AppKey, PhoneApp> {
     val packageManager = context.packageManager
     val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+    val exit = packageManager.resolveActivity(Intent(context, ExitActivity::class.java), 0)
     return packageManager
         .queryIntentActivities(launcher, 0)
         .filter {
             it.activityInfo.packageName !in setOf(context.packageName, LibreAuto.PACKAGE_NAME)
         }
+        .plus(listOfNotNull(exit))
         .associate {
             val activity = it.activityInfo
             val component = ComponentName(activity.packageName, activity.name)
@@ -109,15 +112,18 @@ private fun launcherApps(
         }
 }
 
-private fun sections(apps: Collection<PhoneApp>): List<AppSection> {
+private fun sections(context: Context, apps: Collection<PhoneApp>): List<AppSection> {
+    val exit = ComponentName(context, ExitActivity::class.java)
+    val (top, others) = apps.partition { it.component == exit }
     val index = appIndex()
-    apps.forEach { index.addRecord(it.label, it) }
-    return index.mapNotNull { bucket ->
+    others.forEach { index.addRecord(it.label, it) }
+    val lettered = index.mapNotNull { bucket ->
         val apps = bucket.map { it.data }
         val type = bucket.labelType
         if (apps.isEmpty() && type != NORMAL && type != UNDERFLOW) null
         else AppSection(bucket.label, apps)
     }
+    return listOf(AppSection(NO_LETTER, top)) + lettered
 }
 
 private fun appIndex(): AlphabeticIndex<PhoneApp> {

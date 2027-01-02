@@ -11,10 +11,15 @@ internal class LauncherService : CarLauncherService() {
         lifecycleScope.launch {
             launcherContainer.homeState.isAllAppsOpen.collect(::notifyAllAppsOpenChanged)
         }
+        lifecycleScope.launch { launcherContainer.homeState.exits.collect { showCarScreen() } }
     }
 
     override fun onCarDensityChanged(densityDpi: Int) {
-        launcherContainer.carDensityRepository.onCarDensityChanged(densityDpi)
+        launcherContainer.carRepository.onDensityChanged(densityDpi)
+    }
+
+    override fun onNativeUiAffordanceChanged(hasNativeUiAffordance: Boolean) {
+        launcherContainer.carRepository.onNativeUiAffordanceChanged(hasNativeUiAffordance)
     }
 
     override fun onCloseAllApps() {

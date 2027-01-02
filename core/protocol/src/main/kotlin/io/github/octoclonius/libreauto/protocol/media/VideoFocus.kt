@@ -11,6 +11,10 @@ fun projectedVideoFocusRequest(): ByteArray =
     VideoFocusRequestNotification(mode = VIDEO_FOCUS_PROJECTED, reason = VIDEO_FOCUS_REASON_UNKNOWN)
         .encode()
 
+fun nativeVideoFocusRequest(): ByteArray =
+    VideoFocusRequestNotification(mode = VIDEO_FOCUS_NATIVE, reason = VIDEO_FOCUS_REASON_UNKNOWN)
+        .encode()
+
 @Throws(IOException::class)
 fun parseVideoFocusNotification(body: ByteArray): VideoFocusNotification =
     VideoFocusNotification.ADAPTER.decode(body)

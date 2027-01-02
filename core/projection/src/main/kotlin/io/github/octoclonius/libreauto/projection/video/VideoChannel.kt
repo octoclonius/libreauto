@@ -24,6 +24,7 @@ import io.github.octoclonius.libreauto.protocol.media.VideoFormat
 import io.github.octoclonius.libreauto.protocol.media.decoderDepth
 import io.github.octoclonius.libreauto.protocol.media.isProjected
 import io.github.octoclonius.libreauto.protocol.media.maxUnacked
+import io.github.octoclonius.libreauto.protocol.media.nativeVideoFocusRequest
 import io.github.octoclonius.libreauto.protocol.media.parseMediaAck
 import io.github.octoclonius.libreauto.protocol.media.parseMediaConfig
 import io.github.octoclonius.libreauto.protocol.media.parseUpdateUiConfigRequest
@@ -197,6 +198,11 @@ internal class VideoChannel(
         if (current.isProjected) return true
         if (current !is VideoChannelState.SettingUp) requestProjectedFocus()
         return focusChanges.first()
+    }
+
+    fun requestNativeFocus() {
+        sender.send(MediaMessageId.VIDEO_FOCUS_REQUEST, nativeVideoFocusRequest())
+        Log.i(TAG, "Requested native video focus on channel $channel")
     }
 
     fun relayout() {

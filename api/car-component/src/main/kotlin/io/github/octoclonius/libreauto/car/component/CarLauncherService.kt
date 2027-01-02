@@ -91,6 +91,12 @@ public abstract class CarLauncherService : LifecycleService() {
             override fun closeAllApps() {
                 main.post(::onCloseAllApps)
             }
+
+            override fun onNativeUiAffordanceChanged(hasNativeUiAffordance: Boolean) {
+                main.post {
+                    this@CarLauncherService.onNativeUiAffordanceChanged(hasNativeUiAffordance)
+                }
+            }
         }
 
     final override fun onBind(intent: Intent): IBinder {
@@ -118,6 +124,14 @@ public abstract class CarLauncherService : LifecycleService() {
     public open fun onCloseAllApps() {}
 
     /**
+     * Called when a car connects and when it starts or stops displaying a button to return to its
+     * own UI. The car launcher does not need to offer [showCarScreen] while the car displays one.
+     *
+     * @param hasNativeUiAffordance whether the car is known to display such a button
+     */
+    public open fun onNativeUiAffordanceChanged(hasNativeUiAffordance: Boolean) {}
+
+    /**
      * Notifies the car system UI that the all apps list has been opened or closed.
      *
      * @param isOpen whether the list is open, even if an app covers it
@@ -126,6 +140,16 @@ public abstract class CarLauncherService : LifecycleService() {
     public fun notifyAllAppsOpenChanged(isOpen: Boolean) {
         isAllAppsOpen = isOpen
         reportAllApps()
+    }
+
+    /**
+     * Requests the car to show its own UI on the main display. The user can return to LibreAuto
+     * from there.
+     *
+     * @see CarLauncherService.onNativeUiAffordanceChanged
+     */
+    public fun showCarScreen() {
+        callLibreAuto("show the car's screen") { session?.showCarScreen() }
     }
 
     private fun reportAllApps() {

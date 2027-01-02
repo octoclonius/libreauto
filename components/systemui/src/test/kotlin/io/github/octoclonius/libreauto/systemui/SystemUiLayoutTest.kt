@@ -28,6 +28,7 @@ class SystemUiLayoutTest {
             hasClock = false,
             hasBatteryLevel = false,
             hasPhoneSignal = false,
+            hasNativeUiAffordance = false,
         )
 
     private fun layout(geometry: CarGeometry) = systemUiLayout(geometry, apps)

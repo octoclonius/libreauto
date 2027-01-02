@@ -7,18 +7,23 @@ import android.util.Log
 import io.github.octoclonius.libreauto.car.api.ICarLauncherService
 import io.github.octoclonius.libreauto.car.api.ICarLauncherSession
 import io.github.octoclonius.libreauto.projection.call
+import io.github.octoclonius.libreauto.projection.display.CarDisplays
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
 
 internal class CarLauncherConnection(
     context: Context,
     launcher: CarLauncher,
-    private val carDensity: StateFlow<Int?>,
+    private val displays: CarDisplays,
+    private val onShowCarScreen: () -> Unit,
 ) :
     CarComponentConnection<ICarLauncherService>(
         context,
@@ -43,16 +48,19 @@ internal class CarLauncherConnection(
             override fun notifyAllAppsOpenChanged(isOpen: Boolean) {
                 _isAllAppsOpen.value = isOpen
             }
+
+            override fun showCarScreen() {
+                onShowCarScreen()
+            }
         }
 
     fun start(scope: CoroutineScope) {
         scope.launch { stayBound() }
         scope.launch(Dispatchers.Main.immediate) {
             whileStarted { service ->
-                carDensity.filterNotNull().collect { densityDpi ->
-                    service.call(peer, "take the car density") {
-                        it.onCarDensityChanged(densityDpi)
-                    }
+                coroutineScope {
+                    launch { sendCarDensity(service) }
+                    launch { sendNativeUiAffordance(service) }
                 }
             }
         }
@@ -76,5 +84,22 @@ internal class CarLauncherConnection(
 
     override fun onStopped() {
         _isAllAppsOpen.value = false
+    }
+
+    private suspend fun sendCarDensity(service: ICarLauncherService) {
+        displays.car.carDensity.filterNotNull().collect { densityDpi ->
+            service.call(peer, "take the car density") { it.onCarDensityChanged(densityDpi) }
+        }
+    }
+
+    private suspend fun sendNativeUiAffordance(service: ICarLauncherService) {
+        displays.systemUi.state
+            .mapNotNull { it?.layout?.geometry?.hasNativeUiAffordance }
+            .distinctUntilChanged()
+            .collect { hasNativeUiAffordance ->
+                service.call(peer, "hear whether the car has a way back to its own UI") {
+                    it.onNativeUiAffordanceChanged(hasNativeUiAffordance)
+                }
+            }
     }
 }

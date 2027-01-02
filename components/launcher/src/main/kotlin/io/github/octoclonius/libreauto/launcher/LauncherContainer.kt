@@ -11,9 +11,8 @@ import kotlinx.coroutines.SupervisorJob
 internal class LauncherContainer(context: Context) {
 
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    val carDensityRepository = CarDensityRepository()
-    val phoneAppsRepository =
-        PhoneAppsRepository(context, carDensityRepository.carDensity, applicationScope)
+    val carRepository = CarRepository()
+    val phoneAppsRepository = PhoneAppsRepository(context, carRepository.density, applicationScope)
     val homeAppsRepository = HomeAppsRepository(context, phoneAppsRepository, applicationScope)
     val homeState = HomeState()
 

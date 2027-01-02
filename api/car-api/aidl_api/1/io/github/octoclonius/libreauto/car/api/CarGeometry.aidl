@@ -28,4 +28,5 @@ parcelable CarGeometry {
   boolean hasClock;
   boolean hasBatteryLevel;
   boolean hasPhoneSignal;
+  boolean hasNativeUiAffordance;
 }
