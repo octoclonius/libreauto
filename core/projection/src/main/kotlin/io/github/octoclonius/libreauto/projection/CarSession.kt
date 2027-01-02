@@ -88,7 +88,12 @@ internal class CarSession(
             components.systemUi.service.packageName,
         )
     private val launcher =
-        CarLauncherConnection(context, components.launcher, displays.car.carDensity)
+        CarLauncherConnection(
+            context,
+            components.launcher,
+            displays,
+            ::showCarScreen,
+        )
     private val systemUi =
         CarSystemUiConnection(
             context,
@@ -97,11 +102,13 @@ internal class CarSession(
             tasks,
             launcher,
             privileged,
+            ::showCarScreen,
             ::relayoutVideo,
         )
 
     private val messages = Channel<ChannelMessage>(Channel.UNLIMITED)
     private val channels = LinkedHashMap<Int, CarChannel>()
+    private var mainVideo: VideoChannel? = null
     private var audio: CarAudio? = null
 
     fun start(connection: CoroutineScope, services: ServiceDiscoveryResponse) {
@@ -170,6 +177,7 @@ internal class CarSession(
                 )
         val screen = MainScreen(displays, tasks, privileged)
         val video = videoChannel(services, sink, codec, screen)
+        mainVideo = video
         open(video)
         val source = inputSource(services, sink.displayId)
         if (source == null) {
@@ -313,6 +321,10 @@ internal class CarSession(
     private fun open(channel: CarChannel) {
         channels[channel.channel] = channel
         channel.open()
+    }
+
+    private fun showCarScreen() {
+        scope.launch { mainVideo?.requestNativeFocus() }
     }
 
     private fun relayoutVideo() {

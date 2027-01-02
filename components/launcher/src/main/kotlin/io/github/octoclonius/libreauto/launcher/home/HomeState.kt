@@ -14,6 +14,14 @@ internal class HomeState {
     private val _firstPageRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val firstPageRequests: SharedFlow<Unit> = _firstPageRequests.asSharedFlow()
 
+    private val _exits = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val exits: SharedFlow<Unit> = _exits.asSharedFlow()
+
+    fun exit() {
+        closeAllApps()
+        _exits.tryEmit(Unit)
+    }
+
     fun showFirstPage() {
         _firstPageRequests.tryEmit(Unit)
     }

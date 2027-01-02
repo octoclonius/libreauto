@@ -17,6 +17,11 @@ class VideoFocusTest {
     }
 
     @Test
+    fun theNativeRequestHasTheModeAsField2AndAnUnknownReasonAsField3() {
+        assertArrayEquals(bytes(0x10, 0x02, 0x18, 0x00), nativeVideoFocusRequest())
+    }
+
+    @Test
     fun theNotificationHasTheModeAsField1AndWhetherItIsUnsolicitedAsField2() {
         val notification = parseVideoFocusNotification(bytes(0x08, 0x01, 0x10, 0x01))
         assertEquals(1, notification.focus)

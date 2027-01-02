@@ -138,6 +138,16 @@ public abstract class CarSystemUiSession(parameters: CarSystemUiSessionParameter
         callLibreAuto("close all apps") { session.closeAllApps() }
     }
 
+    /**
+     * Requests the car to show its own UI on the main display. The user can return to LibreAuto
+     * from there.
+     *
+     * @see CarGeometry.hasNativeUiAffordance
+     */
+    public fun showCarScreen() {
+        callLibreAuto("show the car's screen") { session.showCarScreen() }
+    }
+
     /** Sends a back event to the activity in the foreground of the main display. */
     public fun sendBack() {
         callLibreAuto("send BACK") { session.sendBack() }

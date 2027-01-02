@@ -38,6 +38,7 @@ internal fun carGeometry(
         UiElement.CLOCK in uiElements,
         UiElement.BATTERY_LEVEL in uiElements,
         UiElement.PHONE_SIGNAL in uiElements,
+        UiElement.NATIVE_UI_AFFORDANCE in uiElements,
     )
 }
 

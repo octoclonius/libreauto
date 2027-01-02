@@ -70,6 +70,8 @@ internal fun AllApps(
     state: LazyGridState = rememberLazyGridState(),
 ) {
     val grid = remember(sections) { SectionedApps(sections) }
+    val lettered = remember(sections) { withoutExit(sections) }
+    val firstLettered = sections.size - lettered.size
     val scope = rememberCoroutineScope()
     var scrub by remember { mutableStateOf<Scrub?>(null) }
     val currentSection by
@@ -89,10 +91,10 @@ internal fun AllApps(
                 Box(Modifier.width(SCROLLER_WIDTH).fillMaxHeight()) {
                     if (state.canScrollBackward || state.canScrollForward) {
                         LetterScroller(
-                            sections,
-                            current = scrub?.section ?: currentSection,
+                            lettered,
+                            current = (scrub?.section ?: currentSection)?.minus(firstLettered),
                             onScrub = { section, y ->
-                                val target = section ?: scrub?.section
+                                val target = section?.plus(firstLettered) ?: scrub?.section
                                 if (target != null && target != scrub?.section) {
                                     grid.firstItemOf(target)?.let {
                                         scope.launch { state.scrollToItem(it) }

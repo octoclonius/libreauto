@@ -19,6 +19,7 @@ internal fun WireCarGeometry.toCarGeometry(): CarGeometry =
         hasClock,
         hasBatteryLevel,
         hasPhoneSignal,
+        hasNativeUiAffordance,
     )
 
 internal fun WireCarTask.toCarTask(): CarTask =

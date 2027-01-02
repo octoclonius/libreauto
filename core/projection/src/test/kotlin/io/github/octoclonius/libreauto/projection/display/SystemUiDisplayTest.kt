@@ -14,7 +14,7 @@ class SystemUiDisplayTest {
     private val rail = ScreenInsets(80, 0, 0, 0)
 
     private fun geometry(safeInsets: ScreenInsets): CarGeometry =
-        CarGeometry(800, 480, 160, false, NO_INSETS, safeInsets, false, false, false)
+        CarGeometry(800, 480, 160, false, NO_INSETS, safeInsets, false, false, false, false)
 
     @Test
     fun theAnswerToTheLatestRequestIsUsed() {

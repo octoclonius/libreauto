@@ -8,4 +8,6 @@ interface ICarLauncherService {
     oneway void onCarDensityChanged(int densityDpi) = 2;
 
     oneway void closeAllApps() = 3;
+
+    oneway void onNativeUiAffordanceChanged(boolean hasNativeUiAffordance) = 4;
 }

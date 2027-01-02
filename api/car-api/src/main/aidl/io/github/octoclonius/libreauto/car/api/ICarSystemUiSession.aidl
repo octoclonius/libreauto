@@ -38,4 +38,6 @@ interface ICarSystemUiSession {
     oneway void onNotificationClear(String packageName, in UserHandle user, String key) = 15;
 
     oneway void setProvidedInsets(int requestId, in ScreenInsets insets) = 16;
+
+    oneway void showCarScreen() = 17;
 }
