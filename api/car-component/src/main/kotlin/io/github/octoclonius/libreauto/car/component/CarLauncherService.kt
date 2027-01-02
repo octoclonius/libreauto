@@ -9,6 +9,7 @@ import android.os.Parcel
 import androidx.annotation.CallSuper
 import androidx.annotation.MainThread
 import androidx.lifecycle.LifecycleService
+import io.github.octoclonius.libreauto.car.api.CarInfo as WireCarInfo
 import io.github.octoclonius.libreauto.car.api.CarLauncherContract
 import io.github.octoclonius.libreauto.car.api.ICarLauncherService
 import io.github.octoclonius.libreauto.car.api.ICarLauncherSession
@@ -77,9 +78,10 @@ public abstract class CarLauncherService : LifecycleService() {
                 return super.onTransact(code, data, reply, flags)
             }
 
-            override fun startSession(session: ICarLauncherSession) {
+            override fun startSession(session: ICarLauncherSession, car: WireCarInfo) {
                 main.post {
                     this@CarLauncherService.session = session
+                    onCarConnected(car.toCarInfo())
                     reportAllApps()
                 }
             }
@@ -109,6 +111,13 @@ public abstract class CarLauncherService : LifecycleService() {
         main.removeCallbacksAndMessages(null)
         super.onDestroy()
     }
+
+    /**
+     * Called when a car connects.
+     *
+     * @param car the car that has connected
+     */
+    public open fun onCarConnected(car: CarInfo) {}
 
     /**
      * Called when a car connects and when the density of its main display changes.

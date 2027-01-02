@@ -25,7 +25,7 @@ import io.github.octoclonius.libreauto.car.api.PhoneSetting
  * Parameters for creating a [CarSystemUiSession], provided to [CarSystemUiService.onCreateSession].
  */
 public class CarSystemUiSessionParameters
-internal constructor(internal val session: ICarSystemUiSession)
+internal constructor(internal val session: ICarSystemUiSession, internal val car: CarInfo)
 
 /**
  * Base class for a session between the car system UI and a connected car.
@@ -40,6 +40,9 @@ internal constructor(internal val session: ICarSystemUiSession)
 @MainThread
 public abstract class CarSystemUiSession(parameters: CarSystemUiSessionParameters) :
     LifecycleOwner {
+
+    /** The connected car. */
+    public val car: CarInfo = parameters.car
 
     private val session = parameters.session
     private val registry = LifecycleRegistry(this)

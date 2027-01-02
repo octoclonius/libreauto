@@ -16,6 +16,7 @@ import android.view.Surface
 import androidx.annotation.CallSuper
 import androidx.annotation.MainThread
 import io.github.octoclonius.libreauto.car.api.CarGeometry as WireCarGeometry
+import io.github.octoclonius.libreauto.car.api.CarInfo as WireCarInfo
 import io.github.octoclonius.libreauto.car.api.CarSystemUiContract
 import io.github.octoclonius.libreauto.car.api.CarTask as WireCarTask
 import io.github.octoclonius.libreauto.car.api.ICarSystemUiService
@@ -75,12 +76,13 @@ public abstract class CarSystemUiService : Service() {
                 return super.onTransact(code, data, reply, flags)
             }
 
-            override fun startSession(session: ICarSystemUiSession) {
+            override fun startSession(session: ICarSystemUiSession, car: WireCarInfo) {
                 main.post {
                     if (isDestroyed) return@post
                     end()
+                    val parameters = CarSystemUiSessionParameters(session, car.toCarInfo())
                     this@CarSystemUiService.session =
-                        onCreateSession(CarSystemUiSessionParameters(session)).also { it.create() }
+                        onCreateSession(parameters).also { it.create() }
                 }
             }
 
@@ -93,8 +95,8 @@ public abstract class CarSystemUiService : Service() {
                     val carGeometry = geometry.toCarGeometry()
                     it.setAppsLayout(
                         requestId,
-                        onGetProvidedInsets(carGeometry),
-                        onGetAppsDensity(carGeometry),
+                        onGetProvidedInsets(it.car, carGeometry),
+                        onGetAppsDensity(it.car, carGeometry),
                     )
                 }
             }
@@ -182,10 +184,11 @@ public abstract class CarSystemUiService : Service() {
      *
      * This is called when a car connects and when the geometry of its main display changes.
      *
+     * @param car the connected car
      * @param geometry the geometry of the display
      * @return the insets in pixels, measured from the edges of the display
      */
-    public abstract fun onGetProvidedInsets(geometry: CarGeometry): Insets
+    public abstract fun onGetProvidedInsets(car: CarInfo, geometry: CarGeometry): Insets
 
     /**
      * Returns the density of apps on the main display. This is called together with
@@ -195,10 +198,11 @@ public abstract class CarSystemUiService : Service() {
      * uses the density of the display, or a lower one on small displays to let apps use their
      * tablet layout.
      *
+     * @param car the connected car
      * @param geometry the geometry of the display
      * @return the density in dots per inch
      */
-    public open fun onGetAppsDensity(geometry: CarGeometry): Int =
+    public open fun onGetAppsDensity(car: CarInfo, geometry: CarGeometry): Int =
         Configuration.DENSITY_DPI_UNDEFINED
 
     /**

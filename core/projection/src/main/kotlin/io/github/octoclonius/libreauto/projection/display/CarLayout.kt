@@ -25,17 +25,12 @@ internal data class CarLayout(
         get() = DisplaySize(apps.width, apps.height, appsDensity)
 }
 
-internal fun carGeometry(
-    format: VideoFormat,
-    isDriverOnRight: Boolean,
-    uiElements: Set<Int>,
-): CarGeometry {
+internal fun carGeometry(format: VideoFormat, uiElements: Set<Int>): CarGeometry {
     val stableInsets = format.displayStableInsets.toScreenInsets().union(cutoutInsets(format))
     return CarGeometry(
         format.displayWidth,
         format.displayHeight,
         format.density,
-        isDriverOnRight,
         stableInsets,
         stableInsets.union(format.displayContentInsets.toScreenInsets()),
         UiElement.CLOCK in uiElements,

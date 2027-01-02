@@ -83,6 +83,11 @@ class ServiceDiscoveryTest {
     }
 
     @Test
+    fun theModelYearIsField4() {
+        assertEquals("2026", parseServiceDiscoveryResponse(string(4, "2026")).year)
+    }
+
+    @Test
     fun theDriverIsOnTheRightOnlyWhenField6Is1() {
         assertTrue(isDriverOnRight(parseServiceDiscoveryResponse(varint(6, 1))))
         for (position in listOf(0, 2, 3, 4)) {

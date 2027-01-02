@@ -3,12 +3,13 @@ package io.github.octoclonius.libreauto.car.api;
 import android.view.MotionEvent;
 import android.view.Surface;
 import io.github.octoclonius.libreauto.car.api.CarGeometry;
+import io.github.octoclonius.libreauto.car.api.CarInfo;
 import io.github.octoclonius.libreauto.car.api.CarTask;
 import io.github.octoclonius.libreauto.car.api.ICarSystemUiSession;
 import io.github.octoclonius.libreauto.car.api.ScreenRect;
 
 interface ICarSystemUiService {
-    oneway void startSession(ICarSystemUiSession session) = 1;
+    oneway void startSession(ICarSystemUiSession session, in CarInfo car) = 1;
 
     oneway void endSession() = 2;
 
