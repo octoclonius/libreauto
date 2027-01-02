@@ -30,7 +30,7 @@ internal class CarSystemUiConnection(
     private val launcher: CarLauncherConnection,
     privileged: PrivilegedServiceConnection,
     onShowCarScreen: () -> Unit,
-    private val onInsetsProvided: () -> Unit,
+    private val onAppsLayout: () -> Unit,
 ) :
     CarComponentConnection<ICarSystemUiService>(
         context,
@@ -57,12 +57,12 @@ internal class CarSystemUiConnection(
     fun start(scope: CoroutineScope) {
         scope.launch { stayBound() }
         scope.launch {
-            displays.systemUi.providedInsets.filterNotNull().collect { onInsetsProvided() }
+            displays.systemUi.appsLayoutAnswer.filterNotNull().collect { onAppsLayout() }
         }
         scope.launch {
             whileStarted { service ->
                 coroutineScope {
-                    launch { requestInsets(service) }
+                    launch { requestAppsLayout(service) }
                     launch { sendDisplay(service) }
                 }
             }
@@ -120,10 +120,10 @@ internal class CarSystemUiConnection(
         }
     }
 
-    private suspend fun requestInsets(service: ICarSystemUiService) {
-        displays.systemUi.insetsRequest.filterNotNull().collect { request ->
-            service.call(peer, "take the request for its insets") {
-                it.requestProvidedInsets(request.id, request.geometry)
+    private suspend fun requestAppsLayout(service: ICarSystemUiService) {
+        displays.systemUi.appsLayoutRequest.filterNotNull().collect { request ->
+            service.call(peer, "take the request for its apps layout") {
+                it.requestAppsLayout(request.id, request.geometry)
             }
         }
     }

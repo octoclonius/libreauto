@@ -3,6 +3,7 @@ package io.github.octoclonius.libreauto.car.component
 import android.Manifest
 import android.app.Service
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Insets
 import android.os.Handler
 import android.os.IBinder
@@ -87,9 +88,14 @@ public abstract class CarSystemUiService : Service() {
                 main.post(::end)
             }
 
-            override fun requestProvidedInsets(requestId: Int, geometry: WireCarGeometry) {
+            override fun requestAppsLayout(requestId: Int, geometry: WireCarGeometry) {
                 post {
-                    it.setProvidedInsets(requestId, onGetProvidedInsets(geometry.toCarGeometry()))
+                    val carGeometry = geometry.toCarGeometry()
+                    it.setAppsLayout(
+                        requestId,
+                        onGetProvidedInsets(carGeometry),
+                        onGetAppsDensity(carGeometry),
+                    )
                 }
             }
 
@@ -180,6 +186,20 @@ public abstract class CarSystemUiService : Service() {
      * @return the insets in pixels, measured from the edges of the display
      */
     public abstract fun onGetProvidedInsets(geometry: CarGeometry): Insets
+
+    /**
+     * Returns the density of apps on the main display. This is called together with
+     * [onGetProvidedInsets].
+     *
+     * The default implementation returns [Configuration.DENSITY_DPI_UNDEFINED], for which LibreAuto
+     * uses the density of the display, or a lower one on small displays to let apps use their
+     * tablet layout.
+     *
+     * @param geometry the geometry of the display
+     * @return the density in dots per inch
+     */
+    public open fun onGetAppsDensity(geometry: CarGeometry): Int =
+        Configuration.DENSITY_DPI_UNDEFINED
 
     /**
      * Creates the session for a car that has connected.

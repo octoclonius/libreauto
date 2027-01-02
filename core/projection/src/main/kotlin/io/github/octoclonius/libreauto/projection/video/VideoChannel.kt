@@ -235,11 +235,11 @@ internal class VideoChannel(
             Log.i(TAG, "Holding the UI config reply on channel $channel for the car system UI")
             return current
         }
-        if (layout.appsDensity < previous.appsDensity) {
+        if (layout.appsDensity != previous.appsDensity) {
             Log.i(
                 TAG,
-                "Lowered the apps density from ${previous.appsDensity} to " +
-                    "${layout.appsDensity} dpi to keep the tablet layout",
+                "Changed the apps density from ${previous.appsDensity} to " +
+                    "${layout.appsDensity} dpi",
             )
         }
         val replyAll = { updates.forEach { (_, uiConfig) -> reply(uiConfig) } }
@@ -250,13 +250,13 @@ internal class VideoChannel(
     private fun layout(format: VideoFormat, uiConfig: UiConfig, maxAppsDensity: Int): CarLayout? {
         val uiElements = uiElements(uiConfig, sessionConfiguration, car)
         val geometry = carGeometry(format, isDriverOnRight, uiElements)
-        val providedInsets = screen.getProvidedInsets(geometry) ?: return null
-        val apps = geometry.appsArea(providedInsets)
+        val appsLayout = screen.getAppsLayout(geometry) ?: return null
+        val apps = geometry.appsArea(appsLayout.providedInsets)
         if (apps.isEmpty) {
-            Log.e(TAG, "No apps area is left in $geometry with the provided insets $providedInsets")
+            Log.e(TAG, "No apps area is left in $geometry with $appsLayout")
             return null
         }
-        return carLayout(format, geometry, apps, maxAppsDensity, screen.forcesTabletLayout)
+        return carLayout(format, geometry, apps, appsLayout.densityDpi, maxAppsDensity)
     }
 
     private fun updated(
@@ -338,7 +338,7 @@ internal class VideoChannel(
     private fun start(ready: VideoChannelState.Ready): VideoChannelState {
         val layout = layout(ready.format, ready.uiConfig, ready.format.density)
         if (layout == null) {
-            Log.i(TAG, "The video on channel $channel waits for the car system UI's insets")
+            Log.i(TAG, "The video on channel $channel waits for the car system UI's apps layout")
             return ready.copy(isProjected = true)
         }
         val stream =

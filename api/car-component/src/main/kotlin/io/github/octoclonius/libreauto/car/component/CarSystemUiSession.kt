@@ -323,9 +323,9 @@ public abstract class CarSystemUiSession(parameters: CarSystemUiSessionParameter
         }
     }
 
-    internal fun setProvidedInsets(requestId: Int, insets: Insets) {
-        callLibreAuto("take the provided insets") {
-            session.setProvidedInsets(requestId, insets.toScreenInsets())
+    internal fun setAppsLayout(requestId: Int, providedInsets: Insets, densityDpi: Int) {
+        callLibreAuto("take the apps layout") {
+            session.setAppsLayout(requestId, providedInsets.toScreenInsets(), densityDpi)
         }
     }
 

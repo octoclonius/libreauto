@@ -1,5 +1,6 @@
 package io.github.octoclonius.libreauto.projection.input
 
+import android.content.res.Configuration
 import io.github.octoclonius.libreauto.car.api.ScreenRect
 import io.github.octoclonius.libreauto.privileged.api.Touch
 import io.github.octoclonius.libreauto.privileged.api.TouchPointer
@@ -28,8 +29,8 @@ class TouchRouterTest {
             format,
             carGeometry(format, isDriverOnRight = false, uiElements = emptySet()),
             apps,
+            Configuration.DENSITY_DPI_UNDEFINED,
             format.density,
-            forcesTabletLayout = true,
         )
 
     @Test

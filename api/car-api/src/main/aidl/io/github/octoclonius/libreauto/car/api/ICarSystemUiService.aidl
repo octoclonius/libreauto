@@ -12,7 +12,7 @@ interface ICarSystemUiService {
 
     oneway void endSession() = 2;
 
-    oneway void requestProvidedInsets(int requestId, in CarGeometry geometry) = 3;
+    oneway void requestAppsLayout(int requestId, in CarGeometry geometry) = 3;
 
     oneway void onLayoutChanged(in CarGeometry geometry, in ScreenRect apps) = 4;
 

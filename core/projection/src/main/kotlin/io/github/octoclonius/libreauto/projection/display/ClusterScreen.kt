@@ -2,7 +2,6 @@ package io.github.octoclonius.libreauto.projection.display
 
 import android.app.PendingIntent
 import io.github.octoclonius.libreauto.car.api.CarGeometry
-import io.github.octoclonius.libreauto.car.api.ScreenInsets
 import io.github.octoclonius.libreauto.car.api.ScreenRect
 import io.github.octoclonius.libreauto.projection.tasks.CarTasks
 import io.github.octoclonius.libreauto.projection.video.VideoCompositor
@@ -19,9 +18,8 @@ internal class ClusterScreen(
 
     override val requestsVideoFocus = false
 
-    override val forcesTabletLayout = false
-
-    override fun getProvidedInsets(geometry: CarGeometry): ScreenInsets = NO_INSETS
+    override fun getAppsLayout(geometry: CarGeometry): AppsLayout =
+        AppsLayout(NO_INSETS, geometry.densityDpi)
 
     override fun areas(layout: CarLayout): List<ScreenRect> = listOf(layout.apps)
 
